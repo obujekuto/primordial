@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "primordial-gametest",
+	"version": "1.0.0",
+	"name": "Primordial Game Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"obujekuto.primordial.PrimordialGameTest"
+		]
+	},
+	"depends": {
+		"primordial": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

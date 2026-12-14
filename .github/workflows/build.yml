@@ -21,7 +21,7 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build
+      - name: build, unit tests and game tests
         run: ./gradlew build
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
