@@ -31,7 +31,8 @@ import obujekuto.primordial.core.data.PrimordialData;
 /**
  * Each player's own sidebar, sent straight to them as scoreboard packets so nobody sees anyone else's values
  * and the server's real scoreboard is untouched. This class owns every sidebar packet.
- * Systems add lines with {@link #addLine}; a line whose value is empty is left out.
+ * Systems add lines with {@link #addLine}; a line whose value is empty is left out. Long text belongs in the
+ * label: vanilla clients size the sidebar by its labels, so a long value runs off the screen edge.
  */
 public final class Sidebar {
 	private static final String OBJECTIVE = "primordial_hud";
@@ -39,19 +40,28 @@ public final class Sidebar {
 			Component.literal("Primordial").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 			ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
 
-	private record Line(String id, Component label, Function<ServerPlayer, Optional<Component>> value) {
+	/** What one line shows: label on the left, value on the right. */
+	public record Entry(Component label, Component value) {
+	}
+
+	private record Line(String id, Function<ServerPlayer, Optional<Entry>> entry) {
 	}
 
 	private static final List<Line> LINES = new ArrayList<>();
 	/** Per shown sidebar: the value last sent for each line id. */
-	private static final Map<UUID, Map<String, Component>> SENT = new HashMap<>();
+	private static final Map<UUID, Map<String, Entry>> SENT = new HashMap<>();
 
 	private Sidebar() {
 	}
 
-	/** Adds a line below the existing ones. Call during mod init. */
+	/** Adds a line with a fixed label below the existing ones. Call during mod init. */
 	public static void addLine(String id, Component label, Function<ServerPlayer, Optional<Component>> value) {
-		LINES.add(new Line(id, label, value));
+		addLine(id, player -> value.apply(player).map(v -> new Entry(label, v)));
+	}
+
+	/** Adds a line whose label changes too. Call during mod init. */
+	public static void addLine(String id, Function<ServerPlayer, Optional<Entry>> entry) {
+		LINES.add(new Line(id, entry));
 	}
 
 	public static void register() {
@@ -92,23 +102,23 @@ public final class Sidebar {
 
 	/** Sends only the lines whose value changed. */
 	private static void update(ServerPlayer player) {
-		Map<String, Component> sent = SENT.get(player.getUUID());
+		Map<String, Entry> sent = SENT.get(player.getUUID());
 		if (sent == null) {
 			return;
 		}
 		for (int i = 0; i < LINES.size(); i++) {
 			Line line = LINES.get(i);
-			Optional<Component> value = line.value().apply(player);
-			if (value.equals(Optional.ofNullable(sent.get(line.id())))) {
+			Optional<Entry> entry = line.entry().apply(player);
+			if (entry.equals(Optional.ofNullable(sent.get(line.id())))) {
 				continue;
 			}
-			if (value.isEmpty()) {
+			if (entry.isEmpty()) {
 				sent.remove(line.id());
 				player.connection.send(new ClientboundResetScorePacket(line.id(), OBJECTIVE));
 			} else {
-				sent.put(line.id(), value.get());
+				sent.put(line.id(), entry.get());
 				player.connection.send(new ClientboundSetScorePacket(line.id(), OBJECTIVE, LINES.size() - i,
-						Optional.of(line.label()), Optional.of(new FixedFormat(value.get()))));
+						Optional.of(entry.get().label()), Optional.of(new FixedFormat(entry.get().value()))));
 			}
 		}
 	}

@@ -29,8 +29,8 @@ import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Rolling item modifiers and writing them onto items. Modifiers with a vanilla attribute become attribute
- * modifiers, which vanilla clients show in the tooltip; the rest are listed in the lore and handled in code.
+ * Writing rolled modifiers onto items. Every modifier is listed in the lore with its value; those with a vanilla
+ * attribute are also attribute modifiers, and the rest are handled in code.
  */
 public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
@@ -95,10 +95,8 @@ public final class ItemModifiers {
 			if (effect != null) {
 				Identifier id = Primordial.id(roll.id() + "." + slots.getSerializedName());
 				attributes = attributes.withModifierAdded(effect.attribute(), new AttributeModifier(id, effect.sign() * roll.value(), effect.operation()), slots);
-				lore.add(line(modifier.name(), ChatFormatting.GRAY));
-			} else {
-				lore.add(line(modifier.name() + " " + ModifierRolls.format(roll.value(), modifier.unit()), ChatFormatting.GRAY));
 			}
+			lore.add(line(modifier.name() + " " + ModifierRolls.format(roll.value(), modifier.unit()), ChatFormatting.GRAY));
 		}
 		lore.add(line("Item level " + itemLevel, ChatFormatting.DARK_GRAY));
 		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);

@@ -33,7 +33,7 @@ public class ItemModifierGameTest {
 		ItemModifiers.apply(sword, 50, List.of(new ModifierRoll("sharp", 3), new ModifierRoll("vampiric", 0.12)));
 		helper.assertValueEqual(sword.get(DataComponents.RARITY), Rarity.UNCOMMON, Component.literal("rarity"));
 		List<String> lore = sword.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("Sharp", "Vampiric 12% of damage", "Item level 50"), Component.literal("lore"));
+		helper.assertValueEqual(lore, List.of("Sharp 3 damage", "Vampiric 12% of damage", "Item level 50"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));

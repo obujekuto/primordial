@@ -58,7 +58,7 @@ class ZoneBuilderTest {
 	static ZoneBuilder.Sampler grid(String outside, Map<Character, String> legend, String... rows) {
 		return (x, z) -> {
 			String id = z >= 0 && z < rows.length && x >= 0 && x < rows[z].length() ? legend.get(rows[z].charAt(x)) : outside;
-			return new Biome(id, EDGES.contains(id));
+			return new Biome(id, EDGES.contains(id), 0);
 		};
 	}
 
@@ -111,7 +111,7 @@ class ZoneBuilderTest {
 	@Test
 	void hugeOceanIsCutIntoBoundedZones() {
 		MemoryStore store = new MemoryStore();
-		ZoneBuilder builder = new ZoneBuilder((x, z) -> new Biome("ocean", false), FLAT, store, SETTINGS);
+		ZoneBuilder builder = new ZoneBuilder((x, z) -> new Biome("ocean", false, 0), FLAT, store, SETTINGS);
 
 		Zone a = store.zones.get(builder.zoneOf(0, 0));
 		Zone b = store.zones.get(builder.zoneOf(200, 0));
@@ -119,6 +119,18 @@ class ZoneBuilderTest {
 		assertNotEquals(a.id(), b.id());
 		assertEquals(45 * 45, a.size(), "one grid cell of 45x45 chunks");
 		assertTrue(a.size() <= SETTINGS.maxChunks());
+	}
+
+	@Test
+	void rareBiomesAreHigherLevel() {
+		MemoryStore store = new MemoryStore();
+		ZoneBuilder common = new ZoneBuilder((x, z) -> new Biome("plains", false, 0), FLAT, store, SETTINGS);
+		MemoryStore rareStore = new MemoryStore();
+		ZoneBuilder rare = new ZoneBuilder((x, z) -> new Biome("pale_garden", false, 6), FLAT, rareStore, SETTINGS);
+		Zone plains = store.zones.get(common.zoneOf(0, 0));
+		Zone garden = rareStore.zones.get(rare.zoneOf(0, 0));
+		assertEquals(plains.minLevel() + 6, garden.minLevel());
+		assertEquals(plains.maxLevel() + 6, garden.maxLevel());
 	}
 
 	@Test
@@ -198,10 +210,10 @@ class ZoneBuilderTest {
 		return (x, z) -> {
 			double v = smooth(seed, x / 9.0, z / 9.0) + 0.35 * smooth(seed + 1, x / 3.0, z / 3.0);
 			if (Math.abs(smooth(seed + 2, x / 14.0, z / 14.0)) < 0.04) {
-				return new Biome("river", true);
+				return new Biome("river", true, 0);
 			}
 			int index = Math.floorMod((int) Math.floor(v * 4), biomes.length);
-			return new Biome(biomes[index], false);
+			return new Biome(biomes[index], false, 0);
 		};
 	}
 

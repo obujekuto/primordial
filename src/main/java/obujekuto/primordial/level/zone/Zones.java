@@ -38,6 +38,10 @@ import obujekuto.primordial.level.MobLevels;
 public final class Zones {
 	/** Biomes that never become zones of their own (rivers, beaches). */
 	public static final TagKey<Biome> EDGE = TagKey.create(Registries.BIOME, Primordial.id("zone_edge"));
+	/** Rarer biomes get higher levels than common ones at the same distance. */
+	private static final TagKey<Biome> UNCOMMON = TagKey.create(Registries.BIOME, Primordial.id("zone_bonus/uncommon"));
+	private static final TagKey<Biome> RARE = TagKey.create(Registries.BIOME, Primordial.id("zone_bonus/rare"));
+	private static final TagKey<Biome> VERY_RARE = TagKey.create(Registries.BIOME, Primordial.id("zone_bonus/very_rare"));
 	/** Chunks around each player whose zones are kept ready; mobs spawn within 8 chunks. */
 	private static final int RADIUS = 9;
 	private static final long SLOW_MILLIS = 250;
@@ -140,6 +144,7 @@ public final class Zones {
 		RandomState randomState = level.getChunkSource().randomState();
 		NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(randomState);
 		boolean surface = level.dimension() == Level.OVERWORLD;
+		LevelsConfig config = PrimordialConfig.get().levels();
 		ZoneBuilder.Sampler sampler = (chunkX, chunkZ) -> {
 			int x = chunkX * 16 + 8;
 			int z = chunkZ * 16 + 8;
@@ -147,11 +152,12 @@ public final class Zones {
 					? generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState)
 					: generator.getSeaLevel();
 			Holder<Biome> biome = biomes.getNoiseBiome(x >> 2, y >> 2, z >> 2);
-			return new ZoneBuilder.Biome(biome.getRegisteredName(), biome.is(EDGE));
+			int bonus = biome.is(VERY_RARE) ? config.zoneBonusVeryRare() : biome.is(RARE) ? config.zoneBonusRare()
+					: biome.is(UNCOMMON) ? config.zoneBonusUncommon() : 0;
+			return new ZoneBuilder.Biome(biome.getRegisteredName(), biome.is(EDGE), bonus);
 		};
 		ResourceKey<Level> dimension = level.dimension();
 		ZoneBuilder.Curve curve = (chunkX, chunkZ) -> MobLevels.curveLevel(dimension, chunkX * 16 + 8, chunkZ * 16 + 8);
-		LevelsConfig config = PrimordialConfig.get().levels();
 		var settings = new ZoneBuilder.Settings(config.zoneMinWidth(), config.zoneMaxWidth(), config.zoneMinChunks(),
 				config.zoneMaxChunks(), PrimordialConfig.get().player().maxLevel());
 		return new ZoneBuilder(sampler, curve, store, settings);

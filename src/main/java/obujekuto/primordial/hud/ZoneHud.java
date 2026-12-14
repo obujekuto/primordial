@@ -53,8 +53,7 @@ public final class ZoneHud {
 
 	public static void register() {
 		Sidebar.addLine("level", Component.literal("Level"), player -> Optional.of(Component.literal(String.valueOf(player.experienceLevel))));
-		Sidebar.addLine("zone", Component.literal("Zone"), player -> place(player).map(p -> name(p.place())
-				.append(" ").append(range(player, p.zone()))));
+		Sidebar.addLine("zone", player -> place(player).map(p -> new Sidebar.Entry(name(p.place()), range(player, p.zone()))));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> TRACKERS.remove(handler.player.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % CHECK_TICKS == 0) {
@@ -109,7 +108,8 @@ public final class ZoneHud {
 		MutableComponent title = discovered
 				? Component.literal("Discovered: ").append(name(located.place())).withStyle(ChatFormatting.GOLD)
 				: name(located.place());
-		Component subtitle = range(player, located.zone());
+		Component range = range(player, located.zone());
+		Component subtitle = Component.literal("Level ").withStyle(range.getStyle()).append(range);
 		switch (PrimordialConfig.get().hud().bannerMode()) {
 			case TITLE -> {
 				player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
@@ -126,13 +126,13 @@ public final class ZoneHud {
 		return Component.translatable(Identifier.parse(place.name()).toLanguageKey("biome"));
 	}
 
-	/** "Level 24–29", shifted by the depth bonus where the player stands, colored by danger for the player. */
+	/** "24–29", shifted by the depth bonus where the player stands, colored by danger for the player. */
 	private static Component range(ServerPlayer player, Zone zone) {
 		int bonus = MobLevels.depthBonus(player.getBlockY());
 		int maxLevel = PrimordialConfig.get().player().maxLevel();
 		int min = Math.min(maxLevel, zone.minLevel() + bonus);
 		int max = Math.min(maxLevel, zone.maxLevel() + bonus);
-		return Component.literal("Level " + min + "–" + max)
+		return Component.literal(min + "–" + max)
 				.withStyle(LevelDifference.of(max, player.experienceLevel).color());
 	}
 }

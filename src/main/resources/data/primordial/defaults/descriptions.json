@@ -98,6 +98,21 @@
 			"name": "Largest flood fill",
 			"unit": "chunks"
 		},
+		"zone_bonus_uncommon": {
+			"name": "Uncommon biome level bonus",
+			"unit": "levels",
+			"notes": "Biomes tagged primordial:zone_bonus/uncommon"
+		},
+		"zone_bonus_rare": {
+			"name": "Rare biome level bonus",
+			"unit": "levels",
+			"notes": "Biomes tagged primordial:zone_bonus/rare"
+		},
+		"zone_bonus_very_rare": {
+			"name": "Very rare biome level bonus",
+			"unit": "levels",
+			"notes": "Biomes tagged primordial:zone_bonus/very_rare"
+		},
 		"banner_delay": {
 			"name": "Banner delay after entering",
 			"unit": "seconds"

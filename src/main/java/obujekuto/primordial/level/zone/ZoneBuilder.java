@@ -24,7 +24,7 @@ import java.util.Comparator;
  * Not thread-safe: one builder per dimension, used by one thread.
  */
 public final class ZoneBuilder {
-	public record Biome(String id, boolean edge) {
+	public record Biome(String id, boolean edge, int levelBonus) {
 	}
 
 	public interface Sampler {
@@ -188,7 +188,7 @@ public final class ZoneBuilder {
 
 	/** Splits a piece into distance bands of at most maxWidth levels and stores one zone per band. */
 	private long buildZones(LongList piece, long asked) {
-		String biome = sample(piece.getLong(0)).id();
+		Biome biome = sample(piece.getLong(0));
 		int[] levels = new int[piece.size()];
 		int low = Integer.MAX_VALUE;
 		for (int i = 0; i < piece.size(); i++) {
@@ -205,12 +205,12 @@ public final class ZoneBuilder {
 			int min = Integer.MAX_VALUE;
 			int max = Integer.MIN_VALUE;
 			for (int i = 0; i < band.size(); i++) {
-				int level = curve.level(x(band.getLong(i)), z(band.getLong(i)));
+				int level = Math.min(settings.maxLevel(), curve.level(x(band.getLong(i)), z(band.getLong(i))) + biome.levelBonus());
 				min = Math.min(min, level);
 				max = Math.max(max, level);
 			}
 			int[] range = range(min, max, settings);
-			store.putZone(new Zone(id, biome, range[0], range[1], band.size()));
+			store.putZone(new Zone(id, biome.id(), range[0], range[1], band.size()));
 			band.forEach(c -> store.put(c, id));
 		}
 		return store.zoneOf(asked);
