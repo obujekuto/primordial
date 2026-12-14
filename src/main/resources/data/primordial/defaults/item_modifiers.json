@@ -1,0 +1,403 @@
+{
+	"heavy": {
+		"name": "Heavy",
+		"min": 0.5,
+		"max": 1.5,
+		"unit": "knockback",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace"
+		]
+	},
+	"powerful": {
+		"name": "Powerful",
+		"min": 0.1,
+		"max": 0.3,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"trident",
+			"bow",
+			"crossbow"
+		]
+	},
+	"quickdraw": {
+		"name": "Quickdraw",
+		"min": 0.1,
+		"max": 0.25,
+		"unit": "% faster",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"bow",
+			"crossbow"
+		]
+	},
+	"long_reach": {
+		"name": "Reaching",
+		"min": 0.5,
+		"max": 1.5,
+		"unit": "blocks",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"trident"
+		]
+	},
+	"sharp": {
+		"name": "Sharp",
+		"min": 1,
+		"max": 4,
+		"unit": "damage",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		]
+	},
+	"swift_strike": {
+		"name": "Swift",
+		"min": 0.05,
+		"max": 0.2,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		]
+	},
+	"fireproof": {
+		"name": "Fireproof",
+		"min": 0.1,
+		"max": 0.3,
+		"unit": "% less",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"reinforced": {
+		"name": "Reinforced",
+		"min": 1,
+		"max": 3,
+		"unit": "armor",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		]
+	},
+	"steadfast": {
+		"name": "Steadfast",
+		"min": 0.05,
+		"max": 0.15,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"chestplate",
+			"leggings",
+			"boots",
+			"shield"
+		]
+	},
+	"tough": {
+		"name": "Tough",
+		"min": 0.5,
+		"max": 2,
+		"unit": "toughness",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"vital": {
+		"name": "Vital",
+		"min": 1,
+		"max": 4,
+		"unit": "HP",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"shield"
+		]
+	},
+	"cushioned": {
+		"name": "Cushioned",
+		"min": 1,
+		"max": 4,
+		"unit": "blocks",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"boots",
+			"elytra"
+		]
+	},
+	"swimmer": {
+		"name": "Finned",
+		"min": 0.1,
+		"max": 0.33,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"leggings",
+			"boots"
+		]
+	},
+	"fleet": {
+		"name": "Fleet",
+		"min": 0.05,
+		"max": 0.15,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"sneaky": {
+		"name": "Sneaky",
+		"min": 0.1,
+		"max": 0.3,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"leggings"
+		]
+	},
+	"springy": {
+		"name": "Springy",
+		"min": 0.05,
+		"max": 0.15,
+		"unit": "%",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"stepping": {
+		"name": "Striding",
+		"min": 0.4,
+		"max": 0.6,
+		"unit": "blocks",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"insulated": {
+		"name": "Insulated",
+		"min": 1,
+		"max": 7,
+		"unit": "points",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		]
+	},
+	"quick_drying": {
+		"name": "Quick-drying",
+		"min": 0.15,
+		"max": 0.5,
+		"unit": "% faster",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		]
+	},
+	"water_repellent": {
+		"name": "Waterproof",
+		"min": 0.1,
+		"max": 0.4,
+		"unit": "% less",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		]
+	},
+	"durable": {
+		"name": "Durable",
+		"min": 0.1,
+		"max": 0.3,
+		"unit": "chance",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra",
+			"shield",
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
+		]
+	},
+	"efficient": {
+		"name": "Efficient",
+		"min": 2,
+		"max": 6,
+		"unit": "efficiency",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"breathing": {
+		"name": "Gilled",
+		"min": 1,
+		"max": 3,
+		"unit": "level",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet"
+		]
+	},
+	"far_reach": {
+		"name": "Long-armed",
+		"min": 0.5,
+		"max": 1.5,
+		"unit": "blocks",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"lucky": {
+		"name": "Lucky",
+		"min": 1,
+		"max": 2,
+		"unit": "luck",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
+		]
+	},
+	"fiery": {
+		"name": "Fiery",
+		"min": 2,
+		"max": 5,
+		"unit": "seconds",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow"
+		]
+	},
+	"freezing": {
+		"name": "Freezing",
+		"min": 0.1,
+		"max": 0.25,
+		"unit": "chance",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow"
+		]
+	},
+	"vampiric": {
+		"name": "Vampiric",
+		"min": 0.05,
+		"max": 0.15,
+		"unit": "% of damage",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow"
+		]
+	}
+}

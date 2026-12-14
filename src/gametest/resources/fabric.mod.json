@@ -12,7 +12,8 @@
 			"obujekuto.primordial.ZoneGameTest",
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.EnchantingGameTest",
-			"obujekuto.primordial.BrokenItemGameTest"
+			"obujekuto.primordial.BrokenItemGameTest",
+			"obujekuto.primordial.ItemModifierGameTest"
 		]
 	},
 	"depends": {

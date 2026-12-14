@@ -4,6 +4,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import net.minecraft.commands.arguments.IntegerArgument;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,16 +24,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.LevelChunk;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.rarity.ModifierRolls;
+import obujekuto.primordial.rarity.Rarity;
 
 /**
  * /primordial debug shows and edits stored data as NBT:
  * {@code player [<player>]}, {@code mob <entity>}, {@code chunk [<pos>]}, {@code item} (main hand),
  * each followed by an optional {@code set <nbt>} that merges into the current values.
+ * {@code item roll <rarity> [<level>]} rolls fresh modifiers onto the held item.
  */
 public final class DebugCommand {
 	private DebugCommand() {
@@ -56,7 +63,8 @@ public final class DebugCommand {
 								.then(set(c -> chunk(c, BlockPosArgument.getLoadedBlockPos(c, "pos"), patch(c))))))
 				.then(Commands.literal("item")
 						.executes(c -> item(c, null))
-						.then(set(c -> item(c, patch(c)))));
+						.then(set(c -> item(c, patch(c))))
+						.then(roll()));
 	}
 
 	private interface Run {
@@ -107,6 +115,29 @@ public final class DebugCommand {
 		}
 		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);
 		return showOrSet(c, stack.getHoverName().getString(), ItemData.CODEC, data, patch, value -> ItemData.set(stack, value));
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> roll() {
+		LiteralArgumentBuilder<CommandSourceStack> roll = Commands.literal("roll");
+		for (Rarity rarity : Rarity.values()) {
+			roll.then(Commands.literal(rarity.getSerializedName())
+					.executes(c -> roll(c, rarity, PrimordialConfig.get().player().maxLevel()))
+					.then(Commands.argument("level", IntegerArgument.integer(0))
+							.executes(c -> roll(c, rarity, IntegerArgument.getInteger(c, "level")))));
+		}
+		return roll;
+	}
+
+	private static int roll(CommandContext<CommandSourceStack> c, Rarity rarity, int level) throws CommandSyntaxException {
+		ItemStack stack = c.getSource().getPlayerOrException().getMainHandItem();
+		String type = ItemModifiers.type(stack);
+		if (type == null) {
+			c.getSource().sendFailure(Component.literal("Hold an item that modifiers can roll on"));
+			return 0;
+		}
+		var rolls = ModifierRolls.roll(PrimordialConfig.get().itemModifiers().values(), type, rarity, level, PrimordialConfig.get().player().maxLevel(), ThreadLocalRandom.current());
+		ItemModifiers.apply(stack, level, rolls);
+		return item(c, null);
 	}
 
 	/** Shows the value, or merges {@code patch} into it, stores the result and shows that. */

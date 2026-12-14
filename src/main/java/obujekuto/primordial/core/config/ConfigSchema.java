@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
+import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
  * Writes a JSON Schema per config file, built from the config records, their {@link Range}s and the
@@ -30,6 +31,7 @@ public final class ConfigSchema {
 			ConfigLoader.write(dir.resolve(file + ".schema.json"), section(file, section.getValue(), fileDescriptions));
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.MAIN_FILE + ".schema.json"), main());
+		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES));
 	}
 
 	static JsonObject section(String file, Class<? extends Record> type, JsonObject descriptions) throws IOException {
@@ -92,14 +94,14 @@ public final class ConfigSchema {
 		return root(properties);
 	}
 
-	private static JsonObject root(JsonObject properties) {
+	static JsonObject root(JsonObject properties) {
 		JsonObject schema = new JsonObject();
 		schema.addProperty("$schema", "https://json-schema.org/draft/2020-12/schema");
 		schema.asMap().putAll(object(properties).asMap());
 		return schema;
 	}
 
-	private static JsonObject object(JsonObject properties) {
+	static JsonObject object(JsonObject properties) {
 		JsonObject schema = new JsonObject();
 		schema.addProperty("type", "object");
 		schema.add("properties", properties);
@@ -111,7 +113,7 @@ public final class ConfigSchema {
 		return value == Math.rint(value) ? (Number) (long) value : (Number) value;
 	}
 
-	private static JsonObject type(String type) {
+	static JsonObject type(String type) {
 		JsonObject object = new JsonObject();
 		object.addProperty("type", type);
 		return object;

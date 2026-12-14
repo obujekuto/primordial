@@ -25,6 +25,7 @@ import obujekuto.primordial.hud.HudConfig;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
+import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.temperature.TemperatureConfig;
@@ -36,6 +37,7 @@ import obujekuto.primordial.temperature.TemperatureConfig;
 public final class ConfigLoader {
 	public static final int CONFIG_VERSION = 1;
 	public static final String MAIN_FILE = "primordial";
+	public static final String ITEM_MODIFIERS = "item_modifiers";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -118,6 +120,7 @@ public final class ConfigLoader {
 			}
 			values.put(type, build(type, layered));
 		}
+		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(preset, systems,
@@ -129,6 +132,7 @@ public final class ConfigLoader {
 				(LootConfig) values.get(LootConfig.class),
 				(EnchantingConfig) values.get(EnchantingConfig.class),
 				(HudConfig) values.get(HudConfig.class),
+				itemModifiers,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -201,7 +205,7 @@ public final class ConfigLoader {
 	}
 
 	/** Returns null when the file doesn't exist or can't be read; a broken file also adds a warning. */
-	private static JsonObject readServerFile(Path dir, String file, List<String> warnings) throws IOException {
+	static JsonObject readServerFile(Path dir, String file, List<String> warnings) throws IOException {
 		Path path = dir.resolve(file + ".json");
 		if (!Files.exists(path)) {
 			return null;

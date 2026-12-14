@@ -1,11 +1,13 @@
 package obujekuto.primordial.core.config;
 
 import java.util.List;
+import java.util.Map;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
+import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.temperature.TemperatureConfig;
@@ -22,6 +24,7 @@ public record PrimordialConfig(
 		LootConfig loot,
 		EnchantingConfig enchanting,
 		HudConfig hud,
+		Map<String, ModifierDefinition> itemModifiers,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

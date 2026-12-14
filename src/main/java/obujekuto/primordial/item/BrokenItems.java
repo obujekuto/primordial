@@ -16,7 +16,7 @@ import obujekuto.primordial.core.data.ItemData;
  */
 public final class BrokenItems {
 	private static final Component TAG = Component.literal("[Broken] ").withStyle(ChatFormatting.RED);
-	private static final Component LORE = Component.literal("Repair to use").withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false));
+	static final Component LORE = Component.literal("Repair to use").withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false));
 
 	/** Components a Broken item loses; they come back from the item's defaults on repair. */
 	private static final List<DataComponentType<?>> DISABLED = List.of(DataComponents.TOOL, DataComponents.BLOCKS_ATTACKS);

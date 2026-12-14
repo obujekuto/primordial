@@ -7,6 +7,7 @@ Writes src/main/resources/data/primordial/defaults/:
   casual/<file>.json     only the values that differ from Standard
   hardcore/<file>.json   only the values that differ from Standard
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
+  item_modifiers.json    every row of the Item modifiers sheet
 """
 import json
 import sys
@@ -80,6 +81,32 @@ def main():
             write(directory / f"{file}.json", values)
     write(OUT / "descriptions.json", descriptions)
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
+    export_item_modifiers()
+
+
+def export_item_modifiers():
+    """Item modifiers sheet: one row per modifier from row 4, item type columns from M (12) on, header on row 3."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Item modifiers"]
+    header = [cell.value for cell in sheet[3]]
+    types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= 12 and name}
+    modifiers = {}
+    for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
+        key, name, minimum, maximum, unit, weight, on = row[0], row[1], row[4], row[5], row[6], row[7], row[8]
+        if not key or not name:
+            continue
+        if key in modifiers:
+            sys.exit(f"Item modifiers row {number}: '{key}' appears twice.")
+        modifiers[key] = {
+            "name": name,
+            "min": convert(float(minimum), None),
+            "max": convert(float(maximum), None),
+            "unit": unit,
+            "weight": int(weight),
+            "enabled": on == "Y",
+            "items": [types[column] for column in types if row[column]],
+        }
+    write(OUT / "item_modifiers.json", modifiers)
+    print(f"Exported {len(modifiers)} item modifiers")
 
 
 def write(path, data):
