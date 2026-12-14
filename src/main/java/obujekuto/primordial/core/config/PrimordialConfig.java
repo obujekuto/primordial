@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
+import obujekuto.primordial.hud.ZoneNames;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
@@ -25,6 +26,7 @@ public record PrimordialConfig(
 		EnchantingConfig enchanting,
 		HudConfig hud,
 		Map<String, ModifierDefinition> itemModifiers,
+		ZoneNames zoneNames,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

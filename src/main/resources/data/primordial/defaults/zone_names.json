@@ -1,0 +1,9 @@
+{
+	"woodland": ["Lush", "Sunny", "Leafy", "Mossy", "Overgrown", "Tangled", "Thorny", "Withered", "Cursed", "Blighted", "Corrupted"],
+	"wetland": ["Serene", "Tranquil", "Teeming", "Fertile", "Muddy", "Murky", "Stagnant", "Slimy", "Fetid", "Poisonous", "Noxious"],
+	"flatland": ["Grassy", "Open", "Vast", "Breezy", "Patchy", "Sparse", "Bleak", "Barren", "Wild", "Ravaged", "Forsaken"],
+	"arid": ["Golden", "Sandy", "Sunlit", "Shimmering", "Dusty", "Dry", "Arid", "Parched", "Scorched", "Desolate", "Infernal"],
+	"cave": ["Crystalline", "Glowing", "Luminous", "Enchanted", "Secluded", "Echoing", "Damp", "Dark", "Eerie", "Labyrinthine", "Abyssal"],
+	"ocean": ["Azure", "Calm", "Clear", "Briny", "Foaming", "Wavy", "Choppy", "Stormy", "Tempestuous", "Treacherous", "Raging"],
+	"highland": ["Gentle", "Rolling", "Verdant", "Misty", "Weathered", "Rugged", "Craggy", "Jagged", "Towering", "Monolithic", "Ruinous"]
+}

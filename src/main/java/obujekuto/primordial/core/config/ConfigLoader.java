@@ -22,6 +22,7 @@ import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
+import obujekuto.primordial.hud.ZoneNames;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
@@ -38,6 +39,7 @@ public final class ConfigLoader {
 	public static final int CONFIG_VERSION = 1;
 	public static final String MAIN_FILE = "primordial";
 	public static final String ITEM_MODIFIERS = "item_modifiers";
+	public static final String ZONE_NAMES = "zone_names";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -121,6 +123,7 @@ public final class ConfigLoader {
 			values.put(type, build(type, layered));
 		}
 		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES, warnings);
+		ZoneNames zoneNames = readZoneNames(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(preset, systems,
@@ -133,7 +136,40 @@ public final class ConfigLoader {
 				(EnchantingConfig) values.get(EnchantingConfig.class),
 				(HudConfig) values.get(HudConfig.class),
 				itemModifiers,
+				zoneNames,
 				List.copyOf(overrides), List.copyOf(warnings));
+	}
+
+	/** zone_names.json: the built-in word lists, each replaced whole by a valid list in the server's file. */
+	private static ZoneNames readZoneNames(Path dir, List<String> warnings) throws IOException {
+		JsonObject words;
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + ZONE_NAMES + ".json")) {
+			words = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+		}
+		JsonObject server = readServerFile(dir, ZONE_NAMES, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(ZONE_NAMES));
+			write(dir.resolve(ZONE_NAMES + ".json"), server);
+		}
+		for (var entry : server.entrySet()) {
+			if (entry.getKey().equals("$schema")) {
+				continue;
+			}
+			if (!words.has(entry.getKey())) {
+				warnings.add(ZONE_NAMES + ".json: unknown biome category '" + entry.getKey() + "', ignored");
+			} else if (!entry.getValue().isJsonArray() || entry.getValue().getAsJsonArray().isEmpty()
+					|| !entry.getValue().getAsJsonArray().asList().stream().allMatch(w -> w.isJsonPrimitive() && w.getAsJsonPrimitive().isString())) {
+				warnings.add(ZONE_NAMES + ".json: '" + entry.getKey() + "' must be a list of words, easiest first; using the built-in list");
+			} else {
+				words.add(entry.getKey(), entry.getValue());
+			}
+		}
+		Map<String, List<String>> lists = new LinkedHashMap<>();
+		for (var entry : words.entrySet()) {
+			lists.put(entry.getKey(), entry.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
+		}
+		return new ZoneNames(lists);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

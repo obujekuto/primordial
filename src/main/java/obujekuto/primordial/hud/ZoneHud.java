@@ -1,6 +1,7 @@
 package obujekuto.primordial.hud;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
@@ -36,8 +38,11 @@ public final class ZoneHud {
 	private static final int CHECK_TICKS = 10;
 
 	/** A place the banner names: a zone, seen from the surface or from a cave biome under it. */
-	private record Place(long zone, String name) {
+	private record Place(long zone, String name, String category) {
 	}
+
+	private static final List<TagKey<Biome>> CATEGORY_TAGS = ZoneNames.CATEGORIES.stream()
+			.map(category -> TagKey.create(Registries.BIOME, Primordial.id("zone_name/" + category))).toList();
 
 	private static final class Tracker {
 		Place current;
@@ -53,7 +58,7 @@ public final class ZoneHud {
 
 	public static void register() {
 		Sidebar.addLine("level", Component.literal("Level"), player -> Optional.of(Component.literal(String.valueOf(player.experienceLevel))));
-		Sidebar.addLine("zone", player -> place(player).map(p -> new Sidebar.Entry(name(p.place()), range(player, p.zone()))));
+		Sidebar.addLine("zone", player -> place(player).map(p -> new Sidebar.Entry(name(p.place(), p.zone()), range(player, p.zone()))));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> TRACKERS.remove(handler.player.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % CHECK_TICKS == 0) {
@@ -69,8 +74,16 @@ public final class ZoneHud {
 		ChunkPos chunk = player.chunkPosition();
 		return Zones.zoneAt(player.level(), chunk.x(), chunk.z()).map(zone -> {
 			Holder<Biome> here = player.level().getBiome(player.blockPosition());
-			String name = here.is(CAVE) ? here.getRegisteredName() : zone.biome();
-			return new Located(zone, new Place(zone.id(), name));
+			Holder<Biome> biome = here.is(CAVE) ? here
+					: player.level().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.parse(zone.biome())));
+			String category = "";
+			for (int i = 0; i < CATEGORY_TAGS.size(); i++) {
+				if (biome.is(CATEGORY_TAGS.get(i))) {
+					category = ZoneNames.CATEGORIES.get(i);
+					break;
+				}
+			}
+			return new Located(zone, new Place(zone.id(), biome.getRegisteredName(), category));
 		});
 	}
 
@@ -106,8 +119,8 @@ public final class ZoneHud {
 			player.setAttached(PrimordialData.PLAYER, data.withDiscovered(located.zone().id()));
 		}
 		MutableComponent title = discovered
-				? Component.literal("Discovered: ").append(name(located.place())).withStyle(ChatFormatting.GOLD)
-				: name(located.place());
+				? Component.literal("Discovered: ").append(name(located.place(), located.zone())).withStyle(ChatFormatting.GOLD)
+				: name(located.place(), located.zone());
 		Component range = range(player, located.zone());
 		Component subtitle = Component.literal("Level ").withStyle(range.getStyle()).append(range);
 		switch (PrimordialConfig.get().hud().bannerMode()) {
@@ -122,8 +135,12 @@ public final class ZoneHud {
 		}
 	}
 
-	private static MutableComponent name(Place place) {
-		return Component.translatable(Identifier.parse(place.name()).toLanguageKey("biome"));
+	/** "Lush Forest": the biome's name after its category's difficulty word for the zone's level. */
+	private static MutableComponent name(Place place, Zone zone) {
+		String adjective = PrimordialConfig.get().zoneNames().adjective(place.category(), (zone.minLevel() + zone.maxLevel()) / 2,
+				PrimordialConfig.get().player().maxLevel());
+		MutableComponent biome = Component.translatable(Identifier.parse(place.name()).toLanguageKey("biome"));
+		return adjective.isEmpty() ? biome : Component.literal(adjective + " ").append(biome);
 	}
 
 	/** "24–29", shifted by the depth bonus where the player stands, colored by danger for the player. */

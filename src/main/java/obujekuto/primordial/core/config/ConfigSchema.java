@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
+import obujekuto.primordial.hud.ZoneNames;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
@@ -31,6 +32,16 @@ public final class ConfigSchema {
 			ConfigLoader.write(dir.resolve(file + ".schema.json"), section(file, section.getValue(), fileDescriptions));
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.MAIN_FILE + ".schema.json"), main());
+		JsonObject zoneNames = new JsonObject();
+		zoneNames.add("$schema", type("string"));
+		for (String category : ZoneNames.CATEGORIES) {
+			JsonObject list = type("array");
+			list.add("items", type("string"));
+			list.addProperty("minItems", 1);
+			list.addProperty("description", "Words before " + category + " zone names, easiest first. The zone's level picks one.");
+			zoneNames.add(category, list);
+		}
+		ConfigLoader.write(dir.resolve(ConfigLoader.ZONE_NAMES + ".schema.json"), root(zoneNames));
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES));
 	}
 
