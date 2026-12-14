@@ -14,6 +14,9 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobModifiers;
+import obujekuto.primordial.rarity.Rarity;
 
 public class MobLevelGameTest {
 	@GameTest
@@ -24,11 +27,11 @@ public class MobLevelGameTest {
 		int expected = data.level();
 		helper.assertTrue(expected >= 1 && expected <= 80, Component.literal("level " + expected));
 
-		double multiplier = 1 + PrimordialConfig.get().levels().mobHealthPerLevel() * (expected - 1);
+		double multiplier = 1 + PrimordialConfig.get().levels().mobHealthPerLevel() * (expected - 1) + MobModifiers.value(zombie, "hulking");
 		double base = zombie.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
 		helper.assertTrue(Math.abs(zombie.getMaxHealth() - base * multiplier) < 0.01, Component.literal("max health " + zombie.getMaxHealth()));
 		helper.assertValueEqual(zombie.getHealth(), zombie.getMaxHealth(), Component.literal("spawns at full health"));
-		helper.assertValueEqual(zombie.getCustomName().getString(), "Level " + expected + " Zombie", Component.literal("nameplate"));
+		helper.assertTrue(zombie.getCustomName().getString().startsWith("Level " + expected + " Zombie"), Component.literal("nameplate " + zombie.getCustomName().getString()));
 		helper.succeed();
 	}
 
@@ -44,6 +47,8 @@ public class MobLevelGameTest {
 	public void leveledAttackerDealsScaledDamage(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		MobLevels.assign(zombie, new MobData(zombie.getAttached(PrimordialData.MOB).level(), Rarity.COMMON, java.util.List.of()));
+		MobLevels.assign(golem, new MobData(golem.getAttached(PrimordialData.MOB).level(), Rarity.COMMON, java.util.List.of()));
 		int level = zombie.getAttached(PrimordialData.MOB).level();
 		double multiplier = 1 + PrimordialConfig.get().levels().mobDamagePerLevel() * (level - 1);
 
@@ -58,7 +63,7 @@ public class MobLevelGameTest {
 	@GameTest
 	public void conversionKeepsLevel(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		zombie.setAttached(PrimordialData.MOB, new MobData(33, zombie.getAttached(PrimordialData.MOB).rarity(), java.util.List.of()));
+		zombie.setAttached(PrimordialData.MOB, new MobData(33, Rarity.COMMON, java.util.List.of()));
 		Drowned drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, false), d -> {
 		});
 		helper.assertValueEqual(drowned.getAttached(PrimordialData.MOB).level(), 33, Component.literal("drowned level"));

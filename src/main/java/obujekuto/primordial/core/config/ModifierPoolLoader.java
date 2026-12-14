@@ -12,24 +12,24 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
- * Loads a modifier pool file such as item_modifiers.json: the built-in rows exported from modifiers.xlsx, then the
- * server's file, which may change any field of an existing modifier. A bad field is skipped with a warning.
+ * Loads a modifier pool file (item_modifiers.json, mob_modifiers.json): the built-in rows exported from
+ * modifiers.xlsx, then the server's file, which may change any field of an existing modifier. A bad field is
+ * skipped with a warning. {@code rollsOnField} names the list of item types or mobs a modifier rolls on.
  */
 final class ModifierPoolLoader {
-	private static final List<String> FIELDS = List.of("name", "min", "max", "unit", "weight", "enabled", "items");
 
 	private ModifierPoolLoader() {
 	}
 
-	static Map<String, ModifierDefinition> load(Path dir, String file, List<String> rollsOn, List<String> warnings) throws IOException {
-		JsonObject pool;
-		try (InputStream stream = ModifierPoolLoader.class.getResourceAsStream(ConfigLoader.DEFAULTS + file + ".json")) {
-			pool = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-		}
+	static Map<String, ModifierDefinition> load(Path dir, String file, String rollsOnField, List<String> warnings) throws IOException {
+		JsonObject pool = builtIn(file);
+		List<String> rollsOn = rollsOn(pool, rollsOnField);
 		JsonObject server = ConfigLoader.readServerFile(dir, file, warnings);
 		if (server == null) {
 			server = new JsonObject();
@@ -51,7 +51,7 @@ final class ModifierPoolLoader {
 			}
 			JsonObject merged = pool.getAsJsonObject(id).deepCopy();
 			for (var field : entry.getValue().getAsJsonObject().entrySet()) {
-				String problem = check(field.getKey(), field.getValue(), rollsOn);
+				String problem = check(field.getKey(), field.getValue(), rollsOnField, rollsOn);
 				if (problem != null) {
 					warnings.add(file + ".json: '" + id + "." + field.getKey() + "' " + problem + "; using " + merged.get(field.getKey()));
 				} else {
@@ -69,7 +69,7 @@ final class ModifierPoolLoader {
 		for (var entry : pool.entrySet()) {
 			JsonObject row = entry.getValue().getAsJsonObject();
 			List<String> items = new ArrayList<>();
-			row.getAsJsonArray("items").forEach(item -> items.add(item.getAsString()));
+			row.getAsJsonArray(rollsOnField).forEach(item -> items.add(item.getAsString()));
 			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(),
 					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
 					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items)));
@@ -78,37 +78,47 @@ final class ModifierPoolLoader {
 	}
 
 	/** Returns why the field's value can't be used, or null when it's fine. */
-	private static String check(String field, JsonElement value, List<String> rollsOn) {
+	private static String check(String field, JsonElement value, String rollsOnField, List<String> rollsOn) {
 		boolean primitive = value.isJsonPrimitive();
+		if (field.equals(rollsOnField)) {
+			if (!value.isJsonArray()) {
+				return "must be a list";
+			}
+			for (JsonElement item : value.getAsJsonArray()) {
+				if (!item.isJsonPrimitive() || !rollsOn.contains(item.getAsString())) {
+					return "may only contain " + String.join(", ", rollsOn);
+				}
+			}
+			return null;
+		}
 		return switch (field) {
 			case "name", "unit" -> primitive && value.getAsJsonPrimitive().isString() ? null : "must be text";
 			case "min", "max" -> primitive && value.getAsJsonPrimitive().isNumber() ? null : "must be a number";
 			case "weight" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 0 up";
 			case "enabled" -> primitive && value.getAsJsonPrimitive().isBoolean() ? null : "must be true or false";
-			case "items" -> {
-				if (!value.isJsonArray()) {
-					yield "must be a list";
-				}
-				for (JsonElement item : value.getAsJsonArray()) {
-					if (!item.isJsonPrimitive() || !rollsOn.contains(item.getAsString())) {
-						yield "may only contain " + String.join(", ", rollsOn);
-					}
-				}
-				yield null;
-			}
-			default -> "is not a modifier field (" + String.join(", ", FIELDS) + ")";
+			default -> "is not a modifier field (name, min, max, unit, weight, enabled, " + rollsOnField + ")";
 		};
 	}
 
-	/** JSON Schema of a pool file: every built-in modifier id with its fields. */
-	static JsonObject schema(String file, List<String> rollsOn) throws IOException {
-		JsonObject pool;
+	private static JsonObject builtIn(String file) throws IOException {
 		try (InputStream stream = ModifierPoolLoader.class.getResourceAsStream(ConfigLoader.DEFAULTS + file + ".json")) {
-			pool = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
+	}
+
+	/** Every item type or mob the built-in rows mention: the values a server file may use. */
+	private static List<String> rollsOn(JsonObject pool, String rollsOnField) {
+		Set<String> names = new LinkedHashSet<>();
+		pool.entrySet().forEach(e -> e.getValue().getAsJsonObject().getAsJsonArray(rollsOnField).forEach(n -> names.add(n.getAsString())));
+		return List.copyOf(names);
+	}
+
+	/** JSON Schema of a pool file: every built-in modifier id with its fields. */
+	static JsonObject schema(String file, String rollsOnField) throws IOException {
+		JsonObject pool = builtIn(file);
 		JsonArray names = new JsonArray();
-		rollsOn.forEach(names::add);
+		rollsOn(pool, rollsOnField).forEach(names::add);
 		JsonObject items = ConfigSchema.type("array");
 		JsonObject item = ConfigSchema.type("string");
 		item.add("enum", names);
@@ -122,7 +132,7 @@ final class ModifierPoolLoader {
 		fields.add("unit", ConfigSchema.type("string"));
 		fields.add("weight", weight);
 		fields.add("enabled", ConfigSchema.type("boolean"));
-		fields.add("items", items);
+		fields.add(rollsOnField, items);
 
 		JsonObject properties = new JsonObject();
 		properties.add("$schema", ConfigSchema.type("string"));

@@ -1,3 +1,9 @@
 {
-	"modifier_chance_mult": 1
+	"modifier_chance_mult": 1,
+	"uncommon_chance_min": 0.05,
+	"uncommon_chance_max": 0.3,
+	"rare_chance_min": 0,
+	"rare_chance_max": 0.1,
+	"epic_chance_min": 0,
+	"epic_chance_max": 0.02
 }

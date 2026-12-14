@@ -39,6 +39,7 @@ public final class ConfigLoader {
 	public static final int CONFIG_VERSION = 1;
 	public static final String MAIN_FILE = "primordial";
 	public static final String ITEM_MODIFIERS = "item_modifiers";
+	public static final String MOB_MODIFIERS = "mob_modifiers";
 	public static final String ZONE_NAMES = "zone_names";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -122,7 +123,8 @@ public final class ConfigLoader {
 			}
 			values.put(type, build(type, layered));
 		}
-		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES, warnings);
+		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
+		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		ZoneNames zoneNames = readZoneNames(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
@@ -136,6 +138,7 @@ public final class ConfigLoader {
 				(EnchantingConfig) values.get(EnchantingConfig.class),
 				(HudConfig) values.get(HudConfig.class),
 				itemModifiers,
+				mobModifiers,
 				zoneNames,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}

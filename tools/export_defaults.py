@@ -8,6 +8,7 @@ Writes src/main/resources/data/primordial/defaults/:
   hardcore/<file>.json   only the values that differ from Standard
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
   item_modifiers.json    every row of the Item modifiers sheet
+  mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
 """
 import json
 import sys
@@ -81,12 +82,13 @@ def main():
             write(directory / f"{file}.json", values)
     write(OUT / "descriptions.json", descriptions)
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
-    export_item_modifiers()
+    export_modifiers("Item modifiers", "item_modifiers", "items")
+    export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
 
 
-def export_item_modifiers():
-    """Item modifiers sheet: one row per modifier from row 4, item type columns from M (12) on, header on row 3."""
-    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Item modifiers"]
+def export_modifiers(sheet_name, file, field):
+    """A modifier sheet: one row per modifier from row 4, item type or mob columns from M (12) on, header on row 3."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
     types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= 12 and name}
     modifiers = {}
@@ -95,18 +97,18 @@ def export_item_modifiers():
         if not key or not name:
             continue
         if key in modifiers:
-            sys.exit(f"Item modifiers row {number}: '{key}' appears twice.")
+            sys.exit(f"{sheet_name} row {number}: '{key}' appears twice.")
         modifiers[key] = {
             "name": name,
-            "min": convert(float(minimum), None),
-            "max": convert(float(maximum), None),
-            "unit": unit,
+            "min": convert(float(minimum or 0), None),
+            "max": convert(float(maximum or 0), None),
+            "unit": unit or "",
             "weight": int(weight),
             "enabled": on == "Y",
-            "items": [types[column] for column in types if row[column]],
+            field: [types[column] for column in types if row[column]],
         }
-    write(OUT / "item_modifiers.json", modifiers)
-    print(f"Exported {len(modifiers)} item modifiers")
+    write(OUT / f"{file}.json", modifiers)
+    print(f"Exported {len(modifiers)} rows of {sheet_name}")
 
 
 def write(path, data):

@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.hud.ZoneNames;
-import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
  * Writes a JSON Schema per config file, built from the config records, their {@link Range}s and the
@@ -42,7 +41,8 @@ public final class ConfigSchema {
 			zoneNames.add(category, list);
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.ZONE_NAMES + ".schema.json"), root(zoneNames));
-		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, ModifierDefinition.ITEM_TYPES));
+		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
+		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
 	}
 
 	static JsonObject section(String file, Class<? extends Record> type, JsonObject descriptions) throws IOException {

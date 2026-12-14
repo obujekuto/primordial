@@ -26,6 +26,7 @@ public record PrimordialConfig(
 		EnchantingConfig enchanting,
 		HudConfig hud,
 		Map<String, ModifierDefinition> itemModifiers,
+		Map<String, ModifierDefinition> mobModifiers,
 		ZoneNames zoneNames,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {

@@ -167,6 +167,31 @@
 			"name": "Chance of modifiers",
 			"unit": "×",
 			"notes": "Multiplies the level-based rarity chances"
+		},
+		"uncommon_chance_min": {
+			"name": "Uncommon chance at level 1",
+			"unit": "%",
+			"notes": "Rises evenly to the max-level chance"
+		},
+		"uncommon_chance_max": {
+			"name": "Uncommon chance at max level",
+			"unit": "%"
+		},
+		"rare_chance_min": {
+			"name": "Rare chance at level 1",
+			"unit": "%"
+		},
+		"rare_chance_max": {
+			"name": "Rare chance at max level",
+			"unit": "%"
+		},
+		"epic_chance_min": {
+			"name": "Epic chance at level 1",
+			"unit": "%"
+		},
+		"epic_chance_max": {
+			"name": "Epic chance at max level",
+			"unit": "%"
 		}
 	},
 	"temperature": {

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.player.PlayerLevels;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-	/** No Fabric event can change damage, so leveled attackers and Powerful projectiles scale it here. */
+	/** No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here. */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
-		return ItemEffects.scaleDamage(MobLevels.scaleDamage(amount, source), source);
+		return ItemEffects.scaleDamage(MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), source);
 	}
 
 	/**

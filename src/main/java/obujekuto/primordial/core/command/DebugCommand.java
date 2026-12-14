@@ -28,6 +28,8 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemModifiers;
@@ -38,7 +40,8 @@ import obujekuto.primordial.rarity.Rarity;
  * /primordial debug shows and edits stored data as NBT:
  * {@code player [<player>]}, {@code mob <entity>}, {@code chunk [<pos>]}, {@code item} (main hand),
  * each followed by an optional {@code set <nbt>} that merges into the current values.
- * {@code item roll <rarity> [<level>]} rolls fresh modifiers onto the held item.
+ * {@code item roll <rarity> [<level>]} rolls fresh modifiers onto the held item; {@code mob <entity> roll <rarity>}
+ * onto a leveled mob.
  */
 public final class DebugCommand {
 	private DebugCommand() {
@@ -55,7 +58,8 @@ public final class DebugCommand {
 				.then(Commands.literal("mob")
 						.then(Commands.argument("mob", EntityArgument.entity())
 								.executes(c -> mob(c, EntityArgument.getEntity(c, "mob"), null))
-								.then(set(c -> mob(c, EntityArgument.getEntity(c, "mob"), patch(c))))))
+								.then(set(c -> mob(c, EntityArgument.getEntity(c, "mob"), patch(c))))
+								.then(mobRoll())))
 				.then(Commands.literal("chunk")
 						.executes(c -> chunk(c, BlockPos.containing(c.getSource().getPosition()), null))
 						.then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -98,7 +102,22 @@ public final class DebugCommand {
 		if (data == null) {
 			data = MobData.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
 		}
-		return showOrSet(c, label, MobData.CODEC, data, patch, value -> mob.setAttached(PrimordialData.MOB, value));
+		return showOrSet(c, label, MobData.CODEC, data, patch, value -> MobLevels.assign(mob, value));
+	}
+
+	private static LiteralArgumentBuilder<CommandSourceStack> mobRoll() {
+		LiteralArgumentBuilder<CommandSourceStack> roll = Commands.literal("roll");
+		for (Rarity rarity : Rarity.values()) {
+			roll.then(Commands.literal(rarity.getSerializedName()).executes(c -> {
+				if (!(EntityArgument.getEntity(c, "mob") instanceof Mob mob) || !mob.hasAttached(PrimordialData.MOB)) {
+					c.getSource().sendFailure(Component.literal("Pick a leveled mob"));
+					return 0;
+				}
+				MobLevels.assign(mob, MobModifiers.roll(mob, mob.getAttached(PrimordialData.MOB).level(), rarity));
+				return mob(c, mob, null);
+			}));
+		}
+		return roll;
 	}
 
 	private static int chunk(CommandContext<CommandSourceStack> c, BlockPos pos, CompoundTag patch) {

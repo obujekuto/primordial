@@ -12,6 +12,7 @@
 		"item.ItemStackMixin",
 		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",
+		"mob.MobMixin",
 		"player.PlayerMixin"
 	],
 	"injectors": {

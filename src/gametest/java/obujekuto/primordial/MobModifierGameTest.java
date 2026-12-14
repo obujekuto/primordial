@@ -1,0 +1,112 @@
+package obujekuto.primordial;
+
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobModifiers;
+import obujekuto.primordial.rarity.ModifierRoll;
+import obujekuto.primordial.rarity.Rarity;
+
+public class MobModifierGameTest {
+	private static Zombie zombie(GameTestHelper helper, Rarity rarity, ModifierRoll... rolls) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobLevels.assign(zombie, new MobData(1, rarity, List.of(rolls)));
+		zombie.setHealth(zombie.getMaxHealth());
+		return zombie;
+	}
+
+	@GameTest
+	public void nameplateListsModifiersInGray(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
+		helper.assertValueEqual(zombie.getCustomName().getString(), "Level 1 Zombie (Hasted, Vampiric)", Component.literal("nameplate"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void attributesApplyAndReplace(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("armored", 6), new ModifierRoll("hulking", 1), new ModifierRoll("shielded", 8));
+		double baseArmor = zombie.getAttribute(Attributes.ARMOR).getBaseValue();
+		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor + 6, Component.literal("armor"));
+		helper.assertValueEqual(zombie.getMaxHealth(), 40f, Component.literal("hulking doubles health"));
+		helper.assertValueEqual(zombie.getAttributeValue(Attributes.SCALE), 1.5, Component.literal("hulking scale"));
+		helper.assertValueEqual(zombie.getAbsorptionAmount(), 8f, Component.literal("shielded absorption"));
+
+		MobLevels.assign(zombie, new MobData(1, Rarity.COMMON, List.of()));
+		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor, Component.literal("armor removed"));
+		helper.assertValueEqual(zombie.getMaxHealth(), 20f, Component.literal("health back"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onHitEffectsAndBrutal(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 4),
+				new ModifierRoll("vampiric", 0.5));
+		zombie.setHealth(5);
+		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		float before = golem.getHealth();
+		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
+		helper.assertValueEqual(before - golem.getHealth(), 3f, Component.literal("brutal damage"));
+		helper.assertTrue(golem.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
+		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), 80, Component.literal("poison ticks"));
+		helper.assertValueEqual(zombie.getHealth(), 6.5f, Component.literal("vampiric heal"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void thornedReflectsMelee(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("thorned", 0.5));
+		Zombie attacker = zombie(helper, Rarity.COMMON);
+		attacker.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, 3)));
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(attacker), 4);
+		helper.assertTrue(attacker.getHealth() < 20, Component.literal("attacker took damage back"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void fieryMobsIgnoreFire(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 4));
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 4);
+		helper.assertValueEqual(zombie.getHealth(), 20f, Component.literal("no fire damage"));
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
+		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1);
+		helper.assertTrue(pig.getRemainingFireTicks() > 0, Component.literal("pig ignited"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void regeneratingHealsEachSecond(GameTestHelper helper) {
+		Spider spider = helper.spawn(EntityTypes.SPIDER, new BlockPos(1, 2, 1));
+		MobLevels.assign(spider, new MobData(1, Rarity.UNCOMMON, List.of(new ModifierRoll("regenerating", 1))));
+		spider.setHealth(10);
+		helper.runAfterDelay(41, () -> {
+			helper.assertTrue(spider.getHealth() >= 12, Component.literal("health " + spider.getHealth()));
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void rolledRarityMatchesModifierCount(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		for (Rarity rarity : Rarity.values()) {
+			MobData data = MobModifiers.roll(zombie, 40, rarity);
+			helper.assertValueEqual(data.rarity(), rarity, Component.literal("zombie has enough modifiers for " + rarity));
+			helper.assertValueEqual(data.modifiers().stream().map(ModifierRoll::id).distinct().count(), (long) data.modifiers().size(),
+					Component.literal("no repeats"));
+		}
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
+		helper.assertFalse(pig.hasAttached(PrimordialData.MOB), Component.literal("pig unleveled"));
+		helper.succeed();
+	}
+}

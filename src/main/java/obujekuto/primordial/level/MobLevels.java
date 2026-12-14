@@ -1,10 +1,8 @@
 package obujekuto.primordial.level;
 
-import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,7 +21,7 @@ import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.rarity.Rarity;
+import obujekuto.primordial.mob.MobModifiers;
 
 /**
  * Gives every mob that can hurt a player a level the first time it enters a world, stores it, and scales
@@ -36,6 +34,7 @@ public final class MobLevels {
 	public static final TagKey<EntityType<?>> HEALTH_ONLY = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("health_only"));
 
 	static final Identifier HEALTH_MODIFIER = Primordial.id("level_health");
+	/** Nameplates we wrote start with this, so they are rewritten while player-given names are kept. */
 	private static final String NAMEPLATE_PREFIX = "Level ";
 
 	private MobLevels() {
@@ -45,7 +44,7 @@ public final class MobLevels {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && isLeveled(mob)
 					&& PrimordialConfig.get().systems().levels()) {
-				assign(mob, new MobData(rollLevel(level, mob), Rarity.COMMON, List.of()));
+				assign(mob, MobModifiers.roll(mob, rollLevel(level, mob)));
 				mob.setHealth(mob.getMaxHealth());
 			}
 		});
@@ -61,7 +60,7 @@ public final class MobLevels {
 		return mob instanceof Enemy || mob.typeHolder().is(LEVELED);
 	}
 
-	/** Stores the data and applies its scaling and nameplate. Safe to call again on the same mob. */
+	/** Stores the data and applies its scaling, modifiers and nameplate. Safe to call again on the same mob. */
 	public static void assign(Mob mob, MobData data) {
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
@@ -69,10 +68,9 @@ public final class MobLevels {
 			double bonus = PrimordialConfig.get().levels().mobHealthPerLevel() * (data.level() - 1);
 			maxHealth.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_MODIFIER, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		}
+		MobModifiers.apply(mob, data);
 		if (!mob.hasCustomName() || mob.getCustomName().getString().startsWith(NAMEPLATE_PREFIX)) {
-			mob.setCustomName(Component.literal(NAMEPLATE_PREFIX + data.level() + " ")
-					.append(mob.getType().getDescription())
-					.withStyle(data.rarity().color()));
+			mob.setCustomName(MobModifiers.nameplate(mob, data));
 		}
 	}
 
