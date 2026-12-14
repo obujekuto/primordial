@@ -5,6 +5,10 @@
 	"mixins": [
 		"enchanting.AnvilMenuMixin",
 		"enchanting.EnchantmentMenuMixin",
+		"item.EnchantmentHelperMixin",
+		"item.GrindstoneMenuMixin",
+		"item.ItemStackMixin",
+		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",
 		"player.PlayerMixin"
 	],

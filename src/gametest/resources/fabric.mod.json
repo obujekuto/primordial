@@ -11,7 +11,8 @@
 			"obujekuto.primordial.MobLevelGameTest",
 			"obujekuto.primordial.ZoneGameTest",
 			"obujekuto.primordial.PlayerGameTest",
-			"obujekuto.primordial.EnchantingGameTest"
+			"obujekuto.primordial.EnchantingGameTest",
+			"obujekuto.primordial.BrokenItemGameTest"
 		]
 	},
 	"depends": {
