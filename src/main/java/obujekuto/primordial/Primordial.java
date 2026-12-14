@@ -18,6 +18,7 @@ import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
+import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.hud.ZoneHud;
 import obujekuto.primordial.player.PlayerLevels;
 import org.slf4j.Logger;
@@ -42,6 +43,7 @@ public class Primordial implements ModInitializer {
 		KillRules.register();
 		Zones.register();
 		Sidebar.register();
+		BodyTemperature.register(); // first sidebar line
 		ZoneHud.register();
 		PlayerLevels.register();
 		ItemEffects.register();

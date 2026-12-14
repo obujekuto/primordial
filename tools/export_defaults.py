@@ -8,7 +8,8 @@ Writes src/main/resources/data/primordial/defaults/:
   hardcore/<file>.json   only the values that differ from Standard
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
   item_modifiers.json    every row of the Item modifiers sheet
-  (the Shards sheet's values go into loot.json in every preset)
+  (the Shards and Temperature sheets' values go into loot.json and temperature.json in every preset)
+  insulation.json        the Insulation sheet: points per armor piece by item id
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
 """
 import json
@@ -67,6 +68,8 @@ def main():
         rows[key] = (FILES[system], values, description, number)
     for key, value, description in shard_rows():
         rows[key] = ("loot", {preset: value for preset in PRESETS}, description, "Shards")
+    for key, value, description in temperature_rows():
+        rows[key] = ("temperature", {preset: value for preset in PRESETS}, description, "Temperature")
 
     files = {preset: {} for preset in PRESETS}
     descriptions = {}
@@ -87,6 +90,60 @@ def main():
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
     export_modifiers("Item modifiers", "item_modifiers", "items")
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
+    export_insulation()
+
+
+# Temperature sheet: environment factor label -> temperature.json key
+TEMPERATURE_FACTORS = {
+    "Snowy biome": "env_snowy", "Desert / badlands": "env_desert", "Nether": "env_nether",
+    "Winter": "env_winter", "Spring / autumn": "env_spring_autumn", "Summer": "env_summer",
+    "Night (surface)": "env_night", "Night in desert": "env_night_desert", "Rain": "env_rain", "Snowfall": "env_snowfall",
+    "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward 0": "env_underground_pull",
+    "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Insulation heat in hot places": "env_insulation_heat",
+    "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
+    "Hunger drain": "hunger_drain",
+}
+STATE_EFFECT_UNITS = {"cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second"}
+# Body states: name -> key of the bound where the state starts, counted away from Comfortable
+TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Chilly": "chilly_at", "Warm": "warm_at", "Hot": "hot_at",
+                      "Heat stroke": "heat_stroke_at"}
+
+
+def temperature_rows():
+    """The Temperature sheet as temperature.json keys, same in every preset; Insulation sheet goes to insulation.json."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Temperature"]
+    out = []
+    for row in sheet.iter_rows(values_only=True):
+        label = row[0]
+        if label in TEMPERATURE_FACTORS and isinstance(row[1], (int, float)):
+            note = {"notes": row[2]} if row[2] else {}
+            key = TEMPERATURE_FACTORS[label]
+            out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "temperature"), **note}))
+        elif label in TEMPERATURE_STATES and isinstance(row[1], (int, float)):
+            start = row[1] if label in ("Warm", "Hot", "Heat stroke") else row[2]
+            out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "body temperature"}))
+    if len(out) != len(TEMPERATURE_FACTORS) + len(TEMPERATURE_STATES):
+        sys.exit(f"Temperature sheet: expected {len(TEMPERATURE_FACTORS) + len(TEMPERATURE_STATES)} values, found {len(out)}.")
+    return out
+
+
+def export_insulation():
+    """Insulation sheet: points per armor piece, keyed by item id."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Insulation"]
+    materials = {"Leather": "leather", "Copper": "copper", "Chainmail": "chainmail", "Iron": "iron", "Gold": "golden",
+                 "Diamond": "diamond", "Netherite": "netherite"}
+    pieces = ["helmet", "chestplate", "leggings", "boots"]
+    points = {}
+    for row in sheet.iter_rows(values_only=True):
+        if row[0] in materials:
+            for piece, value in zip(pieces, row[1:5]):
+                points[f"minecraft:{materials[row[0]]}_{piece}"] = int(value or 0)
+        elif row[0] == "Turtle Shell":
+            points["minecraft:turtle_helmet"] = int(row[1])
+        elif row[0] == "Elytra":
+            points["minecraft:elytra"] = int(row[2])
+    write(OUT / "insulation.json", points)
+    print(f"Exported insulation for {len(points)} items")
 
 
 def shard_rows():

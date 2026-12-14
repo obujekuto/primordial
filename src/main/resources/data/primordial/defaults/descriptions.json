@@ -239,6 +239,120 @@
 			"name": "Freezing hit cooldown",
 			"unit": "seconds",
 			"notes": "A target can't be frozen by hits again for this long"
+		},
+		"env_snowy": {
+			"name": "Snowy biome",
+			"unit": "temperature"
+		},
+		"env_desert": {
+			"name": "Desert / badlands",
+			"unit": "temperature"
+		},
+		"env_nether": {
+			"name": "Nether",
+			"unit": "temperature"
+		},
+		"env_winter": {
+			"name": "Winter",
+			"unit": "temperature",
+			"notes": "Season offset"
+		},
+		"env_spring_autumn": {
+			"name": "Spring / autumn",
+			"unit": "temperature",
+			"notes": "Season offset"
+		},
+		"env_summer": {
+			"name": "Summer",
+			"unit": "temperature",
+			"notes": "Season offset"
+		},
+		"env_night": {
+			"name": "Night (surface)",
+			"unit": "temperature"
+		},
+		"env_night_desert": {
+			"name": "Night in desert",
+			"unit": "temperature"
+		},
+		"env_rain": {
+			"name": "Rain",
+			"unit": "temperature"
+		},
+		"env_snowfall": {
+			"name": "Snowfall",
+			"unit": "temperature"
+		},
+		"env_thunderstorm": {
+			"name": "Thunderstorm",
+			"unit": "temperature"
+		},
+		"env_altitude": {
+			"name": "Per 8 blocks above Y 100",
+			"unit": "temperature"
+		},
+		"env_underground_pull": {
+			"name": "Underground pull toward 0",
+			"unit": "temperature",
+			"notes": "Below Y 40 with no sky; share of the gap closed"
+		},
+		"env_heat_source": {
+			"name": "Heat source, max",
+			"unit": "temperature",
+			"notes": "Within 5 blocks"
+		},
+		"env_water": {
+			"name": "Standing in water",
+			"unit": "temperature"
+		},
+		"env_insulation_heat": {
+			"name": "Insulation heat in hot places",
+			"unit": "temperature",
+			"notes": "× insulation %, only when environment > 0"
+		},
+		"cold_slowness": {
+			"name": "Cold: slower movement",
+			"unit": "share",
+			"notes": "Share of speed lost while Cold or Freezing"
+		},
+		"cold_mining_slowness": {
+			"name": "Cold: slower mining",
+			"unit": "share",
+			"notes": "Share of mining speed lost while Cold or Freezing"
+		},
+		"hot_attack_slowness": {
+			"name": "Hot: slower attacks",
+			"unit": "share",
+			"notes": "Share of attack speed lost while Hot or in heat stroke"
+		},
+		"hunger_drain": {
+			"name": "Hunger drain",
+			"unit": "exhaustion per second",
+			"notes": "Extra exhaustion per second while Chilly, Warm or worse (4 = one hunger point)"
+		},
+		"freezing_at": {
+			"name": "Freezing starts at",
+			"unit": "body temperature"
+		},
+		"cold_at": {
+			"name": "Cold starts at",
+			"unit": "body temperature"
+		},
+		"chilly_at": {
+			"name": "Chilly starts at",
+			"unit": "body temperature"
+		},
+		"warm_at": {
+			"name": "Warm starts at",
+			"unit": "body temperature"
+		},
+		"hot_at": {
+			"name": "Hot starts at",
+			"unit": "body temperature"
+		},
+		"heat_stroke_at": {
+			"name": "Heat stroke starts at",
+			"unit": "body temperature"
 		}
 	},
 	"seasons": {

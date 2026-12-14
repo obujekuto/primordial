@@ -41,6 +41,7 @@ public final class ConfigLoader {
 	public static final String ITEM_MODIFIERS = "item_modifiers";
 	public static final String MOB_MODIFIERS = "mob_modifiers";
 	public static final String ZONE_NAMES = "zone_names";
+	public static final String INSULATION = "insulation";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -126,6 +127,7 @@ public final class ConfigLoader {
 		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		ZoneNames zoneNames = readZoneNames(dir, warnings);
+		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(preset, systems,
@@ -140,6 +142,7 @@ public final class ConfigLoader {
 				itemModifiers,
 				mobModifiers,
 				zoneNames,
+				insulation,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -173,6 +176,35 @@ public final class ConfigLoader {
 			lists.put(entry.getKey(), entry.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
 		}
 		return new ZoneNames(lists);
+	}
+
+	/**
+	 * insulation.json: insulation points per wearable item id. The server's file changes or adds items; a value
+	 * that isn't a whole number from 0 is skipped with a warning.
+	 */
+	private static Map<String, Integer> readInsulation(Path dir, List<String> warnings) throws IOException {
+		Map<String, Integer> points = new LinkedHashMap<>();
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + INSULATION + ".json")) {
+			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
+					.entrySet().forEach(entry -> points.put(entry.getKey(), entry.getValue().getAsInt()));
+		}
+		JsonObject server = readServerFile(dir, INSULATION, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(INSULATION));
+			write(dir.resolve(INSULATION + ".json"), server);
+		}
+		for (var entry : server.entrySet()) {
+			if (entry.getKey().equals("$schema")) {
+				continue;
+			}
+			if (isWholeNumber(entry.getValue()) && entry.getValue().getAsInt() >= 0) {
+				points.put(entry.getKey(), entry.getValue().getAsInt());
+			} else {
+				warnings.add(INSULATION + ".json: '" + entry.getKey() + "' must be a whole number of points from 0, ignored");
+			}
+		}
+		return Map.copyOf(points);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

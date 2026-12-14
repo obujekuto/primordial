@@ -1,0 +1,80 @@
+package obujekuto.primordial;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.temperature.BodyTemperature;
+
+public class TemperatureGameTest {
+	private static ServerPlayer playerAt(GameTestHelper helper, BlockPos pos) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(pos));
+		player.snapTo(at.x, at.y, at.z, 0, 0);
+		return player;
+	}
+
+	@GameTest
+	public void campfireWarms(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		double cold = BodyTemperature.environment(player, 0);
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+		double warm = BodyTemperature.environment(player, 0);
+		helper.assertTrue(warm - cold > 25, Component.literal("a campfire next to you is nearly +30, got " + (warm - cold)));
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.AIR);
+		helper.setBlock(new BlockPos(5, 2, 1), Blocks.CAMPFIRE);
+		double far = BodyTemperature.environment(player, 0) - cold;
+		helper.assertTrue(far > 0 && far < warm - cold, Component.literal("weaker further away, got " + far));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void waterCools(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		double dry = BodyTemperature.environment(player, 0);
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.WATER);
+		helper.setBlock(new BlockPos(1, 3, 1), Blocks.WATER);
+		player.baseTick();
+		helper.assertTrue(player.isInWater(), Component.literal("in water"));
+		helper.assertValueEqual(BodyTemperature.environment(player, 0) - dry, -10.0, Component.literal("water is −10"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void leatherInsulatesAndHeatsInWarmth(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+		helper.assertTrue(Math.abs(BodyTemperature.insulation(player) - 14 / 24.0) < 1e-9, Component.literal("leather is 14 points, 58%"));
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+		double bare = BodyTemperature.environment(player, 0);
+		helper.assertTrue(Math.abs(BodyTemperature.environment(player, 0.5) - bare - 10) < 1e-9,
+				Component.literal("insulation adds 20 × insulation where it's warm"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void coldSlowsAndRecovers(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(-55));
+		BodyTemperature.tick(player);
+		helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed, Component.literal("Cold is slower"));
+		helper.assertTrue(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature() > -55 || BodyTemperature.environment(player, 0) < -55,
+				Component.literal("body moves toward the environment"));
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(0));
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, Component.literal("speed back when comfortable"));
+		helper.succeed();
+	}
+}

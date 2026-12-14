@@ -30,6 +30,7 @@ import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.data.PlayerData;
@@ -72,7 +73,15 @@ public final class DebugCommand {
 						.then(set(c -> item(c, patch(c))))
 						.then(roll()))
 				.then(give("shard", false))
-				.then(give("fragment", true));
+				.then(give("fragment", true))
+				.then(Commands.literal("temperature").executes(c -> {
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					double insulation = BodyTemperature.insulation(player);
+					double body = player.getAttachedOrCreate(PrimordialData.PLAYER).temperature();
+					c.getSource().sendSuccess(() -> Component.literal(String.format("Body %.1f (%s), environment %.1f, insulation %d%%", body,
+							BodyTemperature.state(player).label(), BodyTemperature.environment(player, insulation), Math.round(insulation * 100))), false);
+					return 1;
+				}));
 	}
 
 	/** {@code shard|fragment <tides|resonance|echoes> [<count>]} gives shards or fragments. */

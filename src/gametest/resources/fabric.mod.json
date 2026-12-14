@@ -18,6 +18,7 @@
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.PrimordialGameTest",
 			"obujekuto.primordial.ShardGameTest",
+			"obujekuto.primordial.TemperatureGameTest",
 			"obujekuto.primordial.ZoneGameTest"
 		]
 	},

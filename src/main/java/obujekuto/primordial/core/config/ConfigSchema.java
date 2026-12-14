@@ -41,6 +41,14 @@ public final class ConfigSchema {
 			zoneNames.add(category, list);
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.ZONE_NAMES + ".schema.json"), root(zoneNames));
+		JsonObject insulation = type("object");
+		insulation.add("properties", new JsonObject());
+		insulation.getAsJsonObject("properties").add("$schema", type("string"));
+		JsonObject points = type("integer");
+		points.addProperty("minimum", 0);
+		points.addProperty("description", "Insulation points of this item when worn");
+		insulation.add("additionalProperties", points);
+		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
 	}

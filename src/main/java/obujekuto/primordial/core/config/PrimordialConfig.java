@@ -28,6 +28,7 @@ public record PrimordialConfig(
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
 		ZoneNames zoneNames,
+		Map<String, Integer> insulation,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 
