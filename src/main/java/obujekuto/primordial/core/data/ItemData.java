@@ -14,8 +14,10 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Primordial data of an item stack, kept under the "primordial" key of its custom_data component so it
  * survives on vanilla clients and in every inventory. {@code shard} is the shard type for shard items.
+ * {@code pendingShard} is a shard applied in a smithing table whose roll happens once the item reaches an inventory.
  */
-public record ItemData(Rarity rarity, int itemLevel, List<ModifierRoll> modifiers, boolean broken, Optional<String> shard) {
+public record ItemData(Rarity rarity, int itemLevel, List<ModifierRoll> modifiers, boolean broken, Optional<String> shard,
+		Optional<String> pendingShard) {
 	public static final String KEY = "primordial";
 	public static final ItemData DEFAULT = new ItemData(Rarity.COMMON, 0, List.of(), false, Optional.empty());
 
@@ -24,8 +26,13 @@ public record ItemData(Rarity rarity, int itemLevel, List<ModifierRoll> modifier
 			Codec.INT.optionalFieldOf("item_level", 0).forGetter(ItemData::itemLevel),
 			ModifierRoll.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(ItemData::modifiers),
 			Codec.BOOL.optionalFieldOf("broken", false).forGetter(ItemData::broken),
-			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::shard)
+			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::shard),
+			Codec.STRING.optionalFieldOf("pending_shard").forGetter(ItemData::pendingShard)
 	).apply(instance, ItemData::new));
+
+	public ItemData(Rarity rarity, int itemLevel, List<ModifierRoll> modifiers, boolean broken, Optional<String> shard) {
+		this(rarity, itemLevel, modifiers, broken, shard, Optional.empty());
+	}
 
 	/** The stack's data, or empty when it has none. */
 	public static Optional<ItemData> get(ItemStack stack) {

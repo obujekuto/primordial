@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.loot.ShardCrafting;
 import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
@@ -36,16 +37,24 @@ public class ShardGameTest {
 	public void tidesAddsAModifierAndRaisesRarity(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
 		menu.getSlot(1).set(sword(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1)));
+
 		menu.getSlot(2).set(ShardItems.shard(Shard.TIDES, 1));
 		ItemStack result = menu.getSlot(3).getItem();
+		helper.assertValueEqual(ItemData.get(result).orElseThrow().modifiers().size(), 2, Component.literal("preview hides the roll"));
+		helper.assertTrue(result.get(net.minecraft.core.component.DataComponents.LORE).lines().stream().anyMatch(l -> l.getString().equals("+New modifier")),
+				Component.literal("preview lore"));
+		helper.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.RARITY), net.minecraft.world.item.Rarity.RARE,
+				Component.literal("preview shows the new rarity"));
+		ServerPlayer holder = helper.makeMockServerPlayerInLevel();
+		result = result.copy();
+		result.inventoryTick(helper.getLevel(), holder, null);
 		ItemData data = ItemData.get(result).orElseThrow();
 		helper.assertValueEqual(data.modifiers().size(), 3, Component.literal("modifiers"));
+		helper.assertTrue(data.pendingShard().isEmpty(), Component.literal("resolved"));
 		helper.assertValueEqual(data.rarity(), Rarity.RARE, Component.literal("Uncommon with 3 becomes Rare"));
 		helper.assertValueEqual(data.modifiers().subList(0, 2), List.of(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1)),
 				Component.literal("keeps its rolls"));
 
-		menu.getSlot(2).set(ShardItems.shard(Shard.TIDES, 1));
-		helper.assertTrue(ItemStack.matches(menu.getSlot(3).getItem(), result), Component.literal("same result when put back"));
 		helper.succeed();
 	}
 
@@ -67,7 +76,9 @@ public class ShardGameTest {
 				new ModifierRoll("durable", 0.2), new ModifierRoll("heavy", 0.1));
 		menu.getSlot(1).set(sword(rolls.toArray(ModifierRoll[]::new)));
 		menu.getSlot(2).set(ShardItems.shard(Shard.ECHOES, 1));
-		List<ModifierRoll> after = ItemData.get(menu.getSlot(3).getItem()).orElseThrow().modifiers();
+		ItemStack result = menu.getSlot(3).getItem().copy();
+		ShardCrafting.resolve(result);
+		List<ModifierRoll> after = ItemData.get(result).orElseThrow().modifiers();
 		helper.assertValueEqual(after.size(), 5, Component.literal("still five"));
 		helper.assertValueEqual(after.stream().filter(rolls::contains).count(), 4L, Component.literal("four kept"));
 		helper.succeed();

@@ -41,7 +41,7 @@ public final class BrokenItems {
 			}
 			stack.set(DataComponents.LORE, lore.withLineAdded(LORE));
 			DISABLED.forEach(stack::remove);
-			ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), true, data.shard()));
+			ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), true, data.shard(), data.pendingShard()));
 			return;
 		}
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
@@ -52,7 +52,7 @@ public final class BrokenItems {
 		List<Component> lines = lore.lines().stream().filter(line -> !line.equals(LORE)).toList();
 		stack.set(DataComponents.LORE, lines.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lines));
 		DISABLED.forEach(type -> restore(stack, type));
-		ItemData repaired = new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), false, data.shard());
+		ItemData repaired = new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), false, data.shard(), data.pendingShard());
 		if (repaired.equals(ItemData.DEFAULT)) {
 			ItemData.remove(stack);
 		} else {
