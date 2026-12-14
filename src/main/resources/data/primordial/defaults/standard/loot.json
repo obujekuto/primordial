@@ -1,4 +1,5 @@
 {
+	"drop_mult": 1,
 	"fatigue_per_kill": 0.05,
 	"fatigue_radius": 32,
 	"fatigue_minutes": 60,

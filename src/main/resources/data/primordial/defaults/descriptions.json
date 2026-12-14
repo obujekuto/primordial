@@ -207,25 +207,12 @@
 			"notes": "Off by default"
 		}
 	},
-	"enchanting": {
-		"lapis_1": {
-			"name": "Lapis, option 1",
-			"unit": "Lapis"
-		},
-		"lapis_2": {
-			"name": "Lapis, option 2",
-			"unit": "Lapis"
-		},
-		"lapis_3": {
-			"name": "Lapis, option 3",
-			"unit": "Lapis"
-		},
-		"repair_materials": {
-			"name": "Repair materials per 25% durability",
-			"unit": "items"
-		}
-	},
 	"loot": {
+		"drop_mult": {
+			"name": "Modified item and shard drops",
+			"unit": "×",
+			"notes": "Multiplies modified item and shard drop chances"
+		},
 		"fatigue_per_kill": {
 			"name": "Area fatigue per recent kill",
 			"unit": "%",
@@ -242,6 +229,24 @@
 		"player_damage_share": {
 			"name": "Player share of damage for drops",
 			"unit": "%"
+		}
+	},
+	"enchanting": {
+		"lapis_1": {
+			"name": "Lapis, option 1",
+			"unit": "Lapis"
+		},
+		"lapis_2": {
+			"name": "Lapis, option 2",
+			"unit": "Lapis"
+		},
+		"lapis_3": {
+			"name": "Lapis, option 3",
+			"unit": "Lapis"
+		},
+		"repair_materials": {
+			"name": "Repair materials per 25% durability",
+			"unit": "items"
 		}
 	}
 }
