@@ -41,8 +41,14 @@ public final class ConfigSchema {
 			JsonObject property = type(switch (component.getType().getName()) {
 				case "int" -> "integer";
 				case "double" -> "number";
-				default -> "boolean";
+				case "boolean" -> "boolean";
+				default -> "string";
 			});
+			if (component.getType().isEnum()) {
+				JsonArray names = new JsonArray();
+				ConfigLoader.enumNames(component.getType()).forEach(names::add);
+				property.add("enum", names);
+			}
 			Range range = component.getAnnotation(Range.class);
 			if (range != null) {
 				property.addProperty("minimum", number(range.min()));

@@ -2,6 +2,7 @@ package obujekuto.primordial.core.config;
 
 import java.util.List;
 import obujekuto.primordial.enchanting.EnchantingConfig;
+import obujekuto.primordial.hud.HudConfig;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
@@ -20,6 +21,7 @@ public record PrimordialConfig(
 		SeasonsConfig seasons,
 		LootConfig loot,
 		EnchantingConfig enchanting,
+		HudConfig hud,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

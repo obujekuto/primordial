@@ -58,7 +58,7 @@ public final class MobLevels {
 	}
 
 	public static boolean isLeveled(Mob mob) {
-		return mob instanceof Enemy || mob.getType().builtInRegistryHolder().is(LEVELED);
+		return mob instanceof Enemy || mob.typeHolder().is(LEVELED);
 	}
 
 	/** Stores the data and applies its scaling and nameplate. Safe to call again on the same mob. */
@@ -119,7 +119,7 @@ public final class MobLevels {
 
 	/** Damage multiplied by the attacker's level, for every kind of hit: melee, projectiles, explosions. */
 	public static float scaleDamage(float amount, DamageSource source) {
-		if (!(source.getEntity() instanceof Mob attacker) || attacker.getType().builtInRegistryHolder().is(HEALTH_ONLY)) {
+		if (!(source.getEntity() instanceof Mob attacker) || attacker.typeHolder().is(HEALTH_ONLY)) {
 			return amount;
 		}
 		MobData data = attacker.getAttached(PrimordialData.MOB);

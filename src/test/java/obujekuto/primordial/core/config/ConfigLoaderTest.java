@@ -10,6 +10,7 @@ import java.lang.reflect.RecordComponent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import obujekuto.primordial.core.config.PrimordialConfig.Preset;
@@ -80,6 +81,17 @@ class ConfigLoaderTest {
 		assertTrue(config.warnings().stream().allMatch(w -> w.startsWith("levels.json: ")));
 		assertTrue(config.warnings().stream().anyMatch(w -> w.contains("'typo_key'")));
 		assertTrue(config.overrides().isEmpty());
+	}
+
+	@Test
+	void enumValuesUseLowercaseNames() throws IOException {
+		write("hud", "{\"banner_mode\": \"actionbar\"}");
+		assertEquals(obujekuto.primordial.hud.HudConfig.BannerMode.ACTIONBAR, ConfigLoader.read(dir).hud().bannerMode());
+
+		write("hud", "{\"banner_mode\": \"chat\"}");
+		PrimordialConfig config = ConfigLoader.read(dir);
+		assertEquals(obujekuto.primordial.hud.HudConfig.BannerMode.TITLE, config.hud().bannerMode());
+		assertEquals(List.of("hud.json: 'banner_mode' must be one of title, actionbar, off; using \"title\""), config.warnings());
 	}
 
 	@Test

@@ -12,6 +12,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import obujekuto.primordial.hud.Sidebar;
 import net.minecraft.world.level.ChunkPos;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.ConfigLoader;
@@ -40,6 +42,11 @@ public final class PrimordialCommand {
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
 				.then(Commands.literal("zone").executes(PrimordialCommand::zone))
+				.then(Commands.literal("hud").executes(context -> {
+					ServerPlayer player = context.getSource().getPlayerOrException();
+					Sidebar.setShown(player, !Sidebar.isShown(player));
+					return 1;
+				}))
 				.then(DebugCommand.build()));
 	}
 

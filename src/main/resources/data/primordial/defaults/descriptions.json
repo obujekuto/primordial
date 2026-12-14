@@ -248,5 +248,17 @@
 			"name": "Repair materials per 25% durability",
 			"unit": "items"
 		}
+	},
+	"hud": {
+		"banner_mode": {
+			"name": "Zone banner",
+			"unit": "title, actionbar or off",
+			"notes": "Where the zone name and level range appear"
+		},
+		"sidebar_default": {
+			"name": "Sidebar shown by default",
+			"unit": "1 = yes",
+			"notes": "Players can still hide or show it with /primordial hud"
+		}
 	}
 }

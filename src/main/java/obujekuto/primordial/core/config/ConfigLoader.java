@@ -21,6 +21,7 @@ import java.util.Map;
 import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
+import obujekuto.primordial.hud.HudConfig;
 import obujekuto.primordial.level.LevelsConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
@@ -56,6 +57,7 @@ public final class ConfigLoader {
 		sections.put("seasons", SeasonsConfig.class);
 		sections.put("loot", LootConfig.class);
 		sections.put("enchanting", EnchantingConfig.class);
+		sections.put("hud", HudConfig.class);
 		return sections;
 	}
 
@@ -126,6 +128,7 @@ public final class ConfigLoader {
 				(SeasonsConfig) values.get(SeasonsConfig.class),
 				(LootConfig) values.get(LootConfig.class),
 				(EnchantingConfig) values.get(EnchantingConfig.class),
+				(HudConfig) values.get(HudConfig.class),
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -256,6 +259,11 @@ public final class ConfigLoader {
 	/** Returns why the value can't be used, or null when it's fine. */
 	static String check(RecordComponent component, JsonElement value) {
 		Class<?> type = component.getType();
+		if (type.isEnum()) {
+			boolean known = value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()
+					&& enumNames(type).contains(value.getAsString());
+			return known ? null : "must be one of " + String.join(", ", enumNames(type));
+		}
 		if (type == boolean.class) {
 			return isBoolean(value) ? null : "must be true or false";
 		}
@@ -271,6 +279,11 @@ public final class ConfigLoader {
 			return "must be between " + format(range.min()) + " and " + format(range.max());
 		}
 		return null;
+	}
+
+	/** Config spelling of an enum's constants: lowercase. */
+	static List<String> enumNames(Class<?> type) {
+		return java.util.Arrays.stream(type.getEnumConstants()).map(c -> ((Enum<?>) c).name().toLowerCase(java.util.Locale.ROOT)).toList();
 	}
 
 	private static boolean isBoolean(JsonElement value) {
@@ -302,12 +315,14 @@ public final class ConfigLoader {
 						+ " is " + (value == null ? "missing" : "invalid: " + check(component, value)));
 			}
 			types[i] = component.getType();
-			arguments[i] = switch (component.getType().getName()) {
-				case "int" -> value.getAsInt();
-				case "double" -> value.getAsDouble();
-				case "boolean" -> value.getAsBoolean();
-				default -> throw new IllegalStateException("Unsupported config type " + component.getType());
-			};
+			arguments[i] = component.getType().isEnum()
+					? component.getType().getEnumConstants()[enumNames(component.getType()).indexOf(value.getAsString())]
+					: switch (component.getType().getName()) {
+						case "int" -> value.getAsInt();
+						case "double" -> value.getAsDouble();
+						case "boolean" -> value.getAsBoolean();
+						default -> throw new IllegalStateException("Unsupported config type " + component.getType());
+					};
 		}
 		try {
 			return type.getDeclaredConstructor(types).newInstance(arguments);
