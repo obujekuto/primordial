@@ -330,6 +330,21 @@
 			"unit": "exhaustion per second",
 			"notes": "Extra exhaustion per second while Chilly, Warm or worse (4 = one hunger point)"
 		},
+		"freezing_hit_chill": {
+			"name": "Freezing hit chill",
+			"unit": "temperature",
+			"notes": "Body temperature lost to a Freezing hit"
+		},
+		"freezing_insulation": {
+			"name": "Insulation shortens Freezing",
+			"unit": "share",
+			"notes": "Freezing lasts × (1 − this × effective insulation)"
+		},
+		"freezing_slows_warming": {
+			"name": "Freezing slows warming",
+			"unit": "share",
+			"notes": "Share of warming lost while the Freezing effect is on"
+		},
 		"freezing_at": {
 			"name": "Freezing starts at",
 			"unit": "body temperature"

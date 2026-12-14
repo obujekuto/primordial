@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.rarity.ModifierRoll;
 
@@ -64,7 +65,7 @@ public final class ItemEffects {
 			return;
 		}
 		LAST_FROZEN.put(victim, now);
-		victim.addEffect(new MobEffectInstance(MobEffects.FREEZING, config.freezingHitSeconds() * 20));
+		victim.addEffect(new MobEffectInstance(MobEffects.FREEZING, BodyTemperature.freezingHit(victim, config.freezingHitSeconds() * 20)));
 	}
 
 	/** Powerful: more damage from projectiles fired by the item. */

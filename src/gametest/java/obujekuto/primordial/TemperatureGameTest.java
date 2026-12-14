@@ -5,14 +5,18 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.temperature.BodyTemperature;
@@ -120,6 +124,67 @@ public class TemperatureGameTest {
 		helper.assertTrue(Math.abs(BodyTemperature.effectiveInsulation(player) - dry * 0.5) < 1e-9, Component.literal("Wet halves insulation"));
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
 		helper.assertTrue(BodyTemperature.effectiveInsulation(player) < 0, Component.literal("Drenched is negative"));
+		helper.succeed();
+	}
+
+	private static void setBody(ServerPlayer player, double body) {
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(body));
+	}
+
+	@GameTest
+	public void freezingBodyFreezesEvenInLeather(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+		helper.assertTrue(player.canFreeze(), Component.literal("leather no longer stops freezing"));
+		setBody(player, -85);
+		BodyTemperature.tick(player);
+		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("Freezing state gives the Freezing effect"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void heatStrokeBlindsThenHurtsButNotWhileBurning(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		// mock players are creative, and no player can be hurt before their client has loaded the world
+		player.setGameMode(GameType.SURVIVAL);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		helper.runAfterDelay(61, () -> heatStroke(helper, player));
+	}
+
+	private static void heatStroke(GameTestHelper helper, ServerPlayer player) {
+		float health = player.getMaxHealth();
+		player.setHealth(health);
+		for (int second = 0; second < 6; second++) {
+			setBody(player, 90);
+			BodyTemperature.tick(player);
+		}
+		helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), Component.literal("Blindness"));
+		helper.assertValueEqual(player.getHealth(), health, Component.literal("no damage during the delay"));
+		player.igniteForSeconds(5);
+		setBody(player, 90);
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(player.getHealth(), health, Component.literal("fire hurts instead"));
+		player.clearFire();
+		for (int second = 0; second < 2; second++) {
+			setBody(player, 90);
+			BodyTemperature.tick(player);
+		}
+		helper.assertTrue(player.getHealth() < health && player.getHealth() >= health - 2, Component.literal("heat stroke hurts, at most 2"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void freezingHitChillsAndInsulationShortensIt(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+		setBody(player, 0);
+		ItemEffects.freezingHit(player);
+		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), -10.0, Component.literal("chilled by 10"));
+		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), (int) Math.round(140 * (1 - 14 / 24.0)),
+				Component.literal("58% insulation cuts 58% of the 7 seconds"));
 		helper.succeed();
 	}
 }

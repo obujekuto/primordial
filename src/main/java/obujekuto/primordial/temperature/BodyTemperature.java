@@ -1,6 +1,8 @@
 package obujekuto.primordial.temperature;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,7 +12,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +44,9 @@ public final class BodyTemperature {
 	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
 	private static final Identifier COLD_MINING = Primordial.id("cold_mining");
 	private static final Identifier HOT_ATTACK = Primordial.id("hot_attack");
+	/** Effects from the body's state last a little past the next second's refresh. */
+	private static final int EFFECT_TICKS = 60;
+	private static final Map<ServerPlayer, Integer> HEAT_STROKE_TICKS = new WeakHashMap<>();
 	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private BodyTemperature() {
@@ -83,6 +93,9 @@ public final class BodyTemperature {
 		double wetness = Math.clamp(data.wetness() + wetnessChange(player), 0, 100);
 		double insulation = insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
 		double body = TemperatureModel.step(data.temperature(), environment(player, insulation), insulation, config.temperatureSpeed());
+		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
+			body -= (body - data.temperature()) * config.freezingSlowsWarming();
+		}
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
@@ -94,6 +107,48 @@ public final class BodyTemperature {
 		if (state != TemperatureState.COMFORTABLE) {
 			player.causeFoodExhaustion((float) config.hungerDrain());
 		}
+		if (state == TemperatureState.FREEZING) {
+			player.addEffect(new MobEffectInstance(MobEffects.FREEZING, EFFECT_TICKS));
+		}
+		heatStroke(player, body, state == TemperatureState.HEAT_STROKE, config);
+	}
+
+	/**
+	 * Heat stroke: Blindness at once, then after heat_stroke_delay ticks damage every heat_stroke_interval, from
+	 * heat_stroke_min growing with the body's heat, never above heat_stroke_max. Fire and lava hurt instead.
+	 */
+	private static void heatStroke(ServerPlayer player, double body, boolean active, TemperatureConfig config) {
+		if (!active) {
+			HEAT_STROKE_TICKS.remove(player);
+			return;
+		}
+		player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, EFFECT_TICKS));
+		int ticks = HEAT_STROKE_TICKS.merge(player, 20, Integer::sum);
+		int past = ticks - config.heatStrokeDelay();
+		if (past < 0 || past % config.heatStrokeInterval() >= 20 || player.isOnFire() || player.isInLava()) {
+			return;
+		}
+		double heat = (body - config.heatStrokeAt()) / Math.max(1, 100 - config.heatStrokeAt());
+		double damage = (config.heatStrokeMin() + (config.heatStrokeMax() - config.heatStrokeMin()) * heat) * config.temperatureDamage();
+		player.hurtServer(player.level(), player.damageSources().dryOut(), (float) Math.min(damage, config.heatStrokeMax()));
+	}
+
+	/** Freeze damage to players follows the preset's temperature damage. */
+	public static float scaleColdDamage(float amount, LivingEntity victim, DamageSource source) {
+		return victim instanceof ServerPlayer && source.is(DamageTypes.FREEZE)
+				? (float) (amount * PrimordialConfig.get().temperature().temperatureDamage())
+				: amount;
+	}
+
+	/** A Freezing hit on a player chills the body and lasts less the better they're insulated. */
+	public static int freezingHit(LivingEntity victim, int ticks) {
+		if (!(victim instanceof ServerPlayer player) || !PrimordialConfig.get().systems().temperature()) {
+			return ticks;
+		}
+		TemperatureConfig config = PrimordialConfig.get().temperature();
+		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
+		player.setAttached(PrimordialData.PLAYER, data.withTemperature(Math.max(-100, data.temperature() + config.freezingHitChill())));
+		return (int) Math.round(ticks * (1 - config.freezingInsulation() * Math.clamp(effectiveInsulation(player), 0, 1)));
 	}
 
 	/** Insulation after the wetness multiplier; negative when Drenched. */

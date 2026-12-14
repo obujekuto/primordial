@@ -101,12 +101,13 @@ TEMPERATURE_FACTORS = {
     "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward 0": "env_underground_pull",
     "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Insulation heat in hot places": "env_insulation_heat",
     "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
-    "Hunger drain": "hunger_drain",
+    "Hunger drain": "hunger_drain", "Freezing hit chill": "freezing_hit_chill", "Insulation shortens Freezing": "freezing_insulation",
+    "Freezing slows warming": "freezing_slows_warming",
     "Swimming": "wet_swimming", "In rain": "wet_rain", "In powder snow": "wet_powder_snow",
     "Natural drying": "dry_natural", "Drying by a heat source, max": "dry_heat_source", "Drying per 10 degrees of warmth": "dry_warmth",
 }
 WETNESS_STATES = {"Damp": "damp", "Wet": "wet", "Soaked": "soaked", "Drenched": "drenched"}
-STATE_EFFECT_UNITS = {"cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
+STATE_EFFECT_UNITS = {"freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
                       "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
                       "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
                       "dry_warmth": "wetness per second"}

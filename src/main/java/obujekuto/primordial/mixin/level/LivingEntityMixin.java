@@ -9,11 +9,13 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.player.PlayerLevels;
+import obujekuto.primordial.temperature.BodyTemperature;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -23,7 +25,15 @@ public class LivingEntityMixin {
 	/** No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here. */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
-		return ItemEffects.scaleDamage(MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), source);
+		LivingEntity self = (LivingEntity) (Object) this;
+		return BodyTemperature.scaleColdDamage(
+				ItemEffects.scaleDamage(MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), source), self, source);
+	}
+
+	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */
+	@ModifyReturnValue(method = "isWearingFreezeImmuneWearables", at = @At("RETURN"))
+	private boolean primordial$noLeatherRule(boolean original) {
+		return original && !((Object) this instanceof Player && PrimordialConfig.get().systems().temperature());
 	}
 
 	/**
