@@ -27,8 +27,9 @@ import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.item.ItemEffects;
 
 /**
- * Every second each player's body temperature moves toward the temperature around them, slowed by the insulation
- * they wear, and the body's state slows them or drains hunger.
+ * Every second each player's wetness rises or dries, and their body temperature moves toward the temperature
+ * around them, slowed by the insulation they wear times their wetness multiplier. The body's state slows them or
+ * drains hunger.
  */
 public final class BodyTemperature {
 	public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Primordial.id("heat_source"));
@@ -59,8 +60,15 @@ public final class BodyTemperature {
 			TemperatureState state = state(player);
 			return Optional.of(Component.literal(state.label()).withStyle(state.color()));
 		});
+		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> {
+			double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
+			WetnessState state = WetnessState.of(wetness, PrimordialConfig.get().temperature());
+			return PrimordialConfig.get().systems().temperature() && state != WetnessState.DRY
+					? Optional.of(Component.literal(state.label() + " " + Math.round(wetness) + "%"))
+					: Optional.empty();
+		});
 		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
-				? Optional.of(Component.literal(Math.round(insulation(player) * 100) + "%"))
+				? Optional.of(Component.literal(Math.round(effectiveInsulation(player) * 100) + "%"))
 				: Optional.empty());
 	}
 
@@ -68,13 +76,14 @@ public final class BodyTemperature {
 		return TemperatureState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), PrimordialConfig.get().temperature());
 	}
 
-	/** One second: the body follows the environment, then the state's effects are applied. */
+	/** One second: wetness changes, the body follows the environment, then the state's effects are applied. */
 	public static void tick(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
-		double insulation = insulation(player);
+		double wetness = Math.clamp(data.wetness() + wetnessChange(player), 0, 100);
+		double insulation = insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
 		double body = TemperatureModel.step(data.temperature(), environment(player, insulation), insulation, config.temperatureSpeed());
-		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body));
+		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
 		boolean cold = state == TemperatureState.COLD || state == TemperatureState.FREEZING;
@@ -85,6 +94,45 @@ public final class BodyTemperature {
 		if (state != TemperatureState.COMFORTABLE) {
 			player.causeFoodExhaustion((float) config.hungerDrain());
 		}
+	}
+
+	/** Insulation after the wetness multiplier; negative when Drenched. */
+	public static double effectiveInsulation(ServerPlayer player) {
+		TemperatureConfig config = PrimordialConfig.get().temperature();
+		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
+		return insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
+	}
+
+	/**
+	 * Wetness gained this second from water, rain and powder snow, slowed by Waterproof; or, with nothing wetting
+	 * the player, lost to drying, faster by a heat source or in warmth and with Quick-drying.
+	 */
+	public static double wetnessChange(ServerPlayer player) {
+		TemperatureConfig config = PrimordialConfig.get().temperature();
+		ServerLevel level = player.level();
+		double gain = 0;
+		if (player.isUnderWater()) {
+			gain = config.wetSwimming();
+		} else if (player.isInWater()) {
+			gain = config.wetInWater();
+		} else if (player.isInPowderSnow) {
+			gain = config.wetPowderSnow();
+		} else if (level.isRainingAt(BlockPos.containing(player.getEyePosition()))) {
+			gain = config.wetRain();
+		}
+		double repellent = 1;
+		double drying = 1;
+		for (EquipmentSlot slot : WORN) {
+			ItemStack stack = player.getItemBySlot(slot);
+			repellent *= 1 - ItemEffects.value(stack, "water_repellent");
+			drying += ItemEffects.value(stack, "quick_drying");
+		}
+		if (gain > 0) {
+			return gain * config.wetnessGain() * repellent;
+		}
+		double heat = config.envHeatSource() > 0 ? heatSource(level, player.blockPosition(), config) / config.envHeatSource() : 0;
+		double warmth = Math.max(0, environment(player, 0)) / 10;
+		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
 	/** Worn insulation as a share, from each piece's points plus its Insulated modifier. */
@@ -133,7 +181,7 @@ public final class BodyTemperature {
 			temperature += config.envWater();
 		}
 		if (temperature > 0) {
-			temperature += config.envInsulationHeat() * insulation;
+			temperature += config.envInsulationHeat() * Math.max(0, insulation);
 		}
 		return temperature;
 	}

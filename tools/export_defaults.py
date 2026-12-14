@@ -102,28 +102,45 @@ TEMPERATURE_FACTORS = {
     "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Insulation heat in hot places": "env_insulation_heat",
     "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
     "Hunger drain": "hunger_drain",
+    "Swimming": "wet_swimming", "In rain": "wet_rain", "In powder snow": "wet_powder_snow",
+    "Natural drying": "dry_natural", "Drying by a heat source, max": "dry_heat_source", "Drying per 10 degrees of warmth": "dry_warmth",
 }
-STATE_EFFECT_UNITS = {"cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second"}
+WETNESS_STATES = {"Damp": "damp", "Wet": "wet", "Soaked": "soaked", "Drenched": "drenched"}
+STATE_EFFECT_UNITS = {"cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
+                      "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
+                      "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
+                      "dry_warmth": "wetness per second"}
 # Body states: name -> key of the bound where the state starts, counted away from Comfortable
 TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Chilly": "chilly_at", "Warm": "warm_at", "Hot": "hot_at",
                       "Heat stroke": "heat_stroke_at"}
 
 
 def temperature_rows():
-    """The Temperature sheet as temperature.json keys, same in every preset; Insulation sheet goes to insulation.json."""
+    """The Temperature sheet as temperature.json keys, same in every preset. "Standing in water" appears twice:
+    first as a temperature factor, then as a wetness rate."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Temperature"]
     out = []
+    in_wetness = False
     for row in sheet.iter_rows(values_only=True):
         label = row[0]
-        if label in TEMPERATURE_FACTORS and isinstance(row[1], (int, float)):
+        if label == "Wetness per second":
+            in_wetness = True
+        if not isinstance(row[1], (int, float)):
+            continue
+        key = "wet_in_water" if in_wetness and label == "Standing in water" else TEMPERATURE_FACTORS.get(label)
+        if key:
             note = {"notes": row[2]} if row[2] else {}
-            key = TEMPERATURE_FACTORS[label]
             out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "temperature"), **note}))
-        elif label in TEMPERATURE_STATES and isinstance(row[1], (int, float)):
+        elif label in TEMPERATURE_STATES:
             start = row[1] if label in ("Warm", "Hot", "Heat stroke") else row[2]
             out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "body temperature"}))
-    if len(out) != len(TEMPERATURE_FACTORS) + len(TEMPERATURE_STATES):
-        sys.exit(f"Temperature sheet: expected {len(TEMPERATURE_FACTORS) + len(TEMPERATURE_STATES)} values, found {len(out)}.")
+        elif label in WETNESS_STATES:
+            name = WETNESS_STATES[label]
+            out.append((f"{name}_at", convert(row[1], None), {"name": f"{label} starts at", "unit": "wetness"}))
+            out.append((f"{name}_insulation", convert(row[3], None), {"name": f"Insulation while {label}", "unit": "multiplier"}))
+    expected = len(TEMPERATURE_FACTORS) + 1 + len(TEMPERATURE_STATES) + 2 * len(WETNESS_STATES)
+    if len(out) != expected:
+        sys.exit(f"Temperature sheet: expected {expected} values, found {len(out)}.")
     return out
 
 

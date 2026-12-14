@@ -353,6 +353,70 @@
 		"heat_stroke_at": {
 			"name": "Heat stroke starts at",
 			"unit": "body temperature"
+		},
+		"wet_swimming": {
+			"name": "Swimming",
+			"unit": "wetness per second",
+			"notes": "Wetness points (0–100) gained per second underwater"
+		},
+		"wet_in_water": {
+			"name": "Standing in water",
+			"unit": "wetness per second"
+		},
+		"wet_rain": {
+			"name": "In rain",
+			"unit": "wetness per second"
+		},
+		"wet_powder_snow": {
+			"name": "In powder snow",
+			"unit": "wetness per second"
+		},
+		"dry_natural": {
+			"name": "Natural drying",
+			"unit": "wetness per second",
+			"notes": "Lost per second when nothing is wetting you"
+		},
+		"dry_heat_source": {
+			"name": "Drying by a heat source, max",
+			"unit": "wetness per second",
+			"notes": "Extra, within 5 blocks, stronger the closer"
+		},
+		"dry_warmth": {
+			"name": "Drying per 10 degrees of warmth",
+			"unit": "wetness per second",
+			"notes": "Extra, when the environment is above 0"
+		},
+		"damp_at": {
+			"name": "Damp starts at",
+			"unit": "wetness"
+		},
+		"damp_insulation": {
+			"name": "Insulation while Damp",
+			"unit": "multiplier"
+		},
+		"wet_at": {
+			"name": "Wet starts at",
+			"unit": "wetness"
+		},
+		"wet_insulation": {
+			"name": "Insulation while Wet",
+			"unit": "multiplier"
+		},
+		"soaked_at": {
+			"name": "Soaked starts at",
+			"unit": "wetness"
+		},
+		"soaked_insulation": {
+			"name": "Insulation while Soaked",
+			"unit": "multiplier"
+		},
+		"drenched_at": {
+			"name": "Drenched starts at",
+			"unit": "wetness"
+		},
+		"drenched_insulation": {
+			"name": "Insulation while Drenched",
+			"unit": "multiplier"
 		}
 	},
 	"seasons": {

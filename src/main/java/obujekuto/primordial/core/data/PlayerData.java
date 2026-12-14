@@ -35,6 +35,10 @@ public record PlayerData(double temperature, double wetness, int woundedTicks, L
 		return new PlayerData(body, wetness, woundedTicks, discoveredZones, sidebar);
 	}
 
+	public PlayerData withWetness(double wet) {
+		return new PlayerData(temperature, wet, woundedTicks, discoveredZones, sidebar);
+	}
+
 	public PlayerData withSidebar(boolean shown) {
 		return new PlayerData(temperature, wetness, woundedTicks, discoveredZones, Optional.of(shown));
 	}

@@ -38,4 +38,16 @@ class TemperatureModelTest {
 		assertEquals(TemperatureState.HOT, TemperatureState.of(50, config));
 		assertEquals(TemperatureState.HEAT_STROKE, TemperatureState.of(75, config));
 	}
+
+	@Test
+	void wetnessStatesFromTheSheet(@TempDir Path dir) throws IOException {
+		TemperatureConfig config = ConfigLoader.load(dir).temperature();
+		assertEquals(WetnessState.DRY, WetnessState.of(4, config));
+		assertEquals(WetnessState.DAMP, WetnessState.of(18, config));
+		assertEquals(WetnessState.WET, WetnessState.of(25, config));
+		assertEquals(WetnessState.SOAKED, WetnessState.of(60, config));
+		assertEquals(WetnessState.DRENCHED, WetnessState.of(100, config));
+		assertEquals(0.5, WetnessState.WET.insulationMultiplier(config));
+		assertEquals(0.8 * 0.4, TemperatureModel.insulation(10, 15) * WetnessState.DAMP.insulationMultiplier(config), 1e-9);
+	}
 }

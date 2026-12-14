@@ -1,5 +1,6 @@
 package obujekuto.primordial;
 
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -12,6 +13,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.temperature.BodyTemperature;
 
 public class TemperatureGameTest {
@@ -75,6 +78,48 @@ public class TemperatureGameTest {
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(0));
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, Component.literal("speed back when comfortable"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void swimmingSoaksAndFireDries(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.WATER);
+		helper.setBlock(new BlockPos(1, 3, 1), Blocks.WATER);
+		player.baseTick();
+		helper.assertTrue(player.isUnderWater(), Component.literal("under water"));
+		helper.assertValueEqual(BodyTemperature.wetnessChange(player), 10.0, Component.literal("swimming wets 10 per second"));
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+		helper.setBlock(new BlockPos(1, 3, 1), Blocks.AIR);
+		player.baseTick();
+		double drying = BodyTemperature.wetnessChange(player);
+		helper.assertTrue(drying < 0, Component.literal("dries out of water"));
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+		helper.assertTrue(BodyTemperature.wetnessChange(player) < drying - 2, Component.literal("dries faster by a fire"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void powderSnowWetsAndWaterproofHelps(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.isInPowderSnow = true;
+		helper.assertValueEqual(BodyTemperature.wetnessChange(player), 2.0, Component.literal("powder snow wets 2 per second"));
+		ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
+		ItemModifiers.apply(boots, 10, List.of(new ModifierRoll("water_repellent", 0.5)));
+		player.setItemSlot(EquipmentSlot.FEET, boots);
+		helper.assertValueEqual(BodyTemperature.wetnessChange(player), 1.0, Component.literal("Waterproof halves it"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wetnessWeakensInsulation(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
+		double dry = BodyTemperature.effectiveInsulation(player);
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(30));
+		helper.assertTrue(Math.abs(BodyTemperature.effectiveInsulation(player) - dry * 0.5) < 1e-9, Component.literal("Wet halves insulation"));
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
+		helper.assertTrue(BodyTemperature.effectiveInsulation(player) < 0, Component.literal("Drenched is negative"));
 		helper.succeed();
 	}
 }

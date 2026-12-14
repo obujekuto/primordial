@@ -76,10 +76,12 @@ public final class DebugCommand {
 				.then(give("fragment", true))
 				.then(Commands.literal("temperature").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
-					double insulation = BodyTemperature.insulation(player);
-					double body = player.getAttachedOrCreate(PrimordialData.PLAYER).temperature();
-					c.getSource().sendSuccess(() -> Component.literal(String.format("Body %.1f (%s), environment %.1f, insulation %d%%", body,
-							BodyTemperature.state(player).label(), BodyTemperature.environment(player, insulation), Math.round(insulation * 100))), false);
+					double insulation = BodyTemperature.effectiveInsulation(player);
+					var data = player.getAttachedOrCreate(PrimordialData.PLAYER);
+					c.getSource().sendSuccess(() -> Component.literal(String.format(
+							"Body %.1f (%s), environment %.1f, insulation %d%%, wetness %.1f (%+.1f/s)", data.temperature(),
+							BodyTemperature.state(player).label(), BodyTemperature.environment(player, insulation), Math.round(insulation * 100),
+							data.wetness(), BodyTemperature.wetnessChange(player))), false);
 					return 1;
 				}));
 	}

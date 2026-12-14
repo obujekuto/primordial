@@ -34,5 +34,20 @@
 	"chilly_at": -15,
 	"warm_at": 15,
 	"hot_at": 40,
-	"heat_stroke_at": 70
+	"heat_stroke_at": 70,
+	"wet_swimming": 10,
+	"wet_in_water": 4,
+	"wet_rain": 1,
+	"wet_powder_snow": 2,
+	"dry_natural": 0.5,
+	"dry_heat_source": 3,
+	"dry_warmth": 0.5,
+	"damp_at": 5,
+	"damp_insulation": 0.8,
+	"wet_at": 25,
+	"wet_insulation": 0.5,
+	"soaked_at": 50,
+	"soaked_insulation": 0.1,
+	"drenched_at": 80,
+	"drenched_insulation": -0.15
 }
