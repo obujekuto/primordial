@@ -1,0 +1,6 @@
+{
+	"fatigue_per_kill": 0.05,
+	"fatigue_radius": 32,
+	"fatigue_minutes": 60,
+	"player_damage_share": 0.5
+}

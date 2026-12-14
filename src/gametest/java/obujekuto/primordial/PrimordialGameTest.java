@@ -10,6 +10,25 @@ import net.minecraft.network.chat.Component;
 public class PrimordialGameTest {
 	@GameTest
 	public void rootCommandPrintsVersion(GameTestHelper helper) {
+		List<String> messages = run(helper, "primordial");
+		helper.assertTrue(messages.size() == 1 && messages.getFirst().startsWith("Primordial "),
+				Component.literal("/primordial output: " + messages));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void configCommandsWork(GameTestHelper helper) {
+		List<String> reload = run(helper, "primordial reload");
+		helper.assertTrue(reload.equals(List.of("Config reloaded (standard)")),
+				Component.literal("/primordial reload output: " + reload));
+		List<String> config = run(helper, "primordial config");
+		helper.assertTrue(config.equals(List.of("Preset: standard")),
+				Component.literal("/primordial config output: " + config));
+		helper.succeed();
+	}
+
+	/** Runs a command as the server console and returns the chat lines it sent back. */
+	static List<String> run(GameTestHelper helper, String command) {
 		List<String> messages = new ArrayList<>();
 		CommandSource capture = new CommandSource() {
 			@Override
@@ -33,9 +52,7 @@ public class PrimordialGameTest {
 			}
 		};
 		var server = helper.getLevel().getServer();
-		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSource(capture), "primordial");
-		helper.assertTrue(messages.size() == 1 && messages.getFirst().startsWith("Primordial "),
-				Component.literal("/primordial output: " + messages));
-		helper.succeed();
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSource(capture), command);
+		return messages;
 	}
 }

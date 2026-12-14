@@ -1,0 +1,7 @@
+{
+	"overworld_distance": 15000,
+	"nether_distance": 1875,
+	"mob_health_per_level": 0.05,
+	"mob_damage_per_level": 0.035,
+	"gray_base": 4
+}

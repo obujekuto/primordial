@@ -1,11 +1,17 @@
 package obujekuto.primordial.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
+import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.core.config.ConfigLoader;
+import obujekuto.primordial.core.config.PrimordialConfig;
 
 /** The /primordial root command. Later milestones add their subcommands here. */
 public final class PrimordialCommand {
@@ -15,9 +21,50 @@ public final class PrimordialCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		String version = FabricLoader.getInstance().getModContainer(Primordial.MOD_ID).orElseThrow()
 				.getMetadata().getVersion().getFriendlyString();
-		dispatcher.register(Commands.literal(Primordial.MOD_ID).executes(context -> {
-			context.getSource().sendSuccess(() -> Component.literal("Primordial " + version), false);
-			return 1;
-		}));
+		dispatcher.register(Commands.literal(Primordial.MOD_ID)
+				.executes(context -> {
+					context.getSource().sendSuccess(() -> Component.literal("Primordial " + version), false);
+					return 1;
+				})
+				.then(Commands.literal("reload")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.executes(PrimordialCommand::reload))
+				.then(Commands.literal("config")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.executes(PrimordialCommand::config)));
+	}
+
+	private static int reload(CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		PrimordialConfig config;
+		try {
+			config = ConfigLoader.load(Primordial.configDir());
+		} catch (IOException e) {
+			Primordial.LOGGER.error("Config reload failed", e);
+			source.sendFailure(Component.literal("Config reload failed, keeping the old config: " + e.getMessage()));
+			return 0;
+		}
+		config.warnings().forEach(Primordial.LOGGER::warn);
+		source.sendSuccess(() -> Component.literal("Config reloaded (" + config.preset().id() + ")"), true);
+		sendWarnings(source, config);
+		return 1;
+	}
+
+	private static int config(CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		PrimordialConfig config = PrimordialConfig.get();
+		source.sendSuccess(() -> Component.literal("Preset: " + config.preset().id()), false);
+		for (var override : config.overrides()) {
+			source.sendSuccess(() -> Component.literal(override.file() + "." + override.key() + " = " + override.value())
+					.append(Component.literal(" (" + override.presetValue() + ")").withStyle(ChatFormatting.GRAY)), false);
+		}
+		sendWarnings(source, config);
+		return 1;
+	}
+
+	private static void sendWarnings(CommandSourceStack source, PrimordialConfig config) {
+		for (String warning : config.warnings()) {
+			source.sendSuccess(() -> Component.literal(warning).withStyle(ChatFormatting.YELLOW), false);
+		}
 	}
 }

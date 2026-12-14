@@ -1,9 +1,14 @@
 package obujekuto.primordial;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import obujekuto.primordial.core.command.PrimordialCommand;
+import obujekuto.primordial.core.config.ConfigLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +18,16 @@ public class Primordial implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		try {
+			ConfigLoader.load(configDir()).warnings().forEach(LOGGER::warn);
+		} catch (IOException e) {
+			throw new UncheckedIOException("Can't load config from " + configDir(), e);
+		}
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
+	}
+
+	public static Path configDir() {
+		return FabricLoader.getInstance().getConfigDir().resolve(MOD_ID);
 	}
 
 	public static Identifier id(String path) {

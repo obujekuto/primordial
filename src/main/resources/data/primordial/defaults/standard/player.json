@@ -1,0 +1,11 @@
+{
+	"player_health_min": 10,
+	"player_health_max": 40,
+	"death_levels_lost": 0,
+	"death_keep_progress": false,
+	"wounded_minutes": 3,
+	"max_level": 80,
+	"xp_vanilla_until": 30,
+	"xp_per_level": 120,
+	"xp_step": 4
+}

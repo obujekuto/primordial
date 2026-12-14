@@ -1,0 +1,247 @@
+{
+	"player": {
+		"player_health_min": {
+			"name": "Max health at level 1",
+			"unit": "HP"
+		},
+		"player_health_max": {
+			"name": "Max health at max level",
+			"unit": "HP"
+		},
+		"death_levels_lost": {
+			"name": "Levels lost on death",
+			"unit": "levels"
+		},
+		"death_keep_progress": {
+			"name": "Keep progress inside level on death",
+			"unit": "1 = yes"
+		},
+		"wounded_minutes": {
+			"name": "Wounded after death",
+			"unit": "minutes",
+			"notes": "Half health, no natural regeneration"
+		},
+		"max_level": {
+			"name": "Max level",
+			"unit": "level"
+		},
+		"xp_vanilla_until": {
+			"name": "Vanilla XP curve up to level",
+			"unit": "level"
+		},
+		"xp_per_level": {
+			"name": "XP per level after that",
+			"unit": "XP"
+		},
+		"xp_step": {
+			"name": "Extra XP per level above that",
+			"unit": "XP"
+		}
+	},
+	"levels": {
+		"overworld_base": {
+			"name": "Overworld level at origin",
+			"unit": "level"
+		},
+		"overworld_distance": {
+			"name": "Overworld distance for max level",
+			"unit": "blocks"
+		},
+		"nether_base": {
+			"name": "Nether level at origin",
+			"unit": "level"
+		},
+		"nether_distance": {
+			"name": "Nether distance for max level",
+			"unit": "blocks",
+			"notes": "Overworld ÷ 8"
+		},
+		"end_base": {
+			"name": "End level at origin",
+			"unit": "level"
+		},
+		"end_distance": {
+			"name": "End distance for max level",
+			"unit": "blocks"
+		},
+		"mob_health_per_level": {
+			"name": "Mob health per level",
+			"unit": "%",
+			"notes": "Level 1 = vanilla"
+		},
+		"mob_damage_per_level": {
+			"name": "Mob damage per level",
+			"unit": "%",
+			"notes": "Level 1 = vanilla"
+		},
+		"mob_xp_per_level": {
+			"name": "Mob XP per level",
+			"unit": "%",
+			"notes": "Level 1 = vanilla"
+		},
+		"zone_min_width": {
+			"name": "Zone minimum width",
+			"unit": "levels",
+			"notes": "Smaller zones widen around their middle"
+		},
+		"zone_max_width": {
+			"name": "Zone maximum width",
+			"unit": "levels",
+			"notes": "Bigger zones split into distance bands"
+		},
+		"zone_min_chunks": {
+			"name": "Smallest zone of its own",
+			"unit": "chunks",
+			"notes": "Smaller patches join a neighbour"
+		},
+		"zone_max_chunks": {
+			"name": "Largest flood fill",
+			"unit": "chunks"
+		},
+		"banner_delay": {
+			"name": "Banner delay after entering",
+			"unit": "seconds"
+		},
+		"banner_cooldown": {
+			"name": "Same zone banner cooldown",
+			"unit": "minutes"
+		},
+		"gray_base": {
+			"name": "Gray threshold, base",
+			"unit": "levels",
+			"notes": "Mobs this many levels below you (plus level ÷ 10) give no XP"
+		},
+		"gray_per_10": {
+			"name": "Gray threshold, per 10 player levels",
+			"unit": "levels"
+		},
+		"full_xp_below": {
+			"name": "Full XP down to",
+			"unit": "levels",
+			"notes": "Mobs this far below still give full XP"
+		},
+		"xp_bonus_per_level": {
+			"name": "XP bonus per level above you",
+			"unit": "%"
+		},
+		"xp_bonus_cap": {
+			"name": "XP bonus cap",
+			"unit": "%"
+		},
+		"gray_mob_drops": {
+			"name": "Gray mobs drop shards and modified items",
+			"unit": "1 = yes",
+			"notes": "Off: gray mobs drop only vanilla loot"
+		},
+		"depth_bonus_start_y": {
+			"name": "Depth bonus starts below Y",
+			"unit": "Y"
+		},
+		"depth_bonus_blocks": {
+			"name": "Depth bonus: blocks per extra level",
+			"unit": "blocks",
+			"notes": "0 turns the bonus off"
+		},
+		"depth_bonus_max": {
+			"name": "Depth bonus maximum",
+			"unit": "levels"
+		}
+	},
+	"rarity": {
+		"modifier_chance_mult": {
+			"name": "Chance of modifiers",
+			"unit": "×",
+			"notes": "Multiplies the level-based rarity chances"
+		}
+	},
+	"temperature": {
+		"temperature_speed": {
+			"name": "Body temperature change speed",
+			"unit": "×"
+		},
+		"wetness_gain": {
+			"name": "Wetness gain",
+			"unit": "×"
+		},
+		"temperature_damage": {
+			"name": "Cold and heat stroke damage",
+			"unit": "×"
+		},
+		"insulation_k": {
+			"name": "Insulation curve K",
+			"unit": "points",
+			"notes": "% = points / (points + K)"
+		},
+		"heat_stroke_delay": {
+			"name": "Heat stroke delay",
+			"unit": "ticks",
+			"notes": "Blindness before damage starts"
+		},
+		"heat_stroke_interval": {
+			"name": "Heat stroke damage interval",
+			"unit": "ticks"
+		},
+		"heat_stroke_min": {
+			"name": "Heat stroke damage, minimum",
+			"unit": "HP"
+		},
+		"heat_stroke_max": {
+			"name": "Heat stroke damage, maximum",
+			"unit": "HP",
+			"notes": "Never above fire damage"
+		}
+	},
+	"seasons": {
+		"season_days": {
+			"name": "Season length",
+			"unit": "days",
+			"notes": "Minimum 20"
+		},
+		"winter_crop_growth": {
+			"name": "Outdoor crop growth in winter",
+			"unit": "%"
+		},
+		"seasonal_day_length": {
+			"name": "Seasonal day length",
+			"unit": "1 = on",
+			"notes": "Off by default"
+		}
+	},
+	"enchanting": {
+		"lapis_1": {
+			"name": "Lapis, option 1",
+			"unit": "Lapis"
+		},
+		"lapis_2": {
+			"name": "Lapis, option 2",
+			"unit": "Lapis"
+		},
+		"lapis_3": {
+			"name": "Lapis, option 3",
+			"unit": "Lapis"
+		},
+		"repair_materials": {
+			"name": "Repair materials per 25% durability",
+			"unit": "items"
+		}
+	},
+	"loot": {
+		"fatigue_per_kill": {
+			"name": "Area fatigue per recent kill",
+			"unit": "%",
+			"notes": "Drops and kill XP"
+		},
+		"fatigue_radius": {
+			"name": "Area fatigue radius",
+			"unit": "blocks"
+		},
+		"fatigue_minutes": {
+			"name": "Area fatigue window",
+			"unit": "minutes"
+		},
+		"player_damage_share": {
+			"name": "Player share of damage for drops",
+			"unit": "%"
+		}
+	}
+}

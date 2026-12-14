@@ -1,0 +1,10 @@
+{
+	"temperature_speed": 1,
+	"wetness_gain": 1,
+	"temperature_damage": 1,
+	"insulation_k": 10,
+	"heat_stroke_delay": 140,
+	"heat_stroke_interval": 40,
+	"heat_stroke_min": 1.5,
+	"heat_stroke_max": 2
+}
