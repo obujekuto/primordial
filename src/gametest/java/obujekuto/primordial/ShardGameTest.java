@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -89,6 +90,24 @@ public class ShardGameTest {
 		helper.assertTrue(ShardItems.ofShard(menu.getSlot(0).getItem()).isPresent(), Component.literal("tides fragments override prismarine bricks"));
 		menu.getSlot(0).onTake(player, menu.getSlot(0).getItem());
 		helper.assertTrue(menu.getSlot(1).getItem().isEmpty(), Component.literal("fragments used up"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void grindstoneScrapsModifiedGearIntoFragments(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRINDSTONE);
+		GrindstoneMenu menu = new GrindstoneMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
+		menu.getSlot(0).set(sword(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("fiery", 3)));
+		ItemStack result = menu.getSlot(2).getItem();
+		helper.assertValueEqual(ShardItems.ofFragment(result).orElse(null), Shard.RESONANCE, Component.literal("Rare scraps into Resonance fragments"));
+		helper.assertTrue(result.getCount() >= 1 && result.getCount() <= 2, Component.literal("count " + result.getCount()));
+
+		menu.getSlot(1).set(new ItemStack(Items.IRON_SWORD));
+		helper.assertFalse(ShardItems.ofFragment(menu.getSlot(2).getItem()).isPresent(), Component.literal("two items repair instead"));
+		menu.getSlot(1).set(ItemStack.EMPTY);
+		menu.getSlot(2).onTake(player, menu.getSlot(2).getItem());
+		helper.assertTrue(menu.getSlot(0).getItem().isEmpty(), Component.literal("item destroyed"));
 		helper.succeed();
 	}
 }
