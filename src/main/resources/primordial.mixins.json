@@ -2,7 +2,9 @@
 	"required": true,
 	"package": "obujekuto.primordial.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": [],
+	"mixins": [
+		"level.LivingEntityMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

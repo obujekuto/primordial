@@ -7,7 +7,8 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"obujekuto.primordial.PrimordialGameTest",
-			"obujekuto.primordial.DataGameTest"
+			"obujekuto.primordial.DataGameTest",
+			"obujekuto.primordial.MobLevelGameTest"
 		]
 	},
 	"depends": {

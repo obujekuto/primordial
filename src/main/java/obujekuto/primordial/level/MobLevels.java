@@ -1,0 +1,106 @@
+package obujekuto.primordial.level;
+
+import java.util.List;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
+import obujekuto.primordial.Primordial;
+import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.rarity.Rarity;
+
+/**
+ * Gives every mob that can hurt a player a level the first time it enters a world, stores it, and scales
+ * the mob from it: max health through an attribute modifier, damage dealt through {@link #scaleDamage}.
+ */
+public final class MobLevels {
+	/** Non-hostile mobs that still get levels. Hostile mobs ({@link Enemy}) always do. */
+	public static final TagKey<EntityType<?>> LEVELED = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("leveled"));
+	/** Harmless neutral mobs: level-scaled health, but no damage scaling or modifiers. */
+	public static final TagKey<EntityType<?>> HEALTH_ONLY = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("health_only"));
+
+	static final Identifier HEALTH_MODIFIER = Primordial.id("level_health");
+	private static final String NAMEPLATE_PREFIX = "Level ";
+
+	private MobLevels() {
+	}
+
+	public static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && isLeveled(mob)
+					&& PrimordialConfig.get().systems().levels()) {
+				assign(mob, new MobData(levelAt(level, mob.getX(), mob.getZ()), Rarity.COMMON, List.of()));
+				mob.setHealth(mob.getMaxHealth());
+			}
+		});
+		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
+			MobData data = previous.getAttached(PrimordialData.MOB);
+			if (data != null) {
+				assign(converted, data);
+			}
+		});
+	}
+
+	public static boolean isLeveled(Mob mob) {
+		return mob instanceof Enemy || mob.getType().builtInRegistryHolder().is(LEVELED);
+	}
+
+	/** Stores the data and applies its scaling and nameplate. Safe to call again on the same mob. */
+	public static void assign(Mob mob, MobData data) {
+		mob.setAttached(PrimordialData.MOB, data);
+		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
+		if (maxHealth != null) {
+			double bonus = PrimordialConfig.get().levels().mobHealthPerLevel() * (data.level() - 1);
+			maxHealth.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_MODIFIER, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		}
+		if (!mob.hasCustomName() || mob.getCustomName().getString().startsWith(NAMEPLATE_PREFIX)) {
+			mob.setCustomName(Component.literal(NAMEPLATE_PREFIX + data.level() + " ")
+					.append(mob.getType().getDescription())
+					.withStyle(data.rarity().color()));
+		}
+	}
+
+	/** Level from the distance curve of the mob's dimension. */
+	public static int levelAt(Level level, double x, double z) {
+		LevelsConfig config = PrimordialConfig.get().levels();
+		int maxLevel = PrimordialConfig.get().player().maxLevel();
+		if (level.dimension() == Level.NETHER) {
+			return curve(x, z, config.netherBase(), config.netherDistance(), maxLevel);
+		}
+		if (level.dimension() == Level.END) {
+			return curve(x, z, config.endBase(), config.endDistance(), maxLevel);
+		}
+		return curve(x, z, config.overworldBase(), config.overworldDistance(), maxLevel);
+	}
+
+	/** {@code clamp(base + (max − base) × distance / maxDistance)}, rounded down. */
+	static int curve(double x, double z, int base, int maxDistance, int maxLevel) {
+		double distance = Math.sqrt(x * x + z * z);
+		int level = (int) Math.floor(base + (maxLevel - base) * distance / maxDistance);
+		return Math.clamp(level, base, maxLevel);
+	}
+
+	/** Damage multiplied by the attacker's level, for every kind of hit: melee, projectiles, explosions. */
+	public static float scaleDamage(float amount, DamageSource source) {
+		if (!(source.getEntity() instanceof Mob attacker) || attacker.getType().builtInRegistryHolder().is(HEALTH_ONLY)) {
+			return amount;
+		}
+		MobData data = attacker.getAttached(PrimordialData.MOB);
+		if (data == null) {
+			return amount;
+		}
+		return (float) (amount * (1 + PrimordialConfig.get().levels().mobDamagePerLevel() * (data.level() - 1)));
+	}
+}
