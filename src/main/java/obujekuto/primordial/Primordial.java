@@ -13,6 +13,7 @@ import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.loot.KillRules;
+import obujekuto.primordial.loot.LootDrops;
 import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.level.zone.Zones;
@@ -37,6 +38,7 @@ public class Primordial implements ModInitializer {
 		MobLevels.register();
 		MobModifiers.register();
 		MobBehaviours.register();
+		LootDrops.register(); // before KillRules, which counts the kill toward area fatigue after the drops
 		KillRules.register();
 		Zones.register();
 		Sidebar.register();

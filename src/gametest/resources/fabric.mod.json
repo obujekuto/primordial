@@ -12,6 +12,7 @@
 			"obujekuto.primordial.ItemEffectGameTest",
 			"obujekuto.primordial.ItemModifierGameTest",
 			"obujekuto.primordial.LootGameTest",
+			"obujekuto.primordial.LootItemGameTest",
 			"obujekuto.primordial.MobLevelGameTest",
 			"obujekuto.primordial.MobModifierGameTest",
 			"obujekuto.primordial.PlayerGameTest",

@@ -8,6 +8,7 @@ Writes src/main/resources/data/primordial/defaults/:
   hardcore/<file>.json   only the values that differ from Standard
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
   item_modifiers.json    every row of the Item modifiers sheet
+  (the Shards sheet's values go into loot.json in every preset)
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
 """
 import json
@@ -64,6 +65,8 @@ def main():
         if notes:
             description["notes"] = notes
         rows[key] = (FILES[system], values, description, number)
+    for key, value, description in shard_rows():
+        rows[key] = ("loot", {preset: value for preset in PRESETS}, description, "Shards")
 
     files = {preset: {} for preset in PRESETS}
     descriptions = {}
@@ -84,6 +87,37 @@ def main():
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
     export_modifiers("Item modifiers", "item_modifiers", "items")
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
+
+
+def shard_rows():
+    """The Shards sheet, as loot.json keys named after each shard (tides, resonance, echoes); same in every preset."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Shards"]
+    shards = {}  # rarity name -> shard id
+    out = []
+    for row in sheet.iter_rows(values_only=True):
+        name = row[0]
+        if isinstance(name, str) and name.startswith("Shard of ") and row[4] is not None:
+            shard = name.removeprefix("Shard of ").lower()
+            shards[row[2]] = shard
+            low, high = (int(n) for n in str(row[6]).replace("–", "-").split("-"))
+            out += [
+                (f"{shard}_drop_level", int(row[4]), {"name": f"{name}: drops from mob level", "unit": "level"}),
+                (f"{shard}_drop_chance", convert(row[5], None), {"name": f"{name}: base drop chance", "unit": "%",
+                                                                 "notes": "Doubles from the band's first level to the next shard's"}),
+                (f"{shard}_scrap_fragments_min", low, {"name": f"{name}: fewest fragments per scrap", "unit": "fragments"}),
+                (f"{shard}_scrap_fragments_max", high, {"name": f"{name}: most fragments per scrap", "unit": "fragments"}),
+                (f"{shard}_fragments_per_shard", int(row[7]), {"name": f"{name}: fragments per shard", "unit": "fragments"}),
+            ]
+        elif name in shards and isinstance(row[1], (int, float)):
+            shard = shards[name]
+            out += [
+                (f"{shard}_whole_base", convert(row[1], None), {"name": f"{name} scrap: whole shard base chance", "unit": "%"}),
+                (f"{shard}_whole_per_modifier", convert(row[2], None), {"name": f"{name} scrap: chance per modifier", "unit": "%"}),
+                (f"{shard}_whole_per_level", convert(row[3], None), {"name": f"{name} scrap: chance per item level", "unit": "%"}),
+            ]
+    if len(out) != 24:
+        sys.exit(f"Shards sheet: expected 3 shards with drop and scrap values, found {len(out)} values.")
+    return out
 
 
 def export_modifiers(sheet_name, file, field):

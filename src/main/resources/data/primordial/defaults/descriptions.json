@@ -279,6 +279,132 @@
 		"player_damage_share": {
 			"name": "Player share of damage for drops",
 			"unit": "%"
+		},
+		"item_drop_chance_min": {
+			"name": "Modified item drop chance at level 1",
+			"unit": "%",
+			"notes": "Player kills; rises evenly to the max-level chance"
+		},
+		"item_drop_chance_max": {
+			"name": "Modified item drop chance at max level",
+			"unit": "%"
+		},
+		"chest_item_chance": {
+			"name": "Chest modified item chance",
+			"unit": "%",
+			"notes": "Naturally generated chests, at the zone's level"
+		},
+		"iron_from_level": {
+			"name": "Iron and gold gear from level",
+			"unit": "level",
+			"notes": "Below it: wood, stone, leather and chain"
+		},
+		"diamond_from_level": {
+			"name": "Diamond gear from level",
+			"unit": "level"
+		},
+		"netherite_from_level": {
+			"name": "Netherite gear from level",
+			"unit": "level"
+		},
+		"tides_drop_level": {
+			"name": "Shard of Tides: drops from mob level",
+			"unit": "level"
+		},
+		"tides_drop_chance": {
+			"name": "Shard of Tides: base drop chance",
+			"unit": "%",
+			"notes": "Doubles from the band's first level to the next shard's"
+		},
+		"tides_scrap_fragments_min": {
+			"name": "Shard of Tides: fewest fragments per scrap",
+			"unit": "fragments"
+		},
+		"tides_scrap_fragments_max": {
+			"name": "Shard of Tides: most fragments per scrap",
+			"unit": "fragments"
+		},
+		"tides_fragments_per_shard": {
+			"name": "Shard of Tides: fragments per shard",
+			"unit": "fragments"
+		},
+		"resonance_drop_level": {
+			"name": "Shard of Resonance: drops from mob level",
+			"unit": "level"
+		},
+		"resonance_drop_chance": {
+			"name": "Shard of Resonance: base drop chance",
+			"unit": "%",
+			"notes": "Doubles from the band's first level to the next shard's"
+		},
+		"resonance_scrap_fragments_min": {
+			"name": "Shard of Resonance: fewest fragments per scrap",
+			"unit": "fragments"
+		},
+		"resonance_scrap_fragments_max": {
+			"name": "Shard of Resonance: most fragments per scrap",
+			"unit": "fragments"
+		},
+		"resonance_fragments_per_shard": {
+			"name": "Shard of Resonance: fragments per shard",
+			"unit": "fragments"
+		},
+		"echoes_drop_level": {
+			"name": "Shard of Echoes: drops from mob level",
+			"unit": "level"
+		},
+		"echoes_drop_chance": {
+			"name": "Shard of Echoes: base drop chance",
+			"unit": "%",
+			"notes": "Doubles from the band's first level to the next shard's"
+		},
+		"echoes_scrap_fragments_min": {
+			"name": "Shard of Echoes: fewest fragments per scrap",
+			"unit": "fragments"
+		},
+		"echoes_scrap_fragments_max": {
+			"name": "Shard of Echoes: most fragments per scrap",
+			"unit": "fragments"
+		},
+		"echoes_fragments_per_shard": {
+			"name": "Shard of Echoes: fragments per shard",
+			"unit": "fragments"
+		},
+		"tides_whole_base": {
+			"name": "Uncommon scrap: whole shard base chance",
+			"unit": "%"
+		},
+		"tides_whole_per_modifier": {
+			"name": "Uncommon scrap: chance per modifier",
+			"unit": "%"
+		},
+		"tides_whole_per_level": {
+			"name": "Uncommon scrap: chance per item level",
+			"unit": "%"
+		},
+		"resonance_whole_base": {
+			"name": "Rare scrap: whole shard base chance",
+			"unit": "%"
+		},
+		"resonance_whole_per_modifier": {
+			"name": "Rare scrap: chance per modifier",
+			"unit": "%"
+		},
+		"resonance_whole_per_level": {
+			"name": "Rare scrap: chance per item level",
+			"unit": "%"
+		},
+		"echoes_whole_base": {
+			"name": "Epic scrap: whole shard base chance",
+			"unit": "%"
+		},
+		"echoes_whole_per_modifier": {
+			"name": "Epic scrap: chance per modifier",
+			"unit": "%"
+		},
+		"echoes_whole_per_level": {
+			"name": "Epic scrap: chance per item level",
+			"unit": "%"
 		}
 	},
 	"enchanting": {

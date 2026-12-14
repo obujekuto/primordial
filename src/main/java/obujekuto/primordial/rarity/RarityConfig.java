@@ -19,6 +19,27 @@ public record RarityConfig(
 		double epic = (epicChanceMin + (epicChanceMax - epicChanceMin) * share) * modifierChanceMult;
 		double rare = (rareChanceMin + (rareChanceMax - rareChanceMin) * share) * modifierChanceMult;
 		double uncommon = (uncommonChanceMin + (uncommonChanceMax - uncommonChanceMin) * share) * modifierChanceMult;
+		return pick(roll, epic, rare, uncommon);
+	}
+
+	/**
+	 * The rarity of a dropped or looted modified item: never Common, with Uncommon, Rare and Epic weighted by their
+	 * chances at this level, so higher levels give rarer items. {@code roll} is uniform in [0, 1).
+	 */
+	public Rarity itemRarity(int level, int maxLevel, double roll) {
+		double share = maxLevel <= 1 ? 1 : Math.clamp((level - 1.0) / (maxLevel - 1), 0, 1);
+		double epic = epicChanceMin + (epicChanceMax - epicChanceMin) * share;
+		double rare = rareChanceMin + (rareChanceMax - rareChanceMin) * share;
+		double uncommon = uncommonChanceMin + (uncommonChanceMax - uncommonChanceMin) * share;
+		double total = epic + rare + uncommon;
+		if (total <= 0) {
+			return Rarity.UNCOMMON;
+		}
+		Rarity rarity = pick(roll * total, epic, rare, uncommon);
+		return rarity == Rarity.COMMON ? Rarity.UNCOMMON : rarity;
+	}
+
+	private static Rarity pick(double roll, double epic, double rare, double uncommon) {
 		if (roll < epic) {
 			return Rarity.EPIC;
 		}

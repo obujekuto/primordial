@@ -2,7 +2,9 @@ package obujekuto.primordial.level;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -80,11 +82,16 @@ public final class MobLevels {
 	 * zone is worked out (rare: zones are kept ready around players), the distance curve stands in.
 	 */
 	public static int rollLevel(ServerLevel level, Mob mob) {
-		ChunkPos chunk = mob.chunkPosition();
+		return levelAt(level, mob.blockPosition(), mob.getRandom());
+	}
+
+	/** A level rolled at a position like a mob spawning there would get: also used for chest loot. */
+	public static int levelAt(ServerLevel level, BlockPos pos, RandomSource random) {
+		ChunkPos chunk = ChunkPos.containing(pos);
 		int rolled = Zones.zoneAt(level, chunk.x(), chunk.z())
-				.map(zone -> zone.minLevel() + mob.getRandom().nextInt(zone.maxLevel() - zone.minLevel() + 1))
-				.orElseGet(() -> curveLevel(level.dimension(), mob.getX(), mob.getZ()));
-		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled + depthBonus(mob.getBlockY()));
+				.map(zone -> zone.minLevel() + random.nextInt(zone.maxLevel() - zone.minLevel() + 1))
+				.orElseGet(() -> curveLevel(level.dimension(), pos.getX(), pos.getZ()));
+		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled + depthBonus(pos.getY()));
 	}
 
 	/** Extra levels deep underground: one per {@code depth_bonus_blocks} below {@code depth_bonus_start_y}. */
