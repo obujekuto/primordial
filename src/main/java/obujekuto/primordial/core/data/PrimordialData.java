@@ -1,5 +1,6 @@
 package obujekuto.primordial.core.data;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import obujekuto.primordial.Primordial;
@@ -11,6 +12,10 @@ public final class PrimordialData {
 
 	public static final AttachmentType<MobData> MOB = AttachmentRegistry.create(Primordial.id("mob"),
 			builder -> builder.persistent(MobData.CODEC));
+
+	/** Mobs from spawners and trial spawners, which never drop shards or modified items. */
+	public static final AttachmentType<Boolean> FROM_SPAWNER = AttachmentRegistry.create(Primordial.id("from_spawner"),
+			builder -> builder.persistent(Codec.BOOL));
 
 	public static final AttachmentType<ChunkData> CHUNK = AttachmentRegistry.create(Primordial.id("chunk"),
 			builder -> builder.persistent(ChunkData.CODEC).initializer(() -> ChunkData.DEFAULT));

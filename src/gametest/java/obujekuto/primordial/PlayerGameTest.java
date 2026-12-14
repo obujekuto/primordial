@@ -39,7 +39,9 @@ public class PlayerGameTest {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setAttached(PrimordialData.MOB, new MobData(41, Rarity.COMMON, List.of()));
 		player.experienceLevel = 40;
-		helper.assertValueEqual(MobLevels.scaleExperience(5, zombie, player), 9, Component.literal("5 × 1.8 × 1.05 rounded"));
+		double fatigue = obujekuto.primordial.loot.KillRules.fatigueMultiplier(zombie);
+		helper.assertValueEqual(MobLevels.scaleExperience(5, zombie, player), (int) Math.round(5 * 1.8 * 1.05 * fatigue),
+				Component.literal("5 × 1.8 × 1.05 × area fatigue, rounded"));
 		player.experienceLevel = 60;
 		helper.assertValueEqual(MobLevels.scaleExperience(5, zombie, player), 0, Component.literal("gray mob"));
 		helper.succeed();

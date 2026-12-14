@@ -21,6 +21,7 @@ import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.mob.MobModifiers;
 
 /**
@@ -115,13 +116,20 @@ public final class MobLevels {
 		return Math.clamp(level, base, maxLevel);
 	}
 
-	/** Kill XP times {@code 1 + mob_xp_per_level × (level − 1)} and the level difference to the killing player. */
+	/**
+	 * Kill XP times {@code 1 + mob_xp_per_level × (level − 1)}, the level difference to the killing player, and
+	 * area fatigue. Unleveled mobs get only area fatigue.
+	 */
 	public static int scaleExperience(int experience, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.player.Player player) {
-		MobData data = entity.getAttached(PrimordialData.MOB);
-		if (data == null || experience == 0) {
-			return experience;
+		if (experience == 0) {
+			return 0;
 		}
-		double multiplier = 1 + PrimordialConfig.get().levels().mobXpPerLevel() * (data.level() - 1);
+		double fatigue = KillRules.fatigueMultiplier(entity);
+		MobData data = entity.getAttached(PrimordialData.MOB);
+		if (data == null) {
+			return (int) Math.round(experience * fatigue);
+		}
+		double multiplier = fatigue * (1 + PrimordialConfig.get().levels().mobXpPerLevel() * (data.level() - 1));
 		if (player != null) {
 			multiplier *= LevelDifference.xpMultiplier(data.level(), player.experienceLevel, PrimordialConfig.get().levels());
 		}

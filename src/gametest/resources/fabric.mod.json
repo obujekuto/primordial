@@ -11,6 +11,7 @@
 			"obujekuto.primordial.EnchantingGameTest",
 			"obujekuto.primordial.ItemEffectGameTest",
 			"obujekuto.primordial.ItemModifierGameTest",
+			"obujekuto.primordial.LootGameTest",
 			"obujekuto.primordial.MobLevelGameTest",
 			"obujekuto.primordial.MobModifierGameTest",
 			"obujekuto.primordial.PlayerGameTest",
