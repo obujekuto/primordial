@@ -3,7 +3,8 @@
 	"package": "obujekuto.primordial.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"level.LivingEntityMixin"
+		"level.LivingEntityMixin",
+		"player.PlayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

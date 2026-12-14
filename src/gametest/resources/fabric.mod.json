@@ -9,7 +9,8 @@
 			"obujekuto.primordial.PrimordialGameTest",
 			"obujekuto.primordial.DataGameTest",
 			"obujekuto.primordial.MobLevelGameTest",
-			"obujekuto.primordial.ZoneGameTest"
+			"obujekuto.primordial.ZoneGameTest",
+			"obujekuto.primordial.PlayerGameTest"
 		]
 	},
 	"depends": {

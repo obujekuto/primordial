@@ -117,6 +117,19 @@ public final class MobLevels {
 		return Math.clamp(level, base, maxLevel);
 	}
 
+	/** Kill XP times {@code 1 + mob_xp_per_level × (level − 1)} and the level difference to the killing player. */
+	public static int scaleExperience(int experience, net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.entity.player.Player player) {
+		MobData data = entity.getAttached(PrimordialData.MOB);
+		if (data == null || experience == 0) {
+			return experience;
+		}
+		double multiplier = 1 + PrimordialConfig.get().levels().mobXpPerLevel() * (data.level() - 1);
+		if (player != null) {
+			multiplier *= LevelDifference.xpMultiplier(data.level(), player.experienceLevel, PrimordialConfig.get().levels());
+		}
+		return (int) Math.round(experience * multiplier);
+	}
+
 	/** Damage multiplied by the attacker's level, for every kind of hit: melee, projectiles, explosions. */
 	public static float scaleDamage(float amount, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob attacker) || attacker.typeHolder().is(HEALTH_ONLY)) {

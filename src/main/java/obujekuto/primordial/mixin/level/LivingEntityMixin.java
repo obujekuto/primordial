@@ -2,11 +2,16 @@ package obujekuto.primordial.mixin.level;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.player.PlayerLevels;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -19,9 +24,29 @@ public class LivingEntityMixin {
 		return MobLevels.scaleDamage(amount, source);
 	}
 
+	/**
+	 * Mob kill XP scales with the mob's level and the level difference to the player; players drop no XP on
+	 * death since they keep their level.
+	 */
+	@ModifyReturnValue(method = "getExperienceReward", at = @At("RETURN"))
+	private int primordial$scaleExperience(int experience, @Local(argsOnly = true) Entity killer) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (self instanceof Player) {
+			return 0;
+		}
+		Player player = killer instanceof Player killerPlayer ? killerPlayer : self.getLastHurtByPlayer();
+		return MobLevels.scaleExperience(experience, self, player);
+	}
+
 	/** Vanilla logs every named mob's death; leveled mobs are named only for their nameplate. */
 	@WrapOperation(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hasCustomName()Z"))
 	private boolean primordial$skipNamedDeathLog(LivingEntity entity, Operation<Boolean> original) {
 		return original.call(entity) && !entity.hasAttached(PrimordialData.MOB);
+	}
+
+	/** Wounded players don't regenerate naturally. */
+	@ModifyReturnValue(method = "canHealNaturally", at = @At("RETURN"))
+	private boolean primordial$noRegenWhileWounded(boolean original) {
+		return original && !((Object) this instanceof ServerPlayer player && PlayerLevels.isWounded(player));
 	}
 }

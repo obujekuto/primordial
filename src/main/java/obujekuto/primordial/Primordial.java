@@ -14,6 +14,7 @@ import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.hud.ZoneHud;
+import obujekuto.primordial.player.PlayerLevels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,6 +34,7 @@ public class Primordial implements ModInitializer {
 		Zones.register();
 		Sidebar.register();
 		ZoneHud.register();
+		PlayerLevels.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 

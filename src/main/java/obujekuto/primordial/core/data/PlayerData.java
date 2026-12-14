@@ -27,6 +27,10 @@ public record PlayerData(double temperature, double wetness, int woundedTicks, L
 		return new PlayerData(temperature, wetness, woundedTicks, List.copyOf(zones), sidebar);
 	}
 
+	public PlayerData withWoundedTicks(int ticks) {
+		return new PlayerData(temperature, wetness, ticks, discoveredZones, sidebar);
+	}
+
 	public PlayerData withSidebar(boolean shown) {
 		return new PlayerData(temperature, wetness, woundedTicks, discoveredZones, Optional.of(shown));
 	}
