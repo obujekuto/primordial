@@ -3,15 +3,22 @@ package obujekuto.primordial.core.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import java.io.IOException;
+import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.level.zone.Zone;
+import obujekuto.primordial.level.zone.Zones;
 
 /** The /primordial root command. Later milestones add their subcommands here. */
 public final class PrimordialCommand {
@@ -32,6 +39,7 @@ public final class PrimordialCommand {
 				.then(Commands.literal("config")
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
+				.then(Commands.literal("zone").executes(PrimordialCommand::zone))
 				.then(DebugCommand.build()));
 	}
 
@@ -60,6 +68,23 @@ public final class PrimordialCommand {
 					.append(Component.literal(" (" + override.presetValue() + ")").withStyle(ChatFormatting.GRAY)), false);
 		}
 		sendWarnings(source, config);
+		return 1;
+	}
+
+	private static int zone(CommandContext<CommandSourceStack> context) {
+		CommandSourceStack source = context.getSource();
+		BlockPos pos = BlockPos.containing(source.getPosition());
+		ChunkPos chunk = ChunkPos.containing(pos);
+		Optional<Zone> zone = Zones.zoneAt(source.getLevel(), chunk.x(), chunk.z());
+		if (zone.isEmpty()) {
+			context.getSource().sendFailure(Component.literal("This zone isn't worked out yet. Try again in a moment."));
+			return 0;
+		}
+		int bonus = MobLevels.depthBonus(pos.getY());
+		int maxLevel = PrimordialConfig.get().player().maxLevel();
+		Identifier biome = Identifier.parse(zone.get().biome());
+		context.getSource().sendSuccess(() -> Component.translatable(biome.toLanguageKey("biome"))
+				.append(" \u00b7 Level " + Math.min(maxLevel, zone.get().minLevel() + bonus) + "\u2013" + Math.min(maxLevel, zone.get().maxLevel() + bonus)), false);
 		return 1;
 	}
 

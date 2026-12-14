@@ -32,9 +32,9 @@ public class PrimordialGameTest {
 	public void debugCommandSetsChunkData(GameTestHelper helper) {
 		var pos = helper.absolutePos(BlockPos.ZERO);
 		String at = pos.getX() + " " + pos.getY() + " " + pos.getZ();
-		List<String> set = run(helper, "primordial debug chunk " + at + " set {zone: 7L}");
-		helper.assertTrue(set.size() == 1 && set.getFirst().endsWith("{zone: 7L}"), Component.literal("debug set output: " + set));
-		List<String> bad = run(helper, "primordial debug chunk " + at + " set {zone: \"x\"}");
+		List<String> set = run(helper, "primordial debug chunk " + at + " set {season_stamp: 7}");
+		helper.assertTrue(set.size() == 1 && set.getFirst().endsWith("{season_stamp: 7}"), Component.literal("debug set output: " + set));
+		List<String> bad = run(helper, "primordial debug chunk " + at + " set {season_stamp: \"x\"}");
 		helper.assertTrue(bad.size() == 1 && bad.getFirst().startsWith("Invalid data"), Component.literal("debug bad set output: " + bad));
 		helper.succeed();
 	}

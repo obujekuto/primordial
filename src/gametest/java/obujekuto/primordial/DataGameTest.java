@@ -48,7 +48,7 @@ public class DataGameTest {
 	public void chunkDataIsSavedWithTheChunk(GameTestHelper helper) {
 		var level = helper.getLevel();
 		LevelChunk chunk = level.getChunkAt(helper.absolutePos(BlockPos.ZERO));
-		ChunkData data = new ChunkData(Optional.of(42L), Optional.of(3));
+		ChunkData data = new ChunkData(Optional.of(3));
 		chunk.setAttached(PrimordialData.CHUNK, data);
 		helper.assertTrue(chunk.isUnsaved(), Component.literal("chunk marked for saving"));
 

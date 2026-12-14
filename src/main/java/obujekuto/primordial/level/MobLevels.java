@@ -14,7 +14,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
@@ -41,7 +45,7 @@ public final class MobLevels {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && isLeveled(mob)
 					&& PrimordialConfig.get().systems().levels()) {
-				assign(mob, new MobData(levelAt(level, mob.getX(), mob.getZ()), Rarity.COMMON, List.of()));
+				assign(mob, new MobData(rollLevel(level, mob), Rarity.COMMON, List.of()));
 				mob.setHealth(mob.getMaxHealth());
 			}
 		});
@@ -72,23 +76,44 @@ public final class MobLevels {
 		}
 	}
 
-	/** Level from the distance curve of the mob's dimension. */
-	public static int levelAt(Level level, double x, double z) {
+	/**
+	 * A level rolled evenly within the zone's range at the mob's position, plus the depth bonus. Before the
+	 * zone is worked out (rare: zones are kept ready around players), the distance curve stands in.
+	 */
+	public static int rollLevel(ServerLevel level, Mob mob) {
+		ChunkPos chunk = mob.chunkPosition();
+		int rolled = Zones.zoneAt(level, chunk.x(), chunk.z())
+				.map(zone -> zone.minLevel() + mob.getRandom().nextInt(zone.maxLevel() - zone.minLevel() + 1))
+				.orElseGet(() -> curveLevel(level.dimension(), mob.getX(), mob.getZ()));
+		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled + depthBonus(mob.getBlockY()));
+	}
+
+	/** Extra levels deep underground: one per {@code depth_bonus_blocks} below {@code depth_bonus_start_y}. */
+	public static int depthBonus(int y) {
+		LevelsConfig config = PrimordialConfig.get().levels();
+		if (config.depthBonusBlocks() == 0 || y >= config.depthBonusStartY()) {
+			return 0;
+		}
+		return Math.min(config.depthBonusMax(), (config.depthBonusStartY() - y) / config.depthBonusBlocks());
+	}
+
+	/** Level from the distance curve of the dimension. */
+	public static int curveLevel(ResourceKey<Level> dimension, double x, double z) {
 		LevelsConfig config = PrimordialConfig.get().levels();
 		int maxLevel = PrimordialConfig.get().player().maxLevel();
-		if (level.dimension() == Level.NETHER) {
+		if (dimension == Level.NETHER) {
 			return curve(x, z, config.netherBase(), config.netherDistance(), maxLevel);
 		}
-		if (level.dimension() == Level.END) {
+		if (dimension == Level.END) {
 			return curve(x, z, config.endBase(), config.endDistance(), maxLevel);
 		}
 		return curve(x, z, config.overworldBase(), config.overworldDistance(), maxLevel);
 	}
 
-	/** {@code clamp(base + (max − base) × distance / maxDistance)}, rounded down. */
+	/** {@code clamp(base + (max − base) × distance / maxDistance)}, rounded like the Levels sheet. */
 	static int curve(double x, double z, int base, int maxDistance, int maxLevel) {
 		double distance = Math.sqrt(x * x + z * z);
-		int level = (int) Math.floor(base + (maxLevel - base) * distance / maxDistance);
+		int level = (int) Math.round(base + (maxLevel - base) * distance / maxDistance);
 		return Math.clamp(level, base, maxLevel);
 	}
 

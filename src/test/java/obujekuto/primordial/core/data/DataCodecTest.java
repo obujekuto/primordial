@@ -16,7 +16,7 @@ class DataCodecTest {
 	void valuesRoundTrip() {
 		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, 3600, List.of(7L, -3L)));
 		roundTrip(MobData.CODEC, new MobData(40, Rarity.EPIC, List.of(new ModifierRoll("hasted", 0.25))));
-		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(12L), Optional.empty()));
+		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(5)));
 		roundTrip(ItemData.CODEC, new ItemData(Rarity.RARE, 35, List.of(new ModifierRoll("armor", 2)), false, Optional.of("tides")));
 	}
 
