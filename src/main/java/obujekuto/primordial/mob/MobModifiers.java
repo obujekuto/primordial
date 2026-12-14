@@ -22,6 +22,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Projectile;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
@@ -35,7 +36,7 @@ import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Mob rarity and modifiers, rolled at spawn from the mob's level: attribute modifiers, on-hit effects, and the
- * defensive ones that tick (Regenerating, Shielded). AI behaviours live in {@code mob.behaviour}.
+ * defensive ones that tick (Regenerating, Shielded). Behaviours are in {@link MobBehaviours}.
  */
 public final class MobModifiers {
 	private record Stat(Holder<Attribute> attribute, AttributeModifier.Operation operation, double factor) {
@@ -121,6 +122,7 @@ public final class MobModifiers {
 			}
 		}
 		mob.setAbsorptionAmount((float) value(mob, "shielded"));
+		MobBehaviours.apply(mob, data);
 	}
 
 	/** "Level 40 Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. */
@@ -155,12 +157,16 @@ public final class MobModifiers {
 		return data != null && data.modifiers().stream().anyMatch(roll -> roll.id().equals(modifier));
 	}
 
-	/** Brutal: more damage from every hit the mob deals. */
+	/** Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. */
 	public static float scaleDamage(float amount, DamageSource source) {
-		return source.getEntity() instanceof Mob attacker ? (float) (amount * (1 + value(attacker, "brutal"))) : amount;
+		if (!(source.getEntity() instanceof Mob attacker)) {
+			return amount;
+		}
+		double sharpshooter = source.getDirectEntity() instanceof Projectile ? value(attacker, "sharpshooter") : 0;
+		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter));
 	}
 
-	/** Once a second: Regenerating heals, Shielded refills out of combat. */
+	/** Once a second: Regenerating heals, Shielded refills out of combat, then the behaviours. */
 	public static void tick(Mob mob) {
 		double regenerating = value(mob, "regenerating");
 		if (regenerating > 0) {
@@ -170,6 +176,7 @@ public final class MobModifiers {
 		if (shielded > 0 && mob.getAbsorptionAmount() < shielded && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFRESH_TICKS) {
 			mob.setAbsorptionAmount((float) shielded);
 		}
+		MobBehaviours.tick(mob);
 	}
 
 	private static void onHit(Mob attacker, LivingEntity victim, float damage) {

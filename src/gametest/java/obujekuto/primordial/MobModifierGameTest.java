@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import obujekuto.primordial.core.data.MobData;
@@ -25,6 +26,13 @@ public class MobModifierGameTest {
 		MobLevels.assign(zombie, new MobData(1, rarity, List.of(rolls)));
 		zombie.setHealth(zombie.getMaxHealth());
 		return zombie;
+	}
+
+	private static IronGolem golem(GameTestHelper helper) {
+		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		MobLevels.assign(golem, new MobData(1, Rarity.COMMON, List.of()));
+		golem.setHealth(golem.getMaxHealth());
+		return golem;
 	}
 
 	@GameTest
@@ -54,7 +62,7 @@ public class MobModifierGameTest {
 		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 4),
 				new ModifierRoll("vampiric", 0.5));
 		zombie.setHealth(5);
-		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		IronGolem golem = golem(helper);
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
 		helper.assertValueEqual(before - golem.getHealth(), 3f, Component.literal("brutal damage"));
@@ -107,6 +115,39 @@ public class MobModifierGameTest {
 		}
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
 		helper.assertFalse(pig.hasAttached(PrimordialData.MOB), Component.literal("pig unleveled"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void volatileExplodesOnDeath(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("volatile", 1));
+		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(2, 2, 1));
+		zombie.kill(helper.getLevel());
+		helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), Component.literal("pig hurt by the blast"));
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(1, 2, 1));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void summonerCallsCopiesBelowHalfHealth(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("summoner", 2));
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 12);
+		helper.assertTrue(zombie.getAttached(PrimordialData.MOB).summoned(), Component.literal("marked as summoned"));
+		var zombies = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(5));
+		helper.assertValueEqual(zombies.size(), 3, Component.literal("zombie and two copies"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void chargedCreeperHasBiggerFasterBlast(GameTestHelper helper) {
+		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));
+		MobLevels.assign(creeper, new MobData(1, Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
+		var tag = new net.minecraft.nbt.CompoundTag();
+		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
+		creeper.saveWithoutId(output);
+		tag = output.buildResult();
+		helper.assertValueEqual(tag.getByteOr("ExplosionRadius", (byte) 0), (byte) 5, Component.literal("radius"));
+		helper.assertValueEqual(tag.getShortOr("Fuse", (short) 0), (short) 20, Component.literal("fuse"));
 		helper.succeed();
 	}
 }

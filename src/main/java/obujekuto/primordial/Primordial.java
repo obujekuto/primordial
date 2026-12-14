@@ -12,6 +12,7 @@ import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
@@ -34,6 +35,7 @@ public class Primordial implements ModInitializer {
 		PrimordialData.register();
 		MobLevels.register();
 		MobModifiers.register();
+		MobBehaviours.register();
 		Zones.register();
 		Sidebar.register();
 		ZoneHud.register();

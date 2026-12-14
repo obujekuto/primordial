@@ -12,7 +12,10 @@
 		"item.ItemStackMixin",
 		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",
+		"mob.CreeperAccessor",
+		"mob.MobAccessor",
 		"mob.MobMixin",
+		"mob.ProjectileMixin",
 		"player.PlayerMixin"
 	],
 	"injectors": {
