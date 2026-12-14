@@ -64,3 +64,6 @@ replay_*.log
 *.hprof
 *.jfr
 
+
+# local test server
+/Minecraft Server/
