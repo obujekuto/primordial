@@ -1,0 +1,24 @@
+package obujekuto.primordial.mixin.loot;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import obujekuto.primordial.loot.ShardCrafting;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import com.llamalad7.mixinextras.sugar.Local;
+
+@Mixin(ResultSlot.class)
+public class ResultSlotMixin {
+	/**
+	 * Vanilla hands the grid back as leftovers when no recipe matches it; fragments that became a shard (with or
+	 * without a matching vanilla recipe) are used up instead.
+	 */
+	@ModifyReturnValue(method = "getRemainingItems", at = @At("RETURN"))
+	private NonNullList<ItemStack> primordial$useUpFragments(NonNullList<ItemStack> remaining, @Local(argsOnly = true) CraftingInput input) {
+		ItemStack crafted = ShardCrafting.craft(input.items());
+		return crafted == null ? remaining : NonNullList.withSize(remaining.size(), ItemStack.EMPTY);
+	}
+}

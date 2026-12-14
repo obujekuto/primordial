@@ -29,6 +29,8 @@ import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -41,7 +43,7 @@ import obujekuto.primordial.rarity.Rarity;
  * {@code player [<player>]}, {@code mob <entity>}, {@code chunk [<pos>]}, {@code item} (main hand),
  * each followed by an optional {@code set <nbt>} that merges into the current values.
  * {@code item roll <rarity> [<level>]} rolls fresh modifiers onto the held item; {@code mob <entity> roll <rarity>}
- * onto a leveled mob.
+ * onto a leveled mob. {@code shard|fragment <shard> [<count>]} gives shards or fragments.
  */
 public final class DebugCommand {
 	private DebugCommand() {
@@ -68,7 +70,26 @@ public final class DebugCommand {
 				.then(Commands.literal("item")
 						.executes(c -> item(c, null))
 						.then(set(c -> item(c, patch(c))))
-						.then(roll()));
+						.then(roll()))
+				.then(give("shard", false))
+				.then(give("fragment", true));
+	}
+
+	/** {@code shard|fragment <tides|resonance|echoes> [<count>]} gives shards or fragments. */
+	private static LiteralArgumentBuilder<CommandSourceStack> give(String name, boolean fragment) {
+		LiteralArgumentBuilder<CommandSourceStack> give = Commands.literal(name);
+		for (Shard shard : Shard.values()) {
+			give.then(Commands.literal(shard.id())
+					.executes(c -> give(c, shard, fragment, 1))
+					.then(Commands.argument("count", IntegerArgument.integer(1))
+							.executes(c -> give(c, shard, fragment, IntegerArgument.getInteger(c, "count")))));
+		}
+		return give;
+	}
+
+	private static int give(CommandContext<CommandSourceStack> c, Shard shard, boolean fragment, int count) throws CommandSyntaxException {
+		c.getSource().getPlayerOrException().getInventory().add(fragment ? ShardItems.fragment(shard, count) : ShardItems.shard(shard, count));
+		return 1;
 	}
 
 	private interface Run {

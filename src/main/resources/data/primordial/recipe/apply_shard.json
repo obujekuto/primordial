@@ -1,0 +1,8 @@
+{
+	"type": "minecraft:smithing_transform",
+	"base": "#primordial:shard_gear",
+	"addition": ["minecraft:prismarine_shard", "minecraft:amethyst_shard", "minecraft:echo_shard"],
+	"result": {
+		"id": "minecraft:barrier"
+	}
+}
