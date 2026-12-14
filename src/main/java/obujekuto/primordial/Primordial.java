@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import obujekuto.primordial.core.command.PrimordialCommand;
 import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
@@ -35,6 +36,7 @@ public class Primordial implements ModInitializer {
 		Sidebar.register();
 		ZoneHud.register();
 		PlayerLevels.register();
+		ItemEffects.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 

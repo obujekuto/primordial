@@ -189,6 +189,16 @@
 			"name": "Heat stroke damage, maximum",
 			"unit": "HP",
 			"notes": "Never above fire damage"
+		},
+		"freezing_hit_seconds": {
+			"name": "Freezing hit duration",
+			"unit": "seconds",
+			"notes": "How long a Freezing hit's effect lasts"
+		},
+		"freezing_hit_cooldown": {
+			"name": "Freezing hit cooldown",
+			"unit": "seconds",
+			"notes": "A target can't be frozen by hits again for this long"
 		}
 	},
 	"seasons": {

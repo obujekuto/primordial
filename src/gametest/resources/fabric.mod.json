@@ -13,7 +13,8 @@
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.EnchantingGameTest",
 			"obujekuto.primordial.BrokenItemGameTest",
-			"obujekuto.primordial.ItemModifierGameTest"
+			"obujekuto.primordial.ItemModifierGameTest",
+			"obujekuto.primordial.ItemEffectGameTest"
 		]
 	},
 	"depends": {
