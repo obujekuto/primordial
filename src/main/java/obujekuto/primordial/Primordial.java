@@ -9,6 +9,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import obujekuto.primordial.core.command.PrimordialCommand;
 import obujekuto.primordial.core.config.ConfigLoader;
+import obujekuto.primordial.core.data.PrimordialData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +24,7 @@ public class Primordial implements ModInitializer {
 		} catch (IOException e) {
 			throw new UncheckedIOException("Can't load config from " + configDir(), e);
 		}
+		PrimordialData.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 

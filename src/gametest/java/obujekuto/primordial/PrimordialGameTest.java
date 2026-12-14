@@ -3,6 +3,7 @@ package obujekuto.primordial;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,17 @@ public class PrimordialGameTest {
 		List<String> config = run(helper, "primordial config");
 		helper.assertTrue(config.equals(List.of("Preset: standard")),
 				Component.literal("/primordial config output: " + config));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void debugCommandSetsChunkData(GameTestHelper helper) {
+		var pos = helper.absolutePos(BlockPos.ZERO);
+		String at = pos.getX() + " " + pos.getY() + " " + pos.getZ();
+		List<String> set = run(helper, "primordial debug chunk " + at + " set {zone: 7L}");
+		helper.assertTrue(set.size() == 1 && set.getFirst().endsWith("{zone: 7L}"), Component.literal("debug set output: " + set));
+		List<String> bad = run(helper, "primordial debug chunk " + at + " set {zone: \"x\"}");
+		helper.assertTrue(bad.size() == 1 && bad.getFirst().startsWith("Invalid data"), Component.literal("debug bad set output: " + bad));
 		helper.succeed();
 	}
 

@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"obujekuto.primordial.PrimordialGameTest"
+			"obujekuto.primordial.PrimordialGameTest",
+			"obujekuto.primordial.DataGameTest"
 		]
 	},
 	"depends": {

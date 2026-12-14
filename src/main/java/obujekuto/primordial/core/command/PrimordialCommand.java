@@ -31,7 +31,8 @@ public final class PrimordialCommand {
 						.executes(PrimordialCommand::reload))
 				.then(Commands.literal("config")
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-						.executes(PrimordialCommand::config)));
+						.executes(PrimordialCommand::config))
+				.then(DebugCommand.build()));
 	}
 
 	private static int reload(CommandContext<CommandSourceStack> context) {
