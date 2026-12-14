@@ -96,7 +96,7 @@ public final class ItemModifiers {
 				Identifier id = Primordial.id(roll.id() + "." + slots.getSerializedName());
 				attributes = attributes.withModifierAdded(effect.attribute(), new AttributeModifier(id, effect.sign() * roll.value(), effect.operation()), slots);
 			}
-			lore.add(line(modifier.name() + " " + ModifierRolls.format(roll.value(), modifier.unit()), ChatFormatting.GRAY));
+			lore.add(line(ModifierRolls.format(roll.value(), modifier.unit()), ChatFormatting.BLUE));
 		}
 		lore.add(line("Item level " + itemLevel, ChatFormatting.DARK_GRAY));
 		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);

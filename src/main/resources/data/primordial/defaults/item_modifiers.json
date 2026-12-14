@@ -3,7 +3,7 @@
 		"name": "Heavy",
 		"min": 0.5,
 		"max": 1.5,
-		"unit": "knockback",
+		"unit": "+{} Knockback",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -17,7 +17,7 @@
 		"name": "Powerful",
 		"min": 0.1,
 		"max": 0.3,
-		"unit": "%",
+		"unit": "+{}% Projectile Damage",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -30,7 +30,7 @@
 		"name": "Quickdraw",
 		"min": 0.1,
 		"max": 0.25,
-		"unit": "% faster",
+		"unit": "+{}% Draw Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -42,7 +42,7 @@
 		"name": "Reaching",
 		"min": 0.5,
 		"max": 1.5,
-		"unit": "blocks",
+		"unit": "+{} Attack Reach",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -56,7 +56,7 @@
 		"name": "Sharp",
 		"min": 1,
 		"max": 4,
-		"unit": "damage",
+		"unit": "+{} Attack Damage",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -71,7 +71,7 @@
 		"name": "Swift",
 		"min": 0.05,
 		"max": 0.2,
-		"unit": "%",
+		"unit": "+{}% Attack Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -86,7 +86,7 @@
 		"name": "Fireproof",
 		"min": 0.1,
 		"max": 0.3,
-		"unit": "% less",
+		"unit": "-{}% Burn Time",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -100,7 +100,7 @@
 		"name": "Reinforced",
 		"min": 1,
 		"max": 3,
-		"unit": "armor",
+		"unit": "+{} Armor",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -115,7 +115,7 @@
 		"name": "Steadfast",
 		"min": 0.05,
 		"max": 0.15,
-		"unit": "%",
+		"unit": "+{}% Knockback Resist",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -129,7 +129,7 @@
 		"name": "Tough",
 		"min": 0.5,
 		"max": 2,
-		"unit": "toughness",
+		"unit": "+{} Armor Toughness",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -143,7 +143,7 @@
 		"name": "Vital",
 		"min": 1,
 		"max": 4,
-		"unit": "HP",
+		"unit": "+{} Max Health",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -158,7 +158,7 @@
 		"name": "Cushioned",
 		"min": 1,
 		"max": 4,
-		"unit": "blocks",
+		"unit": "+{} Safe Fall",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -170,7 +170,7 @@
 		"name": "Finned",
 		"min": 0.1,
 		"max": 0.33,
-		"unit": "%",
+		"unit": "+{}% Swim Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -182,7 +182,7 @@
 		"name": "Fleet",
 		"min": 0.05,
 		"max": 0.15,
-		"unit": "%",
+		"unit": "+{}% Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -193,7 +193,7 @@
 		"name": "Sneaky",
 		"min": 0.1,
 		"max": 0.3,
-		"unit": "%",
+		"unit": "+{}% Sneak Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -204,7 +204,7 @@
 		"name": "Springy",
 		"min": 0.05,
 		"max": 0.15,
-		"unit": "%",
+		"unit": "+{}% Jump Strength",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -215,7 +215,7 @@
 		"name": "Striding",
 		"min": 0.4,
 		"max": 0.6,
-		"unit": "blocks",
+		"unit": "+{} Step Height",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -226,7 +226,7 @@
 		"name": "Insulated",
 		"min": 1,
 		"max": 7,
-		"unit": "points",
+		"unit": "+{} Insulation",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -241,7 +241,7 @@
 		"name": "Quick-drying",
 		"min": 0.15,
 		"max": 0.5,
-		"unit": "% faster",
+		"unit": "+{}% Drying Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -256,7 +256,7 @@
 		"name": "Waterproof",
 		"min": 0.1,
 		"max": 0.4,
-		"unit": "% less",
+		"unit": "-{}% Wetness",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -271,7 +271,7 @@
 		"name": "Durable",
 		"min": 0.1,
 		"max": 0.3,
-		"unit": "chance",
+		"unit": "{}% Durability Save",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -298,7 +298,7 @@
 		"name": "Efficient",
 		"min": 2,
 		"max": 6,
-		"unit": "efficiency",
+		"unit": "+{} Mining Speed",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -312,7 +312,7 @@
 		"name": "Gilled",
 		"min": 1,
 		"max": 3,
-		"unit": "level",
+		"unit": "+{} Oxygen",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -323,7 +323,7 @@
 		"name": "Long-armed",
 		"min": 0.5,
 		"max": 1.5,
-		"unit": "blocks",
+		"unit": "+{} Block Reach",
 		"weight": 10,
 		"enabled": true,
 		"items": [
@@ -337,7 +337,7 @@
 		"name": "Lucky",
 		"min": 1,
 		"max": 2,
-		"unit": "luck",
+		"unit": "+{} Luck",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -353,7 +353,7 @@
 		"name": "Fiery",
 		"min": 2,
 		"max": 5,
-		"unit": "seconds",
+		"unit": "{}s Burn on Hit",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -370,7 +370,7 @@
 		"name": "Freezing",
 		"min": 0.1,
 		"max": 0.25,
-		"unit": "chance",
+		"unit": "{}% Freeze on Hit",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -387,7 +387,7 @@
 		"name": "Vampiric",
 		"min": 0.05,
 		"max": 0.15,
-		"unit": "% of damage",
+		"unit": "{}% Lifesteal",
 		"weight": 5,
 		"enabled": true,
 		"items": [

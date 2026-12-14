@@ -60,13 +60,13 @@ public final class ModifierRolls {
 		return whole ? Math.round(value) : Math.round(value * 100) / 100.0;
 	}
 
-	/** A custom modifier's value for its lore line: "12% of damage", "20% chance", "3 seconds". */
-	public static String format(double value, String unit) {
-		if (unit.startsWith("%") || unit.equals("chance")) {
-			String rest = unit.startsWith("%") ? unit.substring(1) : " chance";
-			return Math.round(value * 100) + "%" + rest;
-		}
-		String number = value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
-		return number + " " + unit;
+	/**
+	 * A modifier's lore phrase: its unit template with {@code {}} replaced by the value, as a percentage when the
+	 * template has {@code {}%}: "+{}% Attack Speed" and 0.12 give "+12% Attack Speed".
+	 */
+	public static String format(double value, String template) {
+		String number = template.contains("{}%") ? String.valueOf(Math.round(value * 100))
+				: value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
+		return template.replace("{}", number);
 	}
 }
