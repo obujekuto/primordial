@@ -80,6 +80,9 @@ public final class PetLevels {
 		float health = pet.getHealth() / pet.getMaxHealth();
 		MobLevels.assign(pet, data.withLevel(level, experience));
 		pet.setHealth(health * pet.getMaxHealth());
+		if (pet.getOwner() instanceof net.minecraft.server.level.ServerPlayer owner) {
+			obujekuto.primordial.advancement.Advancements.petLevel(owner, level);
+		}
 	}
 
 	/** Kill XP for a pet: like a player's, with the pet's own level deciding the level difference. */

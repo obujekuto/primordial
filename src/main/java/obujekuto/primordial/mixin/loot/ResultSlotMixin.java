@@ -8,10 +8,23 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import obujekuto.primordial.loot.ShardCrafting;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import obujekuto.primordial.advancement.Advancements;
+import obujekuto.primordial.loot.ShardItems;
 import com.llamalad7.mixinextras.sugar.Local;
 
 @Mixin(ResultSlot.class)
 public class ResultSlotMixin {
+	@Inject(method = "onTake", at = @At("HEAD"))
+	private void primordial$shardCraftedAdvancement(Player player, ItemStack taken, CallbackInfo ci) {
+		if (ShardItems.ofShard(taken).isPresent() && player instanceof ServerPlayer serverPlayer) {
+			Advancements.grant(serverPlayer, "treasure/fragments");
+		}
+	}
+
 	/**
 	 * Vanilla hands the grid back as leftovers when no recipe matches it; fragments that became a shard (with or
 	 * without a matching vanilla recipe) are used up instead.

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/player_40",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Primordial"
+		},
+		"description": {
+			"text": "Reach XP level 80 and 20 hearts"
+		},
+		"icon": {
+			"id": "minecraft:enchanted_golden_apple"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

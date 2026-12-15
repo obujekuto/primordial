@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/shard",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Rising Tide"
+		},
+		"description": {
+			"text": "Use a Shard of Tides to add a modifier to an Uncommon item"
+		},
+		"icon": {
+			"id": "minecraft:prismarine_shard"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

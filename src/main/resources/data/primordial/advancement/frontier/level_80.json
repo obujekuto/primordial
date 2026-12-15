@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/level_40",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Edge of the World"
+		},
+		"description": {
+			"text": "Reach a level 80 zone in the Overworld"
+		},
+		"icon": {
+			"id": "minecraft:netherite_sword"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

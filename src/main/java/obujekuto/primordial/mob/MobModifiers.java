@@ -194,6 +194,7 @@ public final class MobModifiers {
 				case "freezing" -> {
 					if (victim.getRandom().nextDouble() < roll.value()) {
 						ItemEffects.freezingHit(victim);
+						obujekuto.primordial.advancement.Advancements.freezingHit(victim);
 					}
 				}
 				case "vampiric" -> attacker.heal((float) (damage * roll.value()));

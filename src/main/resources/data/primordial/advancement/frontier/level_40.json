@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/level_10",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Frontier"
+		},
+		"description": {
+			"text": "Enter a zone with level 40 mobs"
+		},
+		"icon": {
+			"id": "minecraft:diamond_sword"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

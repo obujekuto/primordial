@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/scrap",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Nine Pieces"
+		},
+		"description": {
+			"text": "Craft a shard from nine fragments"
+		},
+		"icon": {
+			"id": "minecraft:crafting_table"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

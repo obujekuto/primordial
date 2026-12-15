@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/rare",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Frontier Forged"
+		},
+		"description": {
+			"text": "Find an item of item level 60 or higher. Higher item levels roll stronger modifiers"
+		},
+		"icon": {
+			"id": "minecraft:anvil"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/wet",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Bundled Up"
+		},
+		"description": {
+			"text": "Reach High insulation (60%). Leather insulates; most metal armor doesn't"
+		},
+		"icon": {
+			"id": "minecraft:leather_chestplate"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

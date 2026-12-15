@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/dressed_warm",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Dressed for the End of the World"
+		},
+		"description": {
+			"text": "Reach Best insulation (80%)"
+		},
+		"icon": {
+			"id": "minecraft:netherite_chestplate"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

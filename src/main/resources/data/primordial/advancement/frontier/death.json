@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Learn From It"
+		},
+		"description": {
+			"text": "Die and respawn Wounded. You keep your level, but not your gear"
+		},
+		"icon": {
+			"id": "minecraft:bone"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

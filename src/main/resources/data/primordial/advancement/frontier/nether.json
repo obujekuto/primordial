@@ -1,0 +1,29 @@
+{
+	"parent": "primordial:frontier/level_10",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:changed_dimension",
+			"conditions": {
+				"to": "minecraft:the_nether"
+			}
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Into the Fire"
+		},
+		"description": {
+			"text": "Enter the Nether, where mobs start at level 40"
+		},
+		"icon": {
+			"id": "minecraft:netherrack"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

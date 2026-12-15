@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "The Turning Year"
+		},
+		"description": {
+			"text": "Live through a change of season"
+		},
+		"icon": {
+			"id": "minecraft:clock"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

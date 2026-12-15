@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/resonance",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Echoes of Perfection"
+		},
+		"description": {
+			"text": "Reroll a modifier on an Epic item with a Shard of Echoes"
+		},
+		"icon": {
+			"id": "minecraft:echo_shard"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

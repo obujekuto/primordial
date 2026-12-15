@@ -18,6 +18,7 @@ import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
+import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.pet.PetLevels;
 import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.SeasonalSnow;
@@ -46,6 +47,7 @@ public class Primordial implements ModInitializer {
 		LootDrops.register(); // before KillRules, which counts the kill toward area fatigue after the drops
 		KillRules.register();
 		PetLevels.register();
+		Advancements.register();
 		Zones.register();
 		Sidebar.register();
 		BodyTemperature.register(); // first sidebar lines

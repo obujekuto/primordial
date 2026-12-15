@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/chilly",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Warm Hands"
+		},
+		"description": {
+			"text": "Warm up from Cold next to a campfire, furnace or other heat source"
+		},
+		"icon": {
+			"id": "minecraft:campfire"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

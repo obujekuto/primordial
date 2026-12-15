@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/warm",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Cool Down Below"
+		},
+		"description": {
+			"text": "Shelter underground, where temperature stays mild all year"
+		},
+		"icon": {
+			"id": "minecraft:stone"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

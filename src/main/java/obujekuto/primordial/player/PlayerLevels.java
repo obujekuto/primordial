@@ -44,6 +44,7 @@ public final class PlayerLevels {
 			if (!alive && minutes > 0) {
 				newPlayer.setHealth(newPlayer.getMaxHealth() / 2);
 				newPlayer.setAttached(PrimordialData.PLAYER, newPlayer.getAttachedOrCreate(PrimordialData.PLAYER).withWoundedTicks(minutes * 1200));
+				obujekuto.primordial.advancement.Advancements.grant(newPlayer, "frontier/death");
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

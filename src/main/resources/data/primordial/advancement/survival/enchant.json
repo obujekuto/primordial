@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:enchanted_item"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Lapis, Not Levels"
+		},
+		"description": {
+			"text": "Enchant an item. Enchanting costs Lapis now, never levels"
+		},
+		"icon": {
+			"id": "minecraft:enchanting_table"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/epic_mob",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Apex Predator"
+		},
+		"description": {
+			"text": "Kill a level 80 Epic mob"
+		},
+		"icon": {
+			"id": "minecraft:dragon_head"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

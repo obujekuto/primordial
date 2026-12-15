@@ -1,0 +1,29 @@
+{
+	"parent": "primordial:frontier/nether",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:changed_dimension",
+			"conditions": {
+				"to": "minecraft:the_end"
+			}
+		}
+	},
+	"display": {
+		"title": {
+			"text": "The Far End"
+		},
+		"description": {
+			"text": "Enter the End, where mobs start at level 70"
+		},
+		"icon": {
+			"id": "minecraft:end_stone"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

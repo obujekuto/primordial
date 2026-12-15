@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/tides",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Ascension"
+		},
+		"description": {
+			"text": "Push an item up a rarity tier with a shard"
+		},
+		"icon": {
+			"id": "minecraft:experience_bottle"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

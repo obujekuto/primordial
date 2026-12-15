@@ -1,0 +1,44 @@
+{
+	"parent": "primordial:survival/first_winter",
+	"criteria": {
+		"spring": {
+			"trigger": "minecraft:impossible"
+		},
+		"summer": {
+			"trigger": "minecraft:impossible"
+		},
+		"autumn": {
+			"trigger": "minecraft:impossible"
+		},
+		"winter": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Full Circle"
+		},
+		"description": {
+			"text": "Be online for all four seasons"
+		},
+		"icon": {
+			"id": "minecraft:sunflower"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"spring"
+		],
+		[
+			"summer"
+		],
+		[
+			"autumn"
+		],
+		[
+			"winter"
+		]
+	]
+}

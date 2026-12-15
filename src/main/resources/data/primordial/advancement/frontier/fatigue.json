@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Diminishing Returns"
+		},
+		"description": {
+			"text": "Kill so many mobs in one place that drops and XP fall by half. Move on to find fresh hunting grounds"
+		},
+		"icon": {
+			"id": "minecraft:iron_bars"
+		},
+		"frame": "task",
+		"hidden": true
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

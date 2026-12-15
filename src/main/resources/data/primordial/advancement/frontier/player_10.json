@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Growing Stronger"
+		},
+		"description": {
+			"text": "Reach XP level 10. Every few levels gives you another heart"
+		},
+		"icon": {
+			"id": "minecraft:experience_bottle"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

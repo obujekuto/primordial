@@ -8,6 +8,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import obujekuto.primordial.loot.ShardCrafting;
+import java.util.Optional;
+import net.minecraft.server.level.ServerPlayer;
+import obujekuto.primordial.advancement.Advancements;
+import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.item.BrokenItems;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,8 +36,17 @@ public class ItemStackMixin {
 	@Inject(method = "inventoryTick", at = @At("HEAD"))
 	private void primordial$resolvePendingShard(Level level, Entity entity, EquipmentSlot slot, CallbackInfo ci) {
 		ItemStack self = (ItemStack) (Object) this;
-		if (!level.isClientSide() && self.has(DataComponents.CUSTOM_DATA)) {
-			ShardCrafting.resolve(self);
+		if (level.isClientSide() || !self.has(DataComponents.CUSTOM_DATA)) {
+			return;
+		}
+		Optional<ItemData> before = ItemData.get(self).filter(data -> data.pendingShard().isPresent());
+		if (before.isEmpty()) {
+			return;
+		}
+		ShardCrafting.resolve(self);
+		if (entity instanceof ServerPlayer player) {
+			Shard shard = Shard.byId(before.get().pendingShard().get()).orElseThrow();
+			Advancements.shardApplied(player, shard, before.get().rarity(), ItemData.get(self).orElseThrow().rarity());
 		}
 	}
 }

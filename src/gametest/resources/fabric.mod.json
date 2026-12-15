@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
+			"obujekuto.primordial.AdvancementGameTest",
 			"obujekuto.primordial.BrokenItemGameTest",
 			"obujekuto.primordial.DataGameTest",
 			"obujekuto.primordial.EnchantingGameTest",

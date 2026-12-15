@@ -2,6 +2,8 @@ package obujekuto.primordial.mixin.loot;
 
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import obujekuto.primordial.advancement.Advancements;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.GrindstoneMenu;
@@ -26,7 +28,14 @@ public class GrindstoneResultSlotMixin {
 	private void primordial$wholeShard(Player player, ItemStack taken, CallbackInfo ci) {
 		Container inputs = ((GrindstoneMenuAccessor) this$0).primordial$repairSlots();
 		Scrapping.of(inputs.getItem(0), inputs.getItem(1)).or(() -> Scrapping.of(inputs.getItem(1), inputs.getItem(0))).ifPresent(scrap -> {
+			ServerPlayer serverPlayer = player instanceof ServerPlayer p ? p : null;
+			if (serverPlayer != null) {
+				Advancements.grant(serverPlayer, "treasure/scrap");
+			}
 			if (ThreadLocalRandom.current().nextDouble() < scrap.wholeChance()) {
+				if (serverPlayer != null) {
+					Advancements.grant(serverPlayer, "treasure/lucky_scrap");
+				}
 				ItemStack shard = ShardItems.shard(scrap.shard(), 1);
 				if (!player.getInventory().add(shard) && player.level() instanceof ServerLevel level) {
 					player.spawnAtLocation(level, shard);

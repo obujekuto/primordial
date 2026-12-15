@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/season_change",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Winter Is Here"
+		},
+		"description": {
+			"text": "Crops stop growing outside in winter. Hope you stocked up"
+		},
+		"icon": {
+			"id": "minecraft:snow_block"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

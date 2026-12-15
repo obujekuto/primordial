@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Wear and Tear"
+		},
+		"description": {
+			"text": "Use an item until it Breaks. It isn't gone, but it does nothing until repaired"
+		},
+		"icon": {
+			"id": "minecraft:damaged_anvil"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}
