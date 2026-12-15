@@ -1,0 +1,8 @@
+{
+	"values": [
+		"#primordial:modifier_types/sword",
+		"#primordial:modifier_types/axe",
+		"#primordial:modifier_types/spear",
+		"#primordial:modifier_types/trident"
+	]
+}

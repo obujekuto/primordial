@@ -1,0 +1,24 @@
+{
+	"anvil_cost": 2,
+	"description": {
+		"text": "Waterproof"
+	},
+	"effects": {},
+	"max_cost": {
+		"base": 35,
+		"per_level_above_first": 10
+	},
+	"max_level": 3,
+	"min_cost": {
+		"base": 5,
+		"per_level_above_first": 10
+	},
+	"slots": [
+		"chest",
+		"feet",
+		"head",
+		"legs"
+	],
+	"supported_items": "#primordial:enchantable/water_repellent",
+	"weight": 10
+}
