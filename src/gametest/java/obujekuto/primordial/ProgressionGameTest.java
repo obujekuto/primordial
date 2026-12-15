@@ -37,6 +37,21 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void netheriteUpgradeTakesABlock(GameTestHelper helper) {
+		helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.SMITHING_TABLE);
+		var player = helper.makeMockServerPlayerInLevel();
+		var menu = new net.minecraft.world.inventory.SmithingMenu(1, player.getInventory(),
+				net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1))));
+		menu.getSlot(0).set(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+		menu.getSlot(1).set(new ItemStack(Items.DIAMOND_SWORD));
+		menu.getSlot(2).set(new ItemStack(Items.NETHERITE_INGOT));
+		helper.assertTrue(menu.getSlot(3).getItem().isEmpty(), Component.literal("an ingot no longer upgrades"));
+		menu.getSlot(2).set(new ItemStack(Items.NETHERITE_BLOCK));
+		helper.assertTrue(menu.getSlot(3).getItem().is(Items.NETHERITE_SWORD), Component.literal("a block upgrades: " + menu.getSlot(3).getItem()));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void chainmailFromIronNuggets(GameTestHelper helper) {
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Primordial.id("chainmail_chestplate"));
 		helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), Component.literal("chainmail chestplate recipe"));
