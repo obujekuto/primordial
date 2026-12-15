@@ -13,6 +13,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
@@ -70,11 +71,15 @@ public final class ShardCrafting {
 	}
 
 	/**
-	 * The crafting result of a grid holding shards or fragments: a shard when it holds exactly its fragment count
-	 * of one shard's fragments, one per slot; otherwise nothing. Null when the grid holds none, leaving vanilla's.
+	 * The crafting result of a grid holding shards, fragments or Diamond Nuggets: a shard when it holds exactly its
+	 * fragment count of one shard's fragments, a diamond for nine nuggets, one per slot; otherwise nothing. Null when
+	 * the grid holds none, leaving vanilla's.
 	 */
 	public static ItemStack craft(List<ItemStack> grid) {
 		List<ItemStack> filled = grid.stream().filter(stack -> !stack.isEmpty()).toList();
+		if (filled.stream().anyMatch(DiamondNuggets::is)) {
+			return filled.size() == 9 && filled.stream().allMatch(DiamondNuggets::is) ? new ItemStack(Items.DIAMOND) : ItemStack.EMPTY;
+		}
 		boolean ours = filled.stream().anyMatch(stack -> ShardItems.ofShard(stack).isPresent() || ShardItems.ofFragment(stack).isPresent());
 		if (!ours) {
 			return null;

@@ -12,7 +12,7 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Primordial data of an item stack, kept under the "primordial" key of its custom_data component so it
  * survives on vanilla clients and in every inventory. {@code rarity} is the rarity its name and lore were last drawn
- * for, which follows its enchantment count. {@code shard} is the shard type for shard items.
+ * for, which follows its enchantment count. {@code shard} marks shard, fragment and Diamond Nugget items.
  * {@code pendingShard} is a shard applied in a smithing table whose roll happens once the item reaches an inventory.
  */
 public record ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<String> shard,

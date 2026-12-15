@@ -15,6 +15,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.item.ItemModifiers;
+import net.minecraft.world.level.block.Block;
+import obujekuto.primordial.loot.DiamondNuggets;
 import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.loot.ShardCrafting;
 import obujekuto.primordial.loot.ShardItems;
@@ -117,6 +119,31 @@ public class ShardGameTest {
 		menu.getSlot(1).set(ItemStack.EMPTY);
 		menu.getSlot(2).onTake(player, menu.getSlot(2).getItem());
 		helper.assertTrue(menu.getSlot(0).getItem().isEmpty(), Component.literal("item destroyed"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void diamondsDropAsNuggetsAndNineMakeOne(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 2, 1);
+		helper.setBlock(pos, Blocks.DIAMOND_ORE);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		List<ItemStack> drops = Block.getDrops(Blocks.DIAMOND_ORE.defaultBlockState(), helper.getLevel(), helper.absolutePos(pos), null, player,
+				new ItemStack(Items.IRON_PICKAXE));
+		helper.assertTrue(drops.size() == 1 && DiamondNuggets.is(drops.getFirst()), Component.literal("diamond ore drops " + drops));
+
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.CRAFTING_TABLE);
+		CraftingMenu menu = new CraftingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(2, 1, 1))));
+		for (int slot = 1; slot <= 9; slot++) {
+			menu.getSlot(slot).set(DiamondNuggets.nugget(1));
+		}
+		helper.assertTrue(menu.getSlot(0).getItem().is(Items.DIAMOND), Component.literal("nine nuggets make a diamond"));
+		for (int slot = 1; slot <= 9; slot++) {
+			menu.getSlot(slot).set(ItemStack.EMPTY);
+		}
+		menu.getSlot(1).set(DiamondNuggets.nugget(1));
+		menu.getSlot(2).set(new ItemStack(Items.PAPER));
+		menu.getSlot(3).set(new ItemStack(Items.GUNPOWDER));
+		helper.assertTrue(menu.getSlot(0).getItem().isEmpty(), Component.literal("no firework rocket from a nugget"));
 		helper.succeed();
 	}
 }
