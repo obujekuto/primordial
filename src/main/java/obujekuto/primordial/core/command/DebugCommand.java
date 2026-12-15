@@ -30,6 +30,7 @@ import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.mob.MobModifiers;
@@ -74,6 +75,11 @@ public final class DebugCommand {
 						.then(roll()))
 				.then(give("shard", false))
 				.then(give("fragment", true))
+				.then(Commands.literal("season").then(Commands.literal("skip").then(Commands.argument("days", IntegerArgument.integer(1))
+						.executes(c -> {
+							Seasons.skipDays(c.getSource().getServer(), IntegerArgument.getInteger(c, "days"));
+							return 1;
+						}))))
 				.then(Commands.literal("temperature").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
 					double insulation = BodyTemperature.effectiveInsulation(player);

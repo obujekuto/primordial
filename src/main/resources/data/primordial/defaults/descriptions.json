@@ -444,6 +444,26 @@
 			"name": "Outdoor crop growth in winter",
 			"unit": "%"
 		},
+		"spring_crop_growth": {
+			"name": "Outdoor crop growth in spring",
+			"unit": "×",
+			"notes": "Greenhouses grow at this speed all year"
+		},
+		"autumn_harvest_bonus": {
+			"name": "Autumn harvest bonus",
+			"unit": "%",
+			"notes": "Chance of one extra crop from a grown plant"
+		},
+		"spring_twin_chance": {
+			"name": "Spring twins",
+			"unit": "%",
+			"notes": "Chance that bred animals have two babies"
+		},
+		"winter_night_spawns": {
+			"name": "Extra winter night spawns",
+			"unit": "%",
+			"notes": "Chance of a second monster with each night spawn"
+		},
 		"seasonal_day_length": {
 			"name": "Seasonal day length",
 			"unit": "1 = on",

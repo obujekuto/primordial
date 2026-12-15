@@ -32,6 +32,7 @@ import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.item.ItemEffects;
+import obujekuto.primordial.season.Seasons;
 
 /**
  * Every second each player's wetness rises or dries, and their body temperature moves toward the temperature
@@ -204,7 +205,7 @@ public final class BodyTemperature {
 		return TemperatureModel.insulation(points, config.temperature().insulationK());
 	}
 
-	/** The temperature around the player (coredoc section 8), before the season, which comes with seasons. */
+	/** The temperature around the player (coredoc section 8). */
 	public static double environment(ServerPlayer player, double insulation) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
@@ -214,6 +215,7 @@ public final class BodyTemperature {
 		boolean dryHot = !biome.hasPrecipitation() && biome.getBaseTemperature() >= 2.0f;
 
 		double temperature = level.dimension() == Level.NETHER ? config.envNether() : TemperatureModel.biome(biome.getBaseTemperature(), config);
+		temperature += Seasons.temperature(level);
 		if (sky && level.dimensionType().hasSkyLight() && level.isDarkOutside()) {
 			temperature += dryHot ? config.envNightDesert() : config.envNight();
 		}
@@ -242,7 +244,7 @@ public final class BodyTemperature {
 	}
 
 	/** The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance. */
-	private static double heatSource(ServerLevel level, BlockPos center, TemperatureConfig config) {
+	public static double heatSource(ServerLevel level, BlockPos center, TemperatureConfig config) {
 		double nearest = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-HEAT_RANGE, -HEAT_RANGE, -HEAT_RANGE), center.offset(HEAT_RANGE, HEAT_RANGE, HEAT_RANGE))) {
 			BlockState state = level.getBlockState(pos);

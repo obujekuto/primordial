@@ -22,7 +22,9 @@
 		"mob.MobAccessor",
 		"mob.MobMixin",
 		"mob.ProjectileMixin",
-		"player.PlayerMixin"
+		"player.PlayerMixin",
+		"season.AnimalMixin",
+		"season.CropGrowthMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
