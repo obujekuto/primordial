@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:blasting",
+	"cookingtime": 100,
+	"experience": 1.0,
+	"group": "diamond",
+	"ingredient": "minecraft:diamond_ore",
+	"result": {
+		"count": 1,
+		"id": "minecraft:firework_star",
+		"components": {
+			"minecraft:item_name": "Diamond Nugget",
+			"minecraft:firework_explosion": {
+				"shape": "small_ball",
+				"colors": [
+					2651799
+				]
+			},
+			"minecraft:tooltip_display": {
+				"hidden_components": [
+					"minecraft:firework_explosion"
+				]
+			},
+			"minecraft:custom_data": {
+				"primordial": {
+					"shard": "diamond_nugget"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:smelting",
+	"cookingtime": 200,
+	"experience": 0.7,
+	"group": "copper_nugget",
+	"ingredient": "minecraft:deepslate_copper_ore",
+	"result": {
+		"count": 4,
+		"id": "minecraft:copper_nugget"
+	}
+}

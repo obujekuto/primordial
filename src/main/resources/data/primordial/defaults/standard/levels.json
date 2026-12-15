@@ -25,5 +25,6 @@
 	"gray_mob_drops": false,
 	"depth_bonus_start_y": 0,
 	"depth_bonus_blocks": 16,
-	"depth_bonus_max": 4
+	"depth_bonus_max": 4,
+	"depth_level_spread": 0.15
 }

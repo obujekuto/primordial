@@ -89,9 +89,18 @@ public final class MobLevels {
 	public static int levelAt(ServerLevel level, BlockPos pos, RandomSource random) {
 		ChunkPos chunk = ChunkPos.containing(pos);
 		int rolled = Zones.zoneAt(level, chunk.x(), chunk.z())
-				.map(zone -> zone.minLevel() + random.nextInt(zone.maxLevel() - zone.minLevel() + 1))
+				.map(zone -> zone.minLevel() + (int) Math.round((zone.maxLevel() - zone.minLevel()) * depthShare(level, pos.getY(), random)))
 				.orElseGet(() -> curveLevel(level.dimension(), pos.getX(), pos.getZ()));
 		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled + depthBonus(pos.getY()));
+	}
+
+	/**
+	 * Where in its zone's level range a mob at this height lands, from 0 (low end) to 1 (high end): 0 at sea level
+	 * and above, 1 at the bottom of the world, give or take {@code depth_level_spread}.
+	 */
+	public static double depthShare(ServerLevel level, int y, RandomSource random) {
+		double depth = Math.clamp((double) (level.getSeaLevel() - y) / Math.max(1, level.getSeaLevel() - level.getMinY()), 0, 1);
+		return Math.clamp(depth + random.nextGaussian() * PrimordialConfig.get().levels().depthLevelSpread(), 0, 1);
 	}
 
 	/** Extra levels deep underground: one per {@code depth_bonus_blocks} below {@code depth_bonus_start_y}. */

@@ -19,6 +19,7 @@
 			"obujekuto.primordial.PetGameTest",
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.PrimordialGameTest",
+			"obujekuto.primordial.ProgressionGameTest",
 			"obujekuto.primordial.SeasonGameTest",
 			"obujekuto.primordial.ShardGameTest",
 			"obujekuto.primordial.TemperatureGameTest",

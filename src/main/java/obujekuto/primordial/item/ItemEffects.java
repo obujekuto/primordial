@@ -112,15 +112,18 @@ public final class ItemEffects {
 		return (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "padded")));
 	}
 
-	/** Smelting tools: drops may come out smelted. */
+	/** Smelting tools: drops may come out smelted, as a blast furnace would where it can (ingots, not nuggets). */
 	public static List<ItemStack> blockDrops(List<ItemStack> drops, ServerLevel level, Entity breaker, ItemStack tool) {
 		if (tool == null || drops.isEmpty()) {
 			return drops;
 		}
 		List<ItemStack> result = new ArrayList<>(drops);
 		if (level.getRandom().nextDouble() < value(tool, "smelting")) {
-			result.replaceAll(stack -> level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
-					.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)).copyWithCount(stack.getCount())).orElse(stack));
+			result.replaceAll(stack -> level.recipeAccess().getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(stack), level)
+					.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)))
+					.or(() -> level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
+							.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack))))
+					.map(smelted -> smelted.copyWithCount(smelted.getCount() * stack.getCount())).orElse(stack));
 		}
 		return result;
 	}

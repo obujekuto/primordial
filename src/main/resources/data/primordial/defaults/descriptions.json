@@ -160,6 +160,11 @@
 		"depth_bonus_max": {
 			"name": "Depth bonus maximum",
 			"unit": "levels"
+		},
+		"depth_level_spread": {
+			"name": "Depth level spread",
+			"unit": "share",
+			"notes": "Mobs at sea level roll the low end of the zone range and mobs at the bottom of the world the high end. This is how far a roll can stray from that, as a share of the range."
 		}
 	},
 	"rarity": {
