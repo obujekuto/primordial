@@ -57,7 +57,6 @@ public final class ZoneHud {
 	}
 
 	public static void register() {
-		Sidebar.addLine("level", Component.literal("Level"), player -> Optional.of(Component.literal(String.valueOf(player.experienceLevel))));
 		Sidebar.addLine("zone", player -> place(player).map(p -> new Sidebar.Entry(name(p.place(), p.zone()), range(player, p.zone()))));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> TRACKERS.remove(handler.player.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
