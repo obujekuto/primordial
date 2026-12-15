@@ -14,6 +14,9 @@ public final class PrimordialData {
 			builder -> builder.persistent(MobData.CODEC));
 
 	/** Mobs from spawners and trial spawners, which never drop shards or modified items. */
+	/** The season a chunk's biomes were last converted to; see SeasonalBiomes. */
+	public static final AttachmentType<String> CHUNK_SEASON = AttachmentRegistry.create(Primordial.id("season"),
+			builder -> builder.persistent(com.mojang.serialization.Codec.STRING));
 	public static final AttachmentType<Boolean> FROM_SPAWNER = AttachmentRegistry.create(Primordial.id("from_spawner"),
 			builder -> builder.persistent(Codec.BOOL));
 

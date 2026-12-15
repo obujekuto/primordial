@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:river_spring",
+		"primordial:river_autumn",
+		"primordial:river_winter"
+	]
+}

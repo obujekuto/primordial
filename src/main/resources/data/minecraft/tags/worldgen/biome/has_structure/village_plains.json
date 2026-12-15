@@ -1,0 +1,11 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:plains_spring",
+		"primordial:plains_autumn",
+		"primordial:plains_winter",
+		"primordial:meadow_spring",
+		"primordial:meadow_autumn",
+		"primordial:meadow_winter"
+	]
+}

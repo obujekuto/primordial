@@ -18,6 +18,7 @@ import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
+import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.hud.ZoneHud;
@@ -46,6 +47,7 @@ public class Primordial implements ModInitializer {
 		Sidebar.register();
 		BodyTemperature.register(); // first sidebar lines
 		Seasons.register();
+		SeasonalBiomes.register();
 		ZoneHud.register();
 		PlayerLevels.register();
 		ItemEffects.register();

@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -32,6 +33,7 @@ import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.item.ItemEffects;
+import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.Seasons;
 
 /**
@@ -210,11 +212,14 @@ public final class BodyTemperature {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
 		BlockPos pos = player.blockPosition();
-		Biome biome = level.getBiome(pos).value();
+		Holder<Biome> here = level.getBiome(pos);
+		Biome biome = here.value();
+		// the base biome's temperature; the season's offset is added separately
+		float baseTemperature = SeasonalBiomes.base(level, here).value().getBaseTemperature();
 		boolean sky = level.canSeeSky(pos);
-		boolean dryHot = !biome.hasPrecipitation() && biome.getBaseTemperature() >= 2.0f;
+		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;
 
-		double temperature = level.dimension() == Level.NETHER ? config.envNether() : TemperatureModel.biome(biome.getBaseTemperature(), config);
+		double temperature = level.dimension() == Level.NETHER ? config.envNether() : TemperatureModel.biome(baseTemperature, config);
 		temperature += Seasons.temperature(level);
 		if (sky && level.dimensionType().hasSkyLight() && level.isDarkOutside()) {
 			temperature += dryHot ? config.envNightDesert() : config.envNight();
