@@ -68,8 +68,9 @@ public final class ItemModifiers {
 			Map.entry("hasty", new AttributeEffect(Attributes.BLOCK_BREAK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
-	/** Vanilla enchantments that break above their own top level: crossbows stop charging, fish stop biting. */
-	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.QUICK_CHARGE, Enchantments.LURE);
+	/** Vanilla enchantments that keep their own top level: two break above it (crossbows stop charging, fish stop biting), curses stay fixed. */
+	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.QUICK_CHARGE, Enchantments.LURE,
+			Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
 
 	private ItemModifiers() {
 	}
@@ -82,14 +83,21 @@ public final class ItemModifiers {
 			int maxRank = config.enchanting().maxRank();
 			ModifierDefinition modifier = key.identifier().getNamespace().equals(Primordial.MOD_ID)
 					? config.itemModifiers().get(key.identifier().getPath()) : null;
-			if (modifier == null && (old.maxLevel() == 1 || KEEP_TOP_LEVEL.contains(key))) {
+			if (modifier == null && KEEP_TOP_LEVEL.contains(key)) {
 				return;
 			}
 			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
 			int weight = modifier == null ? old.weight() : Math.max(1, modifier.weight());
 			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
+			// One-level vanilla enchantments get costs that rise with rank, so enchanting tables offer their low ranks.
+			boolean singleLevel = modifier == null && old.maxLevel() == 1;
+			Enchantment.Cost minCost = singleLevel ? new Enchantment.Cost(old.minCost().base(), 10) : old.minCost();
+			Enchantment.Cost maxCost = singleLevel ? new Enchantment.Cost(old.maxCost().base(), 10) : old.maxCost();
 			accessor.primordial$setDefinition(new Enchantment.EnchantmentDefinition(old.supportedItems(), old.primaryItems(), weight, ranks,
-					old.minCost(), old.maxCost(), old.anvilCost(), slots));
+					minCost, maxCost, old.anvilCost(), slots));
+			if (singleLevel) {
+				VanillaRanks.rankEffects(key, builder, accessor);
+			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
 			AttributeEffect effect = modifier == null ? null : ATTRIBUTES.get(modifier.id());

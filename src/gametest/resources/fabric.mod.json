@@ -22,6 +22,7 @@
 			"obujekuto.primordial.SeasonGameTest",
 			"obujekuto.primordial.ShardGameTest",
 			"obujekuto.primordial.TemperatureGameTest",
+			"obujekuto.primordial.VanillaRankGameTest",
 			"obujekuto.primordial.ZoneGameTest"
 		]
 	},

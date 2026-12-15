@@ -12,6 +12,7 @@ import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.item.VanillaRanks;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.loot.LootDrops;
@@ -59,6 +60,7 @@ public class Primordial implements ModInitializer {
 		PlayerLevels.register();
 		ItemEffects.register();
 		ItemModifiers.register();
+		VanillaRanks.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 

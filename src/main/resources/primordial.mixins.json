@@ -6,6 +6,8 @@
 		"enchanting.AnvilMenuMixin",
 		"enchanting.EnchantmentBuilderAccessor",
 		"enchanting.EnchantmentMenuMixin",
+		"item.AmmoUseMixin",
+		"item.ArrowMixin",
 		"item.BlockDropsMixin",
 		"item.EnchantmentHelperMixin",
 		"item.FishingHookMixin",

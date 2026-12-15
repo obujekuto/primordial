@@ -78,7 +78,7 @@ public class ItemModifierGameTest {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.SHARPNESS).value().getMaxLevel(), 10, Component.literal("Sharpness ranks"));
 		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.QUICK_CHARGE).value().getMaxLevel(), 3, Component.literal("Quick Charge keeps its top"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.MENDING).value().getMaxLevel(), 1, Component.literal("Mending has one level"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 3, Component.literal("Lure keeps its top"));
 		helper.assertTrue(new ItemStack(Items.IRON_SWORD).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a sword"));
 		helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a pickaxe"));
 		helper.succeed();
