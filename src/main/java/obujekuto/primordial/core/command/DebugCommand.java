@@ -75,6 +75,13 @@ public final class DebugCommand {
 						.then(roll()))
 				.then(give("shard", false))
 				.then(give("fragment", true))
+				.then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
+					BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
+					var level = c.getSource().getLevel();
+					String season = level.getChunkAt(pos).getAttached(PrimordialData.CHUNK_SEASON);
+					c.getSource().sendSuccess(() -> Component.literal(level.getBiome(pos).getRegisteredName() + ", chunk " + season + ", world " + Seasons.current(level)), false);
+					return 1;
+				})))
 				.then(Commands.literal("season").then(Commands.literal("skip").then(Commands.argument("days", IntegerArgument.integer(1))
 						.executes(c -> {
 							Seasons.skipDays(c.getSource().getServer(), IntegerArgument.getInteger(c, "days"));

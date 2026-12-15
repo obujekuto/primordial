@@ -46,6 +46,8 @@ public final class SeasonalBiomes {
 			BASE.clear();
 			server.registryAccess().lookupOrThrow(Registries.BIOME).listElementIds().forEach(key -> base(key).ifPresent(base -> BASE.put(key, base)));
 			converting = null;
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LOADED.clear();
 			QUEUE.clear();
 		});
