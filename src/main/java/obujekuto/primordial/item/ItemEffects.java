@@ -3,7 +3,18 @@ package obujekuto.primordial.item;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -14,7 +25,7 @@ import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.rarity.ModifierRoll;
 
-/** The item modifiers that act on hit: vanilla effects, Freezing and lifesteal. */
+/** The item modifiers that need code: on-hit effects, crits, blocking, crash damage, block drops and fishing. */
 public final class ItemEffects {
 	/** On-hit modifiers that apply a vanilla effect for the rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
@@ -30,7 +41,21 @@ public final class ItemEffects {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (blocked || damageTaken <= 0 || !(source.getEntity() instanceof LivingEntity attacker)) {
+			if (!(source.getEntity() instanceof LivingEntity attacker)) {
+				return;
+			}
+			if (blocked && source.getDirectEntity() == attacker && victim.level() instanceof ServerLevel level) {
+				ItemStack shield = victim.getItemBlockingWith();
+				double spiked = shield == null ? 0 : value(shield, "spiked");
+				if (spiked > 0) {
+					attacker.hurtServer(level, victim.damageSources().thorns(victim), (float) (baseDamage * spiked));
+				}
+				double parrying = shield == null ? 0 : value(shield, "parrying");
+				if (parrying > 0) {
+					attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) Math.round(parrying * 20)), victim);
+				}
+			}
+			if (blocked || damageTaken <= 0) {
 				return;
 			}
 			ItemStack weapon = source.getWeaponItem();
@@ -52,6 +77,49 @@ public final class ItemEffects {
 				freezingHit(victim);
 			}
 		});
+	}
+
+	/** Keen: a fully charged melee hit may crit without jumping. */
+	public static boolean keenCrit(Player player) {
+		double keen = value(player.getMainHandItem(), "keen");
+		return keen > 0 && player.getAttackStrengthScale(0.5f) > 0.9f && player.getRandom().nextDouble() < keen;
+	}
+
+	/** Savage: adds to the critical hit multiplier. */
+	public static float critMultiplier(float multiplier, Player player) {
+		return (float) (multiplier + value(player.getMainHandItem(), "savage"));
+	}
+
+	/** Padded elytra: less damage from flying into walls. */
+	public static float crashDamage(float amount, LivingEntity victim, DamageSource source) {
+		if (!source.is(DamageTypes.FLY_INTO_WALL)) {
+			return amount;
+		}
+		return (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "padded")));
+	}
+
+	/** Smelting and Magnetic tools: drops may come out smelted, and go straight into the breaker's inventory. */
+	public static List<ItemStack> blockDrops(List<ItemStack> drops, ServerLevel level, Entity breaker, ItemStack tool) {
+		if (tool == null || drops.isEmpty()) {
+			return drops;
+		}
+		List<ItemStack> result = new ArrayList<>(drops);
+		if (level.getRandom().nextDouble() < value(tool, "smelting")) {
+			result.replaceAll(stack -> level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
+					.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)).copyWithCount(stack.getCount())).orElse(stack));
+		}
+		if (value(tool, "magnetic") > 0 && breaker instanceof Player player) {
+			result.forEach(stack -> player.getInventory().add(stack));
+			result.removeIf(ItemStack::isEmpty);
+		}
+		return result;
+	}
+
+	/** Bountiful: a chance to catch everything twice. */
+	public static void extraCatch(List<ItemStack> catches, ItemStack rod, RandomSource random) {
+		if (random.nextDouble() < value(rod, "bountiful")) {
+			List.copyOf(catches).forEach(stack -> catches.add(stack.copy()));
+		}
 	}
 
 	/** The rolled value of a modifier on a working item, or 0 when the item lacks it or is Broken. */

@@ -15,6 +15,7 @@ import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.player.PlayerLevels;
 import obujekuto.primordial.temperature.BodyTemperature;
+import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -25,8 +26,8 @@ public class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		return BodyTemperature.scaleColdDamage(
-				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source);
+		return ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(
+				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source), self, source);
 	}
 
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */

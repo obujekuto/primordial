@@ -5,9 +5,12 @@
 	"mixins": [
 		"enchanting.AnvilMenuMixin",
 		"enchanting.EnchantmentMenuMixin",
+		"item.BlockDropsMixin",
 		"item.EnchantmentHelperMixin",
+		"item.FishingHookMixin",
 		"item.GrindstoneMenuMixin",
 		"item.ItemStackMixin",
+		"item.PlayerAttackMixin",
 		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",
 		"loot.CraftingMenuMixin",

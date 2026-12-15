@@ -40,7 +40,8 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"elytra"
+			"elytra",
+			"shield"
 		]
 	},
 	"steadfast": {
@@ -54,7 +55,8 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"shield"
+			"shield",
+			"fishing_rod"
 		]
 	},
 	"tough": {
@@ -68,7 +70,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"shield"
 		]
 	},
 	"vital": {
@@ -83,7 +86,12 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"shield"
+			"elytra",
+			"shield",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
 		]
 	},
 	"fleet": {
@@ -94,7 +102,11 @@
 		"weight": 10,
 		"enabled": true,
 		"items": [
-			"boots"
+			"boots",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
 		]
 	},
 	"springy": {
@@ -289,6 +301,121 @@
 		"enabled": true,
 		"items": [
 			"boots"
+		]
+	},
+	"keen": {
+		"name": "Keen",
+		"min": 0.1,
+		"max": 0.25,
+		"unit": "{}% Crit Chance",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		]
+	},
+	"savage": {
+		"name": "Savage",
+		"min": 0.2,
+		"max": 0.5,
+		"unit": "+{}% Crit Damage",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		]
+	},
+	"hasty": {
+		"name": "Hasty",
+		"min": 0.1,
+		"max": 0.3,
+		"unit": "+{}% Mining Speed",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"smelting": {
+		"name": "Smelting",
+		"min": 0.25,
+		"max": 0.6,
+		"unit": "{}% Auto-smelt",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel"
+		]
+	},
+	"magnetic": {
+		"name": "Magnetic",
+		"min": 1,
+		"max": 1,
+		"unit": "Drops to Inventory",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"spiked": {
+		"name": "Spiked",
+		"min": 0.2,
+		"max": 0.5,
+		"unit": "{}% Reflect on Block",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"shield"
+		]
+	},
+	"parrying": {
+		"name": "Parrying",
+		"min": 2,
+		"max": 4,
+		"unit": "{}s Weakness on Block",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"shield"
+		]
+	},
+	"padded": {
+		"name": "Padded",
+		"min": 0.3,
+		"max": 0.6,
+		"unit": "-{}% Crash Damage",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"elytra"
+		]
+	},
+	"bountiful": {
+		"name": "Bountiful",
+		"min": 0.15,
+		"max": 0.4,
+		"unit": "{}% Extra Catch",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"fishing_rod"
 		]
 	}
 }

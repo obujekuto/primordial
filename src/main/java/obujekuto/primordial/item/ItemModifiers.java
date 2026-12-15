@@ -52,6 +52,7 @@ public final class ItemModifiers {
 			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
+			Map.entry("hasty", new AttributeEffect(Attributes.BLOCK_BREAK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
 	private ItemModifiers() {

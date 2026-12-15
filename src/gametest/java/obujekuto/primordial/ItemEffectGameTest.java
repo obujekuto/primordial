@@ -10,10 +10,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.GameType;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
@@ -76,6 +75,35 @@ public class ItemEffectGameTest {
 		pig.removeEffect(MobEffects.FREEZING);
 		helper.assertTrue(pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 3), Component.literal("second hit lands"));
 		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again within the cooldown"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void savageAddsToTheCritMultiplier(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "savage", 0.3));
+		helper.assertValueEqual(ItemEffects.critMultiplier(1.5f, player), 1.8f, Component.literal("crit multiplier"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void smeltingAndMagneticTools(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		ItemStack pickaxe = modified(Items.IRON_PICKAXE, "smelting", 1);
+		List<ItemStack> drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.RAW_IRON, 2)), helper.getLevel(), player, pickaxe);
+		helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.IRON_INGOT) && drops.get(0).getCount() == 2, Component.literal("smelted: " + drops));
+
+		ItemStack magnetic = modified(Items.IRON_PICKAXE, "magnetic", 1);
+		drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.COBBLESTONE)), helper.getLevel(), player, magnetic);
+		helper.assertTrue(drops.isEmpty() && player.getInventory().contains(new ItemStack(Items.COBBLESTONE)), Component.literal("cobblestone in the inventory"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void paddedElytraSoftenCrashes(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		player.setItemSlot(EquipmentSlot.CHEST, modified(Items.ELYTRA, "padded", 0.5));
+		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().flyIntoWall()), 5f, Component.literal("crash damage"));
+		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().generic()), 10f, Component.literal("other damage"));
 		helper.succeed();
 	}
 }
