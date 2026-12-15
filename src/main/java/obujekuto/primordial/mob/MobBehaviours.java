@@ -104,7 +104,7 @@ public final class MobBehaviours {
 		if (data == null || data.summoned() || count == 0 || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
-		mob.setAttached(PrimordialData.MOB, new MobData(data.level(), data.rarity(), data.modifiers(), true));
+		mob.setAttached(PrimordialData.MOB, data.withSummoned());
 		for (int i = 0; i < count; i++) {
 			Mob copy = (Mob) mob.getType().create(level, EntitySpawnReason.MOB_SUMMONED);
 			if (copy == null) {

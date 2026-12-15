@@ -22,6 +22,8 @@
 		"mob.MobAccessor",
 		"mob.MobMixin",
 		"mob.ProjectileMixin",
+		"pet.LivingEntityInvoker",
+		"pet.TamableAnimalMixin",
 		"player.PlayerMixin",
 		"season.AnimalMixin",
 		"season.BlockItemMixin",

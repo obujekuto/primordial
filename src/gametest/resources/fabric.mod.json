@@ -15,6 +15,7 @@
 			"obujekuto.primordial.LootItemGameTest",
 			"obujekuto.primordial.MobLevelGameTest",
 			"obujekuto.primordial.MobModifierGameTest",
+			"obujekuto.primordial.PetGameTest",
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.PrimordialGameTest",
 			"obujekuto.primordial.SeasonGameTest",
