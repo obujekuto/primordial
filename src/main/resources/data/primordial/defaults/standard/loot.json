@@ -10,6 +10,7 @@
 	"iron_from_level": 20,
 	"diamond_from_level": 45,
 	"netherite_from_level": 70,
+	"ore_nuggets": true,
 	"tides_drop_level": 10,
 	"tides_drop_chance": 0.01,
 	"tides_scrap_fragments_min": 1,

@@ -22,12 +22,13 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
-	public void furnacesGiveNuggetsAndBlastFurnacesIngots(GameTestHelper helper) {
+	public void furnacesGiveOneNugget(GameTestHelper helper) {
 		ItemStack iron = smelt(helper, RecipeType.SMELTING, new ItemStack(Items.RAW_IRON));
-		helper.assertTrue(iron.is(Items.IRON_NUGGET) && iron.getCount() == 4, Component.literal("furnace raw iron gives " + iron));
+		helper.assertTrue(iron.is(Items.IRON_NUGGET) && iron.getCount() == 1, Component.literal("furnace raw iron gives " + iron));
 		helper.assertTrue(smelt(helper, RecipeType.SMELTING, new ItemStack(Items.NETHER_GOLD_ORE)).is(Items.GOLD_NUGGET), Component.literal("nether gold ore"));
 		helper.assertTrue(smelt(helper, RecipeType.SMELTING, new ItemStack(Items.DEEPSLATE_COPPER_ORE)).is(Items.COPPER_NUGGET), Component.literal("copper ore"));
-		helper.assertTrue(smelt(helper, RecipeType.BLASTING, new ItemStack(Items.RAW_IRON)).is(Items.IRON_INGOT), Component.literal("blast furnace raw iron"));
+		helper.assertTrue(smelt(helper, RecipeType.BLASTING, new ItemStack(Items.RAW_IRON)).is(Items.IRON_NUGGET), Component.literal("blast furnace raw iron"));
+		helper.assertTrue(smelt(helper, RecipeType.SMELTING, new ItemStack(Items.IRON_SWORD)).is(Items.IRON_NUGGET), Component.literal("tools still smelt down"));
 		for (var type : java.util.List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
 			ItemStack diamond = smelt(helper, type, new ItemStack(Items.DIAMOND_ORE));
 			helper.assertTrue(ItemStack.isSameItemSameComponents(diamond, DiamondNuggets.nugget(1)), Component.literal("diamond ore smelts into " + diamond));

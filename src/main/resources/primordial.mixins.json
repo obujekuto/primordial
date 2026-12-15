@@ -21,6 +21,7 @@
 		"loot.GrindstoneResultSlotMixin",
 		"loot.GrindstoneScrapMixin",
 		"loot.ResultSlotMixin",
+		"loot.SingleItemRecipeMixin",
 		"loot.SmithingMenuMixin",
 		"mob.CreeperAccessor",
 		"mob.MobAccessor",

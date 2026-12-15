@@ -525,6 +525,11 @@
 			"name": "Netherite gear from level",
 			"unit": "level"
 		},
+		"ore_nuggets": {
+			"name": "Ores smelt into one nugget",
+			"unit": "1 = yes",
+			"notes": "Furnaces, blast furnaces and the Smelting modifier turn raw iron, gold and copper and their ores into one nugget instead of an ingot"
+		},
 		"tides_drop_level": {
 			"name": "Shard of Tides: drops from mob level",
 			"unit": "level"

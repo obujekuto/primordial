@@ -84,7 +84,7 @@ public class ItemEffectGameTest {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
 		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, TestItems.certain("smelting"), "smelting");
 		List<ItemStack> drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.RAW_IRON, 2)), helper.getLevel(), player, pickaxe);
-		helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.IRON_INGOT) && drops.get(0).getCount() == 2, Component.literal("smelted: " + drops));
+		helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.IRON_NUGGET) && drops.get(0).getCount() == 2, Component.literal("smelted: " + drops));
 		helper.succeed();
 	}
 
