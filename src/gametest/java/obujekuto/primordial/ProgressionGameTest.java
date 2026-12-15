@@ -72,4 +72,33 @@ public class ProgressionGameTest {
 		helper.assertTrue(bottom / 1000 > 0.9, Component.literal("bottom average share " + bottom / 1000));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void armorFollowsTheArmorFile(GameTestHelper helper) {
+		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+		obujekuto.primordial.item.ArmorStats.apply(chestplate);
+		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+		double armor = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
+		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
+		helper.assertTrue(armor == 4 && toughness == 0.5, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
+
+		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
+		obujekuto.primordial.item.ArmorStats.apply(boots);
+		helper.assertTrue(boots.getMaxDamage() == 182, Component.literal("golden boots durability " + boots.getMaxDamage()));
+
+		ItemStack netherite = new ItemStack(Items.NETHERITE_HELMET);
+		obujekuto.primordial.item.ArmorStats.apply(netherite);
+		double knockback = netherite.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
+				.compute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0, net.minecraft.world.entity.EquipmentSlot.HEAD);
+		helper.assertTrue(knockback > 0, Component.literal("netherite keeps knockback resistance"));
+
+		var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 2, 1));
+		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+		helper.runAfterDelay(2, () -> {
+			double total = zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+			helper.assertTrue(total == 2 + 1 + 5, Component.literal("zombie armor " + total + " (2 natural + 1 + 5)"));
+			helper.succeed();
+		});
+	}
 }

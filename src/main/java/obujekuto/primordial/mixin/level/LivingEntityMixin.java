@@ -20,9 +20,22 @@ import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import obujekuto.primordial.item.ArmorStats;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
+	/** Armor put on any entity (mob spawn gear, pickups, commands) gets its armor.json values. */
+	@Inject(method = "setItemSlot", at = @At("HEAD"))
+	private void primordial$armorStats(EquipmentSlot slot, ItemStack stack, CallbackInfo ci) {
+		if (!((LivingEntity) (Object) this).level().isClientSide()) {
+			ArmorStats.apply(stack);
+		}
+	}
+
 	/** No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here. */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {

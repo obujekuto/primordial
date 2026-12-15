@@ -1,5 +1,7 @@
 package obujekuto.primordial.core.config;
 
+import obujekuto.primordial.item.ArmorStats;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -42,6 +44,7 @@ public final class ConfigLoader {
 	public static final String MOB_MODIFIERS = "mob_modifiers";
 	public static final String ZONE_NAMES = "zone_names";
 	public static final String INSULATION = "insulation";
+	public static final String ARMOR = "armor";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -130,6 +133,7 @@ public final class ConfigLoader {
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		ZoneNames zoneNames = readZoneNames(dir, warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
+		Map<String, ArmorStats.Stats> armor = readArmor(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(preset, systems,
@@ -145,6 +149,7 @@ public final class ConfigLoader {
 				mobModifiers,
 				zoneNames,
 				insulation,
+				armor,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -207,6 +212,57 @@ public final class ConfigLoader {
 			}
 		}
 		return Map.copyOf(points);
+	}
+
+	/**
+	 * armor.json: armor, toughness and durability per armor item id. The server's file changes any of the three for
+	 * an item, or adds an item with all three; a value out of range or an incomplete new item is skipped with a warning.
+	 */
+	private static Map<String, ArmorStats.Stats> readArmor(Path dir, List<String> warnings) throws IOException {
+		Map<String, JsonObject> fields = new LinkedHashMap<>();
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + ARMOR + ".json")) {
+			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
+					.entrySet().forEach(entry -> fields.put(entry.getKey(), entry.getValue().getAsJsonObject()));
+		}
+		JsonObject server = readServerFile(dir, ARMOR, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(ARMOR));
+			write(dir.resolve(ARMOR + ".json"), server);
+		}
+		for (var entry : server.entrySet()) {
+			String id = entry.getKey();
+			if (id.equals("$schema")) {
+				continue;
+			}
+			if (!entry.getValue().isJsonObject()) {
+				warnings.add(ARMOR + ".json: '" + id + "' must be an object with armor, toughness and durability, ignored");
+				continue;
+			}
+			JsonObject merged = fields.containsKey(id) ? fields.get(id).deepCopy() : new JsonObject();
+			for (var field : entry.getValue().getAsJsonObject().entrySet()) {
+				JsonElement value = field.getValue();
+				boolean valid = switch (field.getKey()) {
+					case "armor", "toughness" -> value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0;
+					case "durability" -> isWholeNumber(value) && value.getAsInt() >= 1;
+					default -> false;
+				};
+				if (valid) {
+					merged.add(field.getKey(), value);
+				} else {
+					warnings.add(ARMOR + ".json: '" + id + "." + field.getKey() + "' must be armor or toughness from 0, or durability from 1, ignored");
+				}
+			}
+			if (merged.has("armor") && merged.has("toughness") && merged.has("durability")) {
+				fields.put(id, merged);
+			} else {
+				warnings.add(ARMOR + ".json: '" + id + "' is a new item and needs armor, toughness and durability, ignored");
+			}
+		}
+		Map<String, ArmorStats.Stats> armor = new LinkedHashMap<>();
+		fields.forEach((id, value) -> armor.put(id, new ArmorStats.Stats(value.get("armor").getAsDouble(),
+				value.get("toughness").getAsDouble(), value.get("durability").getAsInt())));
+		return Map.copyOf(armor);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

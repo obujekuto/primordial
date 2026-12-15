@@ -1,5 +1,7 @@
 package obujekuto.primordial.core.config;
 
+import obujekuto.primordial.item.ArmorStats;
+
 import java.util.List;
 import java.util.Map;
 import obujekuto.primordial.enchanting.EnchantingConfig;
@@ -29,6 +31,7 @@ public record PrimordialConfig(
 		Map<String, ModifierDefinition> mobModifiers,
 		ZoneNames zoneNames,
 		Map<String, Integer> insulation,
+		Map<String, ArmorStats.Stats> armor,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

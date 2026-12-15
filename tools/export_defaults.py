@@ -10,6 +10,7 @@ Writes src/main/resources/data/primordial/defaults/:
   item_modifiers.json    every row of the Item modifiers sheet
   (the Shards and Temperature sheets' values go into loot.json and temperature.json in every preset)
   insulation.json        the Insulation sheet: points per armor piece by item id
+  armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
 """
 import json
@@ -91,6 +92,7 @@ def main():
     export_modifiers("Item modifiers", "item_modifiers", "items")
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
     export_insulation()
+    export_armor()
 
 
 # Temperature sheet: environment factor label -> temperature.json key
@@ -162,6 +164,27 @@ def export_insulation():
             points["minecraft:elytra"] = int(row[2])
     write(OUT / "insulation.json", points)
     print(f"Exported insulation for {len(points)} items")
+
+
+def export_armor():
+    """ARMOR REBALANCE sheet, the MODDED tables (columns I-L): armor, toughness and durability per piece."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
+    rows = list(sheet.iter_rows(min_col=9, max_col=12, values_only=True))
+    pieces = ["helmet", "chestplate", "leggings", "boots"]
+    stats = {}
+    for i, row in enumerate(rows):
+        if isinstance(row[0], str) and row[0].endswith(" ARMOR MODDED"):
+            material = row[0].removesuffix(" ARMOR MODDED").lower()
+            body = [r for r in rows[i + 1:i + 6] if r[0] is not None][:4]
+            for piece, (name, armor, toughness, durability) in zip(pieces, body):
+                if name.lower() != piece:
+                    sys.exit(f"ARMOR REBALANCE: expected {piece} under {row[0]}, found {name}")
+                stats[f"minecraft:{material}_{piece}"] = {"armor": convert(armor, None), "toughness": convert(toughness, None),
+                                                          "durability": int(durability)}
+    if len(stats) != 28:
+        sys.exit(f"ARMOR REBALANCE: expected 7 armor sets, found {len(stats) // 4}")
+    write(OUT / "armor.json", stats)
+    print(f"Exported armor for {len(stats)} items")
 
 
 def shard_rows():

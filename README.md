@@ -21,6 +21,7 @@ Each system has its own file in `config/primordial/`:
 | `rarity.json` | Rarity chances for mobs and loot |
 | `item_modifiers.json`, `mob_modifiers.json` | Each modifier's values, weight and the items or mobs it rolls on. Item modifiers are enchantments: their value goes from `min` at rank I to `max` at the top rank |
 | `temperature.json`, `insulation.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item |
+| `armor.json` | Armor, toughness and durability per armor piece |
 | `seasons.json` | Season length and seasonal effects |
 | `loot.json` | Drops, shards, scrapping, area fatigue |
 | `enchanting.json` | Lapis and repair costs, top enchantment rank, enchantments per item |

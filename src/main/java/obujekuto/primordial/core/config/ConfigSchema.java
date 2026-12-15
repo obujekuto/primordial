@@ -54,6 +54,23 @@ public final class ConfigSchema {
 		insulationDefaults.remove("$schema");
 		insulation.add("default", insulationDefaults);
 		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
+		JsonObject armor = type("object");
+		armor.add("properties", new JsonObject());
+		armor.getAsJsonObject("properties").add("$schema", type("string"));
+		JsonObject stats = type("object");
+		JsonObject statFields = new JsonObject();
+		for (String field : new String[] {"armor", "toughness", "durability"}) {
+			JsonObject number = type(field.equals("durability") ? "integer" : "number");
+			number.addProperty("minimum", field.equals("durability") ? 1 : 0);
+			statFields.add(field, number);
+		}
+		stats.add("properties", statFields);
+		stats.addProperty("additionalProperties", false);
+		stats.addProperty("description", "Armor points, armor toughness and durability of this item");
+		armor.add("additionalProperties", stats);
+		JsonObject armorDefaults = builtInFile(ConfigLoader.ARMOR);
+		armor.add("default", armorDefaults);
+		ConfigLoader.write(dir.resolve(ConfigLoader.ARMOR + ".schema.json"), armor);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
 	}

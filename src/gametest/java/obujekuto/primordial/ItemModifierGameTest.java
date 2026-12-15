@@ -67,7 +67,7 @@ public class ItemModifierGameTest {
 		double base = zombie.getAttributeValue(Attributes.ARMOR);
 		zombie.setItemSlot(EquipmentSlot.HEAD, helmet);
 		zombie.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.succeedWhen(() -> helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), base + 2 + 2 + 3 + 1, Component.literal("iron helmet and boots plus Reinforced X and I")));
+		helper.succeedWhen(() -> helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), base + 3 + 3 + 3 + 1, Component.literal("iron helmet and boots plus Reinforced X and I")));
 	}
 
 	@GameTest

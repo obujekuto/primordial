@@ -13,6 +13,7 @@ import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.item.BrokenItems;
+import obujekuto.primordial.item.ArmorStats;
 import obujekuto.primordial.item.ItemModifiers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,6 +44,7 @@ public class ItemStackMixin {
 			return;
 		}
 		ItemModifiers.refresh(self);
+		ArmorStats.apply(self);
 		Optional<ItemData> before = ItemData.get(self).filter(data -> data.pendingShard().isPresent());
 		if (before.isEmpty()) {
 			return;
