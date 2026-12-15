@@ -362,16 +362,17 @@
 	},
 	"magnetic": {
 		"name": "Magnetic",
-		"min": 1,
-		"max": 1,
-		"unit": "Drops to Inventory",
+		"min": 3,
+		"max": 6,
+		"unit": "+{} Pickup Radius",
 		"weight": 5,
 		"enabled": true,
 		"items": [
 			"axe",
 			"pickaxe",
 			"shovel",
-			"hoe"
+			"hoe",
+			"fishing_rod"
 		]
 	},
 	"spiked": {

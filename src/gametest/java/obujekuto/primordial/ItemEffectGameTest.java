@@ -13,6 +13,7 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
@@ -86,15 +87,11 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
-	public void smeltingAndMagneticTools(GameTestHelper helper) {
+	public void smeltingTools(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
 		ItemStack pickaxe = modified(Items.IRON_PICKAXE, "smelting", 1);
 		List<ItemStack> drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.RAW_IRON, 2)), helper.getLevel(), player, pickaxe);
 		helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.IRON_INGOT) && drops.get(0).getCount() == 2, Component.literal("smelted: " + drops));
-
-		ItemStack magnetic = modified(Items.IRON_PICKAXE, "magnetic", 1);
-		drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.COBBLESTONE)), helper.getLevel(), player, magnetic);
-		helper.assertTrue(drops.isEmpty() && player.getInventory().contains(new ItemStack(Items.COBBLESTONE)), Component.literal("cobblestone in the inventory"));
 		helper.succeed();
 	}
 
@@ -105,5 +102,18 @@ public class ItemEffectGameTest {
 		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().flyIntoWall()), 5f, Component.literal("crash damage"));
 		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().generic()), 10f, Component.literal("other damage"));
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void magneticPullsItemsWithinItsRadius(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, modified(Items.IRON_PICKAXE, "magnetic", 6));
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+		ItemEntity item = new ItemEntity(helper.getLevel(), player.getX() + 4, player.getY(), player.getZ(), new ItemStack(Items.COBBLESTONE));
+		helper.getLevel().addFreshEntity(item);
+		double start = item.distanceTo(player);
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(item.isRemoved() || item.distanceTo(player) < start - 1, Component.literal("item pulled, distance " + item.distanceTo(player)));
+			helper.succeed();
+		});
 	}
 }

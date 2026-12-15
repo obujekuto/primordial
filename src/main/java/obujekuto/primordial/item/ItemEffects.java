@@ -5,7 +5,11 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,7 +29,7 @@ import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.rarity.ModifierRoll;
 
-/** The item modifiers that need code: on-hit effects, crits, blocking, crash damage, block drops and fishing. */
+/** The item modifiers that need code: on-hit effects, crits, blocking, crash damage, block drops, pickup and fishing. */
 public final class ItemEffects {
 	/** On-hit modifiers that apply a vanilla effect for the rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
@@ -40,6 +44,11 @@ public final class ItemEffects {
 	}
 
 	public static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 2 == 0) {
+				server.getPlayerList().getPlayers().forEach(ItemEffects::pullItems);
+			}
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (!(source.getEntity() instanceof LivingEntity attacker)) {
 				return;
@@ -98,7 +107,7 @@ public final class ItemEffects {
 		return (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "padded")));
 	}
 
-	/** Smelting and Magnetic tools: drops may come out smelted, and go straight into the breaker's inventory. */
+	/** Smelting tools: drops may come out smelted. */
 	public static List<ItemStack> blockDrops(List<ItemStack> drops, ServerLevel level, Entity breaker, ItemStack tool) {
 		if (tool == null || drops.isEmpty()) {
 			return drops;
@@ -108,11 +117,22 @@ public final class ItemEffects {
 			result.replaceAll(stack -> level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
 					.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)).copyWithCount(stack.getCount())).orElse(stack));
 		}
-		if (value(tool, "magnetic") > 0 && breaker instanceof Player player) {
-			result.forEach(stack -> player.getInventory().add(stack));
-			result.removeIf(ItemStack::isEmpty);
-		}
 		return result;
+	}
+
+	/** Magnetic: items within the radius of any held or worn Magnetic item drift to the player. */
+	static void pullItems(ServerPlayer player) {
+		double radius = 0;
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			radius = Math.max(radius, value(player.getItemBySlot(slot), "magnetic"));
+		}
+		if (radius <= 0) {
+			return;
+		}
+		Vec3 target = player.position().add(0, 0.5, 0);
+		for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(radius), item -> !item.hasPickUpDelay())) {
+			item.setDeltaMovement(target.subtract(item.position()).normalize().scale(0.35));
+		}
 	}
 
 	/** Bountiful: a chance to catch everything twice. */
