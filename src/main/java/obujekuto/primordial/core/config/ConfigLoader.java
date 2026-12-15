@@ -83,6 +83,8 @@ public final class ConfigLoader {
 		if (main == null) {
 			main = defaultMainFile();
 			write(dir.resolve(MAIN_FILE + ".json"), main);
+			obujekuto.primordial.Primordial.LOGGER.warn("First start: Primordial permanently changes this world (seasonal biomes, item and mob data)."
+					+ " Keep a backup from before installing; removing the mod later is not supported.");
 		}
 		migrate(main, warnings);
 		Preset preset = readPreset(main, warnings);

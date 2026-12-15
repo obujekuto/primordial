@@ -31,6 +31,7 @@ public final class ConfigSchema {
 			ConfigLoader.write(dir.resolve(file + ".schema.json"), section(file, section.getValue(), fileDescriptions));
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.MAIN_FILE + ".schema.json"), main());
+		JsonObject zoneWords = builtInFile(ConfigLoader.ZONE_NAMES);
 		JsonObject zoneNames = new JsonObject();
 		zoneNames.add("$schema", type("string"));
 		for (String category : ZoneNames.CATEGORIES) {
@@ -38,6 +39,7 @@ public final class ConfigSchema {
 			list.add("items", type("string"));
 			list.addProperty("minItems", 1);
 			list.addProperty("description", "Words before " + category + " zone names, easiest first. The zone's level picks one.");
+			list.add("default", zoneWords.get(category));
 			zoneNames.add(category, list);
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.ZONE_NAMES + ".schema.json"), root(zoneNames));
@@ -48,6 +50,9 @@ public final class ConfigSchema {
 		points.addProperty("minimum", 0);
 		points.addProperty("description", "Insulation points of this item when worn");
 		insulation.add("additionalProperties", points);
+		JsonObject insulationDefaults = builtInFile(ConfigLoader.INSULATION);
+		insulationDefaults.remove("$schema");
+		insulation.add("default", insulationDefaults);
 		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
@@ -55,6 +60,10 @@ public final class ConfigSchema {
 
 	static JsonObject section(String file, Class<? extends Record> type, JsonObject descriptions) throws IOException {
 		JsonObject standard = ConfigLoader.builtIn(Preset.STANDARD, file);
+		JsonObject[] layers = new JsonObject[Preset.values().length];
+		for (Preset preset : Preset.values()) {
+			layers[preset.ordinal()] = ConfigLoader.builtIn(preset, file);
+		}
 		JsonObject properties = new JsonObject();
 		properties.add("$schema", type("string"));
 		for (RecordComponent component : type.getRecordComponents()) {
@@ -84,6 +93,12 @@ public final class ConfigSchema {
 				property.addProperty("description", text);
 			}
 			property.add("default", standard.get(key));
+			// Each preset's value, for the config editor
+			JsonObject presets = new JsonObject();
+			for (Preset preset : Preset.values()) {
+				presets.add(preset.id(), layers[preset.ordinal()].has(key) ? layers[preset.ordinal()].get(key) : standard.get(key));
+			}
+			property.add("x-presets", presets);
 			properties.add(key, property);
 		}
 		return root(properties);
@@ -139,7 +154,11 @@ public final class ConfigSchema {
 	}
 
 	static JsonObject descriptions() throws IOException {
-		try (InputStream stream = ConfigSchema.class.getResourceAsStream(ConfigLoader.DEFAULTS + "descriptions.json")) {
+		return builtInFile("descriptions");
+	}
+
+	private static JsonObject builtInFile(String name) throws IOException {
+		try (InputStream stream = ConfigSchema.class.getResourceAsStream(ConfigLoader.DEFAULTS + name + ".json")) {
 			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
 	}
