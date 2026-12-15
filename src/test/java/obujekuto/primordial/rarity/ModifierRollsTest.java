@@ -82,10 +82,10 @@ class ModifierRollsTest {
 	@Test
 	void serverFileChangesAModifier(@TempDir Path dir) throws IOException {
 		java.nio.file.Files.writeString(dir.resolve("item_modifiers.json"), """
-				{"sharp": {"max": 6, "items": ["sword", "nope"]}, "unknown": {}}""");
+				{"long_reach": {"max": 6, "items": ["sword", "nope"]}, "unknown": {}}""");
 		var config = ConfigLoader.load(dir);
-		assertEquals(6, config.itemModifiers().get("sharp").max());
-		assertEquals(pool.get("sharp").rollsOn(), config.itemModifiers().get("sharp").rollsOn());
+		assertEquals(6, config.itemModifiers().get("long_reach").max());
+		assertEquals(pool.get("long_reach").rollsOn(), config.itemModifiers().get("long_reach").rollsOn());
 		assertEquals(2, config.warnings().size(), config.warnings().toString());
 	}
 }

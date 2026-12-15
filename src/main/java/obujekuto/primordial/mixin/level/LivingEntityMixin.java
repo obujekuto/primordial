@@ -11,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.player.PlayerLevels;
@@ -27,7 +26,7 @@ public class LivingEntityMixin {
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		return BodyTemperature.scaleColdDamage(
-				ItemEffects.scaleDamage(MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), source), self, source);
+				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source);
 	}
 
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */

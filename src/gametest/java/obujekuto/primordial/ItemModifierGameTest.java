@@ -29,22 +29,22 @@ public class ItemModifierGameTest {
 
 	@GameTest(maxTicks = 40)
 	public void attributeModifiersApplyUnlessBroken(GameTestHelper helper) {
-		ItemStack sword = new ItemStack(Items.IRON_SWORD);
-		ItemModifiers.apply(sword, 50, List.of(new ModifierRoll("sharp", 3), new ModifierRoll("vampiric", 0.12)));
-		helper.assertValueEqual(sword.get(DataComponents.RARITY), Rarity.UNCOMMON, Component.literal("rarity"));
-		List<String> lore = sword.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("+3 Attack Damage", "12% Lifesteal", "Item level 50"), Component.literal("lore"));
+		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+		ItemModifiers.apply(chestplate, 50, List.of(new ModifierRoll("reinforced", 3), new ModifierRoll("vital", 2)));
+		helper.assertValueEqual(chestplate.get(DataComponents.RARITY), Rarity.UNCOMMON, Component.literal("rarity"));
+		List<String> lore = chestplate.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
+		helper.assertValueEqual(lore, List.of("+3 Armor", "+2 Max Health", "Item level 50"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+		zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
 		helper.runAfterDelay(2, () -> {
-			double plain = zombie.getAttributeValue(Attributes.ATTACK_DAMAGE);
-			zombie.setItemSlot(EquipmentSlot.MAINHAND, sword);
+			double plain = zombie.getAttributeValue(Attributes.ARMOR);
+			zombie.setItemSlot(EquipmentSlot.CHEST, chestplate);
 			helper.runAfterDelay(2, () -> {
-				helper.assertValueEqual(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE), plain + 3, Component.literal("Sharp +3"));
-				sword.setDamageValue(sword.getMaxDamage());
+				helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), plain + 3, Component.literal("Reinforced +3"));
+				chestplate.setDamageValue(chestplate.getMaxDamage());
 				helper.runAfterDelay(2, () -> {
-					helper.assertTrue(zombie.getAttributeValue(Attributes.ATTACK_DAMAGE) < plain, Component.literal("Broken sword gives nothing"));
+					helper.assertTrue(zombie.getAttributeValue(Attributes.ARMOR) < plain, Component.literal("Broken chestplate gives nothing"));
 					helper.succeed();
 				});
 			});

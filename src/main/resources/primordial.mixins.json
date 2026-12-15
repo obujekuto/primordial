@@ -5,10 +5,8 @@
 	"mixins": [
 		"enchanting.AnvilMenuMixin",
 		"enchanting.EnchantmentMenuMixin",
-		"item.BowItemMixin",
 		"item.EnchantmentHelperMixin",
 		"item.GrindstoneMenuMixin",
-		"item.ItemEffectsMixin",
 		"item.ItemStackMixin",
 		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",

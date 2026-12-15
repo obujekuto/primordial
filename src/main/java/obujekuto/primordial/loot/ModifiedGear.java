@@ -35,7 +35,10 @@ public final class ModifiedGear {
 		var config = PrimordialConfig.get();
 		LootConfig loot = config.loot();
 		int maxLevel = config.player().maxLevel();
-		List<String> types = ModifierDefinition.ITEM_TYPES.stream().filter(type -> level >= loot.diamondFromLevel() || !LATE.contains(type)).toList();
+		List<String> types = ModifierDefinition.ITEM_TYPES.stream()
+				.filter(type -> level >= loot.diamondFromLevel() || !LATE.contains(type))
+				.filter(type -> config.itemModifiers().values().stream().anyMatch(modifier -> modifier.enabled() && modifier.rollsOn().contains(type)))
+				.toList();
 		String type = types.get(random.nextInt(types.size()));
 		int tier = level >= loot.netheriteFromLevel() ? 3 : level >= loot.diamondFromLevel() ? 2 : level >= loot.ironFromLevel() ? 1 : 0;
 		String id;

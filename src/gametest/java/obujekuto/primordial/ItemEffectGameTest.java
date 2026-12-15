@@ -59,11 +59,11 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
-	public void fierySetsTheTargetOnFire(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "fiery", 3));
+	public void venomousPoisonsTheTarget(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "venomous", 3));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertTrue(pig.getRemainingFireTicks() > 40, Component.literal("pig burning, ticks " + pig.getRemainingFireTicks()));
+		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("3 seconds of Poison"));
 		helper.succeed();
 	}
 
@@ -76,32 +76,6 @@ public class ItemEffectGameTest {
 		pig.removeEffect(MobEffects.FREEZING);
 		helper.assertTrue(pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 3), Component.literal("second hit lands"));
 		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again within the cooldown"));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void powerfulBowsHitHarder(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
-		Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), modified(Items.BOW, "powerful", 0.25));
-		float damage = ItemEffects.scaleDamage(8, player.damageSources().arrow(arrow, player));
-		helper.assertValueEqual(damage, 10f, Component.literal("8 damage with Powerful 25%"));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void durableItemsSkipDurabilityLoss(GameTestHelper helper) {
-		ItemStack pickaxe = modified(Items.IRON_PICKAXE, "durable", 1);
-		pickaxe.hurtAndBreak(10, helper.getLevel(), null, item -> { });
-		helper.assertValueEqual(pickaxe.getDamageValue(), 0, Component.literal("damage with Durable 100%"));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void quickdrawChargesCrossbowsFaster(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
-		int plain = CrossbowItem.getChargeDuration(new ItemStack(Items.CROSSBOW), player);
-		int quick = CrossbowItem.getChargeDuration(modified(Items.CROSSBOW, "quickdraw", 0.25), player);
-		helper.assertValueEqual(quick, (int) (plain * 0.75f), Component.literal("charge ticks with Quickdraw 25%"));
 		helper.succeed();
 	}
 }

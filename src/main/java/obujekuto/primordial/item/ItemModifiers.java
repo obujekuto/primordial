@@ -42,25 +42,17 @@ public final class ItemModifiers {
 
 	/** Modifiers backed by a vanilla attribute. Every other modifier is custom (lore plus code). */
 	private static final Map<String, AttributeEffect> ATTRIBUTES = Map.ofEntries(
-			Map.entry("heavy", new AttributeEffect(Attributes.ATTACK_KNOCKBACK, Operation.ADD_VALUE, 1)),
 			Map.entry("long_reach", new AttributeEffect(Attributes.ENTITY_INTERACTION_RANGE, Operation.ADD_VALUE, 1)),
-			Map.entry("sharp", new AttributeEffect(Attributes.ATTACK_DAMAGE, Operation.ADD_VALUE, 1)),
 			Map.entry("swift_strike", new AttributeEffect(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("fireproof", new AttributeEffect(Attributes.BURNING_TIME, Operation.ADD_MULTIPLIED_BASE, -1)),
 			Map.entry("reinforced", new AttributeEffect(Attributes.ARMOR, Operation.ADD_VALUE, 1)),
 			Map.entry("steadfast", new AttributeEffect(Attributes.KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, 1)),
 			Map.entry("tough", new AttributeEffect(Attributes.ARMOR_TOUGHNESS, Operation.ADD_VALUE, 1)),
 			Map.entry("vital", new AttributeEffect(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 1)),
-			Map.entry("cushioned", new AttributeEffect(Attributes.SAFE_FALL_DISTANCE, Operation.ADD_VALUE, 1)),
-			Map.entry("swimmer", new AttributeEffect(Attributes.WATER_MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, 1)),
+			Map.entry("surefooted", new AttributeEffect(Attributes.MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, 1)),
 			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("sneaky", new AttributeEffect(Attributes.SNEAKING_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
-			Map.entry("efficient", new AttributeEffect(Attributes.MINING_EFFICIENCY, Operation.ADD_VALUE, 1)),
-			Map.entry("breathing", new AttributeEffect(Attributes.OXYGEN_BONUS, Operation.ADD_VALUE, 1)),
-			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)),
-			Map.entry("lucky", new AttributeEffect(Attributes.LUCK, Operation.ADD_VALUE, 1)));
+			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
 	private ItemModifiers() {
 	}

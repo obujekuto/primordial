@@ -36,7 +36,7 @@ public class ShardGameTest {
 	@GameTest
 	public void tidesAddsAModifierAndRaisesRarity(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		menu.getSlot(1).set(sword(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1)));
+		menu.getSlot(1).set(sword(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1)));
 
 		menu.getSlot(2).set(ShardItems.shard(Shard.TIDES, 1));
 		ItemStack result = menu.getSlot(3).getItem();
@@ -52,7 +52,7 @@ public class ShardGameTest {
 		helper.assertValueEqual(data.modifiers().size(), 3, Component.literal("modifiers"));
 		helper.assertTrue(data.pendingShard().isEmpty(), Component.literal("resolved"));
 		helper.assertValueEqual(data.rarity(), Rarity.RARE, Component.literal("Uncommon with 3 becomes Rare"));
-		helper.assertValueEqual(data.modifiers().subList(0, 2), List.of(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1)),
+		helper.assertValueEqual(data.modifiers().subList(0, 2), List.of(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1)),
 				Component.literal("keeps its rolls"));
 
 		helper.succeed();
@@ -61,7 +61,7 @@ public class ShardGameTest {
 	@GameTest
 	public void shardsOnlyFitTheirRarity(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		menu.getSlot(1).set(sword(new ModifierRoll("sharp", 2)));
+		menu.getSlot(1).set(sword(new ModifierRoll("long_reach", 2)));
 		menu.getSlot(2).set(ShardItems.shard(Shard.RESONANCE, 1));
 		helper.assertTrue(menu.getSlot(3).getItem().isEmpty(), Component.literal("Resonance on Uncommon"));
 		menu.getSlot(2).set(new ItemStack(Items.PRISMARINE_SHARD));
@@ -72,8 +72,8 @@ public class ShardGameTest {
 	@GameTest
 	public void echoesRerollsOne(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		List<ModifierRoll> rolls = List.of(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("fiery", 3),
-				new ModifierRoll("durable", 0.2), new ModifierRoll("heavy", 0.1));
+		List<ModifierRoll> rolls = List.of(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("venomous", 3),
+				new ModifierRoll("withering", 0.2), new ModifierRoll("crippling", 0.1));
 		menu.getSlot(1).set(sword(rolls.toArray(ModifierRoll[]::new)));
 		menu.getSlot(2).set(ShardItems.shard(Shard.ECHOES, 1));
 		ItemStack result = menu.getSlot(3).getItem().copy();
@@ -109,7 +109,7 @@ public class ShardGameTest {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRINDSTONE);
 		GrindstoneMenu menu = new GrindstoneMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
-		menu.getSlot(0).set(sword(new ModifierRoll("sharp", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("fiery", 3)));
+		menu.getSlot(0).set(sword(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("venomous", 3)));
 		ItemStack result = menu.getSlot(2).getItem();
 		helper.assertValueEqual(ShardItems.ofFragment(result).orElse(null), Shard.RESONANCE, Component.literal("Rare scraps into Resonance fragments"));
 		helper.assertTrue(result.getCount() >= 1 && result.getCount() <= 2, Component.literal("count " + result.getCount()));
