@@ -20,6 +20,7 @@
 		"mob.MobAccessor",
 		"mob.MobMixin",
 		"mob.ProjectileMixin",
+		"pet.EntityMixin",
 		"pet.LivingEntityInvoker",
 		"pet.TamableAnimalMixin",
 		"player.PlayerAdvancementsMixin",

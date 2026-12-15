@@ -7,7 +7,11 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -32,7 +36,7 @@ public final class PetLevels {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (source.getEntity() instanceof TamableAnimal pet && pet.isTame() && pet != victim) {
+			if (source.getEntity() instanceof Wolf pet && pet.isTame() && pet != victim) {
 				HITS.computeIfAbsent(victim, v -> new WeakHashMap<>()).put(pet, victim.level().getGameTime());
 			}
 		});
@@ -51,10 +55,27 @@ public final class PetLevels {
 		});
 	}
 
-	/** A newly tamed animal keeps its level, or starts at level 1. */
+	/** A newly tamed wolf keeps its level, or starts at level 1. Other pets can't fight, so they don't level. */
 	public static void tamed(TamableAnimal pet) {
+		if (!(pet instanceof Wolf)) {
+			return;
+		}
 		if (!pet.hasAttached(PrimordialData.MOB)) {
 			MobLevels.assign(pet, new MobData(1, Rarity.COMMON, List.of()));
+		}
+		if (pet.hasCustomName()) {
+			named(pet, pet.getCustomName());
+		}
+	}
+
+	/** A name given to a tame wolf goes after its level on the nameplate: "Level 12 Rex". */
+	public static void named(Entity entity, Component name) {
+		if (entity instanceof Wolf wolf && wolf.isTame() && name != null && !name.getString().startsWith(MobLevels.NAMEPLATE_PREFIX)) {
+			MobData data = wolf.getAttached(PrimordialData.MOB);
+			if (data != null) {
+				wolf.setAttached(PrimordialData.PET_NAME, name.getString());
+				wolf.setCustomName(MobModifiers.nameplate(wolf, data));
+			}
 		}
 	}
 

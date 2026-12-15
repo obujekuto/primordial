@@ -38,7 +38,7 @@ public final class MobLevels {
 
 	static final Identifier HEALTH_MODIFIER = Primordial.id("level_health");
 	/** Nameplates we wrote start with this, so they are rewritten while player-given names are kept. */
-	private static final String NAMEPLATE_PREFIX = "Level ";
+	public static final String NAMEPLATE_PREFIX = "Level ";
 
 	private MobLevels() {
 	}

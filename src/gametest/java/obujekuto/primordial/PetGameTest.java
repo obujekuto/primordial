@@ -7,6 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.spider.Spider;
 import obujekuto.primordial.core.data.MobData;
@@ -47,6 +48,24 @@ public class PetGameTest {
 		helper.assertTrue(wolf.getCustomName().getString().startsWith("Level 3 "), Component.literal("level in its name"));
 		PetLevels.addExperience(wolf, 1_000_000);
 		helper.assertValueEqual(wolf.getAttached(PrimordialData.MOB).level(), 80, Component.literal("stops at 80"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void namedWolvesKeepTheirLevelInTheName(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Wolf wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
+		MobLevels.assign(wolf, new MobData(7, Rarity.COMMON, List.of()));
+		wolf.tame(player);
+		wolf.setCustomName(Component.literal("Rex"));
+		helper.assertValueEqual(wolf.getCustomName().getString(), "Level 7 Rex", Component.literal("named"));
+		PetLevels.addExperience(wolf, 1_000);
+		helper.assertTrue(wolf.getCustomName().getString().endsWith(" Rex") && !wolf.getCustomName().getString().equals("Level 7 Rex"),
+				Component.literal("level up keeps the name: " + wolf.getCustomName().getString()));
+
+		Cat cat = helper.spawn(EntityTypes.CAT, new BlockPos(3, 2, 1));
+		cat.tame(player);
+		helper.assertFalse(cat.hasAttached(PrimordialData.MOB), Component.literal("cats don't level"));
 		helper.succeed();
 	}
 }

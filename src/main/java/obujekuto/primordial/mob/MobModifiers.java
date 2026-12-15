@@ -127,7 +127,9 @@ public final class MobModifiers {
 
 	/** "Level 40 Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
-		MutableComponent name = Component.literal("Level " + data.level() + " ").append(mob.getType().getDescription()).withStyle(data.rarity().color());
+		String petName = mob.getAttached(PrimordialData.PET_NAME);
+		Component type = petName != null ? Component.literal(petName) : mob.getType().getDescription();
+		MutableComponent name = Component.literal("Level " + data.level() + " ").append(type).withStyle(data.rarity().color());
 		if (data.modifiers().isEmpty()) {
 			return name;
 		}
