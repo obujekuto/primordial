@@ -18,7 +18,8 @@ import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.loot.ShardCrafting;
 import obujekuto.primordial.loot.ShardItems;
-import obujekuto.primordial.rarity.ModifierRoll;
+import net.minecraft.core.component.DataComponents;
+import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.rarity.Rarity;
 
 public class ShardGameTest {
@@ -27,41 +28,39 @@ public class ShardGameTest {
 		return new SmithingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
 	}
 
-	private static ItemStack sword(ModifierRoll... rolls) {
-		ItemStack sword = new ItemStack(Items.IRON_SWORD);
-		ItemModifiers.apply(sword, 40, List.of(rolls));
+	private static ItemStack sword(GameTestHelper helper, String... modifiers) {
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 2, modifiers);
+		ItemModifiers.draw(sword);
 		return sword;
 	}
 
 	@GameTest
-	public void tidesAddsAModifierAndRaisesRarity(GameTestHelper helper) {
+	public void tidesAddsAnEnchantmentAndRaisesRarity(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		menu.getSlot(1).set(sword(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1)));
+		menu.getSlot(1).set(sword(helper, "keen", "vampiric", "venomous"));
 
 		menu.getSlot(2).set(ShardItems.shard(Shard.TIDES, 1));
 		ItemStack result = menu.getSlot(3).getItem();
-		helper.assertValueEqual(ItemData.get(result).orElseThrow().modifiers().size(), 2, Component.literal("preview hides the roll"));
-		helper.assertTrue(result.get(net.minecraft.core.component.DataComponents.LORE).lines().stream().anyMatch(l -> l.getString().equals("+New modifier")),
+		helper.assertValueEqual(result.getEnchantments().size(), 3, Component.literal("preview hides the roll"));
+		helper.assertTrue(result.get(DataComponents.LORE).lines().stream().anyMatch(l -> l.getString().equals("+New enchantment")),
 				Component.literal("preview lore"));
-		helper.assertValueEqual(result.get(net.minecraft.core.component.DataComponents.RARITY), net.minecraft.world.item.Rarity.RARE,
-				Component.literal("preview shows the new rarity"));
 		ServerPlayer holder = helper.makeMockServerPlayerInLevel();
 		result = result.copy();
 		result.inventoryTick(helper.getLevel(), holder, null);
 		ItemData data = ItemData.get(result).orElseThrow();
-		helper.assertValueEqual(data.modifiers().size(), 3, Component.literal("modifiers"));
+		helper.assertValueEqual(result.getEnchantments().size(), 4, Component.literal("enchantments"));
 		helper.assertTrue(data.pendingShard().isEmpty(), Component.literal("resolved"));
-		helper.assertValueEqual(data.rarity(), Rarity.RARE, Component.literal("Uncommon with 3 becomes Rare"));
-		helper.assertValueEqual(data.modifiers().subList(0, 2), List.of(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1)),
-				Component.literal("keeps its rolls"));
-
+		helper.assertValueEqual(data.rarity(), Rarity.RARE, Component.literal("Uncommon with 4 becomes Rare"));
+		helper.assertValueEqual(ItemEffects.value(result, "keen"), ItemEffects.value(sword(helper, "keen"), "keen"), Component.literal("keeps its ranks"));
+		helper.assertFalse(result.get(DataComponents.LORE).lines().stream().anyMatch(l -> l.getString().equals("+New enchantment")),
+				Component.literal("preview lore gone"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void shardsOnlyFitTheirRarity(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		menu.getSlot(1).set(sword(new ModifierRoll("long_reach", 2)));
+		menu.getSlot(1).set(sword(helper, "keen"));
 		menu.getSlot(2).set(ShardItems.shard(Shard.RESONANCE, 1));
 		helper.assertTrue(menu.getSlot(3).getItem().isEmpty(), Component.literal("Resonance on Uncommon"));
 		menu.getSlot(2).set(new ItemStack(Items.PRISMARINE_SHARD));
@@ -72,15 +71,14 @@ public class ShardGameTest {
 	@GameTest
 	public void echoesRerollsOne(GameTestHelper helper) {
 		SmithingMenu menu = smithing(helper, helper.makeMockServerPlayerInLevel());
-		List<ModifierRoll> rolls = List.of(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("venomous", 3),
-				new ModifierRoll("withering", 0.2), new ModifierRoll("crippling", 0.1));
-		menu.getSlot(1).set(sword(rolls.toArray(ModifierRoll[]::new)));
+		List<String> modifiers = List.of("keen", "savage", "vampiric", "venomous", "withering", "crippling", "weakening");
+		menu.getSlot(1).set(sword(helper, modifiers.toArray(String[]::new)));
 		menu.getSlot(2).set(ShardItems.shard(Shard.ECHOES, 1));
 		ItemStack result = menu.getSlot(3).getItem().copy();
-		ShardCrafting.resolve(result);
-		List<ModifierRoll> after = ItemData.get(result).orElseThrow().modifiers();
-		helper.assertValueEqual(after.size(), 5, Component.literal("still five"));
-		helper.assertValueEqual(after.stream().filter(rolls::contains).count(), 4L, Component.literal("four kept"));
+		ShardCrafting.resolve(result, helper.getLevel().registryAccess());
+		helper.assertValueEqual(result.getEnchantments().size(), 7, Component.literal("still seven"));
+		long kept = result.getEnchantments().keySet().stream().filter(e -> modifiers.stream().anyMatch(id -> e.is(Primordial.id(id)))).count();
+		helper.assertTrue(kept >= 6, Component.literal("at most one replaced, kept " + kept));
 		helper.succeed();
 	}
 
@@ -105,11 +103,11 @@ public class ShardGameTest {
 	}
 
 	@GameTest
-	public void grindstoneScrapsModifiedGearIntoFragments(GameTestHelper helper) {
+	public void grindstoneScrapsEnchantedGearIntoFragments(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRINDSTONE);
 		GrindstoneMenu menu = new GrindstoneMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
-		menu.getSlot(0).set(sword(new ModifierRoll("long_reach", 2), new ModifierRoll("vampiric", 0.1), new ModifierRoll("venomous", 3)));
+		menu.getSlot(0).set(sword(helper, "keen", "savage", "vampiric", "venomous"));
 		ItemStack result = menu.getSlot(2).getItem();
 		helper.assertValueEqual(ShardItems.ofFragment(result).orElse(null), Shard.RESONANCE, Component.literal("Rare scraps into Resonance fragments"));
 		helper.assertTrue(result.getCount() >= 1 && result.getCount() <= 2, Component.literal("count " + result.getCount()));

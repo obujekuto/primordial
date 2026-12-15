@@ -193,7 +193,7 @@ public final class BodyTemperature {
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
-	/** Worn insulation as a share, from each piece's points plus its Insulated modifier. */
+	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable modifier. */
 	public static double insulation(ServerPlayer player) {
 		var config = PrimordialConfig.get();
 		int points = 0;
@@ -201,9 +201,10 @@ public final class BodyTemperature {
 			ItemStack stack = player.getItemBySlot(slot);
 			if (!stack.isEmpty()) {
 				points += config.insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0);
-				points += (int) Math.round(ItemEffects.value(stack, "insulated"));
+				points += (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable"));
 			}
 		}
+		points = Math.max(0, points);
 		return TemperatureModel.insulation(points, config.temperature().insulationK());
 	}
 

@@ -38,17 +38,17 @@
 	"frontier/pet_20": "Each level gives your wolf more health and damage.",
 	"frontier/pet_80": "Name your wolf and its nameplate shows both, like Level 80 Rex.",
 	"frontier/fatigue": "An area recovers over an hour.",
-	"treasure/uncommon": "Modified items drop from mobs you kill and turn up in chests.",
+	"treasure/uncommon": "Enchanted gear drops from mobs you kill and turns up in chests.",
 	"treasure/rare": "Higher-level zones drop better materials.",
-	"treasure/epic": "Epic items carry five modifiers.",
+	"treasure/epic": "Epic items carry seven enchantments or more.",
 	"treasure/epic_set": "Shards of Resonance turn Rare items Epic.",
 	"treasure/high_item_level": "An item's level comes from where it was found.",
 	"treasure/shard": "Apply shards to gear in a smithing table, with no template.",
-	"treasure/tides": "The new modifier shows once the item is in your inventory.",
-	"treasure/upgrade": "Each modifier raises an item's rarity by one tier.",
+	"treasure/tides": "The new enchantment shows once the item is in your inventory.",
+	"treasure/upgrade": "Uncommon has 1 to 3 enchantments, Rare 4 to 6, Epic 7 or more.",
 	"treasure/resonance": "Shards of Resonance only work on Rare items.",
-	"treasure/echoes": "Echoes rerolls one modifier at random into a new one.",
+	"treasure/echoes": "Echoes replaces one enchantment at random with a new one.",
 	"treasure/scrap": "Scrapping gives shard fragments matching the item's rarity.",
 	"treasure/fragments": "Fragments of the same shard combine in a crafting table.",
-	"treasure/lucky_scrap": "Items with more modifiers and higher levels are likelier to give a whole shard."
+	"treasure/lucky_scrap": "Items with more enchantments and higher levels are likelier to give a whole shard."
 }

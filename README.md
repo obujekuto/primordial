@@ -18,12 +18,12 @@ Each system has its own file in `config/primordial/`:
 | `primordial.json` | Preset (`casual`, `standard` or `hardcore`) and which systems are on |
 | `levels.json` | Zone levels per dimension, mob scaling, XP by level difference |
 | `player.json` | Health range, XP curve, death penalty, Wounded |
-| `rarity.json` | Rarity chances and modifier counts |
-| `item_modifiers.json`, `mob_modifiers.json` | Each modifier's values, weight and the items or mobs it rolls on |
+| `rarity.json` | Rarity chances for mobs and loot |
+| `item_modifiers.json`, `mob_modifiers.json` | Each modifier's values, weight and the items or mobs it rolls on. Item modifiers are enchantments: their value goes from `min` at rank I to `max` at the top rank |
 | `temperature.json`, `insulation.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item |
 | `seasons.json` | Season length and seasonal effects |
 | `loot.json` | Drops, shards, scrapping, area fatigue |
-| `enchanting.json` | Lapis and repair costs |
+| `enchanting.json` | Lapis and repair costs, top enchantment rank, enchantments per item |
 | `hud.json` | Zone banner and sidebar |
 | `zone_names.json` | Words in zone names |
 
@@ -35,7 +35,7 @@ The preset sets every value. A file only needs the values you change; everything
 
 Each file links to a JSON Schema in `config/primordial/schema/`, so editors such as VS Code show descriptions, ranges and autocomplete. A bad value logs a warning naming the file and key, and the preset value is used instead.
 
-- `/primordial reload` applies changes without a restart.
+- `/primordial reload` applies changes without a restart, except enchantment ranks, weights, slots and attribute values, which apply on the next start.
 - `/primordial config` shows the preset and every value you've changed.
 
 ### Config editor
@@ -47,6 +47,7 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 | Command | Who | Does |
 |---|---|---|
 | `/primordial hud` | Everyone | Show or hide the sidebar |
+| `/primordial modifier <name>` | Everyone | What a modifier does, and its value at each rank |
 | `/primordial reload` | Operators | Reload config |
 | `/primordial config` | Operators | Show the preset and changed values |
 | `/primordial debug ...` | Operators | Inspect and set levels, zones, seasons, temperature, items and mobs |
@@ -55,5 +56,6 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 
 - `./gradlew build` builds the jar into `build/libs/` and runs the unit and game tests.
 - Balance values live in `modifiers.xlsx`. `python tools/export_defaults.py` exports them to the built-in config in `src/main/resources/data/primordial/defaults/`.
+- `python tools/generate_enchantments.py` writes an enchantment for each item modifier; run it after adding or renaming one.
 - `python tools/generate_advancements.py` and `python tools/generate_season_biomes.py` write the advancement and seasonal biome data files.
 - After changing config code, run `./gradlew build` and then `python tools/config-editor/bundle.py` so the editor's embedded schemas match.

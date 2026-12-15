@@ -16,16 +16,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import obujekuto.primordial.item.ItemEffects;
-import obujekuto.primordial.item.ItemModifiers;
-import obujekuto.primordial.rarity.ModifierRoll;
 
 public class ItemEffectGameTest {
-	private static ItemStack modified(net.minecraft.world.item.Item item, String modifier, double value) {
-		ItemStack stack = new ItemStack(item);
-		ItemModifiers.apply(stack, 40, List.of(new ModifierRoll(modifier, value)));
-		return stack;
-	}
-
 	private static ServerPlayer playerHolding(GameTestHelper helper, ItemStack weapon) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
@@ -39,17 +31,18 @@ public class ItemEffectGameTest {
 
 	@GameTest
 	public void vampiricHealsAShareOfDamageDealt(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "vampiric", 0.5));
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 10, "vampiric");
+		ServerPlayer player = playerHolding(helper, sword);
 		player.setHealth(2);
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(player.getHealth(), 2 + 4 * 0.5f, Component.literal("health after a 4 damage hit"));
+		helper.assertValueEqual(player.getHealth(), 2 + 4 * 0.15f, Component.literal("health after a 4 damage hit at rank X"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void brokenWeaponsHaveNoEffects(GameTestHelper helper) {
-		ItemStack sword = modified(Items.IRON_SWORD, "vampiric", 0.5);
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 10, "vampiric");
 		sword.setDamageValue(sword.getMaxDamage());
 		ServerPlayer player = playerHolding(helper, sword);
 		player.setHealth(2);
@@ -60,16 +53,16 @@ public class ItemEffectGameTest {
 
 	@GameTest
 	public void venomousPoisonsTheTarget(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "venomous", 3));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "venomous"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("3 seconds of Poison"));
+		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("3 seconds of Poison at rank I"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void freezingHitsHaveACooldown(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "freezing", 1));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, TestItems.certain("freezing"), "freezing"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
 		helper.assertTrue(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing applied"));
@@ -81,15 +74,15 @@ public class ItemEffectGameTest {
 
 	@GameTest
 	public void savageAddsToTheCritMultiplier(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_SWORD, "savage", 0.3));
-		helper.assertValueEqual(ItemEffects.critMultiplier(1.5f, player), 1.8f, Component.literal("crit multiplier"));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "savage"));
+		helper.assertValueEqual(ItemEffects.critMultiplier(1.5f, player), 2f, Component.literal("crit multiplier at rank X"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void smeltingTools(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
-		ItemStack pickaxe = modified(Items.IRON_PICKAXE, "smelting", 1);
+		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, TestItems.certain("smelting"), "smelting");
 		List<ItemStack> drops = ItemEffects.blockDrops(List.of(new ItemStack(Items.RAW_IRON, 2)), helper.getLevel(), player, pickaxe);
 		helper.assertTrue(drops.size() == 1 && drops.get(0).is(Items.IRON_INGOT) && drops.get(0).getCount() == 2, Component.literal("smelted: " + drops));
 		helper.succeed();
@@ -98,15 +91,15 @@ public class ItemEffectGameTest {
 	@GameTest
 	public void paddedElytraSoftenCrashes(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
-		player.setItemSlot(EquipmentSlot.CHEST, modified(Items.ELYTRA, "padded", 0.5));
-		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().flyIntoWall()), 5f, Component.literal("crash damage"));
+		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.ELYTRA, 10, "padded"));
+		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().flyIntoWall()), 4f, Component.literal("crash damage at rank X"));
 		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().generic()), 10f, Component.literal("other damage"));
 		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 60)
 	public void magneticPullsItemsWithinItsRadius(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, modified(Items.IRON_PICKAXE, "magnetic", 6));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "magnetic"));
 		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
 		ItemEntity item = new ItemEntity(helper.getLevel(), player.getX() + 4, player.getY(), player.getZ(), new ItemStack(Items.COBBLESTONE));
 		helper.getLevel().addFreshEntity(item);
@@ -115,5 +108,33 @@ public class ItemEffectGameTest {
 			helper.assertTrue(item.isRemoved() || item.distanceTo(player) < start - 1, Component.literal("item pulled, distance " + item.distanceTo(player)));
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void executingHitsHarderBelowAThirdOfHealth(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "executing"));
+		Pig pig = pig(helper);
+		helper.assertValueEqual(ItemEffects.executeDamage(10, pig, player.damageSources().playerAttack(player)), 10f, Component.literal("healthy pig"));
+		pig.setHealth(pig.getMaxHealth() * 0.2f);
+		helper.assertValueEqual(ItemEffects.executeDamage(10, pig, player.damageSources().playerAttack(player)), 14f, Component.literal("wounded pig at rank X"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void resilientShortensHarmfulEffects(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "resilient"));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 100));
+		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SPEED, 100));
+		helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("Poison 40% shorter at rank X"));
+		helper.assertValueEqual(player.getEffect(MobEffects.SPEED).getDuration(), 100, Component.literal("Speed untouched"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void nightsightHelmetsGiveNightVision(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		player.setItemSlot(EquipmentSlot.HEAD, TestItems.enchanted(helper, Items.IRON_HELMET, 1, "nightsight"));
+		helper.succeedWhen(() -> helper.assertTrue(player.hasEffect(MobEffects.NIGHT_VISION), Component.literal("Night Vision")));
 	}
 }

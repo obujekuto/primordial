@@ -15,7 +15,7 @@ import obujekuto.primordial.core.data.ItemData;
  * can't block), and give no attributes or enchantment effects. Everything is restored when the item is repaired above 0.
  */
 public final class BrokenItems {
-	private static final Component TAG = Component.literal("[Broken] ").withStyle(ChatFormatting.RED);
+	static final Component TAG = Component.literal("[Broken] ").withStyle(ChatFormatting.RED);
 	static final Component LORE = Component.literal("Repair to use").withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false));
 
 	/** Components a Broken item loses; they come back from the item's defaults on repair. */
@@ -41,7 +41,7 @@ public final class BrokenItems {
 			}
 			stack.set(DataComponents.LORE, lore.withLineAdded(LORE));
 			DISABLED.forEach(stack::remove);
-			ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), true, data.shard(), data.pendingShard()));
+			ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), true, data.shard(), data.pendingShard()));
 			return;
 		}
 		Component name = stack.get(DataComponents.CUSTOM_NAME);
@@ -52,11 +52,14 @@ public final class BrokenItems {
 		List<Component> lines = lore.lines().stream().filter(line -> !line.equals(LORE)).toList();
 		stack.set(DataComponents.LORE, lines.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lines));
 		DISABLED.forEach(type -> restore(stack, type));
-		ItemData repaired = new ItemData(data.rarity(), data.itemLevel(), data.modifiers(), false, data.shard(), data.pendingShard());
+		ItemData repaired = new ItemData(data.rarity(), data.itemLevel(), false, data.shard(), data.pendingShard());
 		if (repaired.equals(ItemData.DEFAULT)) {
 			ItemData.remove(stack);
 		} else {
 			ItemData.set(stack, repaired);
+		}
+		if (ItemModifiers.type(stack) != null) {
+			ItemModifiers.draw(stack);
 		}
 	}
 

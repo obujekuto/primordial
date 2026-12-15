@@ -54,7 +54,7 @@ public final class ShardItems {
 		stack.set(DataComponents.ITEM_NAME, Component.literal(name));
 		stack.set(DataComponents.RARITY, net.minecraft.world.item.Rarity.valueOf(shard.usedOn().name()));
 		stack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(lore).withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)))));
-		ItemData.set(stack, new ItemData(Rarity.COMMON, 0, List.of(), false, Optional.of(marker)));
+		ItemData.set(stack, new ItemData(Rarity.COMMON, 0, false, Optional.of(marker)));
 		return stack;
 	}
 

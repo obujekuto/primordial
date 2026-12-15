@@ -70,7 +70,7 @@ final class ModifierPoolLoader {
 			JsonObject row = entry.getValue().getAsJsonObject();
 			List<String> items = new ArrayList<>();
 			row.getAsJsonArray(rollsOnField).forEach(item -> items.add(item.getAsString()));
-			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(),
+			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
 					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
 					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items)));
 		}
@@ -92,12 +92,12 @@ final class ModifierPoolLoader {
 			return null;
 		}
 		return switch (field) {
-			case "name", "unit" -> primitive && value.getAsJsonPrimitive().isString() ? null : "must be text";
+			case "name", "description", "unit" -> primitive && value.getAsJsonPrimitive().isString() ? null : "must be text";
 			case "min", "max" -> primitive && value.getAsJsonPrimitive().isNumber() ? null : "must be a number";
 			case "weight" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 0 up";
 			case "enabled" -> primitive && value.getAsJsonPrimitive().isBoolean() ? null : "must be true or false";
-			default -> "is not a modifier field (name, min, max, unit, weight, enabled, " + rollsOnField + ")";
+			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, " + rollsOnField + ")";
 		};
 	}
 
@@ -127,6 +127,7 @@ final class ModifierPoolLoader {
 		weight.addProperty("minimum", 0);
 		JsonObject fields = new JsonObject();
 		fields.add("name", ConfigSchema.type("string"));
+		fields.add("description", ConfigSchema.type("string"));
 		fields.add("min", ConfigSchema.type("number"));
 		fields.add("max", ConfigSchema.type("number"));
 		fields.add("unit", ConfigSchema.type("string"));

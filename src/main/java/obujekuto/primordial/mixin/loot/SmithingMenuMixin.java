@@ -35,7 +35,7 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
 		if (!ours && !lookAlike) {
 			return;
 		}
-		ItemStack result = template.isEmpty() ? ShardItems.ofShard(addition).map(s -> ShardCrafting.apply(inputSlots.getItem(1), s)).orElse(ItemStack.EMPTY)
+		ItemStack result = template.isEmpty() ? ShardItems.ofShard(addition).map(s -> ShardCrafting.apply(inputSlots.getItem(1), s, player.registryAccess())).orElse(ItemStack.EMPTY)
 				: ItemStack.EMPTY;
 		resultSlots.setItem(0, result);
 		ci.cancel();

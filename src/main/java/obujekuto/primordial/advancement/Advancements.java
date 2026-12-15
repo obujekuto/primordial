@@ -239,7 +239,7 @@ public final class Advancements {
 			if (data.rarity() == Rarity.EPIC) {
 				grant(player, "treasure/epic");
 			}
-			if (data.itemLevel() >= 60 && !data.modifiers().isEmpty()) {
+			if (data.itemLevel() >= 60 && data.rarity() != Rarity.COMMON) {
 				grant(player, "treasure/high_item_level");
 			}
 		}

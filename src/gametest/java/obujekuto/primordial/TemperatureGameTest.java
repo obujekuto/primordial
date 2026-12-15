@@ -108,10 +108,8 @@ public class TemperatureGameTest {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
 		player.isInPowderSnow = true;
 		helper.assertValueEqual(BodyTemperature.wetnessChange(player), 2.0, Component.literal("powder snow wets 2 per second"));
-		ItemStack boots = new ItemStack(Items.LEATHER_BOOTS);
-		ItemModifiers.apply(boots, 10, List.of(new ModifierRoll("water_repellent", 0.5)));
-		player.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.assertValueEqual(BodyTemperature.wetnessChange(player), 1.0, Component.literal("Waterproof halves it"));
+		player.setItemSlot(EquipmentSlot.FEET, TestItems.enchanted(helper, Items.LEATHER_BOOTS, 10, "water_repellent"));
+		helper.assertTrue(Math.abs(BodyTemperature.wetnessChange(player) - 1.2) < 1e-9, Component.literal("Waterproof X keeps out 40%"));
 		helper.succeed();
 	}
 

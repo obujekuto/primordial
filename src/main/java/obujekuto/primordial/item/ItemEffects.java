@@ -26,8 +26,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.temperature.BodyTemperature;
-import obujekuto.primordial.core.data.ItemData;
-import obujekuto.primordial.rarity.ModifierRoll;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectCategory;
+import obujekuto.primordial.Primordial;
+import obujekuto.primordial.rarity.ModifierDefinition;
 
 /** The item modifiers that need code: on-hit effects, crits, blocking, crash damage, block drops, pickup and fishing. */
 public final class ItemEffects {
@@ -47,6 +49,9 @@ public final class ItemEffects {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 2 == 0) {
 				server.getPlayerList().getPlayers().forEach(ItemEffects::pullItems);
+			}
+			if (server.getTickCount() % 20 == 0) {
+				server.getPlayerList().getPlayers().forEach(ItemEffects::nightsight);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
@@ -142,13 +147,54 @@ public final class ItemEffects {
 		}
 	}
 
-	/** The rolled value of a modifier on a working item, or 0 when the item lacks it or is Broken. */
+	/** A modifier's value at its rank on a working item, or 0 when the item lacks it, it is turned off, or the item is Broken. */
 	public static double value(ItemStack stack, String modifier) {
 		if (stack.isEmpty() || stack.isBroken()) {
 			return 0;
 		}
-		return ItemData.get(stack).flatMap(data -> data.modifiers().stream().filter(roll -> roll.id().equals(modifier)).findFirst())
-				.map(ModifierRoll::value).orElse(0.0);
+		Identifier id = Primordial.id(modifier);
+		for (var entry : stack.getEnchantments().entrySet()) {
+			if (entry.getKey().is(id)) {
+				var config = PrimordialConfig.get();
+				ModifierDefinition definition = config.itemModifiers().get(modifier);
+				return definition.enabled() ? definition.value(entry.getIntValue(), config.enchanting().maxRank()) : 0;
+			}
+		}
+		return 0;
+	}
+
+	/** Executing: more damage to targets below 30% health. */
+	public static float executeDamage(float amount, LivingEntity victim, DamageSource source) {
+		ItemStack weapon = source.getWeaponItem();
+		if (weapon == null || victim.getHealth() >= victim.getMaxHealth() * 0.3f) {
+			return amount;
+		}
+		return (float) (amount * (1 + value(weapon, "executing")));
+	}
+
+	/** Resilient: harmful effects on the wearer are shorter by the summed value of its worn pieces. */
+	public static MobEffectInstance resilient(MobEffectInstance effect, LivingEntity target) {
+		if (effect.isInfiniteDuration() || effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
+			return effect;
+		}
+		double shorter = 0;
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (slot.isArmor()) {
+				shorter += value(target.getItemBySlot(slot), "resilient");
+			}
+		}
+		if (shorter <= 0) {
+			return effect;
+		}
+		int duration = Math.max(1, (int) Math.round(effect.getDuration() * Math.max(0, 1 - shorter)));
+		return new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon());
+	}
+
+	/** Nightsight helmets keep Night Vision on, above the length where the screen starts flickering. */
+	static void nightsight(ServerPlayer player) {
+		if (value(player.getItemBySlot(EquipmentSlot.HEAD), "nightsight") > 0) {
+			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+		}
 	}
 
 	/** Applies the Freezing effect from a hit, unless the victim was frozen by a hit within the cooldown. */

@@ -10,7 +10,7 @@
 			"text": "Rising Tide"
 		},
 		"description": {
-			"text": "Use a Shard of Tides to add a modifier to an Uncommon item"
+			"text": "Use a Shard of Tides to add an enchantment to an Uncommon item"
 		},
 		"icon": {
 			"id": "minecraft:prismarine_shard"

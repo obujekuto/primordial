@@ -6,9 +6,9 @@ import obujekuto.primordial.rarity.Rarity;
 
 /** The three shards, by the gear rarity they work on. Their items are in {@link ShardItems}. */
 public enum Shard {
-	TIDES(Rarity.UNCOMMON, "Adds a modifier to Uncommon gear"),
-	RESONANCE(Rarity.RARE, "Adds a modifier to Rare gear"),
-	ECHOES(Rarity.EPIC, "Rerolls a modifier on Epic gear");
+	TIDES(Rarity.UNCOMMON, "Adds an enchantment to Uncommon gear"),
+	RESONANCE(Rarity.RARE, "Adds an enchantment to Rare gear"),
+	ECHOES(Rarity.EPIC, "Rerolls an enchantment on Epic gear");
 
 	private final Rarity usedOn;
 	private final String effect;

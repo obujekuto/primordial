@@ -4,9 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -14,8 +17,6 @@ import net.minecraft.world.item.component.ItemLore;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.item.ItemModifiers;
-import obujekuto.primordial.rarity.ModifierRoll;
-import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
@@ -27,54 +28,45 @@ public final class ShardCrafting {
 	}
 
 	/**
-	 * The smithing result of a shard on gear of its rarity: the gear marked with the pending shard, showing
-	 * "+New modifier" (or "Rerolled modifier" for Echoes) and its new rarity color, but not the roll itself. The roll
-	 * happens in {@link #resolve} once the item reaches an inventory. Empty when the shard doesn't fit the gear.
+	 * The smithing result of a shard on gear of its rarity: the gear marked with the pending shard and a lore line
+	 * saying what it will do, but not the roll itself, which happens in {@link #resolve} once the item reaches an
+	 * inventory. Empty when the shard doesn't fit the gear or no enchantment can be added.
 	 */
-	public static ItemStack apply(ItemStack gear, Shard shard) {
-		String type = ItemModifiers.type(gear);
-		Optional<ItemData> data = ItemData.get(gear);
-		if (type == null || data.isEmpty() || data.get().broken() || data.get().pendingShard().isPresent() || data.get().rarity() != shard.usedOn()) {
-			return ItemStack.EMPTY;
-		}
-		List<ModifierRoll> rolls = data.get().modifiers();
-		Set<String> taken = rolls.stream().map(ModifierRoll::id).collect(Collectors.toSet());
-		boolean room = PrimordialConfig.get().itemModifiers().values().stream()
-				.anyMatch(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type) && !taken.contains(modifier.id()));
-		if (!room || shard == Shard.ECHOES && rolls.isEmpty()) {
+	public static ItemStack apply(ItemStack gear, Shard shard, HolderLookup.Provider registries) {
+		ItemData data = ItemData.get(gear).orElse(ItemData.DEFAULT);
+		int count = ItemModifiers.enchantmentCount(gear);
+		boolean adds = shard != Shard.ECHOES;
+		if (ItemModifiers.type(gear) == null || data.broken() || data.pendingShard().isPresent() || Rarity.forEnchantments(count) != shard.usedOn()
+				|| adds && count >= PrimordialConfig.get().enchanting().maxEnchantments()
+				|| !ItemModifiers.addRandom(gear.copy(), registries, top -> 1, ThreadLocalRandom.current())) {
 			return ItemStack.EMPTY;
 		}
 		ItemStack preview = gear.copyWithCount(1);
-		boolean adds = shard != Shard.ECHOES;
 		List<Component> lore = new ArrayList<>(preview.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-		lore.add(rolls.size(), Component.literal(adds ? "+New modifier" : "Rerolled modifier")
-				.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)));
+		lore.addFirst(Component.literal(adds ? "+New enchantment" : "Rerolled enchantment").withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)));
 		preview.set(DataComponents.LORE, new ItemLore(lore));
-		Rarity rarity = Rarity.forCount(rolls.size() + (adds ? 1 : 0));
-		preview.set(DataComponents.RARITY, net.minecraft.world.item.Rarity.valueOf(rarity.name()));
-		ItemData old = data.get();
-		ItemData.set(preview, new ItemData(old.rarity(), old.itemLevel(), rolls, false, old.shard(), Optional.of(shard.id())));
+		Rarity after = Rarity.forEnchantments(count + (adds ? 1 : 0));
+		preview.set(DataComponents.ITEM_NAME, preview.getPrototype().get(DataComponents.ITEM_NAME).copy().withStyle(after.color()));
+		ItemData.set(preview, new ItemData(data.rarity(), data.itemLevel(), false, data.shard(), Optional.of(shard.id())));
 		return preview;
 	}
 
-	/** Rolls a pending shard onto the item: Tides and Resonance add a modifier, Echoes rerolls one. */
-	public static void resolve(ItemStack stack) {
-		Optional<ItemData> data = ItemData.get(stack);
-		Optional<Shard> shard = data.flatMap(ItemData::pendingShard).flatMap(Shard::byId);
-		if (shard.isEmpty()) {
-			return;
-		}
-		var config = PrimordialConfig.get();
+	/**
+	 * Rolls a pending shard onto the item: Tides and Resonance add an enchantment, Echoes replaces one. The new rank
+	 * is the better of two rolls, so shards land higher ranks than books.
+	 */
+	public static void resolve(ItemStack stack, HolderLookup.Provider registries) {
+		ItemData data = ItemData.get(stack).orElseThrow();
+		Shard shard = Shard.byId(data.pendingShard().orElseThrow()).orElseThrow();
 		ThreadLocalRandom random = ThreadLocalRandom.current();
-		List<ModifierRoll> rolls = new ArrayList<>(data.get().modifiers());
-		Set<String> exclude = rolls.stream().map(ModifierRoll::id).collect(Collectors.toSet());
-		if (shard.get() == Shard.ECHOES) {
-			rolls.remove(random.nextInt(rolls.size()));
+		if (shard == Shard.ECHOES) {
+			List<Holder<Enchantment>> owned = stack.getEnchantments().keySet().stream().filter(e -> !e.is(EnchantmentTags.CURSE)).toList();
+			Holder<Enchantment> removed = owned.get(random.nextInt(owned.size()));
+			EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.removeIf(removed::equals));
 		}
-		int level = data.get().itemLevel();
-		ModifierRolls.rollOne(config.itemModifiers().values(), ItemModifiers.type(stack), exclude, level, config.player().maxLevel(), random)
-				.ifPresent(rolls::add);
-		ItemModifiers.apply(stack, level, rolls);
+		ItemModifiers.addRandom(stack, registries, top -> Math.max(random.nextInt(1, top + 1), random.nextInt(1, top + 1)), random);
+		ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), data.broken(), data.shard(), Optional.empty()));
+		ItemModifiers.draw(stack);
 	}
 
 	/**

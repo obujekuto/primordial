@@ -49,8 +49,35 @@ class ModifierRollsTest {
 	}
 
 	@Test
+	void ranksRiseEvenlyFromMinToMax() {
+		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0.1, 0.4, "%", 10, true, List.of("sword"));
+		assertEquals(0.1, modifier.value(1, 10), 1e-9);
+		assertEquals(0.2, modifier.value(4, 10), 1e-9);
+		assertEquals(0.4, modifier.value(10, 10), 1e-9);
+		ModifierDefinition whole = new ModifierDefinition("y", "Y", "", 1, 7, "", 10, true, List.of("helmet"));
+		assertEquals(4, whole.value(5, 10));
+		ModifierDefinition single = new ModifierDefinition("z", "Z", "", 1, 1, "", 10, true, List.of("helmet"));
+		assertEquals(1, single.ranks(10));
+	}
+
+	@Test
+	void itemRarityFollowsEnchantmentCount() {
+		assertEquals(Rarity.COMMON, Rarity.forEnchantments(0));
+		assertEquals(Rarity.UNCOMMON, Rarity.forEnchantments(1));
+		assertEquals(Rarity.RARE, Rarity.forEnchantments(6));
+		assertEquals(Rarity.EPIC, Rarity.forEnchantments(10));
+		SplittableRandom random = new SplittableRandom(4);
+		for (int i = 0; i < 200; i++) {
+			int epic = Rarity.EPIC.enchantmentCount(10, random);
+			assertTrue(epic >= 7 && epic <= 10, "Epic " + epic);
+			int rare = Rarity.RARE.enchantmentCount(10, random);
+			assertTrue(rare >= 4 && rare <= 6, "Rare " + rare);
+		}
+	}
+
+	@Test
 	void itemLevelDecidesWhereValuesLand() {
-		ModifierDefinition modifier = new ModifierDefinition("x", "X", 0, 0.5, "%", 10, true, List.of("sword"));
+		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0, 0.5, "%", 10, true, List.of("sword"));
 		SplittableRandom random = new SplittableRandom(2);
 		for (int i = 0; i < 1000; i++) {
 			double low = ModifierRolls.rollValue(modifier, 0, 80, random);

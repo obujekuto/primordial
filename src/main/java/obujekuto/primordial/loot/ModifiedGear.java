@@ -4,16 +4,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.random.RandomGenerator;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.ModifierDefinition;
-import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
-/** A random modified item for mob drops and chest loot: a gear type, a material for the level, a rarity and rolls. */
+/** A random enchanted item for mob drops and chest loot: a gear type, a material for the level, a rarity and its enchantments. */
 public final class ModifiedGear {
 	private static final Set<String> ARMOR = Set.of("helmet", "chestplate", "leggings", "boots");
 	private static final Set<String> TOOLS = Set.of("sword", "axe", "spear", "pickaxe", "shovel", "hoe");
@@ -31,13 +31,12 @@ public final class ModifiedGear {
 	private ModifiedGear() {
 	}
 
-	public static ItemStack create(int level, RandomGenerator random) {
+	public static ItemStack create(int level, HolderLookup.Provider registries, RandomGenerator random) {
 		var config = PrimordialConfig.get();
 		LootConfig loot = config.loot();
 		int maxLevel = config.player().maxLevel();
 		List<String> types = ModifierDefinition.ITEM_TYPES.stream()
 				.filter(type -> level >= loot.diamondFromLevel() || !LATE.contains(type))
-				.filter(type -> config.itemModifiers().values().stream().anyMatch(modifier -> modifier.enabled() && modifier.rollsOn().contains(type)))
 				.toList();
 		String type = types.get(random.nextInt(types.size()));
 		int tier = level >= loot.netheriteFromLevel() ? 3 : level >= loot.diamondFromLevel() ? 2 : level >= loot.ironFromLevel() ? 1 : 0;
@@ -50,7 +49,7 @@ public final class ModifiedGear {
 		}
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
 		Rarity rarity = config.rarity().itemRarity(level, maxLevel, random.nextDouble());
-		ItemModifiers.apply(stack, level, ModifierRolls.roll(config.itemModifiers().values(), type, rarity, level, maxLevel, random));
+		ItemModifiers.enchant(stack, level, rarity, registries, random);
 		return stack;
 	}
 }

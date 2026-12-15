@@ -22,7 +22,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.chunk.LevelChunk;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ChunkData;
@@ -37,7 +39,6 @@ import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemModifiers;
-import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
@@ -199,8 +200,8 @@ public final class DebugCommand {
 			c.getSource().sendFailure(Component.literal("Hold an item that modifiers can roll on"));
 			return 0;
 		}
-		var rolls = ModifierRolls.roll(PrimordialConfig.get().itemModifiers().values(), type, rarity, level, PrimordialConfig.get().player().maxLevel(), ThreadLocalRandom.current());
-		ItemModifiers.apply(stack, level, rolls);
+		stack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+		ItemModifiers.enchant(stack, level, rarity, c.getSource().getServer().registryAccess(), ThreadLocalRandom.current());
 		return item(c, null);
 	}
 

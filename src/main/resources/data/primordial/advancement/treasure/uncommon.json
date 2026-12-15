@@ -10,7 +10,7 @@
 			"text": "Not So Common"
 		},
 		"description": {
-			"text": "Find an Uncommon item. Its lore lists its modifiers and item level"
+			"text": "Find an Uncommon item. More enchantments make an item rarer"
 		},
 		"icon": {
 			"id": "minecraft:iron_sword"

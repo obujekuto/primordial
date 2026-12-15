@@ -1,6 +1,7 @@
 {
 	"brutal": {
 		"name": "Brutal",
+		"description": "+ attack damage",
 		"min": 0.25,
 		"max": 0.6,
 		"unit": "%",
@@ -38,6 +39,7 @@
 	},
 	"rapid": {
 		"name": "Rapid",
+		"description": "Shoots more often",
 		"min": 0.2,
 		"max": 0.4,
 		"unit": "% faster",
@@ -56,6 +58,7 @@
 	},
 	"sharpshooter": {
 		"name": "Sharpshooter",
+		"description": "+ projectile damage and accuracy",
 		"min": 0.25,
 		"max": 0.5,
 		"unit": "%",
@@ -73,6 +76,7 @@
 	},
 	"blinding": {
 		"name": "Blinding",
+		"description": "Applies Blindness",
 		"min": 2,
 		"max": 4,
 		"unit": "seconds",
@@ -110,6 +114,7 @@
 	},
 	"fiery": {
 		"name": "Fiery",
+		"description": "Sets target on fire; mob is fire immune",
 		"min": 3,
 		"max": 6,
 		"unit": "seconds",
@@ -154,6 +159,7 @@
 	},
 	"freezing": {
 		"name": "Freezing",
+		"description": "Attacks apply the vanilla Freezing effect and lower body temperature",
 		"min": 0.2,
 		"max": 0.4,
 		"unit": "chance",
@@ -200,6 +206,7 @@
 	},
 	"vampiric": {
 		"name": "Vampiric",
+		"description": "Heals a % of damage dealt",
 		"min": 0.2,
 		"max": 0.5,
 		"unit": "% of damage",
@@ -249,6 +256,7 @@
 	},
 	"venomous": {
 		"name": "Venomous",
+		"description": "Applies Poison",
 		"min": 3,
 		"max": 6,
 		"unit": "seconds",
@@ -285,6 +293,7 @@
 	},
 	"weakening": {
 		"name": "Weakening",
+		"description": "Applies Weakness",
 		"min": 4,
 		"max": 8,
 		"unit": "seconds",
@@ -322,6 +331,7 @@
 	},
 	"withering": {
 		"name": "Withering",
+		"description": "Applies Wither",
 		"min": 3,
 		"max": 6,
 		"unit": "seconds",
@@ -370,6 +380,7 @@
 	},
 	"armored": {
 		"name": "Armored",
+		"description": "+ armor",
 		"min": 4,
 		"max": 10,
 		"unit": "armor",
@@ -422,6 +433,7 @@
 	},
 	"hulking": {
 		"name": "Hulking",
+		"description": "+ max health and + size",
 		"min": 0.5,
 		"max": 1,
 		"unit": "% health",
@@ -468,6 +480,7 @@
 	},
 	"regenerating": {
 		"name": "Regenerating",
+		"description": "Regains health over time",
 		"min": 0.5,
 		"max": 1.5,
 		"unit": "HP/sec",
@@ -519,6 +532,7 @@
 	},
 	"shielded": {
 		"name": "Shielded",
+		"description": "Starts with absorption hearts that refresh out of combat",
 		"min": 4,
 		"max": 10,
 		"unit": "HP",
@@ -571,6 +585,7 @@
 	},
 	"sunproof": {
 		"name": "Sunproof",
+		"description": "Does not burn in daylight",
 		"min": 0,
 		"max": 0,
 		"unit": "",
@@ -588,6 +603,7 @@
 	},
 	"thorned": {
 		"name": "Thorned",
+		"description": "Reflects a % of melee damage taken",
 		"min": 0.15,
 		"max": 0.3,
 		"unit": "% of damage",
@@ -640,6 +656,7 @@
 	},
 	"unstoppable": {
 		"name": "Unstoppable",
+		"description": "+ knockback resistance",
 		"min": 0.5,
 		"max": 1,
 		"unit": "%",
@@ -679,6 +696,7 @@
 	},
 	"blinking": {
 		"name": "Blinking",
+		"description": "Short-range teleport toward target on cooldown",
 		"min": 6,
 		"max": 10,
 		"unit": "sec cooldown",
@@ -713,6 +731,7 @@
 	},
 	"hasted": {
 		"name": "Hasted",
+		"description": "+ movement speed",
 		"min": 0.2,
 		"max": 0.4,
 		"unit": "%",
@@ -763,6 +782,7 @@
 	},
 	"leaping": {
 		"name": "Leaping",
+		"description": "+ jump strength, leaps at target",
 		"min": 0.3,
 		"max": 0.6,
 		"unit": "%",
@@ -797,6 +817,7 @@
 	},
 	"charged": {
 		"name": "Charged",
+		"description": "Bigger, faster-fusing explosion",
 		"min": 0.25,
 		"max": 0.5,
 		"unit": "% radius",
@@ -808,6 +829,7 @@
 	},
 	"shrouded": {
 		"name": "Shrouded",
+		"description": "Turns invisible for a few seconds on cooldown",
 		"min": 3,
 		"max": 5,
 		"unit": "seconds",
@@ -856,6 +878,7 @@
 	},
 	"summoner": {
 		"name": "Summoner",
+		"description": "Calls weaker copies when hurt below half health",
 		"min": 1,
 		"max": 3,
 		"unit": "mobs",
@@ -876,6 +899,7 @@
 	},
 	"volatile": {
 		"name": "Volatile",
+		"description": "Explodes on death (no block damage)",
 		"min": 1.5,
 		"max": 3,
 		"unit": "power",

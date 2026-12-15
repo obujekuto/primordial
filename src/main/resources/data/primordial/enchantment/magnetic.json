@@ -5,17 +5,17 @@
 	},
 	"effects": {},
 	"max_cost": {
-		"base": 35,
+		"base": 21,
 		"per_level_above_first": 10
 	},
-	"max_level": 3,
+	"max_level": 10,
 	"min_cost": {
-		"base": 5,
+		"base": 1,
 		"per_level_above_first": 10
 	},
 	"slots": [
-		"mainhand"
+		"any"
 	],
-	"supported_items": "#primordial:enchantable/magnetic",
+	"supported_items": "#primordial:modifiable",
 	"weight": 5
 }

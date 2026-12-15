@@ -10,7 +10,7 @@
 			"text": "Scrapper"
 		},
 		"description": {
-			"text": "Break down a modified item in a grindstone"
+			"text": "Break down enchanted gear in a grindstone"
 		},
 		"icon": {
 			"id": "minecraft:grindstone"

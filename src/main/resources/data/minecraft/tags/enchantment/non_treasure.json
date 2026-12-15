@@ -29,6 +29,10 @@
 		"primordial:spiked",
 		"primordial:parrying",
 		"primordial:padded",
-		"primordial:bountiful"
+		"primordial:bountiful",
+		"primordial:executing",
+		"primordial:resilient",
+		"primordial:breathable",
+		"primordial:nightsight"
 	]
 }

@@ -9,6 +9,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.level.MobLevels;
@@ -26,8 +27,13 @@ public class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		return ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(
-				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source), self, source);
+		return ItemEffects.executeDamage(ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(
+				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source), self, source), self, source);
+	}
+
+	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
+	private MobEffectInstance primordial$resilient(MobEffectInstance effect) {
+		return ItemEffects.resilient(effect, (LivingEntity) (Object) this);
 	}
 
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */

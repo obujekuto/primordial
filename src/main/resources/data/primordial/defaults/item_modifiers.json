@@ -1,6 +1,7 @@
 {
 	"long_reach": {
 		"name": "Reaching",
+		"description": "+ entity interaction range",
 		"min": 0.5,
 		"max": 1.5,
 		"unit": "+{} Attack Reach",
@@ -15,6 +16,7 @@
 	},
 	"swift_strike": {
 		"name": "Swift",
+		"description": "+ attack speed",
 		"min": 0.05,
 		"max": 0.2,
 		"unit": "+{}% Attack Speed",
@@ -30,6 +32,7 @@
 	},
 	"reinforced": {
 		"name": "Reinforced",
+		"description": "+ armor",
 		"min": 1,
 		"max": 3,
 		"unit": "+{} Armor",
@@ -46,6 +49,7 @@
 	},
 	"steadfast": {
 		"name": "Steadfast",
+		"description": "+ knockback resistance",
 		"min": 0.05,
 		"max": 0.15,
 		"unit": "+{}% Knockback Resist",
@@ -61,6 +65,7 @@
 	},
 	"tough": {
 		"name": "Tough",
+		"description": "+ armor toughness",
 		"min": 0.5,
 		"max": 2,
 		"unit": "+{} Armor Toughness",
@@ -76,6 +81,7 @@
 	},
 	"vital": {
 		"name": "Vital",
+		"description": "+ max health",
 		"min": 1,
 		"max": 4,
 		"unit": "+{} Max Health",
@@ -96,6 +102,7 @@
 	},
 	"fleet": {
 		"name": "Fleet",
+		"description": "+ movement speed",
 		"min": 0.05,
 		"max": 0.15,
 		"unit": "+{}% Speed",
@@ -111,6 +118,7 @@
 	},
 	"springy": {
 		"name": "Springy",
+		"description": "+ jump strength",
 		"min": 0.05,
 		"max": 0.15,
 		"unit": "+{}% Jump Strength",
@@ -122,6 +130,7 @@
 	},
 	"stepping": {
 		"name": "Striding",
+		"description": "+ step height",
 		"min": 0.4,
 		"max": 0.6,
 		"unit": "+{} Step Height",
@@ -133,6 +142,7 @@
 	},
 	"insulated": {
 		"name": "Insulated",
+		"description": "+ insulation points",
 		"min": 1,
 		"max": 7,
 		"unit": "+{} Insulation",
@@ -148,6 +158,7 @@
 	},
 	"quick_drying": {
 		"name": "Quick-drying",
+		"description": "+ drying speed",
 		"min": 0.15,
 		"max": 0.5,
 		"unit": "+{}% Drying Speed",
@@ -163,6 +174,7 @@
 	},
 	"water_repellent": {
 		"name": "Waterproof",
+		"description": "− wetness gain",
 		"min": 0.1,
 		"max": 0.4,
 		"unit": "-{}% Wetness",
@@ -178,6 +190,7 @@
 	},
 	"far_reach": {
 		"name": "Long-armed",
+		"description": "+ block interaction range",
 		"min": 0.5,
 		"max": 1.5,
 		"unit": "+{} Block Reach",
@@ -192,6 +205,7 @@
 	},
 	"freezing": {
 		"name": "Freezing",
+		"description": "Chance on hit to apply the vanilla Freezing effect and chill the target",
 		"min": 0.1,
 		"max": 0.25,
 		"unit": "{}% Freeze on Hit",
@@ -209,6 +223,7 @@
 	},
 	"vampiric": {
 		"name": "Vampiric",
+		"description": "Heal a % of damage dealt",
 		"min": 0.05,
 		"max": 0.15,
 		"unit": "{}% Lifesteal",
@@ -226,6 +241,7 @@
 	},
 	"venomous": {
 		"name": "Venomous",
+		"description": "Applies Poison on hit",
 		"min": 3,
 		"max": 6,
 		"unit": "{}s Poison on Hit",
@@ -243,6 +259,7 @@
 	},
 	"withering": {
 		"name": "Withering",
+		"description": "Applies Wither on hit",
 		"min": 2,
 		"max": 4,
 		"unit": "{}s Wither on Hit",
@@ -260,6 +277,7 @@
 	},
 	"crippling": {
 		"name": "Crippling",
+		"description": "Applies Slowness on hit",
 		"min": 2,
 		"max": 4,
 		"unit": "{}s Slowness on Hit",
@@ -277,6 +295,7 @@
 	},
 	"weakening": {
 		"name": "Weakening",
+		"description": "Applies Weakness on hit",
 		"min": 3,
 		"max": 6,
 		"unit": "{}s Weakness on Hit",
@@ -294,6 +313,7 @@
 	},
 	"surefooted": {
 		"name": "Surefooted",
+		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey)",
 		"min": 0.25,
 		"max": 0.5,
 		"unit": "+{}% Surefooted",
@@ -305,6 +325,7 @@
 	},
 	"keen": {
 		"name": "Keen",
+		"description": "Chance for a melee hit to crit without jumping",
 		"min": 0.1,
 		"max": 0.25,
 		"unit": "{}% Crit Chance",
@@ -320,6 +341,7 @@
 	},
 	"savage": {
 		"name": "Savage",
+		"description": "+ critical hit damage",
 		"min": 0.2,
 		"max": 0.5,
 		"unit": "+{}% Crit Damage",
@@ -335,6 +357,7 @@
 	},
 	"hasty": {
 		"name": "Hasty",
+		"description": "+ block break speed",
 		"min": 0.1,
 		"max": 0.3,
 		"unit": "+{}% Mining Speed",
@@ -349,6 +372,7 @@
 	},
 	"smelting": {
 		"name": "Smelting",
+		"description": "Chance for broken blocks to drop smelted",
 		"min": 0.25,
 		"max": 0.6,
 		"unit": "{}% Auto-smelt",
@@ -362,6 +386,7 @@
 	},
 	"magnetic": {
 		"name": "Magnetic",
+		"description": "Pulls nearby dropped items to you while held or worn",
 		"min": 3,
 		"max": 6,
 		"unit": "+{} Pickup Radius",
@@ -377,6 +402,7 @@
 	},
 	"spiked": {
 		"name": "Spiked",
+		"description": "Reflects a % of blocked melee damage to the attacker",
 		"min": 0.2,
 		"max": 0.5,
 		"unit": "{}% Reflect on Block",
@@ -388,6 +414,7 @@
 	},
 	"parrying": {
 		"name": "Parrying",
+		"description": "Blocking a melee hit gives the attacker Weakness",
 		"min": 2,
 		"max": 4,
 		"unit": "{}s Weakness on Block",
@@ -399,6 +426,7 @@
 	},
 	"padded": {
 		"name": "Padded",
+		"description": "− damage from flying into walls",
 		"min": 0.3,
 		"max": 0.6,
 		"unit": "-{}% Crash Damage",
@@ -410,6 +438,7 @@
 	},
 	"bountiful": {
 		"name": "Bountiful",
+		"description": "Chance of an extra catch",
 		"min": 0.15,
 		"max": 0.4,
 		"unit": "{}% Extra Catch",
@@ -417,6 +446,64 @@
 		"enabled": true,
 		"items": [
 			"fishing_rod"
+		]
+	},
+	"executing": {
+		"name": "Executing",
+		"description": "More damage to targets below 30% health",
+		"min": 0.1,
+		"max": 0.4,
+		"unit": "+{}% Damage to Low Health",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow"
+		]
+	},
+	"resilient": {
+		"name": "Resilient",
+		"description": "Harmful effects wear off sooner",
+		"min": 0.1,
+		"max": 0.4,
+		"unit": "-{}% Harmful Effect Duration",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"chestplate",
+			"leggings"
+		]
+	},
+	"breathable": {
+		"name": "Breathable",
+		"description": "− insulation points, so armor stays cool in hot places",
+		"min": 1,
+		"max": 5,
+		"unit": "-{} Insulation",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"nightsight": {
+		"name": "Nightsight",
+		"description": "Night Vision while worn",
+		"min": 1,
+		"max": 1,
+		"unit": "Night Vision",
+		"weight": 2,
+		"enabled": true,
+		"items": [
+			"helmet"
 		]
 	}
 }

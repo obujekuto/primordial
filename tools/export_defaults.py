@@ -202,13 +202,14 @@ def export_modifiers(sheet_name, file, field):
     types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= 12 and name}
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
-        key, name, minimum, maximum, unit, weight, on = row[0], row[1], row[4], row[5], row[6], row[7], row[8]
+        key, name, description, minimum, maximum, unit, weight, on = row[0], row[1], row[3], row[4], row[5], row[6], row[7], row[8]
         if not key or not name:
             continue
         if key in modifiers:
             sys.exit(f"{sheet_name} row {number}: '{key}' appears twice.")
         modifiers[key] = {
             "name": name,
+            "description": description or "",
             "min": convert(float(minimum or 0), None),
             "max": convert(float(maximum or 0), None),
             "unit": unit or "",

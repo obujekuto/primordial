@@ -636,6 +636,16 @@
 		"repair_materials": {
 			"name": "Repair materials per 25% durability",
 			"unit": "items"
+		},
+		"max_rank": {
+			"name": "Max enchantment rank",
+			"unit": "rank",
+			"notes": "Every Primordial enchantment, and every vanilla one with more than one level, goes up to this rank. Restart needed."
+		},
+		"max_enchantments": {
+			"name": "Max enchantments per item",
+			"unit": "enchantments",
+			"notes": "Anvils and shards refuse to go past it."
 		}
 	},
 	"hud": {

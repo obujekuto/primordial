@@ -10,7 +10,7 @@
 			"text": "Frontier Forged"
 		},
 		"description": {
-			"text": "Find an item of item level 60 or higher. Higher item levels roll stronger modifiers"
+			"text": "Find an item of item level 60 or higher. Higher item levels roll higher ranks"
 		},
 		"icon": {
 			"id": "minecraft:anvil"

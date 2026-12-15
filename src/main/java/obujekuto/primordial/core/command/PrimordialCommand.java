@@ -1,6 +1,8 @@
 package obujekuto.primordial.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import com.mojang.brigadier.context.CommandContext;
 import java.io.IOException;
 import java.util.Optional;
@@ -21,6 +23,8 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.level.zone.Zone;
 import obujekuto.primordial.level.zone.Zones;
+import obujekuto.primordial.rarity.ModifierDefinition;
+import obujekuto.primordial.rarity.ModifierRolls;
 
 /** The /primordial root command. Later milestones add their subcommands here. */
 public final class PrimordialCommand {
@@ -42,12 +46,37 @@ public final class PrimordialCommand {
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
 				.then(Commands.literal("zone").executes(PrimordialCommand::zone))
+				.then(Commands.literal("modifier").then(Commands.argument("modifier", StringArgument.word())
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+							PrimordialConfig.get().itemModifiers().keySet().stream().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
+							return builder.buildFuture();
+						}))
+						.executes(PrimordialCommand::modifier)))
 				.then(Commands.literal("hud").executes(context -> {
 					ServerPlayer player = context.getSource().getPlayerOrException();
 					Sidebar.setShown(player, !Sidebar.isShown(player));
 					return 1;
 				}))
 				.then(DebugCommand.build()));
+	}
+
+	/** What a modifier does, and its value at each rank. */
+	private static int modifier(CommandContext<CommandSourceStack> context) {
+		var config = PrimordialConfig.get();
+		ModifierDefinition modifier = config.itemModifiers().get(StringArgument.getString(context, "modifier"));
+		if (modifier == null) {
+			context.getSource().sendFailure(Component.literal("No such modifier"));
+			return 0;
+		}
+		int maxRank = config.enchanting().maxRank();
+		context.getSource().sendSuccess(() -> Component.literal(modifier.name()).withStyle(ChatFormatting.YELLOW)
+				.append(Component.literal(" " + modifier.description()).withStyle(ChatFormatting.GRAY)), false);
+		for (int rank = 1; rank <= modifier.ranks(maxRank); rank++) {
+			int shown = rank;
+			context.getSource().sendSuccess(() -> Component.translatable("enchantment.level." + shown).append(" ")
+					.append(ModifierRolls.format(modifier.value(shown, maxRank), modifier.unit())), false);
+		}
+		return 1;
 	}
 
 	private static int reload(CommandContext<CommandSourceStack> context) {

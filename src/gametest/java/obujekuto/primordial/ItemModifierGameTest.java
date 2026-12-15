@@ -12,9 +12,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
+import obujekuto.primordial.rarity.Rarity;
 import obujekuto.primordial.item.ItemModifiers;
-import obujekuto.primordial.rarity.ModifierRoll;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.TextColor;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.core.registries.Registries;
+import obujekuto.primordial.core.data.ItemData;
 
 public class ItemModifierGameTest {
 	@GameTest
@@ -29,11 +34,14 @@ public class ItemModifierGameTest {
 
 	@GameTest(maxTicks = 40)
 	public void attributeModifiersApplyUnlessBroken(GameTestHelper helper) {
-		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
-		ItemModifiers.apply(chestplate, 50, List.of(new ModifierRoll("reinforced", 3), new ModifierRoll("vital", 2)));
-		helper.assertValueEqual(chestplate.get(DataComponents.RARITY), Rarity.UNCOMMON, Component.literal("rarity"));
+		ItemStack chestplate = TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "reinforced", "vital");
+		ItemData.set(chestplate, new ItemData(Rarity.COMMON, 50, false, java.util.Optional.empty()));
+		ItemModifiers.draw(chestplate);
+		helper.assertValueEqual(ItemData.get(chestplate).orElseThrow().rarity(), Rarity.UNCOMMON, Component.literal("rarity"));
+		helper.assertValueEqual(chestplate.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.YELLOW),
+				Component.literal("Uncommon name color"));
 		List<String> lore = chestplate.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("+3 Armor", "+2 Max Health", "Item level 50"), Component.literal("lore"));
+		helper.assertValueEqual(lore, List.of("Item level 50"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
@@ -53,14 +61,39 @@ public class ItemModifierGameTest {
 
 	@GameTest
 	public void armorModifiersUseTheirOwnSlot(GameTestHelper helper) {
-		ItemStack helmet = new ItemStack(Items.IRON_HELMET);
-		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
-		ItemModifiers.apply(helmet, 10, List.of(new ModifierRoll("reinforced", 2)));
-		ItemModifiers.apply(boots, 10, List.of(new ModifierRoll("reinforced", 1)));
+		ItemStack helmet = TestItems.enchanted(helper, Items.IRON_HELMET, 10, "reinforced");
+		ItemStack boots = TestItems.enchanted(helper, Items.IRON_BOOTS, 1, "reinforced");
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		double base = zombie.getAttributeValue(Attributes.ARMOR);
 		zombie.setItemSlot(EquipmentSlot.HEAD, helmet);
 		zombie.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.succeedWhen(() -> helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), base + 2 + 2 + 2 + 1, Component.literal("iron helmet and boots plus both Reinforced rolls")));
+		helper.succeedWhen(() -> helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), base + 2 + 2 + 3 + 1, Component.literal("iron helmet and boots plus Reinforced X and I")));
+	}
+
+	@GameTest
+	public void ranksAndItemTypesComeFromTheConfig(GameTestHelper helper) {
+		var keen = TestItems.enchantment(helper, "keen");
+		helper.assertValueEqual(keen.value().getMaxLevel(), 10, Component.literal("Keen ranks"));
+		helper.assertValueEqual(TestItems.enchantment(helper, "nightsight").value().getMaxLevel(), 1, Component.literal("Nightsight ranks"));
+		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.SHARPNESS).value().getMaxLevel(), 10, Component.literal("Sharpness ranks"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.QUICK_CHARGE).value().getMaxLevel(), 3, Component.literal("Quick Charge keeps its top"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.MENDING).value().getMaxLevel(), 1, Component.literal("Mending has one level"));
+		helper.assertTrue(new ItemStack(Items.IRON_SWORD).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a sword"));
+		helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a pickaxe"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void rarityFollowsEnchantmentCount(GameTestHelper helper) {
+		helper.assertValueEqual(Rarity.forEnchantments(0), Rarity.COMMON, Component.literal("0"));
+		helper.assertValueEqual(Rarity.forEnchantments(3), Rarity.UNCOMMON, Component.literal("3"));
+		helper.assertValueEqual(Rarity.forEnchantments(4), Rarity.RARE, Component.literal("4"));
+		helper.assertValueEqual(Rarity.forEnchantments(7), Rarity.EPIC, Component.literal("7"));
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 1, "keen", "savage", "vampiric", "venomous");
+		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), 1);
+		ItemModifiers.refresh(sword);
+		helper.assertValueEqual(ItemData.get(sword).orElseThrow().rarity(), Rarity.RARE, Component.literal("four, curses don't count"));
+		helper.succeed();
 	}
 }

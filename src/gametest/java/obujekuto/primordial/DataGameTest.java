@@ -64,7 +64,7 @@ public class DataGameTest {
 	public void itemDataSurvivesSaveAndLoad(GameTestHelper helper) {
 		var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		ItemStack stack = new ItemStack(Items.IRON_BOOTS);
-		ItemData data = new ItemData(Rarity.EPIC, 62, List.of(new ModifierRoll("swift", 0.15)), true, Optional.empty());
+		ItemData data = new ItemData(Rarity.EPIC, 62, true, Optional.empty());
 		ItemData.set(stack, data);
 
 		ItemStack loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, stack).getOrThrow()).getOrThrow();

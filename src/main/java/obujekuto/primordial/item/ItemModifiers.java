@@ -3,34 +3,47 @@ package obujekuto.primordial.item;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.IntUnaryOperator;
+import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
 import obujekuto.primordial.rarity.ModifierDefinition;
-import obujekuto.primordial.rarity.ModifierRoll;
-import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Writing rolled modifiers onto items. Every modifier is listed in the lore with its value; those with a vanilla
- * attribute are also attribute modifiers, and the rest are handled in code.
+ * Item modifiers are enchantments in the primordial namespace (tools/generate_enchantments.py writes them), with
+ * ranks as levels. This fits them and vanilla's enchantments to the config at startup, decides which items take them,
+ * adds random ones for loot and shards, and draws an item's rarity, which follows its enchantment count.
  */
 public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
@@ -40,7 +53,7 @@ public final class ItemModifiers {
 	private record AttributeEffect(Holder<Attribute> attribute, Operation operation, double sign) {
 	}
 
-	/** Modifiers backed by a vanilla attribute. Every other modifier is custom (lore plus code). */
+	/** Modifiers backed by a vanilla attribute. Every other modifier is read in code through {@link ItemEffects#value}. */
 	private static final Map<String, AttributeEffect> ATTRIBUTES = Map.ofEntries(
 			Map.entry("long_reach", new AttributeEffect(Attributes.ENTITY_INTERACTION_RANGE, Operation.ADD_VALUE, 1)),
 			Map.entry("swift_strike", new AttributeEffect(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
@@ -55,7 +68,59 @@ public final class ItemModifiers {
 			Map.entry("hasty", new AttributeEffect(Attributes.BLOCK_BREAK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
+	/** Vanilla enchantments that break above their own top level: crossbows stop charging, fish stop biting. */
+	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.QUICK_CHARGE, Enchantments.LURE);
+
 	private ItemModifiers() {
+	}
+
+	public static void register() {
+		EnchantmentEvents.MODIFY.register((key, builder, source) -> {
+			EnchantmentBuilderAccessor accessor = (EnchantmentBuilderAccessor) builder;
+			Enchantment.EnchantmentDefinition old = accessor.primordial$definition();
+			var config = PrimordialConfig.get();
+			int maxRank = config.enchanting().maxRank();
+			ModifierDefinition modifier = key.identifier().getNamespace().equals(Primordial.MOD_ID)
+					? config.itemModifiers().get(key.identifier().getPath()) : null;
+			if (modifier == null && (old.maxLevel() == 1 || KEEP_TOP_LEVEL.contains(key))) {
+				return;
+			}
+			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
+			int weight = modifier == null ? old.weight() : Math.max(1, modifier.weight());
+			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
+			accessor.primordial$setDefinition(new Enchantment.EnchantmentDefinition(old.supportedItems(), old.primaryItems(), weight, ranks,
+					old.minCost(), old.maxCost(), old.anvilCost(), slots));
+			// Fabric only keeps the rebuilt enchantment when a builder method ran.
+			builder.exclusiveWith(accessor.primordial$exclusiveSet());
+			AttributeEffect effect = modifier == null ? null : ATTRIBUTES.get(modifier.id());
+			if (effect != null) {
+				List<Float> values = IntStream.rangeClosed(1, ranks).mapToObj(rank -> (float) (effect.sign() * modifier.value(rank, maxRank))).toList();
+				builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Primordial.id("enchantment." + modifier.id()),
+						effect.attribute(), LevelBasedValue.lookup(values, LevelBasedValue.constant(values.getLast())), effect.operation()));
+			}
+		});
+		// Primordial enchantments support every modifiable item; the config decides which types each one takes.
+		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
+			String id = enchantment.unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
+					.map(key -> key.identifier().getPath()).orElse(null);
+			if (id == null || stack.is(Items.BOOK)) {
+				return TriState.DEFAULT;
+			}
+			ModifierDefinition modifier = PrimordialConfig.get().itemModifiers().get(id);
+			return modifier != null && modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type(stack))
+					? TriState.DEFAULT : TriState.FALSE;
+		});
+	}
+
+	private static EquipmentSlotGroup slots(String type) {
+		return switch (type) {
+			case "helmet" -> EquipmentSlotGroup.HEAD;
+			case "chestplate", "elytra" -> EquipmentSlotGroup.CHEST;
+			case "leggings" -> EquipmentSlotGroup.LEGS;
+			case "boots" -> EquipmentSlotGroup.FEET;
+			case "shield" -> EquipmentSlotGroup.HAND;
+			default -> EquipmentSlotGroup.MAINHAND;
+		};
 	}
 
 	/** The stack's modifier item type, or null when no modifier can roll on it. */
@@ -68,42 +133,83 @@ public final class ItemModifiers {
 		return null;
 	}
 
-	/**
-	 * Makes the stack a modified item: rarity from the number of modifiers, attribute modifiers, and lore listing
-	 * every modifier and the item level. Replaces any earlier Primordial modifiers on the stack.
-	 */
-	public static void apply(ItemStack stack, int itemLevel, List<ModifierRoll> rolls) {
-		Map<String, ModifierDefinition> pool = PrimordialConfig.get().itemModifiers();
-		Rarity rarity = Rarity.forCount(rolls.size());
-		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-		EquipmentSlotGroup slots = equippable != null ? EquipmentSlotGroup.bySlot(equippable.slot())
-				: stack.has(DataComponents.BLOCKS_ATTACKS) ? EquipmentSlotGroup.HAND : EquipmentSlotGroup.MAINHAND;
-
-		ItemAttributeModifiers attributes = new ItemAttributeModifiers(stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-				.modifiers().stream().filter(entry -> !entry.modifier().id().getNamespace().equals(Primordial.MOD_ID)).toList());
-		List<Component> lore = new ArrayList<>();
-		for (ModifierRoll roll : rolls) {
-			ModifierDefinition modifier = pool.get(roll.id());
-			AttributeEffect effect = ATTRIBUTES.get(roll.id());
-			if (effect != null) {
-				Identifier id = Primordial.id(roll.id() + "." + slots.getSerializedName());
-				attributes = attributes.withModifierAdded(effect.attribute(), new AttributeModifier(id, effect.sign() * roll.value(), effect.operation()), slots);
-			}
-			lore.add(line(ModifierRolls.format(roll.value(), modifier.unit()), ChatFormatting.BLUE));
-		}
-		lore.add(line("Item level " + itemLevel, ChatFormatting.DARK_GRAY));
-		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);
-		if (data.broken()) {
-			lore.add(BrokenItems.LORE);
-		}
-
-		stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes);
-		stack.set(DataComponents.LORE, new ItemLore(lore));
-		stack.set(DataComponents.RARITY, net.minecraft.world.item.Rarity.valueOf(rarity.name()));
-		ItemData.set(stack, new ItemData(rarity, itemLevel, List.copyOf(rolls), data.broken(), data.shard()));
+	/** Enchantments that count toward an item's rarity: all but curses. */
+	public static int enchantmentCount(ItemStack stack) {
+		return (int) stack.getEnchantments().keySet().stream().filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE)).count();
 	}
 
-	private static Component line(String text, ChatFormatting color) {
-		return Component.literal(text).withStyle(style -> style.withColor(color).withItalic(false));
+	/** Redraws gear whose rarity no longer matches its enchantments, after an enchanting table, anvil or command. */
+	public static void refresh(ItemStack stack) {
+		if (type(stack) != null && Rarity.forEnchantments(enchantmentCount(stack)) != ItemData.get(stack).orElse(ItemData.DEFAULT).rarity()) {
+			draw(stack);
+		}
+	}
+
+	/** Colors the item's name by its rarity and writes its lore: item level and the Broken line. */
+	public static void draw(ItemStack stack) {
+		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
+		Rarity rarity = Rarity.forEnchantments(enchantmentCount(stack));
+		Component name = stack.getPrototype().get(DataComponents.ITEM_NAME);
+		if (rarity != Rarity.COMMON) {
+			name = name.copy().withStyle(rarity.color());
+		}
+		stack.set(DataComponents.ITEM_NAME, old.broken() ? Component.empty().append(BrokenItems.TAG).append(name) : name);
+		List<Component> lore = new ArrayList<>();
+		if (old.itemLevel() > 0) {
+			lore.add(Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+		}
+		if (old.broken()) {
+			lore.add(BrokenItems.LORE);
+		}
+		stack.set(DataComponents.LORE, lore.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lore));
+		ItemData data = new ItemData(rarity, old.itemLevel(), old.broken(), old.shard(), old.pendingShard());
+		if (data.equals(ItemData.DEFAULT)) {
+			ItemData.remove(stack);
+		} else {
+			ItemData.set(stack, data);
+		}
+	}
+
+	/**
+	 * Enchants loot gear: as many random enchantments as its rarity gets, each at a rank up to the item level's share
+	 * of the enchantment's top rank, so higher levels give higher ranks.
+	 */
+	public static void enchant(ItemStack stack, int itemLevel, Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
+		var config = PrimordialConfig.get();
+		double share = Math.clamp((double) itemLevel / config.player().maxLevel(), 0, 1);
+		int count = rarity.enchantmentCount(config.enchanting().maxEnchantments(), random);
+		for (int i = 0; i < count; i++) {
+			if (!addRandom(stack, registries, top -> random.nextInt(1, Math.max(1, (int) Math.ceil(top * share)) + 1), random)) {
+				break;
+			}
+		}
+		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
+		ItemData.set(stack, new ItemData(old.rarity(), itemLevel, old.broken(), old.shard(), old.pendingShard()));
+		draw(stack);
+	}
+
+	/**
+	 * Adds one enchantment the item can take, picked by weight among those found in random loot that fit with its
+	 * others, at {@code rank} of the enchantment's top rank. False when none fits.
+	 */
+	public static boolean addRandom(ItemStack stack, HolderLookup.Provider registries, IntUnaryOperator rank, RandomGenerator random) {
+		var current = stack.getEnchantments().keySet();
+		List<Holder<Enchantment>> candidates = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT).stream()
+				.filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE) && stack.canBeEnchantedWith(enchantment, EnchantingContext.ACCEPTABLE)
+						&& EnchantmentHelper.isEnchantmentCompatible(current, enchantment))
+				.toList();
+		if (candidates.isEmpty()) {
+			return false;
+		}
+		int pick = random.nextInt(candidates.stream().mapToInt(enchantment -> enchantment.value().getWeight()).sum());
+		int index = 0;
+		while (pick >= candidates.get(index).value().getWeight()) {
+			pick -= candidates.get(index).value().getWeight();
+			index++;
+		}
+		Holder<Enchantment> enchantment = candidates.get(index);
+		int top = enchantment.value().getMaxLevel();
+		stack.enchant(enchantment, Math.clamp(rank.applyAsInt(top), 1, top));
+		return true;
 	}
 }

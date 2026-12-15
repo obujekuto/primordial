@@ -10,7 +10,7 @@
 			"text": "Echoes of Perfection"
 		},
 		"description": {
-			"text": "Reroll a modifier on an Epic item with a Shard of Echoes"
+			"text": "Reroll an enchantment on an Epic item with a Shard of Echoes"
 		},
 		"icon": {
 			"id": "minecraft:echo_shard"
