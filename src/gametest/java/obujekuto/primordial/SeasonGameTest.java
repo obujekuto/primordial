@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.season.Season;
 import obujekuto.primordial.season.SeasonalBiomes;
+import obujekuto.primordial.season.SeasonalSnow;
 import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.season.Seasons;
 
@@ -74,6 +77,29 @@ public class SeasonGameTest {
 		SeasonalBiomes.convert(helper.getLevel(), chunk, Season.SUMMER);
 		helper.assertTrue(helper.getLevel().getBiome(pos).equals(base), Component.literal("summer is the base biome"));
 		SeasonalBiomes.convert(helper.getLevel(), chunk, season);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void springMeltsOnlyNaturalSnow(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos natural = helper.absolutePos(new BlockPos(1, 2, 1));
+		BlockPos placed = helper.absolutePos(new BlockPos(1, 2, 3));
+		LevelChunk chunk = level.getChunkAt(natural);
+		Holder<Biome> plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
+		// the test world's biome may not be seasonal; this column is plains for the test
+		chunk.fillBiomes((x, y, z) -> plains);
+		helper.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+		helper.setBlock(new BlockPos(1, 1, 3), Blocks.STONE);
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.SNOW);
+		helper.setBlock(new BlockPos(1, 2, 3), Blocks.SNOW);
+		SeasonalSnow.placed(level, placed, Blocks.SNOW.defaultBlockState());
+		SeasonalSnow.update(level, natural, false);
+		SeasonalSnow.update(level, placed, false);
+		helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 1));
+		helper.assertBlockPresent(Blocks.SNOW, new BlockPos(1, 2, 3));
+		SeasonalSnow.update(level, natural, true);
+		helper.assertBlockPresent(Blocks.SNOW, new BlockPos(1, 2, 1));
 		helper.succeed();
 	}
 }

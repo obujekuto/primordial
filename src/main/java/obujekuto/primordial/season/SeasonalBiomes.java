@@ -118,6 +118,11 @@ public final class SeasonalBiomes {
 		chunk.markUnsaved();
 	}
 
+	/** Whether the biome changes with the seasons: a base biome with variants, or a variant. */
+	public static boolean isSeasonal(Holder<Biome> biome) {
+		return biome.unwrapKey().map(key -> BASE.containsKey(key) || BASE.containsValue(key)).orElse(false);
+	}
+
 	/** The base biome of a seasonal variant, or the biome itself. */
 	public static Holder<Biome> base(Level level, Holder<Biome> biome) {
 		return biome.unwrapKey().map(BASE::get).flatMap(key -> level.registryAccess().lookupOrThrow(Registries.BIOME).get(key))

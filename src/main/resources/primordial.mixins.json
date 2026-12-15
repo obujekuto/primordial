@@ -24,6 +24,7 @@
 		"mob.ProjectileMixin",
 		"player.PlayerMixin",
 		"season.AnimalMixin",
+		"season.BlockItemMixin",
 		"season.CropGrowthMixin"
 	],
 	"injectors": {

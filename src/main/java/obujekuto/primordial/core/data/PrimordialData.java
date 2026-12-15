@@ -17,6 +17,9 @@ public final class PrimordialData {
 	/** The season a chunk's biomes were last converted to; see SeasonalBiomes. */
 	public static final AttachmentType<String> CHUNK_SEASON = AttachmentRegistry.create(Primordial.id("season"),
 			builder -> builder.persistent(com.mojang.serialization.Codec.STRING));
+	/** Snow and ice placed by players in a chunk, as packed block positions; seasonal melting leaves them. */
+	public static final AttachmentType<java.util.List<Long>> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
+			builder -> builder.persistent(com.mojang.serialization.Codec.LONG.listOf()));
 	public static final AttachmentType<Boolean> FROM_SPAWNER = AttachmentRegistry.create(Primordial.id("from_spawner"),
 			builder -> builder.persistent(Codec.BOOL));
 
