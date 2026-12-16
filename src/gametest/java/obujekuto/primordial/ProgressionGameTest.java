@@ -75,20 +75,46 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void gearScalesWithItemLevel(GameTestHelper helper) {
+		var damage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+		var hand = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+		double perLevel = obujekuto.primordial.core.config.PrimordialConfig.get().levels().weaponDamagePerLevel();
+		ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
+		obujekuto.primordial.item.GearStats.stamp(sword, 21);
+		obujekuto.primordial.item.GearStats.apply(sword, null);
+		double scaled = sword.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(damage, 1, hand);
+		helper.assertTrue(Math.abs(scaled - 8 * (1 + perLevel * 20)) < 1e-6, Component.literal("level 21 netherite sword deals " + scaled));
+
+		var player = helper.makeMockServerPlayerInLevel();
+		player.experienceLevel = 1;
+		obujekuto.primordial.item.GearStats.apply(sword, player);
+		double tooHigh = sword.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(damage, 1, hand);
+		helper.assertValueEqual(tooHigh, 1.0, Component.literal("sword 20 levels above its holder"));
+
+		ItemStack crafted = new ItemStack(Items.IRON_SWORD);
+		player.experienceLevel = 7;
+		obujekuto.primordial.item.GearStats.stamp(crafted, player.experienceLevel);
+		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("crafted at level 7"));
+		obujekuto.primordial.item.GearStats.stamp(crafted, 30);
+		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("item level is kept"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void armorFollowsTheArmorFile(GameTestHelper helper) {
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
-		obujekuto.primordial.item.ArmorStats.apply(chestplate);
+		obujekuto.primordial.item.GearStats.apply(chestplate, null);
 		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 		double armor = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		helper.assertTrue(armor == 4 && toughness == 0.5, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
 
 		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
-		obujekuto.primordial.item.ArmorStats.apply(boots);
+		obujekuto.primordial.item.GearStats.apply(boots, null);
 		helper.assertTrue(boots.getMaxDamage() == 182, Component.literal("golden boots durability " + boots.getMaxDamage()));
 
 		ItemStack netherite = new ItemStack(Items.NETHERITE_HELMET);
-		obujekuto.primordial.item.ArmorStats.apply(netherite);
+		obujekuto.primordial.item.GearStats.apply(netherite, null);
 		double knockback = netherite.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
 				.compute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0, net.minecraft.world.entity.EquipmentSlot.HEAD);
 		helper.assertTrue(knockback > 0, Component.literal("netherite keeps knockback resistance"));
@@ -96,6 +122,9 @@ public class ProgressionGameTest {
 		var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 2, 1));
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+		// spawning can hand a zombie random armor
+		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
+		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
 		helper.runAfterDelay(2, () -> {
 			double total = zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
 			helper.assertTrue(total == 2 + 1 + 5, Component.literal("zombie armor " + total + " (2 natural + 1 + 5)"));

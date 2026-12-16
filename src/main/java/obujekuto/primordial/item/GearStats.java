@@ -1,0 +1,151 @@
+package obujekuto.primordial.item;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.level.LevelsConfig;
+import obujekuto.primordial.level.MobLevels;
+
+/**
+ * Armor values from armor.json and item levels on weapons and armor. Values are written onto each stack, not into the
+ * item's defaults, so vanilla clients see them in tooltips: a client only learns what differs from its own defaults.
+ * A weapon's attack damage grows by {@code weapon_damage_per_level} per item level; worn armor cuts damage from leveled
+ * mobs by {@code armor_per_level} per average item level. Gear more than {@code gear_level_allowance} levels above
+ * its holder deals 1 damage and gives no armor.
+ */
+public final class GearStats {
+	public record Stats(double armor, double toughness, int durability) {
+	}
+
+	private static final Set<String> WEAPONS = Set.of("sword", "axe", "spear", "mace", "trident", "bow", "crossbow");
+	private static final Set<String> ARMOR = Set.of("helmet", "chestplate", "leggings", "boots");
+	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+	private GearStats() {
+	}
+
+	/** Loot (chests, mob drops) comes out at the level of the mob or place it came from, its stats already written. */
+	public static void register() {
+		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			Vec3 origin = context.getOptional(LootContextParams.ORIGIN);
+			int level = context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.getAttached(PrimordialData.MOB) != null
+					? mob.getAttached(PrimordialData.MOB).level()
+					: origin != null ? MobLevels.levelAt(context.getLevel(), BlockPos.containing(origin), context.getRandom()) : 1;
+			for (ItemStack stack : drops) {
+				stamp(stack, level);
+				apply(stack, null);
+			}
+		});
+	}
+
+	/** Weapons and armor carry an item level; tools, shields, elytra and rods don't. */
+	public static boolean leveled(ItemStack stack) {
+		String type = ItemModifiers.type(stack);
+		return type != null && (WEAPONS.contains(type) || ARMOR.contains(type));
+	}
+
+	/** The stack's item level, 1 when it has none yet. */
+	public static int level(ItemStack stack) {
+		return Math.max(1, ItemData.get(stack).orElse(ItemData.DEFAULT).itemLevel());
+	}
+
+	public static boolean usable(ItemStack stack, Player player) {
+		return !leveled(stack) || level(stack) <= player.experienceLevel + PrimordialConfig.get().levels().gearLevelAllowance();
+	}
+
+	/** Gives leveled gear without an item level this one, and redraws its lore. */
+	public static void stamp(ItemStack stack, int level) {
+		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);
+		if (leveled(stack) && data.itemLevel() == 0) {
+			ItemData.set(stack, new ItemData(data.rarity(), Math.max(1, level), data.broken(), data.shard(), data.pendingShard()));
+			ItemModifiers.draw(stack);
+		}
+	}
+
+	/** Damage from a leveled mob, cut by the average item level of the usable armor the player wears. */
+	public static float armorReduction(float amount, Player player) {
+		int levels = 0;
+		for (EquipmentSlot slot : ARMOR_SLOTS) {
+			ItemStack piece = player.getItemBySlot(slot);
+			if (leveled(piece) && usable(piece, player)) {
+				levels += level(piece) - 1;
+			}
+		}
+		return (float) (amount / (1 + PrimordialConfig.get().levels().armorPerLevel() * levels / ARMOR_SLOTS.length));
+	}
+
+	/** A projectile's damage by its launcher's item level: 1 when the launcher is too high for its shooter. */
+	public static float projectileDamage(float amount, ItemStack weapon, Player shooter) {
+		if (!leveled(weapon)) {
+			return amount;
+		}
+		if (!usable(weapon, shooter)) {
+			return 1;
+		}
+		return (float) (amount * (1 + PrimordialConfig.get().levels().weaponDamagePerLevel() * (level(weapon) - 1)));
+	}
+
+	/**
+	 * Writes the stack's attributes: its configured armor, toughness and durability, and attack damage scaled by item
+	 * level. With a {@code holder}, gear too high for them gets no armor and fist damage.
+	 */
+	public static void apply(ItemStack stack, Player holder) {
+		if (stack.isEmpty()) {
+			return;
+		}
+		LevelsConfig levels = PrimordialConfig.get().levels();
+		Stats stats = PrimordialConfig.get().armor().get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+		boolean usable = holder == null || usable(stack, holder);
+		double damageFactor = leveled(stack) ? 1 + levels.weaponDamagePerLevel() * (level(stack) - 1) : 1;
+		ItemAttributeModifiers vanilla = stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		if (stats == null && !leveled(stack)) {
+			return;
+		}
+		double vanillaToughness = vanilla.modifiers().stream().filter(entry -> entry.attribute().equals(Attributes.ARMOR_TOUGHNESS))
+				.mapToDouble(entry -> entry.modifier().amount()).sum();
+		List<ItemAttributeModifiers.Entry> entries = new ArrayList<>();
+		for (ItemAttributeModifiers.Entry entry : vanilla.modifiers()) {
+			AttributeModifier modifier = entry.modifier();
+			if (entry.attribute().equals(Attributes.ARMOR)) {
+				double armor = usable ? stats != null ? stats.armor() : modifier.amount() : 0;
+				entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR,
+						new AttributeModifier(modifier.id(), armor, AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
+				double toughness = !usable ? 0 : stats != null ? stats.toughness() : vanillaToughness;
+				if (toughness > 0) {
+					entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR_TOUGHNESS,
+							new AttributeModifier(modifier.id(), toughness, AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
+				}
+			} else if (entry.attribute().equals(Attributes.ATTACK_DAMAGE) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+				// the player's own 1 damage counts toward the scaled total; too high a weapon hits like a fist
+				double damage = usable ? (modifier.amount() + 1) * damageFactor - 1 : 0;
+				entries.add(new ItemAttributeModifiers.Entry(Attributes.ATTACK_DAMAGE,
+						new AttributeModifier(modifier.id(), damage, AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
+			} else if (!entry.attribute().equals(Attributes.ARMOR_TOUGHNESS)) {
+				entries.add(entry);
+			}
+		}
+		ItemAttributeModifiers modifiers = new ItemAttributeModifiers(entries);
+		if (!modifiers.equals(stack.get(DataComponents.ATTRIBUTE_MODIFIERS))) {
+			stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
+		}
+		if (stats != null && stack.getMaxDamage() != stats.durability()) {
+			stack.set(DataComponents.MAX_DAMAGE, stats.durability());
+		}
+	}
+}

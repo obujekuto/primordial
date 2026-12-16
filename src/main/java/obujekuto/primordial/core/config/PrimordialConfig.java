@@ -1,6 +1,6 @@
 package obujekuto.primordial.core.config;
 
-import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.item.GearStats;
 import obujekuto.primordial.world.WorldConfig;
 
 import java.util.List;
@@ -33,7 +33,7 @@ public record PrimordialConfig(
 		Map<String, ModifierDefinition> mobModifiers,
 		ZoneNames zoneNames,
 		Map<String, Integer> insulation,
-		Map<String, ArmorStats.Stats> armor,
+		Map<String, GearStats.Stats> armor,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

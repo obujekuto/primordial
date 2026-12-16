@@ -1,6 +1,6 @@
 package obujekuto.primordial.core.config;
 
-import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.item.GearStats;
 import obujekuto.primordial.world.WorldConfig;
 
 import com.google.gson.Gson;
@@ -135,7 +135,7 @@ public final class ConfigLoader {
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		ZoneNames zoneNames = readZoneNames(dir, warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
-		Map<String, ArmorStats.Stats> armor = readArmor(dir, warnings);
+		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(preset, systems,
@@ -221,7 +221,7 @@ public final class ConfigLoader {
 	 * armor.json: armor, toughness and durability per armor item id. The server's file changes any of the three for
 	 * an item, or adds an item with all three; a value out of range or an incomplete new item is skipped with a warning.
 	 */
-	private static Map<String, ArmorStats.Stats> readArmor(Path dir, List<String> warnings) throws IOException {
+	private static Map<String, GearStats.Stats> readArmor(Path dir, List<String> warnings) throws IOException {
 		Map<String, JsonObject> fields = new LinkedHashMap<>();
 		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + ARMOR + ".json")) {
 			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
@@ -262,8 +262,8 @@ public final class ConfigLoader {
 				warnings.add(ARMOR + ".json: '" + id + "' is a new item and needs armor, toughness and durability, ignored");
 			}
 		}
-		Map<String, ArmorStats.Stats> armor = new LinkedHashMap<>();
-		fields.forEach((id, value) -> armor.put(id, new ArmorStats.Stats(value.get("armor").getAsDouble(),
+		Map<String, GearStats.Stats> armor = new LinkedHashMap<>();
+		fields.forEach((id, value) -> armor.put(id, new GearStats.Stats(value.get("armor").getAsDouble(),
 				value.get("toughness").getAsDouble(), value.get("durability").getAsInt())));
 		return Map.copyOf(armor);
 	}

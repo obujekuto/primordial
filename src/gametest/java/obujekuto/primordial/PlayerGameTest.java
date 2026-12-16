@@ -46,17 +46,4 @@ public class PlayerGameTest {
 		helper.assertValueEqual(MobLevels.scaleExperience(5, zombie, player), 0, Component.literal("gray mob"));
 		helper.succeed();
 	}
-
-	@GameTest
-	public void woundedPlayersDontRegenerate(GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setHealth(4);
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWoundedTicks(100));
-		player.healNaturally(1);
-		helper.assertValueEqual(player.getHealth(), 4f, Component.literal("no regeneration while Wounded"));
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWoundedTicks(0));
-		player.healNaturally(1);
-		helper.assertValueEqual(player.getHealth(), 5f, Component.literal("regeneration after Wounded"));
-		helper.succeed();
-	}
 }

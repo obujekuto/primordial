@@ -1,7 +1,9 @@
 {
 	"overworld_distance": 15000,
 	"nether_distance": 1875,
-	"mob_health_per_level": 0.05,
+	"mob_health_per_level": 0.1,
 	"mob_damage_per_level": 0.035,
+	"weapon_damage_per_level": 0.1,
+	"armor_per_level": 0.0175,
 	"gray_base": 4
 }

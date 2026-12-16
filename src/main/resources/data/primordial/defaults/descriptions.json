@@ -16,11 +16,6 @@
 			"name": "Keep progress inside level on death",
 			"unit": "1 = yes"
 		},
-		"wounded_minutes": {
-			"name": "Wounded after death",
-			"unit": "minutes",
-			"notes": "Half health, no natural regeneration"
-		},
 		"max_level": {
 			"name": "Max level",
 			"unit": "level"
@@ -87,6 +82,21 @@
 			"name": "Mob damage per level",
 			"unit": "%",
 			"notes": "Level 1 = vanilla"
+		},
+		"weapon_damage_per_level": {
+			"name": "Weapon damage per item level",
+			"unit": "%",
+			"notes": "Item level 1 = vanilla. Matches mob health so gear keeps pace"
+		},
+		"armor_per_level": {
+			"name": "Armor per item level",
+			"unit": "%",
+			"notes": "Less damage from leveled mobs, by the average item level of worn armor"
+		},
+		"gear_level_allowance": {
+			"name": "Gear usable above your level",
+			"unit": "levels",
+			"notes": "Higher weapons hit for 1; higher armor gives no armor"
 		},
 		"mob_xp_per_level": {
 			"name": "Mob XP per level",

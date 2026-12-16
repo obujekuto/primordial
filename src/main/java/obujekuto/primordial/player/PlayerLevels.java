@@ -19,8 +19,7 @@ import obujekuto.primordial.hud.Sidebar;
 
 /**
  * Player level is the vanilla XP level: it sets max health, follows a flatter XP curve after
- * {@code xp_vanilla_until}, is kept on death (minus {@code death_levels_lost}), and death leaves the player
- * Wounded: half health and no natural regeneration for {@code wounded_minutes}.
+ * {@code xp_vanilla_until}, and is kept on death, minus {@code death_levels_lost}.
  */
 public final class PlayerLevels {
 	private static final Identifier HEALTH_MODIFIER = Primordial.id("level_health");
@@ -40,10 +39,7 @@ public final class PlayerLevels {
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			updateMaxHealth(newPlayer);
-			int minutes = PrimordialConfig.get().player().woundedMinutes();
-			if (!alive && minutes > 0) {
-				newPlayer.setHealth(newPlayer.getMaxHealth() / 2);
-				newPlayer.setAttached(PrimordialData.PLAYER, newPlayer.getAttachedOrCreate(PrimordialData.PLAYER).withWoundedTicks(minutes * 1200));
+			if (!alive) {
 				obujekuto.primordial.advancement.Advancements.grant(newPlayer, "frontier/death");
 			}
 		});
@@ -53,23 +49,8 @@ public final class PlayerLevels {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				updateMaxHealth(player);
-				PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
-				if (data.woundedTicks() > 0) {
-					player.setAttached(PrimordialData.PLAYER, data.withWoundedTicks(Math.max(0, data.woundedTicks() - 20)));
-				}
 			}
 		});
-		Sidebar.addLine("wounded", Component.literal("Wounded"), player -> {
-			int ticks = player.getAttachedOrCreate(PrimordialData.PLAYER).woundedTicks();
-			int seconds = (ticks + 19) / 20;
-			return ticks > 0
-					? Optional.of(Component.literal(seconds / 60 + ":" + String.format("%02d", seconds % 60)).withStyle(ChatFormatting.RED))
-					: Optional.empty();
-		});
-	}
-
-	public static boolean isWounded(ServerPlayer player) {
-		return player.getAttachedOrCreate(PrimordialData.PLAYER).woundedTicks() > 0;
 	}
 
 	private static void updateMaxHealth(ServerPlayer player) {

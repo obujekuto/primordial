@@ -4,17 +4,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mob.MobModifiers;
-import obujekuto.primordial.player.PlayerLevels;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.item.GearStats;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
@@ -32,7 +32,7 @@ public class LivingEntityMixin {
 	@Inject(method = "setItemSlot", at = @At("HEAD"))
 	private void primordial$armorStats(EquipmentSlot slot, ItemStack stack, CallbackInfo ci) {
 		if (!((LivingEntity) (Object) this).level().isClientSide()) {
-			ArmorStats.apply(stack);
+			GearStats.apply(stack, (Object) this instanceof Player player ? player : null);
 		}
 	}
 
@@ -40,8 +40,14 @@ public class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		return ItemEffects.executeDamage(ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(
-				MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source), self, source), self, source), self, source);
+		float scaled = MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source);
+		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
+			scaled = GearStats.armorReduction(scaled, player);
+		}
+		if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player shooter && arrow.getWeaponItem() != null) {
+			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
+		}
+		return ItemEffects.executeDamage(ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self, source);
 	}
 
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
@@ -73,11 +79,5 @@ public class LivingEntityMixin {
 	@WrapOperation(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hasCustomName()Z"))
 	private boolean primordial$skipNamedDeathLog(LivingEntity entity, Operation<Boolean> original) {
 		return original.call(entity) && !entity.hasAttached(PrimordialData.MOB);
-	}
-
-	/** Wounded players don't regenerate naturally. */
-	@ModifyReturnValue(method = "canHealNaturally", at = @At("RETURN"))
-	private boolean primordial$noRegenWhileWounded(boolean original) {
-		return original && !((Object) this instanceof ServerPlayer player && PlayerLevels.isWounded(player));
 	}
 }

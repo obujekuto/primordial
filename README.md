@@ -17,7 +17,7 @@ Each system has its own file in `config/primordial/`:
 |---|---|
 | `primordial.json` | Preset (`casual`, `standard` or `hardcore`) and which systems are on |
 | `levels.json` | Zone levels per dimension, mob scaling, XP by level difference |
-| `player.json` | Health range, XP curve, death penalty, Wounded |
+| `player.json` | Health range, XP curve, death penalty |
 | `rarity.json` | Rarity chances for mobs and loot |
 | `item_modifiers.json`, `mob_modifiers.json` | Each modifier's values, weight and the items or mobs it rolls on. Item modifiers are enchantments: their value goes from `min` at rank I to `max` at the top rank |
 | `temperature.json`, `insulation.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item |

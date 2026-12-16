@@ -28,7 +28,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(Preset.STANDARD, config.preset());
-		assertEquals(0.04, config.levels().mobHealthPerLevel());
+		assertEquals(0.08, config.levels().mobHealthPerLevel());
 		assertEquals(10, config.player().playerHealthMin());
 		assertTrue(config.systems().temperature());
 		assertTrue(config.warnings().isEmpty(), config.warnings().toString());
@@ -46,7 +46,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(Preset.HARDCORE, config.preset());
-		assertEquals(0.05, config.levels().mobHealthPerLevel());
+		assertEquals(0.1, config.levels().mobHealthPerLevel());
 		assertEquals(30, config.player().playerHealthMax());
 		assertEquals(40, config.levels().netherBase());
 		assertTrue(config.overrides().isEmpty());
@@ -65,7 +65,7 @@ class ConfigLoaderTest {
 		var override = config.overrides().getFirst();
 		assertEquals("levels", override.file());
 		assertEquals("mob_health_per_level", override.key());
-		assertEquals(0.03, override.presetValue().getAsDouble());
+		assertEquals(0.05, override.presetValue().getAsDouble());
 	}
 
 	@Test
@@ -74,7 +74,7 @@ class ConfigLoaderTest {
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.04, config.levels().mobHealthPerLevel());
+		assertEquals(0.08, config.levels().mobHealthPerLevel());
 		assertEquals(6, config.levels().zoneMinWidth());
 		assertFalse(config.levels().grayMobDrops());
 		assertEquals(4, config.warnings().size(), config.warnings().toString());

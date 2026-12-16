@@ -13,7 +13,7 @@ import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.item.BrokenItems;
-import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.item.GearStats;
 import obujekuto.primordial.item.ItemModifiers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,8 +43,11 @@ public class ItemStackMixin {
 		if (level.isClientSide()) {
 			return;
 		}
+		if (entity instanceof ServerPlayer player) {
+			GearStats.stamp(self, player.experienceLevel);
+		}
 		ItemModifiers.refresh(self);
-		ArmorStats.apply(self);
+		GearStats.apply(self, entity instanceof ServerPlayer player ? player : null);
 		Optional<ItemData> before = ItemData.get(self).filter(data -> data.pendingShard().isPresent());
 		if (before.isEmpty()) {
 			return;
