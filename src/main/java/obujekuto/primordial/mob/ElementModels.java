@@ -35,7 +35,8 @@ public final class ElementModels {
 		if (!NATURAL.remove(mob) || level.dimension() != Level.OVERWORLD) {
 			return;
 		}
-		EntityType<? extends Mob> model = MODELS.getOrDefault(mob.getType(), Map.of()).get(MobModifiers.mainElement(mob));
+		String element = MobModifiers.mainElement(mob);
+		EntityType<? extends Mob> model = element == null ? null : MODELS.getOrDefault(mob.getType(), Map.of()).get(element);
 		if (model != null) {
 			level.getServer().execute(() -> {
 				if (mob.isAlive()) {
