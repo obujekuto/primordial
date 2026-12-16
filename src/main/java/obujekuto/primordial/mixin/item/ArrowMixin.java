@@ -5,14 +5,30 @@ import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.phys.BlockHitResult;
 import obujekuto.primordial.item.VanillaRanks;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import obujekuto.primordial.item.ItemEffects;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Flame's burn time and Channeling on lightning rods follow their rank. */
+/** Flame's burn time and Channeling on lightning rods follow their rank; Velocity speeds arrows up without more damage. */
 @Mixin(AbstractArrow.class)
 public class ArrowMixin {
+	@Shadow
+	private double baseDamage;
+
+	@ModifyVariable(method = "shoot", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private float primordial$velocity(float velocity) {
+		ItemStack weapon = ((AbstractArrow) (Object) this).getWeaponItem();
+		double faster = 1 + (weapon == null ? 0 : ItemEffects.value(weapon, "velocity"));
+		// vanilla multiplies arrow damage by speed, so the base drops to keep the hit the same
+		baseDamage /= faster;
+		return (float) (velocity * faster);
+	}
+
 	@ModifyArg(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;igniteForSeconds(F)V"))
 	private float primordial$flameSeconds(float seconds) {
 		return VanillaRanks.flameSeconds((AbstractArrow) (Object) this, seconds);

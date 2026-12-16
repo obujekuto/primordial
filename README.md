@@ -48,7 +48,7 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 | Command | Who | Does |
 |---|---|---|
 | `/primordial hud` | Everyone | Show or hide the sidebar |
-| `/primordial modifier <name>` | Everyone | What a modifier does, and its value at each rank |
+| `/primordial enchantment <name>` | Everyone | What a Primordial enchantment does, and its value at each rank |
 | `/primordial ironman` | Everyone | Become an Ironman: dying sends you back to level 1. Run it twice to confirm |
 | `/primordial ironman off <player>` | Operators | Turn Ironman off for a player |
 | `/primordial reload` | Operators | Reload config |

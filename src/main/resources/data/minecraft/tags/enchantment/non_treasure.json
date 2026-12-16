@@ -35,6 +35,7 @@
 		"primordial:nightsight",
 		"primordial:poison_protection",
 		"primordial:wither_protection",
-		"primordial:frost_protection"
+		"primordial:frost_protection",
+		"primordial:velocity"
 	]
 }

@@ -16,6 +16,7 @@
 		"item.GrindstoneMenuMixin",
 		"item.ItemStackMixin",
 		"item.PlayerAttackMixin",
+		"item.PlayerEnchantedDamageMixin",
 		"item.ProjectileWeaponMixin",
 		"level.LivingEntityMixin",
 		"loot.CraftingMenuMixin",

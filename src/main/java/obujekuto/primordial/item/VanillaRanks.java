@@ -41,6 +41,11 @@ public final class VanillaRanks {
 	private static final int VANILLA = 5;
 	/** Multishot's extra arrows by rank: vanilla's two at V, five at X. */
 	private static final List<Float> MULTISHOT_EXTRA = List.of(1f, 1f, 1f, 1f, 2f, 3f, 3f, 4f, 4f, 5f);
+	/**
+	 * Quick Charge's change to the 1.25 s crossbow charge by rank: vanilla's steps up to III, then smaller ones down to
+	 * 0.2 s at X. Vanilla's own step at V would load instantly, and past V never.
+	 */
+	static final List<Float> QUICK_CHARGE = List.of(-0.25f, -0.5f, -0.75f, -0.8f, -0.85f, -0.9f, -0.94f, -0.98f, -1.02f, -1.05f);
 	/** Share of a block's XP kept by Silk Touch by rank: none up to V, all at X. */
 	private static final List<Float> SILK_TOUCH_XP = List.of(0f, 0f, 0f, 0f, 0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f);
 

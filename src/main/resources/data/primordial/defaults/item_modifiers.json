@@ -533,5 +533,18 @@
 			"leggings",
 			"boots"
 		]
+	},
+	"velocity": {
+		"name": "Velocity",
+		"description": "Arrows fly faster and farther, with the same damage",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Projectile Speed",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"bow",
+			"crossbow"
+		]
 	}
 }

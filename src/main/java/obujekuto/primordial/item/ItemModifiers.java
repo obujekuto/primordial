@@ -32,6 +32,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.item.enchantment.effects.AddValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -72,7 +73,7 @@ public final class ItemModifiers {
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
 	/** Vanilla enchantments that keep their own top level: two break above it (crossbows stop charging, fish stop biting), curses stay fixed. */
-	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.QUICK_CHARGE, Enchantments.LURE,
+	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.LURE,
 			Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
 
 	private ItemModifiers() {
@@ -100,6 +101,9 @@ public final class ItemModifiers {
 					minCost, maxCost, old.anvilCost(), slots));
 			if (singleLevel) {
 				VanillaRanks.rankEffects(key, builder, accessor);
+			}
+			if (key.equals(Enchantments.QUICK_CHARGE)) {
+				builder.withSpecialEffect(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, new AddValue(LevelBasedValue.lookup(VanillaRanks.QUICK_CHARGE, LevelBasedValue.constant(VanillaRanks.QUICK_CHARGE.getLast()))));
 			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());

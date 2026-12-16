@@ -45,7 +45,7 @@ ROWS = [
     ("survival/dry_off", "Drip Dry", "Dry off from Soaked to Dry", "sponge", "task", "survival/drenched", False, None,
      "Quick-drying gear dries faster, and Waterproof gear gets wet slower."),
     ("survival/dressed_warm", "Bundled Up", "Reach High insulation (60%). Leather insulates; most metal armor doesn't", "leather_chestplate", "goal", "survival/wet", False, None,
-     "The Insulated modifier adds points on top of the armor's own."),
+     "The Insulated enchantment adds points on top of the armor's own."),
     ("survival/best_dressed", "Dressed for the End of the World", "Reach Best insulation (80%)", "netherite_chestplate", "challenge", "survival/dressed_warm", False, None,
      "Only high-level Insulated leather gets this far."),
     ("survival/season_change", "The Turning Year", "Live through a change of season", "clock", "task", "survival/root", False, None,

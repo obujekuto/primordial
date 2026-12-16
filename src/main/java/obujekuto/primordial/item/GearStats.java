@@ -77,6 +77,17 @@ public final class GearStats {
 		}
 	}
 
+	/** Enchantment damage on a melee hit, scaled like the weapon's base damage: none when it's too high to use. */
+	public static float enchantBonus(float bonus, ItemStack weapon, Player holder) {
+		if (!leveled(weapon) || bonus == 0) {
+			return bonus;
+		}
+		if (!usable(weapon, holder)) {
+			return 0;
+		}
+		return (float) (bonus * (1 + PrimordialConfig.get().levels().weaponDamagePerLevel() * (level(weapon) - 1)));
+	}
+
 	/** A projectile's damage by its launcher's item level: 1 when the launcher is too high for its shooter. */
 	public static float projectileDamage(float amount, ItemStack weapon, Player shooter) {
 		if (!leveled(weapon)) {

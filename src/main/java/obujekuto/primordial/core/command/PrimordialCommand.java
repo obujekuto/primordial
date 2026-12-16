@@ -59,7 +59,7 @@ public final class PrimordialCommand {
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
 				.then(Commands.literal("zone").executes(PrimordialCommand::zone))
-				.then(Commands.literal("modifier").then(Commands.argument("modifier", StringArgument.word())
+				.then(Commands.literal("enchantment").then(Commands.argument("enchantment", StringArgument.word())
 						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 							PrimordialConfig.get().itemModifiers().keySet().stream().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
 							return builder.buildFuture();
@@ -78,9 +78,9 @@ public final class PrimordialCommand {
 	/** What a modifier does, and its value at each rank. */
 	private static int modifier(CommandContext<CommandSourceStack> context) {
 		var config = PrimordialConfig.get();
-		ModifierDefinition modifier = config.itemModifiers().get(StringArgument.getString(context, "modifier"));
+		ModifierDefinition modifier = config.itemModifiers().get(StringArgument.getString(context, "enchantment"));
 		if (modifier == null) {
-			context.getSource().sendFailure(Component.literal("No such modifier"));
+			context.getSource().sendFailure(Component.literal("No such enchantment"));
 			return 0;
 		}
 		int maxRank = config.enchanting().maxRank();
