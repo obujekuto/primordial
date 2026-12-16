@@ -49,9 +49,6 @@ public class LivingEntityMixin {
 			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
 		}
 		scaled = Elements.resisted(scaled, self, source);
-		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
-			scaled = GearStats.armorReduction(scaled, player);
-		}
 		return ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source);
 	}
 

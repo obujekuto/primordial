@@ -109,6 +109,13 @@ public class ProgressionGameTest {
 		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		helper.assertTrue(armor == 4 && toughness == 0.5, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
 
+		ItemStack leveled = new ItemStack(Items.IRON_CHESTPLATE);
+		obujekuto.primordial.item.GearStats.stamp(leveled, 21);
+		obujekuto.primordial.item.GearStats.apply(leveled, null);
+		double leveledToughness = leveled.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
+				.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
+		helper.assertTrue(leveledToughness == 1.7, Component.literal("level 21 iron chestplate toughness " + leveledToughness + ", 0.5 + 20 × 0.06"));
+
 		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
 		obujekuto.primordial.item.GearStats.apply(boots, null);
 		helper.assertTrue(boots.getMaxDamage() == 182, Component.literal("golden boots durability " + boots.getMaxDamage()));

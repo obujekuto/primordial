@@ -88,10 +88,10 @@
 			"unit": "%",
 			"notes": "Item level 1 = vanilla. Matches mob health so gear keeps pace"
 		},
-		"armor_per_level": {
-			"name": "Armor per item level",
-			"unit": "%",
-			"notes": "Less damage from leveled mobs, by the average item level of worn armor"
+		"toughness_per_level": {
+			"name": "Armor toughness per item level",
+			"unit": "toughness",
+			"notes": "Added to each armor piece per item level above 1. Toughness keeps armor working against big hits; vanilla caps it at 20."
 		},
 		"gear_level_allowance": {
 			"name": "Gear usable above your level",

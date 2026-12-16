@@ -8,7 +8,7 @@
 	"mob_health_per_level": 0.15,
 	"mob_damage_per_level": 0.025,
 	"weapon_damage_per_level": 0.15,
-	"armor_per_level": 0.0125,
+	"toughness_per_level": 0.06,
 	"gear_level_allowance": 10,
 	"element_damage_per_rank": 0.1,
 	"mob_element_mult": 1,

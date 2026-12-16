@@ -25,8 +25,8 @@ import obujekuto.primordial.level.MobLevels;
 /**
  * Armor values from armor.json and item levels on weapons and armor. Values are written onto each stack, not into the
  * item's defaults, so vanilla clients see them in tooltips: a client only learns what differs from its own defaults.
- * A weapon's attack damage grows by {@code weapon_damage_per_level} per item level; worn armor cuts damage from leveled
- * mobs by {@code armor_per_level} per average item level. Gear more than {@code gear_level_allowance} levels above
+ * A weapon's attack damage grows by {@code weapon_damage_per_level} per item level; armor gains {@code toughness_per_level}
+ * armor toughness per item level, which keeps its armor working against the big hits of high-level mobs. Gear more than {@code gear_level_allowance} levels above
  * its holder deals 1 damage and gives no armor.
  */
 public final class GearStats {
@@ -35,7 +35,6 @@ public final class GearStats {
 
 	private static final Set<String> WEAPONS = Set.of("sword", "axe", "spear", "mace", "trident", "bow", "crossbow");
 	private static final Set<String> ARMOR = Set.of("helmet", "chestplate", "leggings", "boots");
-	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private GearStats() {
 	}
@@ -78,18 +77,6 @@ public final class GearStats {
 		}
 	}
 
-	/** Damage from a leveled mob, cut by the average item level of the usable armor the player wears. */
-	public static float armorReduction(float amount, Player player) {
-		int levels = 0;
-		for (EquipmentSlot slot : ARMOR_SLOTS) {
-			ItemStack piece = player.getItemBySlot(slot);
-			if (leveled(piece) && usable(piece, player)) {
-				levels += level(piece) - 1;
-			}
-		}
-		return (float) (amount / (1 + PrimordialConfig.get().levels().armorPerLevel() * levels / ARMOR_SLOTS.length));
-	}
-
 	/** A projectile's damage by its launcher's item level: 1 when the launcher is too high for its shooter. */
 	public static float projectileDamage(float amount, ItemStack weapon, Player shooter) {
 		if (!leveled(weapon)) {
@@ -126,7 +113,9 @@ public final class GearStats {
 				double armor = usable ? stats != null ? stats.armor() : modifier.amount() : 0;
 				entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR,
 						new AttributeModifier(modifier.id(), armor, AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
-				double toughness = !usable ? 0 : stats != null ? stats.toughness() : vanillaToughness;
+				double toughness = !usable ? 0 : (stats != null ? stats.toughness() : vanillaToughness)
+						+ (leveled(stack) ? levels.toughnessPerLevel() * (level(stack) - 1) : 0);
+				toughness = Math.round(toughness * 100) / 100.0;
 				if (toughness > 0) {
 					entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR_TOUGHNESS,
 							new AttributeModifier(modifier.id(), toughness, AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));

@@ -13,7 +13,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double mobDamagePerLevel,
 		@Range(min = 0, max = 10) double mobXpPerLevel,
 		@Range(min = 0, max = 10) double weaponDamagePerLevel,
-		@Range(min = 0, max = 10) double armorPerLevel,
+		@Range(min = 0, max = 10) double toughnessPerLevel,
 		@Range(min = 0, max = 1000) int gearLevelAllowance,
 		@Range(min = 0, max = 10) double elementDamagePerRank,
 		@Range(min = 0, max = 10) double mobElementMult,
