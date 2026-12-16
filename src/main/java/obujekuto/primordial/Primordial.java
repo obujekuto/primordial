@@ -69,6 +69,7 @@ public class Primordial implements ModInitializer {
 		SeasonalSnow.register();
 		ZoneHud.register();
 		PlayerLevels.register();
+		obujekuto.primordial.player.Ironman.register();
 		ItemEffects.register();
 		Elements.register();
 		ItemModifiers.register();

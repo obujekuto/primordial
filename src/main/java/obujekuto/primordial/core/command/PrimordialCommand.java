@@ -70,6 +70,7 @@ public final class PrimordialCommand {
 					Sidebar.setShown(player, !Sidebar.isShown(player));
 					return 1;
 				}))
+				.then(obujekuto.primordial.player.Ironman.command())
 				.then(give())
 				.then(DebugCommand.build()));
 	}
@@ -139,7 +140,7 @@ public final class PrimordialCommand {
 			return 0;
 		}
 		config.warnings().forEach(Primordial.LOGGER::warn);
-		source.sendSuccess(() -> Component.literal("Config reloaded (" + config.preset().id() + ")"), true);
+		source.sendSuccess(() -> Component.literal("Config reloaded"), true);
 		sendWarnings(source, config);
 		return 1;
 	}
@@ -147,10 +148,12 @@ public final class PrimordialCommand {
 	private static int config(CommandContext<CommandSourceStack> context) {
 		CommandSourceStack source = context.getSource();
 		PrimordialConfig config = PrimordialConfig.get();
-		source.sendSuccess(() -> Component.literal("Preset: " + config.preset().id()), false);
+		if (config.overrides().isEmpty()) {
+			source.sendSuccess(() -> Component.literal("All values are the defaults"), false);
+		}
 		for (var override : config.overrides()) {
 			source.sendSuccess(() -> Component.literal(override.file() + "." + override.key() + " = " + override.value())
-					.append(Component.literal(" (" + override.presetValue() + ")").withStyle(ChatFormatting.GRAY)), false);
+					.append(Component.literal(" (" + override.defaultValue() + ")").withStyle(ChatFormatting.GRAY)), false);
 		}
 		sendWarnings(source, config);
 		return 1;

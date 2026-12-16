@@ -10,7 +10,6 @@ import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.hud.ZoneNames;
 
@@ -76,11 +75,7 @@ public final class ConfigSchema {
 	}
 
 	static JsonObject section(String file, Class<? extends Record> type, JsonObject descriptions) throws IOException {
-		JsonObject standard = ConfigLoader.builtIn(Preset.STANDARD, file);
-		JsonObject[] layers = new JsonObject[Preset.values().length];
-		for (Preset preset : Preset.values()) {
-			layers[preset.ordinal()] = ConfigLoader.builtIn(preset, file);
-		}
+		JsonObject defaults = ConfigLoader.builtIn(file);
 		JsonObject properties = new JsonObject();
 		properties.add("$schema", type("string"));
 		for (RecordComponent component : type.getRecordComponents()) {
@@ -109,13 +104,7 @@ public final class ConfigSchema {
 				}
 				property.addProperty("description", text);
 			}
-			property.add("default", standard.get(key));
-			// Each preset's value, for the config editor
-			JsonObject presets = new JsonObject();
-			for (Preset preset : Preset.values()) {
-				presets.add(preset.id(), layers[preset.ordinal()].has(key) ? layers[preset.ordinal()].get(key) : standard.get(key));
-			}
-			property.add("x-presets", presets);
+			property.add("default", defaults.get(key));
 			properties.add(key, property);
 		}
 		return root(properties);
@@ -127,14 +116,6 @@ public final class ConfigSchema {
 		JsonObject version = type("integer");
 		version.addProperty("minimum", 1);
 		properties.add("config_version", version);
-		JsonObject preset = type("string");
-		JsonArray presets = new JsonArray();
-		for (Preset value : Preset.values()) {
-			presets.add(value.id());
-		}
-		preset.add("enum", presets);
-		preset.addProperty("default", Preset.STANDARD.id());
-		properties.add("preset", preset);
 		JsonObject systems = new JsonObject();
 		for (RecordComponent component : Systems.class.getRecordComponents()) {
 			JsonObject system = type("boolean");

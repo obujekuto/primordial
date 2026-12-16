@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
@@ -35,8 +34,8 @@ import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.temperature.TemperatureConfig;
 
 /**
- * Loads config/primordial/ in three layers: built-in Standard defaults, then the chosen preset,
- * then the server's own files. Bad server values are skipped with a warning; the preset value stays.
+ * Loads config/primordial/ in two layers: the built-in defaults, then the server's own files. Bad server values are
+ * skipped with a warning; the default stays.
  */
 public final class ConfigLoader {
 	public static final int CONFIG_VERSION = 1;
@@ -52,7 +51,7 @@ public final class ConfigLoader {
 	/** Config file name -> record holding its values. Every system with a config file is listed here. */
 	public static final Map<String, Class<? extends Record>> SECTIONS = sections();
 
-	public record Override(String file, String key, JsonElement value, JsonElement presetValue) {
+	public record Override(String file, String key, JsonElement value, JsonElement defaultValue) {
 	}
 
 	private ConfigLoader() {
@@ -92,16 +91,16 @@ public final class ConfigLoader {
 					+ " Keep a backup from before installing; removing the mod later is not supported.");
 		}
 		migrate(main, warnings);
-		Preset preset = readPreset(main, warnings);
+		if (main.has("preset") && !main.get("preset").equals(new com.google.gson.JsonPrimitive("standard"))) {
+			warnings.add(MAIN_FILE + ".json: 'preset' is no longer used; the Casual and Hardcore presets were removed, so the defaults apply");
+		}
 		Systems systems = readSystems(main, warnings);
 
 		Map<Class<? extends Record>, Record> values = new LinkedHashMap<>();
 		for (var section : SECTIONS.entrySet()) {
 			String file = section.getKey();
 			Class<? extends Record> type = section.getValue();
-			JsonObject layered = builtIn(Preset.STANDARD, file);
-			JsonObject presetLayer = builtIn(preset, file);
-			presetLayer.entrySet().forEach(e -> layered.add(e.getKey(), e.getValue()));
+			JsonObject layered = builtIn(file);
 
 			JsonObject server = readServerFile(dir, file, warnings);
 			if (server == null) {
@@ -138,7 +137,7 @@ public final class ConfigLoader {
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
-		return new PrimordialConfig(preset, systems,
+		return new PrimordialConfig(systems,
 				(PlayerConfig) values.get(PlayerConfig.class),
 				(LevelsConfig) values.get(LevelsConfig.class),
 				(RarityConfig) values.get(RarityConfig.class),
@@ -284,21 +283,6 @@ public final class ConfigLoader {
 		}
 	}
 
-	private static Preset readPreset(JsonObject main, List<String> warnings) {
-		JsonElement value = main.get("preset");
-		if (value == null) {
-			return Preset.STANDARD;
-		}
-		if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
-			for (Preset preset : Preset.values()) {
-				if (preset.id().equals(value.getAsString())) {
-					return preset;
-				}
-			}
-		}
-		warnings.add(MAIN_FILE + ".json: 'preset' must be casual, standard or hardcore; using standard");
-		return Preset.STANDARD;
-	}
 
 	private static Systems readSystems(JsonObject main, List<String> warnings) {
 		JsonObject systems = defaultSystems();
@@ -323,7 +307,6 @@ public final class ConfigLoader {
 		JsonObject main = new JsonObject();
 		main.addProperty("$schema", schemaPath(MAIN_FILE));
 		main.addProperty("config_version", CONFIG_VERSION);
-		main.addProperty("preset", Preset.STANDARD.id());
 		main.add("systems", defaultSystems());
 		return main;
 	}
@@ -354,9 +337,9 @@ public final class ConfigLoader {
 		return new JsonObject();
 	}
 
-	/** The built-in values of one file for one preset. Standard has every key; the others only differences. */
-	static JsonObject builtIn(Preset preset, String file) throws IOException {
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + preset.id() + "/" + file + ".json")) {
+	/** The built-in values of one file. */
+	static JsonObject builtIn(String file) throws IOException {
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + file + ".json")) {
 			if (stream == null) {
 				return new JsonObject();
 			}

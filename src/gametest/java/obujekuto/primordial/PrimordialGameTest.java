@@ -20,10 +20,10 @@ public class PrimordialGameTest {
 	@GameTest
 	public void configCommandsWork(GameTestHelper helper) {
 		List<String> reload = run(helper, "primordial reload");
-		helper.assertTrue(reload.equals(List.of("Config reloaded (standard)")),
+		helper.assertTrue(reload.equals(List.of("Config reloaded")),
 				Component.literal("/primordial reload output: " + reload));
 		List<String> config = run(helper, "primordial config");
-		helper.assertTrue(config.equals(List.of("Preset: standard")),
+		helper.assertTrue(config.equals(List.of("All values are the defaults")),
 				Component.literal("/primordial config output: " + config));
 		helper.succeed();
 	}

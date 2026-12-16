@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import obujekuto.primordial.core.config.PrimordialConfig.Preset;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.level.LevelsConfig;
 import org.junit.jupiter.api.Test;
@@ -27,7 +26,6 @@ class ConfigLoaderTest {
 	void emptyFolderGetsStandardValuesAndStarterFiles() throws IOException {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(Preset.STANDARD, config.preset());
 		assertEquals(0.15, config.levels().mobHealthPerLevel());
 		assertEquals(10, config.player().playerHealthMin());
 		assertTrue(config.systems().temperature());
@@ -40,36 +38,32 @@ class ConfigLoaderTest {
 	}
 
 	@Test
-	void presetChangesOnlyItsOwnValues() throws IOException {
+	void oldPresetIsIgnoredWithAWarning() throws IOException {
 		write("primordial", "{\"preset\": \"hardcore\"}");
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(Preset.HARDCORE, config.preset());
-		assertEquals(0.2, config.levels().mobHealthPerLevel());
-		assertEquals(30, config.player().playerHealthMax());
-		assertEquals(40, config.levels().netherBase());
-		assertTrue(config.overrides().isEmpty());
+		assertEquals(0.15, config.levels().mobHealthPerLevel());
+		assertEquals(1, config.warnings().size(), config.warnings().toString());
 	}
 
 	@Test
-	void serverValuesWinOverThePreset() throws IOException {
-		write("primordial", "{\"preset\": \"casual\"}");
-		write("levels", "{\"mob_health_per_level\": 0.2, \"overworld_distance\": 30000}");
+	void serverValuesWinOverTheDefaults() throws IOException {
+		write("levels", "{\"mob_health_per_level\": 0.2, \"overworld_distance\": 20000}");
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(0.2, config.levels().mobHealthPerLevel());
-		assertEquals(0.015, config.levels().mobDamagePerLevel());
-		assertEquals(1, config.overrides().size(), "a value equal to the preset isn't an override");
+		assertEquals(0.025, config.levels().mobDamagePerLevel());
+		assertEquals(1, config.overrides().size(), "a value equal to the default isn't an override");
 		var override = config.overrides().getFirst();
 		assertEquals("levels", override.file());
 		assertEquals("mob_health_per_level", override.key());
-		assertEquals(0.1, override.presetValue().getAsDouble());
+		assertEquals(0.15, override.defaultValue().getAsDouble());
 	}
 
 	@Test
-	void badValuesFallBackToThePresetWithAWarning() throws IOException {
+	void badValuesFallBackToTheDefaultWithAWarning() throws IOException {
 		write("levels", "{\"mob_health_per_level\": -1, \"zone_min_width\": 2.5, \"gray_mob_drops\": 1, \"typo_key\": 3}");
 
 		PrimordialConfig config = ConfigLoader.read(dir);
@@ -97,12 +91,11 @@ class ConfigLoaderTest {
 	@Test
 	void brokenFileIsIgnoredAndKept() throws IOException {
 		write("player", "{\"player_health_min\": ");
-		write("primordial", "{\"preset\": \"nightmare\", \"systems\": {\"seasons\": false, \"weather\": true}}");
+		write("primordial", "{\"systems\": {\"seasons\": false, \"weather\": true, \"loot\": 1}}");
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(10, config.player().playerHealthMin());
-		assertEquals(Preset.STANDARD, config.preset());
 		assertFalse(config.systems().seasons());
 		assertTrue(config.systems().loot());
 		assertEquals(3, config.warnings().size(), config.warnings().toString());
@@ -117,19 +110,15 @@ class ConfigLoaderTest {
 	}
 
 	@Test
-	void builtInPresetsAreCompleteAndValid() throws IOException {
+	void builtInDefaultsAreCompleteAndValid() throws IOException {
 		for (var section : ConfigLoader.SECTIONS.entrySet()) {
 			Set<String> keys = Arrays.stream(section.getValue().getRecordComponents()).map(ConfigLoader::key)
 					.collect(Collectors.toSet());
-			for (Preset preset : Preset.values()) {
-				JsonObject values = ConfigLoader.builtIn(preset, section.getKey());
-				assertTrue(keys.containsAll(values.keySet()), preset.id() + "/" + section.getKey() + " has keys the mod doesn't know: " + values.keySet());
-				JsonObject layered = ConfigLoader.builtIn(Preset.STANDARD, section.getKey());
-				values.entrySet().forEach(e -> layered.add(e.getKey(), e.getValue()));
-				ConfigLoader.build(section.getValue(), layered);
-			}
+			JsonObject values = ConfigLoader.builtIn(section.getKey());
+			assertEquals(keys, values.keySet(), section.getKey() + " defaults");
+			ConfigLoader.build(section.getValue(), values);
 			assertEquals(keys, ConfigSchema.descriptions().getAsJsonObject(section.getKey()).keySet(),
-					"every value needs a row on the Presets sheet");
+					"every value needs a row on the Settings sheet");
 		}
 	}
 

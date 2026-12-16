@@ -1,14 +1,12 @@
-"""Export the Presets sheet of modifiers.xlsx to the mod's built-in config defaults.
+"""Export the Settings sheet of modifiers.xlsx to the mod's built-in config defaults.
 
 Usage: python tools/export_defaults.py   (needs openpyxl: pip install openpyxl)
 
 Writes src/main/resources/data/primordial/defaults/:
-  standard/<file>.json   every value of the Standard preset
-  casual/<file>.json     only the values that differ from Standard
-  hardcore/<file>.json   only the values that differ from Standard
+  <file>.json            every value of one config file (player.json, levels.json, ...)
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
   item_modifiers.json    every row of the Item modifiers sheet
-  (the Shards and Temperature sheets' values go into loot.json and temperature.json in every preset)
+  (the Shards and Temperature sheets' values go into loot.json and temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
@@ -23,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHEET = ROOT / "modifiers.xlsx"
 OUT = ROOT / "src/main/resources/data/primordial/defaults"
 
-# Presets sheet "System" column -> config file
+# Settings sheet "System" column -> config file
 FILES = {
     "Player": "player",
     "Mob levels": "levels",
@@ -36,7 +34,6 @@ FILES = {
     "HUD": "hud",
     "World": "world",
 }
-PRESETS = {"casual": 4, "standard": 5, "hardcore": 6}  # column index (0-based)
 
 
 def convert(value, unit):
@@ -48,46 +45,45 @@ def convert(value, unit):
 
 
 def main():
-    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Presets"]
-    rows = {}  # key -> (file, values per preset, description, sheet row)
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Settings"]
+    rows = {}  # key -> (file, value, description, sheet row)
     for number, row in enumerate(sheet.iter_rows(min_row=6, values_only=True), start=6):
-        system, setting, unit, key, notes = row[0], row[1], row[2], row[7], row[8]
+        system, setting, unit, value, key, notes = row[0], row[1], row[2], row[3], row[4], row[5]
         if not key:
             continue
         if system not in FILES:
             sys.exit(f"Row {number}: unknown system '{system}'. Add it to FILES in {Path(__file__).name}.")
-        values = {preset: convert(row[column], unit) for preset, column in PRESETS.items()}
-        if any(v is None for v in values.values()):
-            sys.exit(f"Row {number}: '{key}' is missing a preset value.")
+        value = convert(value, unit)
+        if value is None:
+            sys.exit(f"Row {number}: '{key}' is missing a value.")
         if key in rows:
             previous = rows[key]
-            if previous[1] != values:
+            if previous[1] != value:
                 sys.exit(f"Rows {previous[3]} and {number}: '{key}' appears twice with different values.")
-            print(f"Warning: '{key}' appears on rows {previous[3]} and {number} with the same values; using row {number} ({system}).")
+            print(f"Warning: '{key}' appears on rows {previous[3]} and {number} with the same value; using row {number} ({system}).")
         description = {"name": setting, "unit": unit}
         if notes:
             description["notes"] = notes
-        rows[key] = (FILES[system], values, description, number)
+        rows[key] = (FILES[system], value, description, number)
     for key, value, description in shard_rows():
-        rows[key] = ("loot", {preset: value for preset in PRESETS}, description, "Shards")
+        rows[key] = ("loot", value, description, "Shards")
     for key, value, description in temperature_rows():
-        rows[key] = ("temperature", {preset: value for preset in PRESETS}, description, "Temperature")
+        rows[key] = ("temperature", value, description, "Temperature")
 
-    files = {preset: {} for preset in PRESETS}
+    files = {}
     descriptions = {}
-    for key, (file, values, description, _) in rows.items():
+    for key, (file, value, description, _) in rows.items():
         descriptions.setdefault(file, {})[key] = description
-        for preset, value in values.items():
-            if preset == "standard" or value != values["standard"]:
-                files[preset].setdefault(file, {})[key] = value
+        files.setdefault(file, {})[key] = value
 
-    for preset in PRESETS:
-        directory = OUT / preset
-        directory.mkdir(parents=True, exist_ok=True)
-        for old in directory.glob("*.json"):
-            old.unlink()
-        for file, values in files[preset].items():
-            write(directory / f"{file}.json", values)
+    for old in ("casual", "standard", "hardcore"):
+        directory = OUT / old
+        if directory.exists():
+            for path in directory.glob("*.json"):
+                path.unlink()
+            directory.rmdir()
+    for file, values in files.items():
+        write(OUT / f"{file}.json", values)
     write(OUT / "descriptions.json", descriptions)
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
     export_modifiers("Item modifiers", "item_modifiers", "items")
@@ -121,7 +117,7 @@ TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Chilly": "c
 
 
 def temperature_rows():
-    """The Temperature sheet as temperature.json keys, same in every preset. "Standing in water" appears twice:
+    """The Temperature sheet as temperature.json keys. "Standing in water" appears twice:
     first as a temperature factor, then as a wetness rate."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Temperature"]
     out = []
@@ -190,7 +186,7 @@ def export_armor():
 
 
 def shard_rows():
-    """The Shards sheet, as loot.json keys named after each shard (tides, resonance, echoes); same in every preset."""
+    """The Shards sheet, as loot.json keys named after each shard (tides, resonance, echoes)."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Shards"]
     shards = {}  # rarity name -> shard id
     out = []

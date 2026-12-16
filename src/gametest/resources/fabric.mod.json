@@ -26,7 +26,8 @@
 			"obujekuto.primordial.VanillaRankGameTest",
 			"obujekuto.primordial.WorldGameTest",
 			"obujekuto.primordial.ZoneGameTest",
-			"obujekuto.primordial.ElementsGameTest"
+			"obujekuto.primordial.ElementsGameTest",
+			"obujekuto.primordial.IronmanGameTest"
 		]
 	},
 	"depends": {

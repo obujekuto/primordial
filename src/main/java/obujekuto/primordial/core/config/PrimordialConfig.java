@@ -18,7 +18,6 @@ import obujekuto.primordial.temperature.TemperatureConfig;
 
 /** One loaded, validated set of config values. Replaced as a whole on reload. */
 public record PrimordialConfig(
-		Preset preset,
 		Systems systems,
 		PlayerConfig player,
 		LevelsConfig levels,
@@ -45,14 +44,6 @@ public record PrimordialConfig(
 
 	static void set(PrimordialConfig config) {
 		current = config;
-	}
-
-	public enum Preset {
-		CASUAL, STANDARD, HARDCORE;
-
-		public String id() {
-			return name().toLowerCase(java.util.Locale.ROOT);
-		}
 	}
 
 	/** Which systems are on. Set in primordial.json. */
