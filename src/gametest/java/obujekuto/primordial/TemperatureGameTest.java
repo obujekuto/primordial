@@ -51,7 +51,7 @@ public class TemperatureGameTest {
 		helper.setBlock(new BlockPos(1, 3, 1), Blocks.WATER);
 		player.baseTick();
 		helper.assertTrue(player.isInWater(), Component.literal("in water"));
-		helper.assertValueEqual(BodyTemperature.environment(player, 0) - dry, -10.0, Component.literal("water is −10"));
+		helper.assertValueEqual(BodyTemperature.environment(player, 0) - dry, -40.0, Component.literal("water is −40"));
 		helper.succeed();
 	}
 
@@ -65,8 +65,8 @@ public class TemperatureGameTest {
 		helper.assertTrue(Math.abs(BodyTemperature.insulation(player) - 14 / 24.0) < 1e-9, Component.literal("leather is 14 points, 58%"));
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
 		double bare = BodyTemperature.environment(player, 0);
-		helper.assertTrue(Math.abs(BodyTemperature.environment(player, 0.5) - bare - 10) < 1e-9,
-				Component.literal("insulation adds 20 × insulation where it's warm"));
+		helper.assertTrue(Math.abs(BodyTemperature.environment(player, 0.5) - bare - 20) < 1e-9,
+				Component.literal("insulation adds 40 × insulation where it's warm"));
 		helper.succeed();
 	}
 

@@ -29,9 +29,9 @@ public final class TemperatureModel {
 		return points <= 0 ? 0 : points / (points + k);
 	}
 
-	/** One second of the body moving toward the environment, slowed by insulation. */
+	/** One second of the body moving toward the environment. Insulation slows cooling, never heating. */
 	public static double step(double body, double environment, double insulation, double speed) {
-		double next = body + (environment - body) * BASE_RATE * speed * (1 - insulation);
+		double next = body + (environment - body) * BASE_RATE * speed * (environment < body ? 1 - insulation : 1);
 		return Math.clamp(next, -100, 100);
 	}
 }

@@ -14,13 +14,15 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import obujekuto.primordial.core.data.PrimordialData;
 
 /**
- * Winter arrives before the first snowfall and leaves in spring: in seasonal biomes around players, a few random
- * columns a tick get a snow layer or freeze over in winter, and lose their snow layer or ice the rest of the year.
- * Snow and ice placed by players never melt.
+ * Winter's snow and ice melt once it ends: in seasonal biomes around players, a few random columns a tick lose their
+ * snow layer or surface ice outside winter, four times as many in rain. Snow comes from vanilla snowfall in the
+ * winter biomes. Snow and ice placed by players never melt.
  */
 public final class SeasonalSnow {
 	private static final int COLUMNS_PER_PLAYER = 8;
 	private static final int RADIUS = 64;
+	/** Rain melts snow and ice this many times faster. */
+	private static final int RAIN_THAW = 4;
 
 	private SeasonalSnow() {
 	}
@@ -32,34 +34,30 @@ public final class SeasonalSnow {
 			if (season == null) {
 				return;
 			}
+			if (season == Season.WINTER) {
+				return;
+			}
 			RandomSource random = level.getRandom();
+			int columns = level.isRaining() ? COLUMNS_PER_PLAYER * RAIN_THAW : COLUMNS_PER_PLAYER;
 			for (ServerPlayer player : level.players()) {
-				for (int i = 0; i < COLUMNS_PER_PLAYER; i++) {
+				for (int i = 0; i < columns; i++) {
 					int x = player.getBlockX() + random.nextInt(2 * RADIUS + 1) - RADIUS;
 					int z = player.getBlockZ() + random.nextInt(2 * RADIUS + 1) - RADIUS;
 					if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) != null) {
-						update(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z), season == Season.WINTER);
+						thaw(level, new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z));
 					}
 				}
 			}
 		});
 	}
 
-	/** One column, given the first free block above its surface: snow or freeze it in winter, thaw it otherwise. */
-	public static void update(ServerLevel level, BlockPos above, boolean winter) {
+	/** One column, given the first free block above its surface: its snow layer or surface ice melts. */
+	public static void thaw(ServerLevel level, BlockPos above) {
 		if (!SeasonalBiomes.isSeasonal(level.getBiome(above))) {
 			return;
 		}
 		BlockPos surface = above.below();
 		BlockState top = level.getBlockState(surface);
-		if (winter) {
-			if (top.is(Blocks.WATER) && top.getFluidState().isSource()) {
-				level.setBlockAndUpdate(surface, Blocks.ICE.defaultBlockState());
-			} else if (level.getBlockState(above).isAir() && Blocks.SNOW.defaultBlockState().canSurvive(level, above)) {
-				level.setBlockAndUpdate(above, Blocks.SNOW.defaultBlockState());
-			}
-			return;
-		}
 		BlockState over = level.getBlockState(above);
 		if (over.is(Blocks.SNOW) && !placedByPlayer(level, above)) {
 			level.removeBlock(above, false);

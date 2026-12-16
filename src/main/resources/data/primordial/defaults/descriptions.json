@@ -271,6 +271,10 @@
 			"name": "Nether",
 			"unit": "temperature"
 		},
+		"env_end": {
+			"name": "The End",
+			"unit": "temperature"
+		},
 		"env_winter": {
 			"name": "Winter",
 			"unit": "temperature",
@@ -327,7 +331,12 @@
 		"env_insulation_heat": {
 			"name": "Insulation heat in hot places",
 			"unit": "temperature",
-			"notes": "× insulation %, only when environment > 0"
+			"notes": "× insulation %, only when environment > 0. Insulation slows cooling, never heating."
+		},
+		"water_speed": {
+			"name": "Water speeds temperature change",
+			"unit": "×",
+			"notes": "× how fast the body follows the environment while in water"
 		},
 		"cold_slowness": {
 			"name": "Cold: slower movement",
@@ -723,6 +732,10 @@
 		},
 		"dragon_elytra": {
 			"name": "Ender Dragon always drops an elytra",
+			"unit": "1 = yes"
+		},
+		"sleep_clears_weather": {
+			"name": "Sleeping clears the weather",
 			"unit": "1 = yes"
 		}
 	}

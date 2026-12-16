@@ -10,6 +10,7 @@
 		"item.ArrowMixin",
 		"item.BlockDropsMixin",
 		"item.EnchantmentHelperMixin",
+		"item.EnchantmentSlotMixin",
 		"item.FishingHookMixin",
 		"item.GrindstoneMenuMixin",
 		"item.ItemStackMixin",
@@ -32,6 +33,7 @@
 		"pet.EntityMixin",
 		"pet.LivingEntityInvoker",
 		"pet.TamableAnimalMixin",
+		"player.FireworkRocketItemMixin",
 		"player.PlayerAdvancementsMixin",
 		"player.PlayerFallDamageMixin",
 		"player.PlayerMixin",
@@ -43,6 +45,7 @@
 		"world.PhantomSpawnMixin",
 		"world.PhantomSpawnerMixin",
 		"world.PlaceOnGroundDecoratorMixin",
+		"world.ServerLevelWeatherMixin",
 		"world.SimpleBlockFeatureMixin",
 		"world.SweetBerryBushBlockMixin"
 	],

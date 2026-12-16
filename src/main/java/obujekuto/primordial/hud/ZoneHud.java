@@ -139,7 +139,7 @@ public final class ZoneHud {
 		String adjective = PrimordialConfig.get().zoneNames().adjective(place.category(), (zone.minLevel() + zone.maxLevel()) / 2,
 				PrimordialConfig.get().player().maxLevel());
 		MutableComponent biome = Component.translatable(Identifier.parse(place.name()).toLanguageKey("biome"));
-		return adjective.isEmpty() ? biome : Component.literal(adjective + " ").append(biome);
+		return adjective.isEmpty() || place.name().equals("minecraft:the_end") ? biome : Component.literal(adjective + " ").append(biome);
 	}
 
 	/** "24–29", shifted by the depth bonus where the player stands, colored by danger for the player. */

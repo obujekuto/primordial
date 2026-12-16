@@ -5,7 +5,20 @@ import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import com.mojang.brigadier.context.CommandContext;
 import java.io.IOException;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntFunction;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.world.item.ItemStack;
+import obujekuto.primordial.loot.DiamondNuggets;
+import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.loot.ShardItems;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -57,6 +70,7 @@ public final class PrimordialCommand {
 					Sidebar.setShown(player, !Sidebar.isShown(player));
 					return 1;
 				}))
+				.then(give())
 				.then(DebugCommand.build()));
 	}
 
@@ -77,6 +91,41 @@ public final class PrimordialCommand {
 					.append(ModifierRolls.format(modifier.value(shown, maxRank), modifier.unit())), false);
 		}
 		return 1;
+	}
+
+	/** {@code give <players> <item> [<count>]}: shards, fragments and Diamond Nuggets, which /give can't make. */
+	private static LiteralArgumentBuilder<CommandSourceStack> give() {
+		Map<String, IntFunction<ItemStack>> items = new LinkedHashMap<>();
+		for (Shard shard : Shard.values()) {
+			items.put("shard_of_" + shard.id(), count -> ShardItems.shard(shard, count));
+			items.put(shard.id() + "_fragment", count -> ShardItems.fragment(shard, count));
+		}
+		items.put("diamond_nugget", DiamondNuggets::nugget);
+		LiteralArgumentBuilder<CommandSourceStack> give = Commands.literal("give").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
+		RequiredArgumentBuilder<CommandSourceStack, ?> players = Commands.argument("players", EntityArgument.players());
+		items.forEach((id, make) -> players.then(Commands.literal(id)
+				.executes(c -> give(c, make, 1))
+				.then(Commands.argument("count", IntegerArgument.integer(1, 6400)).executes(c -> give(c, make, IntegerArgument.getInteger(c, "count"))))));
+		return give.then(players);
+	}
+
+	private static int give(CommandContext<CommandSourceStack> c, IntFunction<ItemStack> make, int count) throws CommandSyntaxException {
+		Collection<ServerPlayer> targets = EntityArgument.getPlayers(c, "players");
+		for (ServerPlayer player : targets) {
+			for (int left = count; left > 0; ) {
+				ItemStack stack = make.apply(1);
+				int size = Math.min(left, stack.getMaxStackSize());
+				stack.setCount(size);
+				left -= size;
+				if (!player.getInventory().add(stack)) {
+					player.spawnAtLocation(player.level(), stack);
+				}
+			}
+		}
+		ItemStack shown = make.apply(count);
+		c.getSource().sendSuccess(() -> Component.literal("Gave " + count + " ").append(shown.getHoverName())
+				.append(" to " + (targets.size() == 1 ? targets.iterator().next().getName().getString() : targets.size() + " players")), true);
+		return targets.size();
 	}
 
 	private static int reload(CommandContext<CommandSourceStack> context) {

@@ -94,12 +94,10 @@ public class SeasonGameTest {
 		helper.setBlock(new BlockPos(1, 2, 1), Blocks.SNOW);
 		helper.setBlock(new BlockPos(1, 2, 3), Blocks.SNOW);
 		SeasonalSnow.placed(level, placed, Blocks.SNOW.defaultBlockState());
-		SeasonalSnow.update(level, natural, false);
-		SeasonalSnow.update(level, placed, false);
+		SeasonalSnow.thaw(level, natural);
+		SeasonalSnow.thaw(level, placed);
 		helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 1));
 		helper.assertBlockPresent(Blocks.SNOW, new BlockPos(1, 2, 3));
-		SeasonalSnow.update(level, natural, true);
-		helper.assertBlockPresent(Blocks.SNOW, new BlockPos(1, 2, 1));
 		helper.succeed();
 	}
 }

@@ -44,11 +44,6 @@ public final class MobBehaviours {
 	}
 
 	public static void register() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Mob mob && MobModifiers.has(mob, "leaping")) {
-				((MobAccessor) mob).primordial$goalSelector().addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
-			}
-		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			double power = MobModifiers.value(entity, "volatile");
 			if (power > 0) {
@@ -64,6 +59,10 @@ public final class MobBehaviours {
 
 	/** Charged creepers: radius times 1 + value, fuse divided by it. Stored in the creeper's own save data. */
 	public static void apply(Mob mob, MobData data) {
+		var goals = ((MobAccessor) mob).primordial$goalSelector();
+		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
+			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
+		}
 		double charged = MobModifiers.value(mob, "charged");
 		if (charged > 0 && mob instanceof Creeper creeper) {
 			CreeperAccessor accessor = (CreeperAccessor) creeper;

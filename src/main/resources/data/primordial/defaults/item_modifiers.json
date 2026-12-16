@@ -92,12 +92,7 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"elytra",
-			"shield",
-			"pickaxe",
-			"shovel",
-			"hoe",
-			"fishing_rod"
+			"elytra"
 		]
 	},
 	"fleet": {

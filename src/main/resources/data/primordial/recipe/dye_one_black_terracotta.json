@@ -1,0 +1,11 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "building",
+	"ingredients": [
+		"minecraft:black_dye",
+		"#minecraft:terracotta"
+	],
+	"result": {
+		"id": "minecraft:black_terracotta"
+	}
+}

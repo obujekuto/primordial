@@ -74,8 +74,6 @@ public final class DebugCommand {
 						.executes(c -> item(c, null))
 						.then(set(c -> item(c, patch(c))))
 						.then(roll()))
-				.then(give("shard", false))
-				.then(give("fragment", true))
 				.then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(c -> {
 					BlockPos pos = BlockPosArgument.getLoadedBlockPos(c, "pos");
 					var level = c.getSource().getLevel();
@@ -98,23 +96,6 @@ public final class DebugCommand {
 							data.wetness(), BodyTemperature.wetnessChange(player))), false);
 					return 1;
 				}));
-	}
-
-	/** {@code shard|fragment <tides|resonance|echoes> [<count>]} gives shards or fragments. */
-	private static LiteralArgumentBuilder<CommandSourceStack> give(String name, boolean fragment) {
-		LiteralArgumentBuilder<CommandSourceStack> give = Commands.literal(name);
-		for (Shard shard : Shard.values()) {
-			give.then(Commands.literal(shard.id())
-					.executes(c -> give(c, shard, fragment, 1))
-					.then(Commands.argument("count", IntegerArgument.integer(1))
-							.executes(c -> give(c, shard, fragment, IntegerArgument.getInteger(c, "count")))));
-		}
-		return give;
-	}
-
-	private static int give(CommandContext<CommandSourceStack> c, Shard shard, boolean fragment, int count) throws CommandSyntaxException {
-		c.getSource().getPlayerOrException().getInventory().add(fragment ? ShardItems.fragment(shard, count) : ShardItems.shard(shard, count));
-		return 1;
 	}
 
 	private interface Run {

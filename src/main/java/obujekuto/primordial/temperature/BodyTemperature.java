@@ -95,7 +95,8 @@ public final class BodyTemperature {
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		double wetness = Math.clamp(data.wetness() + wetnessChange(player), 0, 100);
 		double insulation = insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
-		double body = TemperatureModel.step(data.temperature(), environment(player, insulation), insulation, config.temperatureSpeed());
+		double body = TemperatureModel.step(data.temperature(), environment(player, insulation), insulation,
+				config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
 		}
@@ -220,7 +221,8 @@ public final class BodyTemperature {
 		boolean sky = level.canSeeSky(pos);
 		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;
 
-		double temperature = level.dimension() == Level.NETHER ? config.envNether() : TemperatureModel.biome(baseTemperature, config);
+		double temperature = level.dimension() == Level.NETHER ? config.envNether()
+				: level.dimension() == Level.END ? config.envEnd() : TemperatureModel.biome(baseTemperature, config);
 		temperature += Seasons.temperature(level);
 		if (sky && level.dimensionType().hasSkyLight() && level.isDarkOutside()) {
 			temperature += dryHot ? config.envNightDesert() : config.envNight();

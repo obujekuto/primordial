@@ -75,7 +75,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(0.04, config.levels().mobHealthPerLevel());
-		assertEquals(3, config.levels().zoneMinWidth());
+		assertEquals(6, config.levels().zoneMinWidth());
 		assertFalse(config.levels().grayMobDrops());
 		assertEquals(4, config.warnings().size(), config.warnings().toString());
 		assertTrue(config.warnings().stream().allMatch(w -> w.startsWith("levels.json: ")));

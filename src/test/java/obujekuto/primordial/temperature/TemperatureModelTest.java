@@ -24,7 +24,8 @@ class TemperatureModelTest {
 		assertEquals(14 / 24.0, TemperatureModel.insulation(14, 10), 1e-9, "full leather is 58%");
 		assertEquals(0, TemperatureModel.insulation(0, 10));
 		assertEquals(-2, TemperatureModel.step(0, -40, 0, 1), 1e-9, "5% of the gap per second bare");
-		assertEquals(-1, TemperatureModel.step(0, -40, 0.5, 1), 1e-9, "half as fast at 50% insulation");
+		assertEquals(-1, TemperatureModel.step(0, -40, 0.5, 1), 1e-9, "cooling half as fast at 50% insulation");
+		assertEquals(2, TemperatureModel.step(0, 40, 0.5, 1), 1e-9, "insulation never slows heating");
 	}
 
 	@Test

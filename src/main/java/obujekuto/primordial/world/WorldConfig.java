@@ -11,5 +11,6 @@ public record WorldConfig(
 		boolean endermanGriefing,
 		@Range(min = 0, max = 1000) int phantomSpawnWeight,
 		boolean phantomInsomnia,
-		boolean dragonElytra) {
+		boolean dragonElytra,
+		boolean sleepClearsWeather) {
 }
