@@ -70,6 +70,26 @@ public class ElementsGameTest {
 	}
 
 	@GameTest
+	public void fullSetsReachTheCap(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
+		var protection = enchantment(helper, Identifier.withDefaultNamespace("protection"));
+		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
+			piece.enchant(protection, 10);
+			pig.setItemSlot(slot, piece);
+		}
+		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().cactus()), 20f,
+				Component.literal("four pieces of Physical Protection X: 20 points, the 80% cap"));
+		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
+		boots.enchant(enchantment(helper, Identifier.withDefaultNamespace("feather_falling")), 10);
+		pig.setItemSlot(EquipmentSlot.FEET, boots);
+		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 20f,
+				Component.literal("Feather Falling X boots alone reach the cap"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void protectionsResistTheirElement(GameTestHelper helper) {
 		var player = helper.makeMockServerPlayerInLevel();
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);

@@ -234,7 +234,9 @@ public final class ItemModifiers {
 		}
 		Holder<Enchantment> enchantment = candidates.get(index);
 		int top = enchantment.value().getMaxLevel();
-		stack.enchant(enchantment, Math.clamp(rank.applyAsInt(top), 1, top));
+		// Feather Falling X alone reaches the resistance cap, so its high ranks roll twice and keep the lower
+		int rolled = enchantment.is(Enchantments.FEATHER_FALLING) ? Math.min(rank.applyAsInt(top), rank.applyAsInt(top)) : rank.applyAsInt(top);
+		stack.enchant(enchantment, Math.clamp(rolled, 1, top));
 		return true;
 	}
 }
