@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public class EndermanTakeBlockGoalMixin {
 	@ModifyReturnValue(method = "canUse", at = @At("RETURN"))
 	private boolean primordial$noGriefing(boolean canUse) {
-		return canUse && PrimordialConfig.get().levels().endermanGriefing();
+		return canUse && PrimordialConfig.get().world().endermanGriefing();
 	}
 }

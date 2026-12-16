@@ -1,0 +1,22 @@
+package obujekuto.primordial.mixin.world;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import obujekuto.primordial.core.config.PrimordialConfig;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(SweetBerryBushBlock.class)
+public class SweetBerryBushBlockMixin {
+	/** Players still get slowed in berry bushes, but only hurt with {@code berry_bushes_hurt}. */
+	@WrapOperation(method = "entityInside", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+	private boolean primordial$harmless(Entity entity, ServerLevel level, DamageSource source, float amount, Operation<Boolean> original) {
+		return entity instanceof Player && !PrimordialConfig.get().world().berryBushesHurt() ? false : original.call(entity, level, source, amount);
+	}
+}

@@ -37,7 +37,14 @@
 		"player.PlayerMixin",
 		"season.AnimalMixin",
 		"season.BlockItemMixin",
-		"season.CropGrowthMixin"
+		"season.CropGrowthMixin",
+		"world.DoorBlockMixin",
+		"world.LeavesBlockMixin",
+		"world.PhantomSpawnMixin",
+		"world.PhantomSpawnerMixin",
+		"world.PlaceOnGroundDecoratorMixin",
+		"world.SimpleBlockFeatureMixin",
+		"world.SweetBerryBushBlockMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

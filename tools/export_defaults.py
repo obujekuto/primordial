@@ -34,6 +34,7 @@ FILES = {
     "Loot": "loot",
     "Enchanting": "enchanting",
     "HUD": "hud",
+    "World": "world",
 }
 PRESETS = {"casual": 4, "standard": 5, "hardcore": 6}  # column index (0-based)
 

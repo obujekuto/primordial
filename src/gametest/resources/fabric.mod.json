@@ -24,6 +24,7 @@
 			"obujekuto.primordial.ShardGameTest",
 			"obujekuto.primordial.TemperatureGameTest",
 			"obujekuto.primordial.VanillaRankGameTest",
+			"obujekuto.primordial.WorldGameTest",
 			"obujekuto.primordial.ZoneGameTest"
 		]
 	},

@@ -19,6 +19,7 @@ import obujekuto.primordial.item.ArmorStats;
 import obujekuto.primordial.loot.DiamondNuggets;
 import obujekuto.primordial.loot.NuggetEconomy;
 import obujekuto.primordial.player.Travel;
+import obujekuto.primordial.world.WorldTweaks;
 import obujekuto.primordial.loot.LootDrops;
 import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
@@ -51,10 +52,11 @@ public class Primordial implements ModInitializer {
 		MobModifiers.register();
 		MobBehaviours.register();
 		LootDrops.register();
-		DiamondNuggets.register();
+		DiamondNuggets.register(); // loot changes before KillRules, which counts the kill toward area fatigue after the drops
 		NuggetEconomy.register();
 		Travel.register();
-		ArmorStats.register(); // before KillRules, which counts the kill toward area fatigue after the drops
+		WorldTweaks.register();
+		ArmorStats.register();
 		KillRules.register();
 		PetLevels.register();
 		Advancements.register();

@@ -8,7 +8,6 @@
 	"mob_health_per_level": 0.04,
 	"mob_damage_per_level": 0.025,
 	"mob_xp_per_level": 0.02,
-	"enderman_griefing": false,
 	"zone_min_width": 3,
 	"zone_max_width": 8,
 	"zone_min_chunks": 16,

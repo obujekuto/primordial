@@ -746,7 +746,6 @@
 			"stray",
 			"bogged",
 			"wither_skeleton",
-			"phantom",
 			"zoglin",
 			"spider",
 			"cave_spider",
@@ -760,7 +759,6 @@
 			"vindicator",
 			"evoker",
 			"ravager",
-			"vex",
 			"magma_cube",
 			"blaze",
 			"ghast",
@@ -776,8 +774,7 @@
 			"goat",
 			"elder_guardian",
 			"warden",
-			"wither",
-			"ender_dragon"
+			"wither"
 		]
 	},
 	"leaping": {

@@ -1,6 +1,7 @@
 package obujekuto.primordial.core.config;
 
 import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.world.WorldConfig;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -67,6 +68,7 @@ public final class ConfigLoader {
 		sections.put("loot", LootConfig.class);
 		sections.put("enchanting", EnchantingConfig.class);
 		sections.put("hud", HudConfig.class);
+		sections.put("world", WorldConfig.class);
 		return sections;
 	}
 
@@ -145,6 +147,7 @@ public final class ConfigLoader {
 				(LootConfig) values.get(LootConfig.class),
 				(EnchantingConfig) values.get(EnchantingConfig.class),
 				(HudConfig) values.get(HudConfig.class),
+				(WorldConfig) values.get(WorldConfig.class),
 				itemModifiers,
 				mobModifiers,
 				zoneNames,

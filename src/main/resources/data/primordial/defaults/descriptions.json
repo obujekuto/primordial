@@ -93,10 +93,6 @@
 			"unit": "%",
 			"notes": "Level 1 = vanilla"
 		},
-		"enderman_griefing": {
-			"name": "Endermen pick up blocks",
-			"unit": "1 = yes"
-		},
 		"zone_min_width": {
 			"name": "Zone minimum width",
 			"unit": "levels",
@@ -686,6 +682,48 @@
 			"name": "Sidebar shown by default",
 			"unit": "1 = yes",
 			"notes": "Players can still hide or show it with /primordial hud"
+		}
+	},
+	"world": {
+		"right_click_harvest": {
+			"name": "Right-click harvests and replants crops",
+			"unit": "1 = yes"
+		},
+		"double_doors": {
+			"name": "Double doors open together",
+			"unit": "1 = yes"
+		},
+		"instant_leaf_decay": {
+			"name": "Leaves decay instantly",
+			"unit": "1 = yes",
+			"notes": "When no log holds them"
+		},
+		"leaf_litter": {
+			"name": "Leaf litter in new chunks",
+			"unit": "share",
+			"notes": "1 = vanilla"
+		},
+		"berry_bushes_hurt": {
+			"name": "Sweet berry bushes hurt players",
+			"unit": "1 = yes"
+		},
+		"enderman_griefing": {
+			"name": "Endermen pick up blocks",
+			"unit": "1 = yes"
+		},
+		"phantom_spawn_weight": {
+			"name": "Phantom spawn weight",
+			"unit": "weight",
+			"notes": "At night on the surface. Zombies are 95; 0 = none"
+		},
+		"phantom_insomnia": {
+			"name": "Phantoms from not sleeping",
+			"unit": "1 = yes",
+			"notes": "Vanilla insomnia spawns"
+		},
+		"dragon_elytra": {
+			"name": "Ender Dragon always drops an elytra",
+			"unit": "1 = yes"
 		}
 	}
 }

@@ -1,0 +1,11 @@
+{
+	"right_click_harvest": true,
+	"double_doors": true,
+	"instant_leaf_decay": true,
+	"leaf_litter": 0.25,
+	"berry_bushes_hurt": false,
+	"enderman_griefing": false,
+	"phantom_spawn_weight": 4,
+	"phantom_insomnia": false,
+	"dragon_elytra": true
+}

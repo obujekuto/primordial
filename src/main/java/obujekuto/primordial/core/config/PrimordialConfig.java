@@ -1,6 +1,7 @@
 package obujekuto.primordial.core.config;
 
 import obujekuto.primordial.item.ArmorStats;
+import obujekuto.primordial.world.WorldConfig;
 
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,7 @@ public record PrimordialConfig(
 		LootConfig loot,
 		EnchantingConfig enchanting,
 		HudConfig hud,
+		WorldConfig world,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
 		ZoneNames zoneNames,
