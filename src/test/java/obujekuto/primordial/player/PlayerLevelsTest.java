@@ -24,8 +24,7 @@ class PlayerLevelsTest {
 
 	@Test
 	void maxHealthMatchesTheLevelsSheet() {
-		int[][] sheet = {{0, 10}, {1, 10}, {2, 10}, {5, 12}, {10, 14}, {15, 16}, {20, 18}, {25, 20}, {30, 22}, {40, 24},
-				{50, 28}, {60, 32}, {70, 36}, {80, 40}, {95, 40}};
+		int[][] sheet = {{0, 20}, {1, 20}, {2, 20}, {5, 22}, {10, 22}, {15, 24}, {20, 24}, {25, 26}, {30, 28}, {40, 30}, {50, 32}, {60, 34}, {70, 38}, {80, 40}, {95, 40}};
 		for (int[] row : sheet) {
 			assertEquals(row[1], PlayerLevels.maxHealth(row[0], player), "level " + row[0]);
 		}

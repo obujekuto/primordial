@@ -1,5 +1,5 @@
 {
-	"player_health_min": 10,
+	"player_health_min": 20,
 	"player_health_max": 40,
 	"death_levels_lost": 0,
 	"death_keep_progress": false,

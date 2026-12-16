@@ -18,7 +18,7 @@ public class PlayerGameTest {
 	public void maxHealthFollowsLevel(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.experienceLevel = 40;
-		helper.succeedWhen(() -> helper.assertValueEqual(player.getMaxHealth(), 24f, Component.literal("max health at level 40")));
+		helper.succeedWhen(() -> helper.assertValueEqual(player.getMaxHealth(), 30f, Component.literal("max health at level 40")));
 	}
 
 	@GameTest

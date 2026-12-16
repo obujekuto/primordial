@@ -27,7 +27,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(0.15, config.levels().mobHealthPerLevel());
-		assertEquals(10, config.player().playerHealthMin());
+		assertEquals(20, config.player().playerHealthMin());
 		assertTrue(config.systems().temperature());
 		assertTrue(config.warnings().isEmpty(), config.warnings().toString());
 		assertTrue(config.overrides().isEmpty());
@@ -95,7 +95,7 @@ class ConfigLoaderTest {
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(10, config.player().playerHealthMin());
+		assertEquals(20, config.player().playerHealthMin());
 		assertFalse(config.systems().seasons());
 		assertTrue(config.systems().loot());
 		assertEquals(3, config.warnings().size(), config.warnings().toString());
