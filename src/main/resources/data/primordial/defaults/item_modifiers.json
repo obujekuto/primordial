@@ -198,12 +198,12 @@
 			"hoe"
 		]
 	},
-	"freezing": {
-		"name": "Freezing",
-		"description": "Chance on hit to apply the vanilla Freezing effect and chill the target",
+	"frostbitten": {
+		"name": "Frostbitten",
+		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
 		"min": 0.1,
-		"max": 0.25,
-		"unit": "{}% Freeze on Hit",
+		"max": 1,
+		"unit": "+{}% Frost Damage",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -236,10 +236,10 @@
 	},
 	"venomous": {
 		"name": "Venomous",
-		"description": "Applies Poison on hit",
-		"min": 3,
-		"max": 6,
-		"unit": "{}s Poison on Hit",
+		"description": "Adds Poison damage to hits and applies Poison",
+		"min": 0.1,
+		"max": 1,
+		"unit": "+{}% Poison Damage",
 		"weight": 5,
 		"enabled": true,
 		"items": [
@@ -254,10 +254,10 @@
 	},
 	"withering": {
 		"name": "Withering",
-		"description": "Applies Wither on hit",
-		"min": 2,
-		"max": 4,
-		"unit": "{}s Wither on Hit",
+		"description": "Adds Wither damage to hits and applies Wither",
+		"min": 0.1,
+		"max": 1,
+		"unit": "+{}% Wither Damage",
 		"weight": 3,
 		"enabled": true,
 		"items": [
@@ -417,18 +417,6 @@
 		"enabled": true,
 		"items": [
 			"shield"
-		]
-	},
-	"padded": {
-		"name": "Padded",
-		"description": "− damage from flying into walls",
-		"min": 0.3,
-		"max": 0.6,
-		"unit": "-{}% Crash Damage",
-		"weight": 10,
-		"enabled": true,
-		"items": [
-			"elytra"
 		]
 	},
 	"bountiful": {

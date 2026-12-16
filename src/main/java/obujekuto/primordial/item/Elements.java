@@ -36,7 +36,7 @@ import obujekuto.primordial.mob.MobModifiers;
 
 /**
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
- * Freezing) and a mob's element modifiers (Fiery, Venomous, Withering, Freezing) follow each hit with a hit of that
+ * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
  * element, a share of the physical one; only the strongest counts in full. Physical Protection (vanilla Protection)
  * doesn't count against elements. Armor Protections (vanilla Fire Protection, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
@@ -45,9 +45,9 @@ import obujekuto.primordial.mob.MobModifiers;
 public final class Elements {
 	public enum Element {
 		FIRE("fiery", "fireproof", null, 1, ParticleTypes.FLAME),
-		POISON("venomous", "antivenom", "poison_protection", 1, ParticleTypes.ITEM_SLIME),
-		WITHER("withering", "undying", "wither_protection", 1, ParticleTypes.SQUID_INK),
-		FROST("freezing", "thawed", "frost_protection", 0.5, ParticleTypes.SNOWFLAKE);
+		POISON("venomous", "poisonproof", "poison_protection", 1, ParticleTypes.ITEM_SLIME),
+		WITHER("withering", "witherproof", "wither_protection", 1, ParticleTypes.SQUID_INK),
+		FROST("frostbitten", "frostproof", "frost_protection", 0.5, ParticleTypes.SNOWFLAKE);
 
 		/** The mob modifier and weapon enchantment that deal it (fire on weapons is Fire Aspect or Flame). */
 		final String source;
@@ -105,20 +105,24 @@ public final class Elements {
 			for (var roll : mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB).modifiers()) {
 				for (Element element : Element.values()) {
 					if (element.source.equals(roll.id())) {
-						mobOrder.put(element, config.mobElementDamage());
+						mobOrder.put(element, roll.value() * config.mobElementMult());
 					}
 				}
 			}
 		} else if (source.getWeaponItem() != null) {
 			for (Element element : Element.values()) {
-				int rank = rank(source.getWeaponItem(), element);
-				if (rank > 0) {
-					shares.put(element, rank * config.elementDamagePerRank());
+				double share = element == Element.FIRE ? rank(source.getWeaponItem(), element) * config.elementDamagePerRank()
+						: ItemEffects.value(source.getWeaponItem(), element.source);
+				if (share > 0) {
+					shares.put(element, share);
 				}
 			}
 		}
+		// a mob's main element is its first roll; a weapon's is its strongest
 		List<Map.Entry<Element, Double>> strongestFirst = new ArrayList<>(mobOrder.isEmpty() ? shares.entrySet() : mobOrder.entrySet());
-		strongestFirst.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
+		if (mobOrder.isEmpty()) {
+			strongestFirst.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
+		}
 		for (int i = 0; i < strongestFirst.size() && victim.isAlive(); i++) {
 			Element element = strongestFirst.get(i).getKey();
 			double share = strongestFirst.get(i).getValue() * (i == 0 ? 1 : config.secondaryElementShare());
@@ -126,6 +130,23 @@ public final class Elements {
 			DamageSource hit = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(element.damageType),
 					source.getDirectEntity(), attacker);
 			if (victim.hurtServer(level, hit, damage)) {
+				// the effect lasts 2 s plus 4 s per 100% damage
+				int ticks = (int) Math.round((2 + 4 * share) * 20);
+				switch (element) {
+					case FIRE -> {
+						if (attacker instanceof Mob) {
+							victim.igniteForTicks(Math.max(victim.getRemainingFireTicks(), ticks));
+						}
+					}
+					case POISON -> victim.addEffect(new MobEffectInstance(MobEffects.POISON, ticks), attacker);
+					case WITHER -> victim.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks), attacker);
+					case FROST -> {
+						ItemEffects.freezingHit(victim);
+						if (attacker instanceof Mob) {
+							obujekuto.primordial.advancement.Advancements.freezingHit(victim);
+						}
+					}
+				}
 				level.sendParticles(element.particle, victim.getX(), victim.getY(0.5), victim.getZ(), 6 + (int) (6 * share),
 						victim.getBbWidth() / 2, victim.getBbHeight() / 3, victim.getBbWidth() / 2, 0.02);
 			}

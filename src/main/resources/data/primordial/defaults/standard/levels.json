@@ -11,7 +11,7 @@
 	"armor_per_level": 0.0125,
 	"gear_level_allowance": 10,
 	"element_damage_per_rank": 0.1,
-	"mob_element_damage": 0.5,
+	"mob_element_mult": 1,
 	"secondary_element_share": 0.33,
 	"physical_main_chance": 0.6,
 	"resistance_cap": 0.8,
@@ -32,8 +32,5 @@
 	"xp_bonus_per_level": 0.05,
 	"xp_bonus_cap": 0.25,
 	"gray_mob_drops": false,
-	"depth_bonus_start_y": 0,
-	"depth_bonus_blocks": 16,
-	"depth_bonus_max": 4,
 	"depth_level_spread": 0.15
 }

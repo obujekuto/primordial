@@ -52,7 +52,7 @@ public class LivingEntityMixin {
 		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
 			scaled = GearStats.armorReduction(scaled, player);
 		}
-		return ItemEffects.executeDamage(ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self, source);
+		return ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source);
 	}
 
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)

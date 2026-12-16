@@ -33,7 +33,7 @@
 	"frontier/rare_mob": "Rare mobs are more common further from spawn.",
 	"frontier/epic_mob": "Epic mobs carry five modifiers.",
 	"frontier/epic_80": "Few things are stronger.",
-	"frontier/freezing_mob": "Each Freezing hit lowers your body temperature. Insulation shortens the effect.",
+	"frontier/freezing_mob": "Each Frostbitten hit lowers your body temperature. Insulation shortens the effect.",
 	"frontier/pet_level": "Wolves earn XP from mobs they hit, even if you land the last blow.",
 	"frontier/pet_20": "Each level gives your wolf more health and damage.",
 	"frontier/pet_80": "Name your wolf and its nameplate shows both, like Level 80 Rex.",

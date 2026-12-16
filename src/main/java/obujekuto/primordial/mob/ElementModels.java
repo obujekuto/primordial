@@ -18,8 +18,8 @@ import net.minecraft.world.level.Level;
  */
 public final class ElementModels {
 	private static final Map<EntityType<?>, Map<String, EntityType<? extends Mob>>> MODELS = Map.of(
-			EntityTypes.SKELETON, Map.of("freezing", EntityTypes.STRAY, "venomous", EntityTypes.BOGGED, "fiery", EntityTypes.PARCHED),
-			EntityTypes.ZOMBIE, Map.of("freezing", EntityTypes.FROSTBITE, "fiery", EntityTypes.HUSK));
+			EntityTypes.SKELETON, Map.of("frostbitten", EntityTypes.STRAY, "venomous", EntityTypes.BOGGED, "fiery", EntityTypes.PARCHED),
+			EntityTypes.ZOMBIE, Map.of("frostbitten", EntityTypes.FROSTBITE, "fiery", EntityTypes.HUSK));
 	private static final Set<Mob> NATURAL = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private ElementModels() {

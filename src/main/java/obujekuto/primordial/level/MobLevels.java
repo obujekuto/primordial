@@ -92,7 +92,7 @@ public final class MobLevels {
 		int rolled = Zones.zoneAt(level, chunk.x(), chunk.z())
 				.map(zone -> zone.minLevel() + (int) Math.round((zone.maxLevel() - zone.minLevel()) * depthShare(level, pos.getY(), random)))
 				.orElseGet(() -> curveLevel(level.dimension(), pos.getX(), pos.getZ()));
-		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled + depthBonus(pos.getY()));
+		return Math.min(PrimordialConfig.get().player().maxLevel(), rolled);
 	}
 
 	/**
@@ -104,14 +104,6 @@ public final class MobLevels {
 		return Math.clamp(depth + random.nextGaussian() * PrimordialConfig.get().levels().depthLevelSpread(), 0, 1);
 	}
 
-	/** Extra levels deep underground: one per {@code depth_bonus_blocks} below {@code depth_bonus_start_y}. */
-	public static int depthBonus(int y) {
-		LevelsConfig config = PrimordialConfig.get().levels();
-		if (config.depthBonusBlocks() == 0 || y >= config.depthBonusStartY()) {
-			return 0;
-		}
-		return Math.min(config.depthBonusMax(), (config.depthBonusStartY() - y) / config.depthBonusBlocks());
-	}
 
 	/** Level from the distance curve of the dimension. */
 	public static int curveLevel(ResourceKey<Level> dimension, double x, double z) {

@@ -165,11 +165,9 @@ public final class PrimordialCommand {
 			context.getSource().sendFailure(Component.literal("This zone isn't worked out yet. Try again in a moment."));
 			return 0;
 		}
-		int bonus = MobLevels.depthBonus(pos.getY());
-		int maxLevel = PrimordialConfig.get().player().maxLevel();
 		Identifier biome = Identifier.parse(zone.get().biome());
 		context.getSource().sendSuccess(() -> Component.translatable(biome.toLanguageKey("biome"))
-				.append(" \u00b7 Level " + Math.min(maxLevel, zone.get().minLevel() + bonus) + "\u2013" + Math.min(maxLevel, zone.get().maxLevel() + bonus)), false);
+				.append(" \u00b7 Level " + zone.get().minLevel() + "\u2013" + zone.get().maxLevel()), false);
 		return 1;
 	}
 

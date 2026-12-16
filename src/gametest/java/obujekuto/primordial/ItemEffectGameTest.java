@@ -56,19 +56,34 @@ public class ItemEffectGameTest {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "venomous"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("3 seconds of Poison at rank I"));
+		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 48, Component.literal("2.4 seconds of Poison at rank I"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void freezingHitsHaveACooldown(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, TestItems.certain("freezing"), "freezing"));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "frostbitten"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
 		helper.assertTrue(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing applied"));
 		pig.removeEffect(MobEffects.FREEZING);
 		helper.assertTrue(pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 3), Component.literal("second hit lands"));
 		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again within the cooldown"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void mendingRepairsWithoutTakingXp(GameTestHelper helper) {
+		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+		pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 5);
+		pickaxe.setDamageValue(100);
+		ServerPlayer player = playerHolding(helper, pickaxe);
+		int before = player.totalExperience;
+		var orb = new net.minecraft.world.entity.ExperienceOrb(helper.getLevel(), 0, 0, 0, 10);
+		orb.playerTouch(player);
+		helper.assertValueEqual(player.totalExperience - before, 10, Component.literal("XP gained"));
+		helper.assertTrue(player.getMainHandItem().getDamageValue() < 100, Component.literal("pickaxe repaired"));
 		helper.succeed();
 	}
 
@@ -88,14 +103,6 @@ public class ItemEffectGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
-	public void paddedElytraSoftenCrashes(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
-		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.ELYTRA, 10, "padded"));
-		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().flyIntoWall()), 4f, Component.literal("crash damage at rank X"));
-		helper.assertValueEqual(ItemEffects.crashDamage(10, player, player.damageSources().generic()), 10f, Component.literal("other damage"));
-		helper.succeed();
-	}
 
 	@GameTest(maxTicks = 60)
 	public void magneticPullsItemsWithinItsRadius(GameTestHelper helper) {

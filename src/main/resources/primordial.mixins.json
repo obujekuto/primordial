@@ -11,6 +11,7 @@
 		"item.BlockDropsMixin",
 		"item.EnchantmentHelperMixin",
 		"item.EnchantmentSlotMixin",
+		"item.ExperienceOrbMixin",
 		"item.FishingHookMixin",
 		"item.GrindstoneMenuMixin",
 		"item.ItemStackMixin",

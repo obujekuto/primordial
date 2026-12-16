@@ -59,13 +59,13 @@ public class MobModifierGameTest {
 
 	@GameTest
 	public void onHitEffectsAndBrutal(GameTestHelper helper) {
-		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 4),
+		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 0.5),
 				new ModifierRoll("vampiric", 0.5));
 		zombie.setHealth(5);
 		IronGolem golem = golem(helper);
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
-		// brutal makes the hit 3, then venomous follows with a poison hit of half that
+		// brutal makes the hit 3, then venomous follows with a poison hit of half that and 4 s of Poison
 		helper.assertValueEqual(before - golem.getHealth(), 4.5f, Component.literal("brutal damage"));
 		helper.assertTrue(golem.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
 		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), 80, Component.literal("poison ticks"));
@@ -87,6 +87,13 @@ public class MobModifierGameTest {
 			physical += MobModifiers.mainElement(zombie) == null ? 1 : 0;
 		}
 		helper.assertTrue(physical > 200 && physical < 280, Component.literal(physical + " of 400 zombies hit physically, about 60% expected"));
+		for (int i = 0; i < 100; i++) {
+			MobLevels.assign(zombie, MobModifiers.roll(zombie, 30));
+			var data = zombie.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB);
+			helper.assertValueEqual(data.rarity(), Rarity.forCount(data.modifiers().size()), Component.literal("rarity counts the element"));
+		}
+		helper.assertFalse(MobModifiers.nameplate(bogged, bogged.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB)).getString().contains("Venomous"),
+				Component.literal("innate element left out of the name"));
 		helper.succeed();
 	}
 
@@ -128,7 +135,9 @@ public class MobModifierGameTest {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		for (Rarity rarity : Rarity.values()) {
 			MobData data = MobModifiers.roll(zombie, 40, rarity);
-			helper.assertValueEqual(data.rarity(), rarity, Component.literal("zombie has enough modifiers for " + rarity));
+			// a Common zombie that rolls an element is Uncommon
+			helper.assertTrue(data.rarity() == rarity || rarity == Rarity.COMMON && data.rarity() == Rarity.UNCOMMON,
+					Component.literal("zombie has enough modifiers for " + rarity + ", got " + data.rarity()));
 			helper.assertValueEqual(data.modifiers().stream().map(ModifierRoll::id).distinct().count(), (long) data.modifiers().size(),
 					Component.literal("no repeats"));
 		}

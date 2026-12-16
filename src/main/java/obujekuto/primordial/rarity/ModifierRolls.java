@@ -18,7 +18,11 @@ public final class ModifierRolls {
 	 * modifiers), never the same one twice, picked by weight. Item level decides where in each range values land.
 	 */
 	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, Rarity rarity, int itemLevel, int maxLevel, RandomGenerator random) {
-		int count = rarity.rollCount(random);
+		return roll(pool, rollsOn, rarity.rollCount(random), itemLevel, maxLevel, random);
+	}
+
+	/** {@code count} modifiers, or fewer when the type has fewer compatible ones. */
+	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, int count, int itemLevel, int maxLevel, RandomGenerator random) {
 		List<ModifierRoll> rolls = new ArrayList<>();
 		Set<String> taken = new HashSet<>();
 		for (int i = 0; i < count; i++) {

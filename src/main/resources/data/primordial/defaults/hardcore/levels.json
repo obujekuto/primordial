@@ -5,7 +5,7 @@
 	"mob_damage_per_level": 0.035,
 	"weapon_damage_per_level": 0.2,
 	"armor_per_level": 0.0175,
-	"mob_element_damage": 0.7,
+	"mob_element_mult": 1.4,
 	"frost_attack_speed": 0.4,
 	"gray_base": 4
 }

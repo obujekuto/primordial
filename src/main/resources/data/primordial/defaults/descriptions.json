@@ -99,14 +99,14 @@
 			"notes": "Higher weapons hit for 1; higher armor gives no armor"
 		},
 		"element_damage_per_rank": {
-			"name": "Weapon element damage per rank",
+			"name": "Fire Aspect and Flame damage per rank",
 			"unit": "%",
-			"notes": "Poison, Wither, Frost (Freezing) and Fire (Fire Aspect, Flame) add this share of the hit per rank"
+			"notes": "Share of the hit added as Fire damage per rank"
 		},
-		"mob_element_damage": {
-			"name": "Mob element damage",
-			"unit": "%",
-			"notes": "Fiery, Venomous, Withering and Freezing mobs add this share of the hit"
+		"mob_element_mult": {
+			"name": "Mob element damage multiplier",
+			"unit": "x",
+			"notes": "Multiplies the element damage that Fiery, Venomous, Withering and Frostbitten mobs roll"
 		},
 		"secondary_element_share": {
 			"name": "Weaker damage types",
@@ -201,19 +201,6 @@
 			"name": "Gray mobs drop shards and modified items",
 			"unit": "1 = yes",
 			"notes": "Off: gray mobs drop only vanilla loot"
-		},
-		"depth_bonus_start_y": {
-			"name": "Depth bonus starts below Y",
-			"unit": "Y"
-		},
-		"depth_bonus_blocks": {
-			"name": "Depth bonus: blocks per extra level",
-			"unit": "blocks",
-			"notes": "0 turns the bonus off"
-		},
-		"depth_bonus_max": {
-			"name": "Depth bonus maximum",
-			"unit": "levels"
 		},
 		"depth_level_spread": {
 			"name": "Depth level spread",

@@ -77,8 +77,7 @@ public class ZoneGameTest {
 			helper.assertTrue(zone != null, Component.literal("zone worked out"));
 			Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, pos);
 			int level = zombie.getAttached(PrimordialData.MOB).level();
-			int bonus = MobLevels.depthBonus(zombie.getBlockY());
-			helper.assertTrue(level >= Math.min(80, zone.minLevel() + bonus) && level <= Math.min(80, zone.maxLevel() + bonus),
+			helper.assertTrue(level >= zone.minLevel() && level <= zone.maxLevel(),
 					Component.literal("level " + level + " outside " + zone));
 		});
 	}

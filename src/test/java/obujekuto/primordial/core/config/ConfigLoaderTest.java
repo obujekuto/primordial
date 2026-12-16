@@ -138,7 +138,7 @@ class ConfigLoaderTest {
 		assertEquals("player_health_min", key(obujekuto.primordial.player.PlayerConfig.class, "playerHealthMin"));
 		assertEquals("lapis_1", key(EnchantingConfig.class, "lapis1"));
 		assertEquals("gray_per_10", key(LevelsConfig.class, "grayPer10"));
-		assertEquals("depth_bonus_start_y", key(LevelsConfig.class, "depthBonusStartY"));
+		assertEquals("depth_level_spread", key(LevelsConfig.class, "depthLevelSpread"));
 	}
 
 	private static String key(Class<? extends Record> type, String component) {

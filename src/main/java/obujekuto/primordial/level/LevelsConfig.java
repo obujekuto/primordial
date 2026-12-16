@@ -16,7 +16,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double armorPerLevel,
 		@Range(min = 0, max = 1000) int gearLevelAllowance,
 		@Range(min = 0, max = 10) double elementDamagePerRank,
-		@Range(min = 0, max = 10) double mobElementDamage,
+		@Range(min = 0, max = 10) double mobElementMult,
 		@Range(min = 0, max = 1) double secondaryElementShare,
 		@Range(min = 0, max = 1) double physicalMainChance,
 		@Range(min = 0, max = 1) double resistanceCap,
@@ -36,8 +36,5 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double xpBonusPerLevel,
 		@Range(min = 0, max = 100) double xpBonusCap,
 		boolean grayMobDrops,
-		@Range(min = -2048, max = 2048) int depthBonusStartY,
-		@Range(min = 0, max = 4096) int depthBonusBlocks,
-		@Range(min = 0, max = 1000) int depthBonusMax,
 		@Range(min = 0, max = 1) double depthLevelSpread) {
 }

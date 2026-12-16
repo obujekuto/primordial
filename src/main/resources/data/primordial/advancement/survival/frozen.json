@@ -10,7 +10,7 @@
 			"text": "Frostbite"
 		},
 		"description": {
-			"text": "Get the Freezing effect, from cold or from a Freezing mob"
+			"text": "Get the Freezing effect, from cold or from a Frostbitten mob"
 		},
 		"icon": {
 			"id": "minecraft:powder_snow_bucket"

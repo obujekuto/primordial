@@ -59,21 +59,19 @@ public final class MobModifiers {
 	/** On-hit modifiers that apply a vanilla effect for their rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"blinding", MobEffects.BLINDNESS,
-			"venomous", MobEffects.POISON,
-			"weakening", MobEffects.WEAKNESS,
-			"withering", MobEffects.WITHER);
+			"weakening", MobEffects.WEAKNESS);
 
 	/** Element modifiers: they roll as a mob's damage type, apart from its other modifiers. */
-	public static final List<String> ELEMENTS = List.of("fiery", "venomous", "withering", "freezing");
+	public static final List<String> ELEMENTS = List.of("fiery", "venomous", "withering", "frostbitten");
 	/** Mobs that always deal one element. */
 	private static final Map<String, String> INNATE = Map.ofEntries(Map.entry("bogged", "venomous"), Map.entry("cave_spider", "venomous"),
-			Map.entry("stray", "freezing"), Map.entry("frostbite", "freezing"), Map.entry("wither_skeleton", "withering"),
+			Map.entry("stray", "frostbitten"), Map.entry("frostbite", "frostbitten"), Map.entry("wither_skeleton", "withering"),
 			Map.entry("wither", "withering"), Map.entry("blaze", "fiery"), Map.entry("magma_cube", "fiery"), Map.entry("ghast", "fiery"),
 			Map.entry("husk", "fiery"), Map.entry("parched", "fiery"));
 	/** Newer variants roll from their family's modifier column. */
 	private static final Map<String, String> SAME_POOL = Map.of("frostbite", "zombie", "parched", "skeleton");
 	private static final Map<String, ParticleOptions> PARTICLES = Map.of("fiery", ParticleTypes.FLAME, "venomous", ParticleTypes.ITEM_SLIME,
-			"withering", ParticleTypes.SQUID_INK, "freezing", ParticleTypes.SNOWFLAKE);
+			"withering", ParticleTypes.SQUID_INK, "frostbitten", ParticleTypes.SNOWFLAKE);
 
 	/** Shielded absorption comes back after this long without being hurt. */
 	private static final int SHIELD_REFRESH_TICKS = 200;
@@ -114,21 +112,22 @@ public final class MobModifiers {
 		String path = EntityType.getKey(mob.getType()).getPath();
 		String type = SAME_POOL.getOrDefault(path, path);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
-		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
-		List<ModifierRoll> rolls = ModifierRolls.roll(pool, type, rarity, level, config.player().maxLevel(), random);
-		Rarity rolled = Rarity.forCount(rolls.size());
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
-		List<ModifierRoll> elements = new ArrayList<>();
+		List<ModifierRoll> modifiers = new ArrayList<>();
 		String main = INNATE.containsKey(path) ? INNATE.get(path) : rollElement(type, null, random);
 		if (main != null) {
-			elements.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), level, config.player().maxLevel(), random)));
-			String second = rolled.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
+			modifiers.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), level, config.player().maxLevel(), random)));
+			String second = rarity.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
 			if (second != null) {
-				elements.add(new ModifierRoll(second, ModifierRolls.rollValue(config.mobModifiers().get(second), level, config.player().maxLevel(), random)));
+				modifiers.add(new ModifierRoll(second, ModifierRolls.rollValue(config.mobModifiers().get(second), level, config.player().maxLevel(), random)));
 			}
 		}
-		elements.addAll(rolls);
-		return new MobData(level, rolled, elements);
+		// elements take the rarity's modifier slots, except one the mob's kind always has: that is part of what it is
+		int elements = (int) modifiers.stream().filter(roll -> !roll.id().equals(INNATE.get(path))).count();
+		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
+		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, rarity.rollCount(random) - elements), level, config.player().maxLevel(), random);
+		modifiers.addAll(others);
+		return new MobData(level, Rarity.forCount(elements + others.size()), modifiers);
 	}
 
 	/** Physical (none) at {@code physical_main_chance}, otherwise one of the elements the mob's type takes, evenly. */
@@ -188,7 +187,12 @@ public final class MobModifiers {
 			return name;
 		}
 		Map<String, ModifierDefinition> pool = PrimordialConfig.get().mobModifiers();
-		String list = data.modifiers().stream().map(roll -> pool.containsKey(roll.id()) ? pool.get(roll.id()).name() : roll.id())
+		String innate = INNATE.get(EntityType.getKey(mob.getType()).getPath());
+		List<ModifierRoll> shown = data.modifiers().stream().filter(roll -> !roll.id().equals(innate)).toList();
+		if (shown.isEmpty()) {
+			return name;
+		}
+		String list = shown.stream().map(roll -> pool.containsKey(roll.id()) ? pool.get(roll.id()).name() : roll.id())
 				.collect(Collectors.joining(", ", " (", ")"));
 		return name.append(Component.literal(list).withStyle(ChatFormatting.GRAY));
 	}
@@ -247,13 +251,6 @@ public final class MobModifiers {
 				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(roll.value() * 20)), attacker);
 			}
 			switch (roll.id()) {
-				case "fiery" -> victim.igniteForSeconds((float) roll.value());
-				case "freezing" -> {
-					if (victim.getRandom().nextDouble() < roll.value()) {
-						ItemEffects.freezingHit(victim);
-						obujekuto.primordial.advancement.Advancements.freezingHit(victim);
-					}
-				}
 				case "vampiric" -> attacker.heal((float) (damage * roll.value()));
 				default -> {
 				}

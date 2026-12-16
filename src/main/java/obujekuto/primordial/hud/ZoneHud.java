@@ -142,13 +142,9 @@ public final class ZoneHud {
 		return adjective.isEmpty() || place.name().equals("minecraft:the_end") ? biome : Component.literal(adjective + " ").append(biome);
 	}
 
-	/** "24–29", shifted by the depth bonus where the player stands, colored by danger for the player. */
+	/** "24–29", colored by danger for the player. */
 	private static Component range(ServerPlayer player, Zone zone) {
-		int bonus = MobLevels.depthBonus(player.getBlockY());
-		int maxLevel = PrimordialConfig.get().player().maxLevel();
-		int min = Math.min(maxLevel, zone.minLevel() + bonus);
-		int max = Math.min(maxLevel, zone.maxLevel() + bonus);
-		return Component.literal(min + "–" + max)
-				.withStyle(LevelDifference.of(max, player.experienceLevel).color());
+		return Component.literal(zone.minLevel() + "–" + zone.maxLevel())
+				.withStyle(LevelDifference.of(zone.maxLevel(), player.experienceLevel).color());
 	}
 }

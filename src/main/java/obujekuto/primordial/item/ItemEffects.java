@@ -31,12 +31,10 @@ import net.minecraft.world.effect.MobEffectCategory;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
-/** The item modifiers that need code: on-hit effects, crits, blocking, crash damage, block drops, pickup and fishing. */
+/** The item modifiers that need code: on-hit effects, crits, blocking, block drops, pickup and fishing. */
 public final class ItemEffects {
 	/** On-hit modifiers that apply a vanilla effect for the rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
-			"venomous", MobEffects.POISON,
-			"withering", MobEffects.WITHER,
 			"crippling", MobEffects.SLOWNESS,
 			"weakening", MobEffects.WEAKNESS);
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
@@ -86,10 +84,6 @@ public final class ItemEffects {
 					victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20)), attacker);
 				}
 			}
-			double freezing = value(weapon, "freezing");
-			if (freezing > 0 && victim.getRandom().nextDouble() < freezing) {
-				freezingHit(victim);
-			}
 		});
 	}
 
@@ -104,13 +98,6 @@ public final class ItemEffects {
 		return (float) (multiplier + value(player.getMainHandItem(), "savage"));
 	}
 
-	/** Padded elytra: less damage from flying into walls. */
-	public static float crashDamage(float amount, LivingEntity victim, DamageSource source) {
-		if (!source.is(DamageTypes.FLY_INTO_WALL)) {
-			return amount;
-		}
-		return (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "padded")));
-	}
 
 	/** Smelting tools: drops may come out smelted, as a furnace would. */
 	public static List<ItemStack> blockDrops(List<ItemStack> drops, ServerLevel level, Entity breaker, ItemStack tool) {

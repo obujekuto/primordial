@@ -114,10 +114,10 @@
 	},
 	"fiery": {
 		"name": "Fiery",
-		"description": "Fire damage and sets the target on fire; takes half fire damage",
-		"min": 3,
-		"max": 6,
-		"unit": "seconds",
+		"description": "Adds Fire damage to hits and sets the target on fire",
+		"min": 0.3,
+		"max": 0.7,
+		"unit": "% of hit",
 		"weight": 10,
 		"enabled": true,
 		"mobs": [
@@ -157,12 +157,12 @@
 			"ender_dragon"
 		]
 	},
-	"freezing": {
-		"name": "Freezing",
-		"description": "Attacks apply the vanilla Freezing effect and lower body temperature",
-		"min": 0.2,
-		"max": 0.4,
-		"unit": "chance",
+	"frostbitten": {
+		"name": "Frostbitten",
+		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
+		"min": 0.3,
+		"max": 0.7,
+		"unit": "% of hit",
 		"weight": 10,
 		"enabled": true,
 		"mobs": [
@@ -256,10 +256,10 @@
 	},
 	"venomous": {
 		"name": "Venomous",
-		"description": "Applies Poison",
-		"min": 3,
-		"max": 6,
-		"unit": "seconds",
+		"description": "Adds Poison damage to hits and applies Poison",
+		"min": 0.3,
+		"max": 0.7,
+		"unit": "% of hit",
 		"weight": 10,
 		"enabled": true,
 		"mobs": [
@@ -331,10 +331,10 @@
 	},
 	"withering": {
 		"name": "Withering",
-		"description": "Applies Wither",
-		"min": 3,
-		"max": 6,
-		"unit": "seconds",
+		"description": "Adds Wither damage to hits and applies Wither",
+		"min": 0.3,
+		"max": 0.7,
+		"unit": "% of hit",
 		"weight": 5,
 		"enabled": true,
 		"mobs": [
@@ -994,8 +994,8 @@
 			"ender_dragon"
 		]
 	},
-	"antivenom": {
-		"name": "Antivenom",
+	"poisonproof": {
+		"name": "Poisonproof",
 		"description": "Takes less Poison damage, shorter Poison effects",
 		"min": 0.3,
 		"max": 0.75,
@@ -1047,8 +1047,8 @@
 			"ender_dragon"
 		]
 	},
-	"undying": {
-		"name": "Undying",
+	"witherproof": {
+		"name": "Witherproof",
 		"description": "Takes less Wither damage, shorter Wither effects",
 		"min": 0.3,
 		"max": 0.75,
@@ -1100,8 +1100,8 @@
 			"ender_dragon"
 		]
 	},
-	"thawed": {
-		"name": "Thawed",
+	"frostproof": {
+		"name": "Frostproof",
 		"description": "Takes less Frost damage, shorter Frost effects",
 		"min": 0.3,
 		"max": 0.75,
