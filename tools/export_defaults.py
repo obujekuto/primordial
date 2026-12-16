@@ -217,10 +217,13 @@ def shard_rows():
 
 
 def export_modifiers(sheet_name, file, field):
-    """A modifier sheet: one row per modifier from row 4, item type or mob columns from M (12) on, header on row 3."""
+    """A modifier sheet: one row per modifier from row 4, header on row 3. Item type or mob columns start at M (12), or
+    right after a "From level" column: the lowest mob level the modifier rolls at."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
-    types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= 12 and name}
+    from_level = header.index("From level") if "From level" in header else None
+    first = 12 if from_level is None else from_level + 1
+    types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= first and name}
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
         key, name, description, minimum, maximum, unit, weight, on = row[0], row[1], row[3], row[4], row[5], row[6], row[7], row[8]
@@ -238,6 +241,8 @@ def export_modifiers(sheet_name, file, field):
             "enabled": on == "Y",
             field: [types[column] for column in types if row[column]],
         }
+        if from_level is not None:
+            modifiers[key]["from_level"] = int(row[from_level] or 1)
     write(OUT / f"{file}.json", modifiers)
     print(f"Exported {len(modifiers)} rows of {sheet_name}")
 

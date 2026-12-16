@@ -5,5 +5,7 @@
 	"rare_chance_min": 0,
 	"rare_chance_max": 0.1,
 	"epic_chance_min": 0,
-	"epic_chance_max": 0.02
+	"epic_chance_max": 0.02,
+	"rare_from_level": 20,
+	"epic_from_level": 40
 }

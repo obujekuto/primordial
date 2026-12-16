@@ -18,5 +18,7 @@ class RarityChanceTest {
 		assertEquals(Rarity.RARE, config.rarity(80, 80, 0.119));
 		assertEquals(Rarity.UNCOMMON, config.rarity(80, 80, 0.419));
 		assertEquals(Rarity.COMMON, config.rarity(80, 80, 0.421));
+		assertEquals(Rarity.UNCOMMON, config.rarity(19, 80, 0.0), "no Rare below level 20");
+		assertEquals(Rarity.RARE, config.rarity(39, 80, 0.0), "no Epic below level 40");
 	}
 }

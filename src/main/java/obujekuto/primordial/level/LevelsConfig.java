@@ -15,6 +15,8 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double weaponDamagePerLevel,
 		@Range(min = 0, max = 10) double toughnessPerLevel,
 		@Range(min = 0, max = 1000) int gearLevelAllowance,
+		@Range(min = 0, max = 1) double levelGapPerLevel,
+		@Range(min = 0, max = 1) double levelGapMax,
 		@Range(min = 0, max = 10) double elementDamagePerRank,
 		@Range(min = 0, max = 10) double mobElementMult,
 		@Range(min = 0, max = 1) double secondaryElementShare,
@@ -37,4 +39,8 @@ public record LevelsConfig(
 		@Range(min = 0, max = 100) double xpBonusCap,
 		boolean grayMobDrops,
 		@Range(min = 0, max = 1) double depthLevelSpread) {
+	/** Level scaling compounds: each level above 1 multiplies by 1 + {@code rate}. */
+	public static double growth(double rate, int level) {
+		return Math.pow(1 + rate, Math.max(0, level - 1));
+	}
 }

@@ -83,7 +83,7 @@ public class ProgressionGameTest {
 		obujekuto.primordial.item.GearStats.stamp(sword, 21);
 		obujekuto.primordial.item.GearStats.apply(sword, null);
 		double scaled = sword.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(damage, 1, hand);
-		helper.assertTrue(Math.abs(scaled - 8 * (1 + perLevel * 20)) < 1e-6, Component.literal("level 21 netherite sword deals " + scaled));
+		helper.assertTrue(Math.abs(scaled - 8 * Math.pow(1 + perLevel, 20)) < 1e-6, Component.literal("level 21 netherite sword deals " + scaled));
 
 		var player = helper.makeMockServerPlayerInLevel();
 		player.experienceLevel = 1;

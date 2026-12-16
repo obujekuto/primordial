@@ -27,7 +27,7 @@ public class MobLevelGameTest {
 		int expected = data.level();
 		helper.assertTrue(expected >= 1 && expected <= 80, Component.literal("level " + expected));
 
-		double multiplier = 1 + PrimordialConfig.get().levels().mobHealthPerLevel() * (expected - 1) + MobModifiers.value(zombie, "hulking");
+		double multiplier = obujekuto.primordial.level.LevelsConfig.growth(PrimordialConfig.get().levels().mobHealthPerLevel(), expected) + MobModifiers.value(zombie, "hulking");
 		double base = zombie.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
 		helper.assertTrue(Math.abs(zombie.getMaxHealth() - base * multiplier) < 0.01, Component.literal("max health " + zombie.getMaxHealth()));
 		helper.assertValueEqual(zombie.getHealth(), zombie.getMaxHealth(), Component.literal("spawns at full health"));
@@ -50,7 +50,7 @@ public class MobLevelGameTest {
 		MobLevels.assign(zombie, new MobData(zombie.getAttached(PrimordialData.MOB).level(), Rarity.COMMON, java.util.List.of()));
 		MobLevels.assign(golem, new MobData(golem.getAttached(PrimordialData.MOB).level(), Rarity.COMMON, java.util.List.of()));
 		int level = zombie.getAttached(PrimordialData.MOB).level();
-		double multiplier = 1 + PrimordialConfig.get().levels().mobDamagePerLevel() * (level - 1);
+		double multiplier = obujekuto.primordial.level.LevelsConfig.growth(PrimordialConfig.get().levels().mobDamagePerLevel(), level);
 
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);

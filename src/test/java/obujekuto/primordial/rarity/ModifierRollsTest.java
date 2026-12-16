@@ -50,13 +50,13 @@ class ModifierRollsTest {
 
 	@Test
 	void ranksRiseEvenlyFromMinToMax() {
-		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0.1, 0.4, "%", 10, true, List.of("sword"));
+		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0.1, 0.4, "%", 10, true, List.of("sword"), 1);
 		assertEquals(0.1, modifier.value(1, 10), 1e-9);
 		assertEquals(0.2, modifier.value(4, 10), 1e-9);
 		assertEquals(0.4, modifier.value(10, 10), 1e-9);
-		ModifierDefinition whole = new ModifierDefinition("y", "Y", "", 1, 7, "", 10, true, List.of("helmet"));
+		ModifierDefinition whole = new ModifierDefinition("y", "Y", "", 1, 7, "", 10, true, List.of("helmet"), 1);
 		assertEquals(4, whole.value(5, 10));
-		ModifierDefinition single = new ModifierDefinition("z", "Z", "", 1, 1, "", 10, true, List.of("helmet"));
+		ModifierDefinition single = new ModifierDefinition("z", "Z", "", 1, 1, "", 10, true, List.of("helmet"), 1);
 		assertEquals(1, single.ranks(10));
 	}
 
@@ -77,7 +77,7 @@ class ModifierRollsTest {
 
 	@Test
 	void itemLevelDecidesWhereValuesLand() {
-		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0, 0.5, "%", 10, true, List.of("sword"));
+		ModifierDefinition modifier = new ModifierDefinition("x", "X", "", 0, 0.5, "%", 10, true, List.of("sword"), 1);
 		SplittableRandom random = new SplittableRandom(2);
 		for (int i = 0; i < 1000; i++) {
 			double low = ModifierRolls.rollValue(modifier, 0, 80, random);
@@ -114,5 +114,12 @@ class ModifierRollsTest {
 		assertEquals(6, config.itemModifiers().get("long_reach").max());
 		assertEquals(pool.get("long_reach").rollsOn(), config.itemModifiers().get("long_reach").rollsOn());
 		assertEquals(2, config.warnings().size(), config.warnings().toString());
+	}
+
+	@Test
+	void modifiersWaitForTheirLevel() {
+		ModifierDefinition late = new ModifierDefinition("late", "Late", "", 1, 2, "", 10, true, List.of("zombie"), 40);
+		assertTrue(ModifierRolls.roll(List.of(late), "zombie", 1, 39, 80, new SplittableRandom(1)).isEmpty(), "not below level 40");
+		assertEquals(1, ModifierRolls.roll(List.of(late), "zombie", 1, 40, 80, new SplittableRandom(1)).size());
 	}
 }

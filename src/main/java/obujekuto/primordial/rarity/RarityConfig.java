@@ -9,16 +9,17 @@ public record RarityConfig(
 		@Range(min = 0, max = 1) double rareChanceMin,
 		@Range(min = 0, max = 1) double rareChanceMax,
 		@Range(min = 0, max = 1) double epicChanceMin,
-		@Range(min = 0, max = 1) double epicChanceMax) {
+		@Range(min = 0, max = 1) double epicChanceMax,
+		@Range(min = 1, max = 1000) int rareFromLevel,
+		@Range(min = 1, max = 1000) int epicFromLevel) {
 	/**
-	 * A mob's rarity for its level: each tier's chance rises evenly from level 1 to max level, times
-	 * modifier_chance_mult; Epic is checked first, then Rare, then Uncommon. {@code roll} is uniform in [0, 1).
+	 * A mob's rarity for its level: each tier's chance rises evenly from the level it unlocks at (1 for Uncommon) to max
+	 * level, times modifier_chance_mult; Epic is checked first, then Rare, then Uncommon. {@code roll} is uniform in [0, 1).
 	 */
 	public Rarity rarity(int level, int maxLevel, double roll) {
-		double share = maxLevel <= 1 ? 1 : Math.clamp((level - 1.0) / (maxLevel - 1), 0, 1);
-		double epic = (epicChanceMin + (epicChanceMax - epicChanceMin) * share) * modifierChanceMult;
-		double rare = (rareChanceMin + (rareChanceMax - rareChanceMin) * share) * modifierChanceMult;
-		double uncommon = (uncommonChanceMin + (uncommonChanceMax - uncommonChanceMin) * share) * modifierChanceMult;
+		double epic = chance(level, maxLevel, epicFromLevel, epicChanceMin, epicChanceMax) * modifierChanceMult;
+		double rare = chance(level, maxLevel, rareFromLevel, rareChanceMin, rareChanceMax) * modifierChanceMult;
+		double uncommon = chance(level, maxLevel, 1, uncommonChanceMin, uncommonChanceMax) * modifierChanceMult;
 		return pick(roll, epic, rare, uncommon);
 	}
 
@@ -27,16 +28,24 @@ public record RarityConfig(
 	 * chances at this level, so higher levels give rarer items. {@code roll} is uniform in [0, 1).
 	 */
 	public Rarity itemRarity(int level, int maxLevel, double roll) {
-		double share = maxLevel <= 1 ? 1 : Math.clamp((level - 1.0) / (maxLevel - 1), 0, 1);
-		double epic = epicChanceMin + (epicChanceMax - epicChanceMin) * share;
-		double rare = rareChanceMin + (rareChanceMax - rareChanceMin) * share;
-		double uncommon = uncommonChanceMin + (uncommonChanceMax - uncommonChanceMin) * share;
+		double epic = chance(level, maxLevel, epicFromLevel, epicChanceMin, epicChanceMax);
+		double rare = chance(level, maxLevel, rareFromLevel, rareChanceMin, rareChanceMax);
+		double uncommon = chance(level, maxLevel, 1, uncommonChanceMin, uncommonChanceMax);
 		double total = epic + rare + uncommon;
 		if (total <= 0) {
 			return Rarity.UNCOMMON;
 		}
 		Rarity rarity = pick(roll * total, epic, rare, uncommon);
 		return rarity == Rarity.COMMON ? Rarity.UNCOMMON : rarity;
+	}
+
+	/** 0 below {@code from}, then rising evenly from {@code min} at {@code from} to {@code max} at max level. */
+	private static double chance(int level, int maxLevel, int from, double min, double max) {
+		if (level < from) {
+			return 0;
+		}
+		double share = maxLevel <= from ? 1 : Math.clamp((level - (double) from) / (maxLevel - from), 0, 1);
+		return min + (max - min) * share;
 	}
 
 	private static Rarity pick(double roll, double epic, double rare, double uncommon) {

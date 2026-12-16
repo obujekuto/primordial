@@ -1,5 +1,12 @@
 package obujekuto.primordial.level;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.core.data.PrimordialData;
+
 import net.minecraft.ChatFormatting;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
@@ -19,6 +26,25 @@ public enum LevelDifference {
 
 	public ChatFormatting color() {
 		return color;
+	}
+
+	/**
+	 * The level gap between a player and a mob above their level: the mob deals {@code level_gap_per_level} more damage
+	 * to the player per level of difference and takes as much less from them, up to {@code level_gap_max}.
+	 */
+	public static float gap(float amount, LivingEntity victim, DamageSource source) {
+		LevelsConfig config = PrimordialConfig.get().levels();
+		if (victim instanceof Player player && source.getEntity() instanceof Mob mob && mob.getAttached(PrimordialData.MOB) instanceof MobData data) {
+			return (float) (amount * (1 + share(data.level() - player.experienceLevel, config)));
+		}
+		if (source.getEntity() instanceof Player player && victim.getAttached(PrimordialData.MOB) instanceof MobData data) {
+			return (float) (amount * (1 - share(data.level() - player.experienceLevel, config)));
+		}
+		return amount;
+	}
+
+	private static double share(int levelsAbove, LevelsConfig config) {
+		return Math.min(config.levelGapMax(), Math.max(0, levelsAbove) * config.levelGapPerLevel());
 	}
 
 	public static LevelDifference of(int mobLevel, int playerLevel) {

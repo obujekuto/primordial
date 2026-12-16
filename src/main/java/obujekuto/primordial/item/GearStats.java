@@ -85,7 +85,7 @@ public final class GearStats {
 		if (!usable(weapon, holder)) {
 			return 0;
 		}
-		return (float) (bonus * (1 + PrimordialConfig.get().levels().weaponDamagePerLevel() * (level(weapon) - 1)));
+		return (float) (bonus * LevelsConfig.growth(PrimordialConfig.get().levels().weaponDamagePerLevel(), level(weapon)));
 	}
 
 	/** A projectile's damage by its launcher's item level: 1 when the launcher is too high for its shooter. */
@@ -96,7 +96,7 @@ public final class GearStats {
 		if (!usable(weapon, shooter)) {
 			return 1;
 		}
-		return (float) (amount * (1 + PrimordialConfig.get().levels().weaponDamagePerLevel() * (level(weapon) - 1)));
+		return (float) (amount * LevelsConfig.growth(PrimordialConfig.get().levels().weaponDamagePerLevel(), level(weapon)));
 	}
 
 	/**
@@ -110,7 +110,7 @@ public final class GearStats {
 		LevelsConfig levels = PrimordialConfig.get().levels();
 		Stats stats = PrimordialConfig.get().armor().get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 		boolean usable = holder == null || usable(stack, holder);
-		double damageFactor = leveled(stack) ? 1 + levels.weaponDamagePerLevel() * (level(stack) - 1) : 1;
+		double damageFactor = leveled(stack) ? LevelsConfig.growth(levels.weaponDamagePerLevel(), level(stack)) : 1;
 		ItemAttributeModifiers vanilla = stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		if (stats == null && !leveled(stack)) {
 			return;

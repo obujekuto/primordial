@@ -59,7 +59,8 @@ public class LauncherGameTest {
 		player.experienceLevel = 41;
 		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
 		ItemData.set(sword, new ItemData(Rarity.COMMON, 41, false, Optional.empty()));
-		helper.assertValueEqual(GearStats.enchantBonus(3, sword, player), 21f, Component.literal("Sharpness V at item level 41"));
+		float bonus = GearStats.enchantBonus(3, sword, player);
+		helper.assertTrue(Math.abs(bonus - 3 * Math.pow(1.034, 40)) < 0.01, Component.literal("Sharpness V at item level 41: " + bonus));
 		helper.succeed();
 	}
 

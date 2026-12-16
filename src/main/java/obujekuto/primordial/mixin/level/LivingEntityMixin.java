@@ -41,6 +41,7 @@ public class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
+		amount = obujekuto.primordial.level.LevelDifference.gap(amount, self, source);
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);
 		}

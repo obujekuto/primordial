@@ -69,7 +69,7 @@ public final class MobLevels {
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (maxHealth != null) {
-			double bonus = PrimordialConfig.get().levels().mobHealthPerLevel() * (data.level() - 1);
+			double bonus = LevelsConfig.growth(PrimordialConfig.get().levels().mobHealthPerLevel(), data.level()) - 1;
 			maxHealth.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_MODIFIER, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		}
 		MobModifiers.apply(mob, data);
@@ -154,6 +154,6 @@ public final class MobLevels {
 		if (data == null) {
 			return amount;
 		}
-		return (float) (amount * (1 + PrimordialConfig.get().levels().mobDamagePerLevel() * (data.level() - 1)));
+		return (float) (amount * LevelsConfig.growth(PrimordialConfig.get().levels().mobDamagePerLevel(), data.level()));
 	}
 }

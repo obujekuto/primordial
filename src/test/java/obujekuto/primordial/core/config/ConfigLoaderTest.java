@@ -26,7 +26,7 @@ class ConfigLoaderTest {
 	void emptyFolderGetsStandardValuesAndStarterFiles() throws IOException {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.15, config.levels().mobHealthPerLevel());
+		assertEquals(0.034, config.levels().mobHealthPerLevel());
 		assertEquals(20, config.player().playerHealthMin());
 		assertTrue(config.systems().temperature());
 		assertTrue(config.warnings().isEmpty(), config.warnings().toString());
@@ -43,7 +43,7 @@ class ConfigLoaderTest {
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.15, config.levels().mobHealthPerLevel());
+		assertEquals(0.034, config.levels().mobHealthPerLevel());
 		assertEquals(1, config.warnings().size(), config.warnings().toString());
 	}
 
@@ -54,12 +54,12 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(0.2, config.levels().mobHealthPerLevel());
-		assertEquals(0.025, config.levels().mobDamagePerLevel());
+		assertEquals(0.014, config.levels().mobDamagePerLevel());
 		assertEquals(1, config.overrides().size(), "a value equal to the default isn't an override");
 		var override = config.overrides().getFirst();
 		assertEquals("levels", override.file());
 		assertEquals("mob_health_per_level", override.key());
-		assertEquals(0.15, override.defaultValue().getAsDouble());
+		assertEquals(0.034, override.defaultValue().getAsDouble());
 	}
 
 	@Test
@@ -68,7 +68,7 @@ class ConfigLoaderTest {
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.15, config.levels().mobHealthPerLevel());
+		assertEquals(0.034, config.levels().mobHealthPerLevel());
 		assertEquals(6, config.levels().zoneMinWidth());
 		assertFalse(config.levels().grayMobDrops());
 		assertEquals(4, config.warnings().size(), config.warnings().toString());

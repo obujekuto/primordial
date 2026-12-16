@@ -40,7 +40,8 @@ public final class ModifierRolls {
 	public static Optional<ModifierRoll> rollOne(Collection<ModifierDefinition> pool, String rollsOn, Set<String> exclude, int itemLevel, int maxLevel,
 			RandomGenerator random) {
 		List<ModifierDefinition> candidates = pool.stream()
-				.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(rollsOn) && !exclude.contains(modifier.id()))
+				.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.fromLevel() <= itemLevel && modifier.rollsOn().contains(rollsOn)
+						&& !exclude.contains(modifier.id()))
 				.toList();
 		if (candidates.isEmpty()) {
 			return Optional.empty();

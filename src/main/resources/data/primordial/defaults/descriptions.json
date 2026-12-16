@@ -76,17 +76,17 @@
 		"mob_health_per_level": {
 			"name": "Mob health per level",
 			"unit": "%",
-			"notes": "Level 1 = vanilla"
+			"notes": "Compounds: each level multiplies health by 1 + this. Level 1 = vanilla"
 		},
 		"mob_damage_per_level": {
 			"name": "Mob damage per level",
 			"unit": "%",
-			"notes": "Level 1 = vanilla"
+			"notes": "Compounds like health. Level 1 = vanilla"
 		},
 		"weapon_damage_per_level": {
 			"name": "Weapon damage per item level",
 			"unit": "%",
-			"notes": "Item level 1 = vanilla. Matches mob health so gear keeps pace"
+			"notes": "Compounds. Item level 1 = vanilla. Matches mob health so gear keeps pace"
 		},
 		"toughness_per_level": {
 			"name": "Armor toughness per item level",
@@ -97,6 +97,16 @@
 			"name": "Gear usable above your level",
 			"unit": "levels",
 			"notes": "Higher weapons hit for 1; higher armor gives no armor"
+		},
+		"level_gap_per_level": {
+			"name": "Level gap per level",
+			"unit": "%",
+			"notes": "Per level a mob is above you: it deals this much more damage to you and takes this much less from you"
+		},
+		"level_gap_max": {
+			"name": "Level gap cap",
+			"unit": "%",
+			"notes": "Most the level gap can add or take away"
 		},
 		"element_damage_per_rank": {
 			"name": "Fire Aspect and Flame damage per rank",
@@ -238,6 +248,16 @@
 		"epic_chance_max": {
 			"name": "Epic chance at max level",
 			"unit": "%"
+		},
+		"rare_from_level": {
+			"name": "Rare mobs and loot from level",
+			"unit": "level",
+			"notes": "Below this level nothing rolls Rare; the chance rises from here to the max-level chance"
+		},
+		"epic_from_level": {
+			"name": "Epic mobs and loot from level",
+			"unit": "level",
+			"notes": "Below this level nothing rolls Epic"
 		}
 	},
 	"temperature": {

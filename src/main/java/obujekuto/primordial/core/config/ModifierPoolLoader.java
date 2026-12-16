@@ -72,7 +72,8 @@ final class ModifierPoolLoader {
 			row.getAsJsonArray(rollsOnField).forEach(item -> items.add(item.getAsString()));
 			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
 					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
-					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items)));
+					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items),
+					row.has("from_level") ? row.get("from_level").getAsInt() : 1));
 		}
 		return modifiers;
 	}
@@ -97,7 +98,9 @@ final class ModifierPoolLoader {
 			case "weight" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 0 up";
 			case "enabled" -> primitive && value.getAsJsonPrimitive().isBoolean() ? null : "must be true or false";
-			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, " + rollsOnField + ")";
+			case "from_level" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 1
+					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 1 up";
+			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, from_level, " + rollsOnField + ")";
 		};
 	}
 
@@ -133,6 +136,9 @@ final class ModifierPoolLoader {
 		fields.add("unit", ConfigSchema.type("string"));
 		fields.add("weight", weight);
 		fields.add("enabled", ConfigSchema.type("boolean"));
+		JsonObject fromLevel = ConfigSchema.type("integer");
+		fromLevel.addProperty("minimum", 1);
+		fields.add("from_level", fromLevel);
 		fields.add(rollsOnField, items);
 
 		JsonObject properties = new JsonObject();
