@@ -208,7 +208,11 @@ public final class ItemModifiers {
 			}
 		}
 		for (int i = first; i < count; i++) {
-			if (!addRandom(stack, registries, top -> random.nextInt(1, Math.max(1, (int) Math.ceil(top * share)) + 1), random)) {
+			// ranks roll from half the item level's cap up to the cap, so high item levels never roll rank I
+			if (!addRandom(stack, registries, top -> {
+				int cap = Math.max(1, (int) Math.ceil(top * share));
+				return random.nextInt((cap + 1) / 2, cap + 1);
+			}, random)) {
 				break;
 			}
 		}

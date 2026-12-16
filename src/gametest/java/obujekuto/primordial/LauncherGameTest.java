@@ -62,4 +62,19 @@ public class LauncherGameTest {
 		helper.assertValueEqual(GearStats.enchantBonus(3, sword, player), 21f, Component.literal("Sharpness V at item level 41"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void topLevelLootNeverRollsLowRanks(GameTestHelper helper) {
+		var random = java.util.random.RandomGenerator.getDefault();
+		for (int i = 0; i < 20; i++) {
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			obujekuto.primordial.item.ItemModifiers.enchant(sword, 80, Rarity.EPIC, helper.getLevel().registryAccess(), random);
+			for (var entry : sword.getEnchantments().entrySet()) {
+				int top = entry.getKey().value().getMaxLevel();
+				helper.assertTrue(entry.getIntValue() >= (top + 1) / 2,
+						Component.literal(entry.getKey().getRegisteredName() + " rolled " + entry.getIntValue() + " of " + top));
+			}
+		}
+		helper.succeed();
+	}
 }
