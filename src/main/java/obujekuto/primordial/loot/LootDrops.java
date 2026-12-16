@@ -34,7 +34,7 @@ public final class LootDrops {
 			double multiplier = config.loot().dropMult() * KillRules.fatigueMultiplier(mob);
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			if (random.nextDouble() < config.loot().itemDropChance(data.level(), maxLevel) * multiplier) {
-				mob.spawnAtLocation(level, ModifiedGear.create(data.level(), level.registryAccess(), random));
+				mob.spawnAtLocation(level, ModifiedGear.create(data.dropLevel(), level.registryAccess(), random));
 			}
 			config.loot().shardDrop(data.level(), maxLevel).ifPresent(drop -> {
 				if (random.nextDouble() < drop.getValue() * multiplier) {

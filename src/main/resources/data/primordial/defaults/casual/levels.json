@@ -1,10 +1,12 @@
 {
 	"overworld_distance": 30000,
 	"nether_distance": 3750,
-	"mob_health_per_level": 0.05,
+	"mob_health_per_level": 0.1,
 	"mob_damage_per_level": 0.015,
-	"weapon_damage_per_level": 0.05,
+	"weapon_damage_per_level": 0.1,
 	"armor_per_level": 0.0075,
+	"mob_element_damage": 0.3,
+	"frost_attack_speed": 0.2,
 	"gray_base": 6,
 	"full_xp_below": 3
 }

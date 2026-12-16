@@ -45,7 +45,7 @@ public final class GearStats {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			Vec3 origin = context.getOptional(LootContextParams.ORIGIN);
 			int level = context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.getAttached(PrimordialData.MOB) != null
-					? mob.getAttached(PrimordialData.MOB).level()
+					? mob.getAttached(PrimordialData.MOB).dropLevel()
 					: origin != null ? MobLevels.levelAt(context.getLevel(), BlockPos.containing(origin), context.getRandom()) : 1;
 			for (ItemStack stack : drops) {
 				stamp(stack, level);

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.Elements;
 import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.temperature.BodyTemperature;
@@ -41,18 +42,19 @@ public class LivingEntityMixin {
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		float scaled = MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source);
-		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
-			scaled = GearStats.armorReduction(scaled, player);
-		}
 		if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player shooter && arrow.getWeaponItem() != null) {
 			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
+		}
+		scaled = Elements.damageOverTime(Elements.addElements(scaled, self, source), self, source);
+		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
+			scaled = GearStats.armorReduction(scaled, player);
 		}
 		return ItemEffects.executeDamage(ItemEffects.crashDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self, source);
 	}
 
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
 	private MobEffectInstance primordial$resilient(MobEffectInstance effect) {
-		return ItemEffects.resilient(effect, (LivingEntity) (Object) this);
+		return Elements.shortenEffect(ItemEffects.resilient(effect, (LivingEntity) (Object) this), (LivingEntity) (Object) this);
 	}
 
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */

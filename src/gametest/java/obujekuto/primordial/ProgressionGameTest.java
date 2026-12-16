@@ -122,13 +122,18 @@ public class ProgressionGameTest {
 		var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 2, 1));
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
-		// spawning can hand a zombie random armor
+		// spawning can hand a zombie random armor or the Armored modifier, so compare with its armor bare
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
 		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
 		helper.runAfterDelay(2, () -> {
 			double total = zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
-			helper.assertTrue(total == 2 + 1 + 5, Component.literal("zombie armor " + total + " (2 natural + 1 + 5)"));
-			helper.succeed();
+			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
+			helper.runAfterDelay(2, () -> {
+				double gear = total - zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+				helper.assertTrue(gear == 1 + 5, Component.literal("zombie gear armor " + gear + " (1 + 5)"));
+				helper.succeed();
+			});
 		});
 	}
 

@@ -23,6 +23,15 @@ public record MobData(int level, Rarity rarity, List<ModifierRoll> modifiers, bo
 		this(level, rarity, modifiers, false, 0);
 	}
 
+	/** Item level of the mob's drops: its level, +1 when Rare, +2 when Epic. */
+	public int dropLevel() {
+		return level + switch (rarity) {
+			case RARE -> 1;
+			case EPIC -> 2;
+			default -> 0;
+		};
+	}
+
 	public MobData withSummoned() {
 		return new MobData(level, rarity, modifiers, true, experience);
 	}

@@ -32,6 +32,7 @@ import obujekuto.primordial.season.SeasonalSnow;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.hud.ZoneHud;
+import obujekuto.primordial.item.Elements;
 import obujekuto.primordial.player.PlayerLevels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,6 +70,7 @@ public class Primordial implements ModInitializer {
 		ZoneHud.register();
 		PlayerLevels.register();
 		ItemEffects.register();
+		Elements.register();
 		ItemModifiers.register();
 		VanillaRanks.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));

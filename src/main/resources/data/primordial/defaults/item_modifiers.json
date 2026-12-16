@@ -500,5 +500,50 @@
 		"items": [
 			"helmet"
 		]
+	},
+	"poison_protection": {
+		"name": "Poison Protection",
+		"description": "Less Poison damage and shorter Poison effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Poison Resistance",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"wither_protection": {
+		"name": "Wither Protection",
+		"description": "Less Wither damage and shorter Wither effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Wither Resistance",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"frost_protection": {
+		"name": "Frost Protection",
+		"description": "Less Frost damage and shorter Frost effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Frost Resistance",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
 	}
 }

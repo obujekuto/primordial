@@ -33,6 +33,9 @@
 		"primordial:executing",
 		"primordial:resilient",
 		"primordial:breathable",
-		"primordial:nightsight"
+		"primordial:nightsight",
+		"primordial:poison_protection",
+		"primordial:wither_protection",
+		"primordial:frost_protection"
 	]
 }

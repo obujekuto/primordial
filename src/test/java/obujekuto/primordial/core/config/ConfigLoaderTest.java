@@ -28,7 +28,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(Preset.STANDARD, config.preset());
-		assertEquals(0.08, config.levels().mobHealthPerLevel());
+		assertEquals(0.15, config.levels().mobHealthPerLevel());
 		assertEquals(10, config.player().playerHealthMin());
 		assertTrue(config.systems().temperature());
 		assertTrue(config.warnings().isEmpty(), config.warnings().toString());
@@ -46,7 +46,7 @@ class ConfigLoaderTest {
 		PrimordialConfig config = ConfigLoader.read(dir);
 
 		assertEquals(Preset.HARDCORE, config.preset());
-		assertEquals(0.1, config.levels().mobHealthPerLevel());
+		assertEquals(0.2, config.levels().mobHealthPerLevel());
 		assertEquals(30, config.player().playerHealthMax());
 		assertEquals(40, config.levels().netherBase());
 		assertTrue(config.overrides().isEmpty());
@@ -55,17 +55,17 @@ class ConfigLoaderTest {
 	@Test
 	void serverValuesWinOverThePreset() throws IOException {
 		write("primordial", "{\"preset\": \"casual\"}");
-		write("levels", "{\"mob_health_per_level\": 0.1, \"overworld_distance\": 30000}");
+		write("levels", "{\"mob_health_per_level\": 0.2, \"overworld_distance\": 30000}");
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.1, config.levels().mobHealthPerLevel());
+		assertEquals(0.2, config.levels().mobHealthPerLevel());
 		assertEquals(0.015, config.levels().mobDamagePerLevel());
 		assertEquals(1, config.overrides().size(), "a value equal to the preset isn't an override");
 		var override = config.overrides().getFirst();
 		assertEquals("levels", override.file());
 		assertEquals("mob_health_per_level", override.key());
-		assertEquals(0.05, override.presetValue().getAsDouble());
+		assertEquals(0.1, override.presetValue().getAsDouble());
 	}
 
 	@Test
@@ -74,7 +74,7 @@ class ConfigLoaderTest {
 
 		PrimordialConfig config = ConfigLoader.read(dir);
 
-		assertEquals(0.08, config.levels().mobHealthPerLevel());
+		assertEquals(0.15, config.levels().mobHealthPerLevel());
 		assertEquals(6, config.levels().zoneMinWidth());
 		assertFalse(config.levels().grayMobDrops());
 		assertEquals(4, config.warnings().size(), config.warnings().toString());

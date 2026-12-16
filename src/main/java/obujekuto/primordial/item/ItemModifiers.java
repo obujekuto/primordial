@@ -47,6 +47,9 @@ import obujekuto.primordial.rarity.Rarity;
  */
 public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
+	/** Enchantments that make an element a weapon's main damage type. */
+	private static final Set<String> ELEMENT_ENCHANTMENTS = Set.of("minecraft:fire_aspect", "minecraft:flame",
+			"primordial:venomous", "primordial:withering", "primordial:freezing");
 	private static final List<TagKey<Item>> TYPE_TAGS = TYPES.stream()
 			.map(type -> TagKey.create(Registries.ITEM, Primordial.id("modifier_types/" + type))).toList();
 
@@ -186,7 +189,21 @@ public final class ItemModifiers {
 		var config = PrimordialConfig.get();
 		double share = Math.clamp((double) itemLevel / config.player().maxLevel(), 0, 1);
 		int count = rarity.enchantmentCount(config.enchanting().maxEnchantments(), random);
-		for (int i = 0; i < count; i++) {
+		int first = 0;
+		// a weapon's main damage type: physical by default, else one element at a high rank
+		if (count > 0 && GearStats.leveled(stack) && random.nextDouble() >= config.levels().physicalMainChance()) {
+			List<Holder<Enchantment>> elements = registries.lookupOrThrow(Registries.ENCHANTMENT).listElements()
+					.filter(enchantment -> ELEMENT_ENCHANTMENTS.contains(enchantment.key().identifier().toString())
+							&& stack.canBeEnchantedWith(enchantment, EnchantingContext.ACCEPTABLE))
+					.map(enchantment -> (Holder<Enchantment>) enchantment).toList();
+			if (!elements.isEmpty()) {
+				Holder<Enchantment> element = elements.get(random.nextInt(elements.size()));
+				int top = Math.max(1, (int) Math.ceil(element.value().getMaxLevel() * share));
+				stack.enchant(element, random.nextInt((top + 1) / 2, top + 1));
+				first = 1;
+			}
+		}
+		for (int i = first; i < count; i++) {
 			if (!addRandom(stack, registries, top -> random.nextInt(1, Math.max(1, (int) Math.ceil(top * share)) + 1), random)) {
 				break;
 			}
