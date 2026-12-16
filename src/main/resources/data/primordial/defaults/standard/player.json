@@ -7,5 +7,8 @@
 	"max_level": 80,
 	"xp_vanilla_until": 30,
 	"xp_per_level": 120,
-	"xp_step": 4
+	"xp_step": 4,
+	"elytra_flight": true,
+	"elytra_flight_speed": 0.03,
+	"path_speed": 0.05
 }

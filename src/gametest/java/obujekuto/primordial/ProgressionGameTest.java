@@ -131,4 +131,18 @@ public class ProgressionGameTest {
 				Component.literal("golem drops " + drops));
 		helper.succeed();
 	}
+
+	/** Elytra flight needs a survival player, which mock players in a level never are; it is checked by hand. */
+	@GameTest
+	public void pathsAreFaster(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.DIRT_PATH);
+		player.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.9375, 1.5)));
+		player.setOnGround(true);
+		double before = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		obujekuto.primordial.player.Travel.tick(player);
+		double after = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		helper.assertTrue(Math.abs(after / before - 1.05) < 1e-6, Component.literal("path speed " + before + " -> " + after));
+		helper.succeed();
+	}
 }

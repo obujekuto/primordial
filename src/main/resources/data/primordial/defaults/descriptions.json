@@ -36,6 +36,20 @@
 		"xp_step": {
 			"name": "Extra XP per level above that",
 			"unit": "XP"
+		},
+		"elytra_flight": {
+			"name": "Elytra flies like creative mode",
+			"unit": "1 = yes",
+			"notes": "Double-jump to fly; no gliding or rockets. Wears the elytra while flying"
+		},
+		"elytra_flight_speed": {
+			"name": "Elytra flying speed",
+			"unit": "speed",
+			"notes": "Creative flight is 0.05"
+		},
+		"path_speed": {
+			"name": "Speed on dirt paths",
+			"unit": "%"
 		}
 	},
 	"levels": {
@@ -78,6 +92,10 @@
 			"name": "Mob XP per level",
 			"unit": "%",
 			"notes": "Level 1 = vanilla"
+		},
+		"enderman_griefing": {
+			"name": "Endermen pick up blocks",
+			"unit": "1 = yes"
 		},
 		"zone_min_width": {
 			"name": "Zone minimum width",

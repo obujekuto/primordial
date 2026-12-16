@@ -30,5 +30,6 @@ public record LevelsConfig(
 		@Range(min = -2048, max = 2048) int depthBonusStartY,
 		@Range(min = 0, max = 4096) int depthBonusBlocks,
 		@Range(min = 0, max = 1000) int depthBonusMax,
-		@Range(min = 0, max = 1) double depthLevelSpread) {
+		@Range(min = 0, max = 1) double depthLevelSpread,
+		boolean endermanGriefing) {
 }
