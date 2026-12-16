@@ -74,7 +74,7 @@ public final class VanillaRanks {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (source.getDirectEntity() instanceof ThrownTrident trident && victim.level() instanceof ServerLevel level
+			if (source.getDirectEntity() instanceof ThrownTrident trident && !source.is(Elements.ELEMENT) && victim.level() instanceof ServerLevel level
 					&& level.canSeeSky(victim.blockPosition())) {
 				channel(level, trident, victim.blockPosition());
 			}

@@ -68,7 +68,7 @@ public final class MobModifiers {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (blocked || damageTaken <= 0) {
+			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT)) {
 				return;
 			}
 			if (source.getEntity() instanceof Mob attacker) {

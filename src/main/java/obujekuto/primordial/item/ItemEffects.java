@@ -55,7 +55,7 @@ public final class ItemEffects {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (!(source.getEntity() instanceof LivingEntity attacker)) {
+			if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(Elements.ELEMENT)) {
 				return;
 			}
 			if (blocked && source.getDirectEntity() == attacker && victim.level() instanceof ServerLevel level) {

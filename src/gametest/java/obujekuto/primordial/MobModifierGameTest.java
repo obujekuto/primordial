@@ -65,11 +65,11 @@ public class MobModifierGameTest {
 		IronGolem golem = golem(helper);
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
-		// brutal makes the hit 3, venomous adds half of that as poison
+		// brutal makes the hit 3, then venomous follows with a poison hit of half that
 		helper.assertValueEqual(before - golem.getHealth(), 4.5f, Component.literal("brutal damage"));
 		helper.assertTrue(golem.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
 		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), 80, Component.literal("poison ticks"));
-		helper.assertValueEqual(zombie.getHealth(), 7.25f, Component.literal("vampiric heal, half of 4.5"));
+		helper.assertValueEqual(zombie.getHealth(), 6.5f, Component.literal("vampiric heal, half of the physical hit"));
 		helper.succeed();
 	}
 

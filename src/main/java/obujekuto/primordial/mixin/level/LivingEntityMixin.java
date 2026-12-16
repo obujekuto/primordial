@@ -41,11 +41,14 @@ public class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
+		if (source.is(Elements.ELEMENT)) {
+			return Elements.resisted(amount, self, source);
+		}
 		float scaled = MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source);
 		if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player shooter && arrow.getWeaponItem() != null) {
 			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
 		}
-		scaled = Elements.damageOverTime(Elements.addElements(scaled, self, source), self, source);
+		scaled = Elements.resisted(scaled, self, source);
 		if (self instanceof Player player && source.getEntity() instanceof Mob mob && mob.hasAttached(PrimordialData.MOB)) {
 			scaled = GearStats.armorReduction(scaled, player);
 		}

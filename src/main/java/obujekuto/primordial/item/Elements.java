@@ -5,7 +5,15 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -28,17 +36,18 @@ import obujekuto.primordial.mob.MobModifiers;
 
 /**
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
- * Freezing) and a mob's element modifiers (Fiery, Venomous, Withering, Freezing) add a share of the hit as that
- * element; only the strongest counts in full. Armor Protections (vanilla Fire Protection, Poison, Wither and Frost
+ * Freezing) and a mob's element modifiers (Fiery, Venomous, Withering, Freezing) follow each hit with a hit of that
+ * element, a share of the physical one; only the strongest counts in full. Physical Protection (vanilla Protection)
+ * doesn't count against elements. Armor Protections (vanilla Fire Protection, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
  * frost hits lightly but slows.
  */
 public final class Elements {
 	public enum Element {
-		FIRE("fiery", "fireproof", null, 1),
-		POISON("venomous", "antivenom", "poison_protection", 1),
-		WITHER("withering", "undying", "wither_protection", 1),
-		FROST("freezing", "thawed", "frost_protection", 0.5);
+		FIRE("fiery", "fireproof", null, 1, ParticleTypes.FLAME),
+		POISON("venomous", "antivenom", "poison_protection", 1, ParticleTypes.ITEM_SLIME),
+		WITHER("withering", "undying", "wither_protection", 1, ParticleTypes.SQUID_INK),
+		FROST("freezing", "thawed", "frost_protection", 0.5, ParticleTypes.SNOWFLAKE);
 
 		/** The mob modifier and weapon enchantment that deal it (fire on weapons is Fire Aspect or Flame). */
 		final String source;
@@ -46,15 +55,21 @@ public final class Elements {
 		final String protection;
 		/** Share of a full element hit this element deals. */
 		final double strength;
+		final SimpleParticleType particle;
+		final ResourceKey<DamageType> damageType;
 
-		Element(String source, String mobResistance, String protection, double strength) {
+		Element(String source, String mobResistance, String protection, double strength, SimpleParticleType particle) {
 			this.source = source;
 			this.mobResistance = mobResistance;
 			this.protection = protection;
 			this.strength = strength;
+			this.particle = particle;
+			this.damageType = ResourceKey.create(Registries.DAMAGE_TYPE, Primordial.id(name().toLowerCase(java.util.Locale.ROOT)));
 		}
 	}
 
+	/** Damage types of element hits. */
+	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
 	/** Fire Protection counts like the sheet's other Protections at rank X: 2% resistance per rank. */
 	private static final double FIRE_PROTECTION_PER_RANK = 0.02;
 	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -62,17 +77,25 @@ public final class Elements {
 	private Elements() {
 	}
 
-	/** Freezing slows attacks as well as movement. */
+	/** Freezing slows attacks as well as movement; a physical hit brings its element hits along. */
 	public static void register() {
 		MobEffects.FREEZING.value().addAttributeModifier(Attributes.ATTACK_SPEED, Primordial.id("frost"),
 				-PrimordialConfig.get().levels().frostAttackSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
+			if (!blocked && damageTaken > 0 && victim.isAlive() && victim.level() instanceof ServerLevel level) {
+				dealElements(level, victim, source, baseDamage);
+			}
+		});
 	}
 
-	/** The physical hit plus its element damage, after the victim's resistances. */
-	public static float addElements(float physical, LivingEntity victim, DamageSource source) {
-		if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(DamageTypes.THORNS)
+	/**
+	 * Each element of the attacker deals its own hit, a share of the physical one, under its own damage type with its
+	 * particles. Element hits skip armor and cooldown; resistances apply in {@link #resisted}.
+	 */
+	static void dealElements(ServerLevel level, LivingEntity victim, DamageSource source, float physical) {
+		if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(DamageTypes.THORNS) || source.is(ELEMENT)
 				|| !(source.getDirectEntity() == attacker || source.getDirectEntity() instanceof Projectile)) {
-			return physical;
+			return;
 		}
 		LevelsConfig config = PrimordialConfig.get().levels();
 		Map<Element, Double> shares = new EnumMap<>(Element.class);
@@ -83,47 +106,45 @@ public final class Elements {
 				}
 			}
 		} else if (source.getWeaponItem() != null) {
-			ItemStack weapon = source.getWeaponItem();
 			for (Element element : Element.values()) {
-				int rank = rank(weapon, element);
+				int rank = rank(source.getWeaponItem(), element);
 				if (rank > 0) {
 					shares.put(element, rank * config.elementDamagePerRank());
 				}
 			}
 		}
-		if (shares.isEmpty()) {
-			return physical;
-		}
 		List<Map.Entry<Element, Double>> strongestFirst = new ArrayList<>(shares.entrySet());
 		strongestFirst.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
-		float total = physical;
-		float poison = 0;
-		for (int i = 0; i < strongestFirst.size(); i++) {
+		for (int i = 0; i < strongestFirst.size() && victim.isAlive(); i++) {
 			Element element = strongestFirst.get(i).getKey();
 			double share = strongestFirst.get(i).getValue() * (i == 0 ? 1 : config.secondaryElementShare());
-			float damage = (float) (physical * share * element.strength * (1 - resistance(victim, element)));
-			if (element == Element.POISON) {
-				poison = damage;
-			} else {
-				total += damage;
+			float damage = (float) (physical * share * element.strength);
+			DamageSource hit = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(element.damageType),
+					source.getDirectEntity(), attacker);
+			if (victim.hurtServer(level, hit, damage)) {
+				level.sendParticles(element.particle, victim.getX(), victim.getY(0.5), victim.getZ(), 6 + (int) (6 * share),
+						victim.getBbWidth() / 2, victim.getBbHeight() / 3, victim.getBbWidth() / 2, 0.02);
 			}
 		}
-		// poison takes a target down to 1 health, never further
-		return total + Math.max(0, Math.min(poison, victim.getHealth() - 1 - total));
 	}
 
-	/** Burning, wither, freeze and poison damage over time, cut by the victim's resistance to it. */
-	public static float damageOverTime(float amount, LivingEntity victim, DamageSource source) {
+	/**
+	 * Element hits and burning, wither, freeze and poison damage over time, cut by the victim's resistance. Poison hits
+	 * take a target down to 1 health, never further.
+	 */
+	public static float resisted(float amount, LivingEntity victim, DamageSource source) {
 		Element element = source.is(DamageTypeTags.IS_FIRE) ? Element.FIRE
-				: source.is(DamageTypes.WITHER) ? Element.WITHER
-				: source.is(DamageTypes.FREEZE) ? Element.FROST
-				: source.is(DamageTypes.MAGIC) && source.getEntity() == null && victim.hasEffect(MobEffects.POISON) ? Element.POISON
+				: source.is(DamageTypes.WITHER) || source.is(Element.WITHER.damageType) ? Element.WITHER
+				: source.is(DamageTypeTags.IS_FREEZING) ? Element.FROST
+				: source.is(Element.POISON.damageType)
+						|| source.is(DamageTypes.MAGIC) && source.getEntity() == null && victim.hasEffect(MobEffects.POISON) ? Element.POISON
 				: null;
-		// players' Fire Protection already shortens and softens burning in vanilla
-		if (element == null || element == Element.FIRE && victim instanceof Player) {
+		if (element == null) {
 			return amount;
 		}
-		return (float) (amount * (1 - resistance(victim, element)));
+		// players' Fire Protection already counts against fire in vanilla
+		float resisted = element == Element.FIRE && victim instanceof Player ? amount : (float) (amount * (1 - resistance(victim, element)));
+		return source.is(Element.POISON.damageType) ? Math.max(0, Math.min(resisted, victim.getHealth() - 1)) : resisted;
 	}
 
 	/** Poison, Wither and Freezing last shorter on resistant targets. */

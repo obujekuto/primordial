@@ -28,18 +28,38 @@ public class ElementsGameTest {
 	}
 
 	@GameTest
-	public void strongestElementHitsInFullAndPoisonNeverKills(GameTestHelper helper) {
+	public void elementsFollowTheHitAndPoisonNeverKills(GameTestHelper helper) {
 		var player = helper.makeMockServerPlayerInLevel();
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
-		pig.setHealth(10);
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.enchant(enchantment(helper, Primordial.id("withering")), 10);
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-		var source = player.damageSources().playerAttack(player);
-		helper.assertValueEqual(Elements.addElements(4, pig, source), 8f, Component.literal("wither X doubles a 4 damage hit"));
+		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
+		helper.assertValueEqual(pig.getHealth(), 2f, Component.literal("a 4 damage hit and wither X's 4 more"));
 
-		sword.enchant(enchantment(helper, Primordial.id("venomous")), 10);
-		helper.assertValueEqual(Elements.addElements(4, pig, source), 9f, Component.literal("poison stops the pig at 1 health"));
+		var poisoned = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
+		poisoned.setHealth(6);
+		ItemStack dagger = new ItemStack(Items.IRON_SWORD);
+		dagger.enchant(enchantment(helper, Primordial.id("venomous")), 10);
+		player.setItemInHand(InteractionHand.MAIN_HAND, dagger);
+		poisoned.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
+		helper.assertValueEqual(poisoned.getHealth(), 1f, Component.literal("poison stops the pig at 1 health"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void physicalProtectionIgnoresElements(GameTestHelper helper) {
+		// pigs get no modifiers, so no resistances of their own
+		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
+		pig.setHealth(10);
+		ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
+		chestplate.enchant(enchantment(helper, Identifier.withDefaultNamespace("protection")), 4);
+		pig.setItemSlot(EquipmentSlot.CHEST, chestplate);
+		var level = helper.getLevel();
+		var wither = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Primordial.id("wither"))));
+		pig.hurtServer(level, wither, 4);
+		helper.assertValueEqual(pig.getHealth(), 6f, Component.literal("a wither hit ignores armor and Physical Protection"));
 		helper.succeed();
 	}
 

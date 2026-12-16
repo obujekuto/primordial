@@ -1,0 +1,11 @@
+{
+	"values": [
+		"#primordial:element",
+		"#minecraft:is_fire",
+		"#minecraft:is_freezing",
+		"minecraft:wither",
+		"minecraft:magic",
+		"minecraft:indirect_magic",
+		"minecraft:dragon_breath"
+	]
+}
