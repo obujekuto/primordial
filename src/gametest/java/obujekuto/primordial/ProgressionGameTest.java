@@ -9,6 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
 import obujekuto.primordial.level.MobLevels;
@@ -100,5 +101,34 @@ public class ProgressionGameTest {
 			helper.assertTrue(total == 2 + 1 + 5, Component.literal("zombie armor " + total + " (2 natural + 1 + 5)"));
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void villagersAndGolemsFollowNuggets(GameTestHelper helper) {
+		var adjust = (java.util.function.UnaryOperator<net.minecraft.world.item.trading.MerchantOffer>) obujekuto.primordial.loot.NuggetEconomy::adjust;
+		var buyIron = adjust.apply(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.IRON_INGOT, 4),
+				new ItemStack(Items.EMERALD), 12, 10, 0.05f));
+		helper.assertTrue(buyIron.getCostA().is(Items.IRON_NUGGET) && buyIron.getCostA().getCount() == 4, Component.literal("smiths buy nuggets: " + buyIron.getCostA()));
+		var buyDiamond = adjust.apply(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.DIAMOND, 1),
+				new ItemStack(Items.EMERALD), 12, 30, 0.05f));
+		helper.assertTrue(buyDiamond.satisfiedBy(DiamondNuggets.nugget(1), ItemStack.EMPTY) && !buyDiamond.satisfiedBy(new ItemStack(Items.FIREWORK_STAR), ItemStack.EMPTY),
+				Component.literal("smiths buy Diamond Nuggets only"));
+		var ironHelmet = adjust.apply(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 5),
+				new ItemStack(Items.IRON_HELMET), 12, 5, 0.2f));
+		helper.assertTrue(ironHelmet.getCostA().getCount() == 15, Component.literal("iron helmet costs " + ironHelmet.getCostA().getCount()));
+		var diamondChest = adjust.apply(new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 16),
+				new ItemStack(Items.DIAMOND_CHESTPLATE), 3, 30, 0.2f));
+		helper.assertTrue(diamondChest.getCostB().is(Items.DIAMOND) && diamondChest.getCostB().getCount() == 2, Component.literal("diamond chestplate also costs " + diamondChest.getCostB()));
+
+		var golem = helper.spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, new net.minecraft.core.BlockPos(1, 2, 1));
+		var table = helper.getLevel().getServer().reloadableRegistries().getLootTable(golem.getLootTable().orElseThrow());
+		var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.THIS_ENTITY, golem).withParameter(LootContextParams.ORIGIN, golem.position())
+				.withParameter(LootContextParams.DAMAGE_SOURCE, helper.getLevel().damageSources().generic())
+				.create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+		var drops = table.getRandomItems(params);
+		helper.assertTrue(drops.stream().noneMatch(stack -> stack.is(Items.IRON_INGOT)) && drops.stream().anyMatch(stack -> stack.is(Items.IRON_NUGGET)),
+				Component.literal("golem drops " + drops));
+		helper.succeed();
 	}
 }

@@ -23,6 +23,7 @@
 		"loot.ResultSlotMixin",
 		"loot.SingleItemRecipeMixin",
 		"loot.SmithingMenuMixin",
+		"loot.VillagerTradeMixin",
 		"mob.CreeperAccessor",
 		"mob.MobAccessor",
 		"mob.MobMixin",
