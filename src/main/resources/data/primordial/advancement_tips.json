@@ -8,7 +8,7 @@
 	"survival/wet": "Rain, swimming and powder snow make you wet. A fire dries you fastest.",
 	"survival/drenched": "Drenched clothes make you lose heat faster than wearing nothing.",
 	"survival/dry_off": "Quick-drying gear dries faster, and Waterproof gear gets wet slower.",
-	"survival/dressed_warm": "The Insulated modifier adds points on top of the armor's own.",
+	"survival/dressed_warm": "The Insulated enchantment adds points on top of the armor's own.",
 	"survival/best_dressed": "Only high-level Insulated leather gets this far.",
 	"survival/season_change": "Each season lasts 24 days. The sidebar shows the season and day.",
 	"survival/first_winter": "Winter nights are cold and bring more monsters. Animals won't breed until spring.",
