@@ -114,7 +114,7 @@
 	},
 	"fiery": {
 		"name": "Fiery",
-		"description": "Sets target on fire; mob is fire immune",
+		"description": "Fire damage and sets the target on fire; takes half fire damage",
 		"min": 3,
 		"max": 6,
 		"unit": "seconds",

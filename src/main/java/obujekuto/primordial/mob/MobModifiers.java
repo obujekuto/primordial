@@ -1,5 +1,6 @@
 package obujekuto.primordial.mob;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -7,6 +8,8 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +63,18 @@ public final class MobModifiers {
 			"weakening", MobEffects.WEAKNESS,
 			"withering", MobEffects.WITHER);
 
+	/** Element modifiers: they roll as a mob's damage type, apart from its other modifiers. */
+	public static final List<String> ELEMENTS = List.of("fiery", "venomous", "withering", "freezing");
+	/** Mobs that always deal one element. */
+	private static final Map<String, String> INNATE = Map.ofEntries(Map.entry("bogged", "venomous"), Map.entry("cave_spider", "venomous"),
+			Map.entry("stray", "freezing"), Map.entry("frostbite", "freezing"), Map.entry("wither_skeleton", "withering"),
+			Map.entry("wither", "withering"), Map.entry("blaze", "fiery"), Map.entry("magma_cube", "fiery"), Map.entry("ghast", "fiery"),
+			Map.entry("husk", "fiery"), Map.entry("parched", "fiery"));
+	/** Newer variants roll from their family's modifier column. */
+	private static final Map<String, String> SAME_POOL = Map.of("frostbite", "zombie", "parched", "skeleton");
+	private static final Map<String, ParticleOptions> PARTICLES = Map.of("fiery", ParticleTypes.FLAME, "venomous", ParticleTypes.ITEM_SLIME,
+			"withering", ParticleTypes.SQUID_INK, "freezing", ParticleTypes.SNOWFLAKE);
+
 	/** Shielded absorption comes back after this long without being hurt. */
 	private static final int SHIELD_REFRESH_TICKS = 200;
 
@@ -80,7 +95,6 @@ public final class MobModifiers {
 				attacker.hurtServer(level, level.damageSources().thorns(victim), (float) (damageTaken * thorned));
 			}
 		});
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(source.is(DamageTypeTags.IS_FIRE) && value(entity, "fiery") > 0));
 	}
 
 	/** Rarity by level, then that many modifiers from the pool allowed for the mob's type. Harmless mobs get none. */
@@ -97,10 +111,50 @@ public final class MobModifiers {
 	/** Modifiers for a given rarity; the stored rarity drops to match when the mob allows fewer modifiers. */
 	public static MobData roll(Mob mob, int level, Rarity rarity) {
 		var config = PrimordialConfig.get();
-		String type = EntityType.getKey(mob.getType()).getPath();
-		List<ModifierRoll> rolls = ModifierRolls.roll(config.mobModifiers().values(), type, rarity, level,
-				config.player().maxLevel(), ThreadLocalRandom.current());
-		return new MobData(level, Rarity.forCount(rolls.size()), rolls);
+		String path = EntityType.getKey(mob.getType()).getPath();
+		String type = SAME_POOL.getOrDefault(path, path);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
+		List<ModifierRoll> rolls = ModifierRolls.roll(pool, type, rarity, level, config.player().maxLevel(), random);
+		Rarity rolled = Rarity.forCount(rolls.size());
+		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
+		List<ModifierRoll> elements = new ArrayList<>();
+		String main = INNATE.containsKey(path) ? INNATE.get(path) : rollElement(type, null, random);
+		if (main != null) {
+			elements.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), level, config.player().maxLevel(), random)));
+			String second = rolled.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
+			if (second != null) {
+				elements.add(new ModifierRoll(second, ModifierRolls.rollValue(config.mobModifiers().get(second), level, config.player().maxLevel(), random)));
+			}
+		}
+		elements.addAll(rolls);
+		return new MobData(level, rolled, elements);
+	}
+
+	/** Physical (none) at {@code physical_main_chance}, otherwise one of the elements the mob's type takes, evenly. */
+	private static String rollElement(String type, String exclude, ThreadLocalRandom random) {
+		var config = PrimordialConfig.get();
+		if (random.nextDouble() < config.levels().physicalMainChance()) {
+			return null;
+		}
+		List<String> allowed = ELEMENTS.stream().filter(id -> !id.equals(exclude) && config.mobModifiers().containsKey(id)
+				&& config.mobModifiers().get(id).enabled() && config.mobModifiers().get(id).rollsOn().contains(type)).toList();
+		return allowed.isEmpty() ? null : allowed.get(random.nextInt(allowed.size()));
+	}
+
+	/** The mob's main element modifier, or null when it hits physically. */
+	public static String mainElement(Mob mob) {
+		MobData data = mob.getAttached(PrimordialData.MOB);
+		return data == null ? null : data.modifiers().stream().map(ModifierRoll::id).filter(ELEMENTS::contains).findFirst().orElse(null);
+	}
+
+	/** Mobs with an element their kind doesn't usually have show it, a few particles a second. */
+	private static void elementParticles(Mob mob) {
+		String main = mainElement(mob);
+		if (main != null && !main.equals(INNATE.get(EntityType.getKey(mob.getType()).getPath())) && mob.level() instanceof ServerLevel level) {
+			level.sendParticles(PARTICLES.get(main), mob.getX(), mob.getY(0.6), mob.getZ(), 2, mob.getBbWidth() / 3, mob.getBbHeight() / 4,
+					mob.getBbWidth() / 3, 0.01);
+		}
 	}
 
 	/** Sets the modifiers' attributes (replacing earlier ones) and fills Shielded absorption. */
@@ -178,6 +232,7 @@ public final class MobModifiers {
 		if (shielded > 0 && mob.getAbsorptionAmount() < shielded && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFRESH_TICKS) {
 			mob.setAbsorptionAmount((float) shielded);
 		}
+		elementParticles(mob);
 		MobBehaviours.tick(mob);
 	}
 

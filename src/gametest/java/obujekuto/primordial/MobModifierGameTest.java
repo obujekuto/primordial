@@ -74,6 +74,23 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
+	public void innateMobsAlwaysCarryTheirElement(GameTestHelper helper) {
+		var bogged = helper.spawnWithNoFreeWill(EntityTypes.BOGGED, new BlockPos(1, 2, 1));
+		for (int i = 0; i < 20; i++) {
+			MobLevels.assign(bogged, MobModifiers.roll(bogged, 30));
+			helper.assertValueEqual(MobModifiers.mainElement(bogged), "venomous", Component.literal("bogged main element"));
+		}
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 1));
+		int physical = 0;
+		for (int i = 0; i < 400; i++) {
+			MobLevels.assign(zombie, MobModifiers.roll(zombie, 30));
+			physical += MobModifiers.mainElement(zombie) == null ? 1 : 0;
+		}
+		helper.assertTrue(physical > 200 && physical < 280, Component.literal(physical + " of 400 zombies hit physically, about 60% expected"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void thornedReflectsMelee(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("thorned", 0.5));
 		Zombie attacker = zombie(helper, Rarity.COMMON);
@@ -84,10 +101,11 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
-	public void fieryMobsIgnoreFire(GameTestHelper helper) {
+	public void fieryMobsHalveFire(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 4));
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 4);
-		helper.assertValueEqual(zombie.getHealth(), 20f, Component.literal("no fire damage"));
+		// half of 4, then the zombie's own armor takes a little more off
+		helper.assertTrue(zombie.getHealth() >= 18 && zombie.getHealth() < 18.2, Component.literal("half fire damage: " + zombie.getHealth()));
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
 		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1);
 		helper.assertTrue(pig.getRemainingFireTicks() > 0, Component.literal("pig ignited"));

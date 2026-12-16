@@ -29,6 +29,7 @@
 		"mob.EndermanTakeBlockGoalMixin",
 		"mob.MobAccessor",
 		"mob.MobMixin",
+		"mob.NaturalSpawnerMixin",
 		"mob.ProjectileMixin",
 		"pet.EntityMixin",
 		"pet.LivingEntityInvoker",

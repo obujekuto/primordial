@@ -99,10 +99,14 @@ public final class Elements {
 		}
 		LevelsConfig config = PrimordialConfig.get().levels();
 		Map<Element, Double> shares = new EnumMap<>(Element.class);
-		if (attacker instanceof Mob mob) {
-			for (Element element : Element.values()) {
-				if (MobModifiers.value(mob, element.source) > 0) {
-					shares.put(element, config.mobElementDamage());
+		Map<Element, Double> mobOrder = new java.util.LinkedHashMap<>();
+		if (attacker instanceof Mob mob && mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB) != null) {
+			// a mob's main element is its first; equal shares keep that order through the sort below
+			for (var roll : mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB).modifiers()) {
+				for (Element element : Element.values()) {
+					if (element.source.equals(roll.id())) {
+						mobOrder.put(element, config.mobElementDamage());
+					}
 				}
 			}
 		} else if (source.getWeaponItem() != null) {
@@ -113,7 +117,7 @@ public final class Elements {
 				}
 			}
 		}
-		List<Map.Entry<Element, Double>> strongestFirst = new ArrayList<>(shares.entrySet());
+		List<Map.Entry<Element, Double>> strongestFirst = new ArrayList<>(mobOrder.isEmpty() ? shares.entrySet() : mobOrder.entrySet());
 		strongestFirst.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
 		for (int i = 0; i < strongestFirst.size() && victim.isAlive(); i++) {
 			Element element = strongestFirst.get(i).getKey();
@@ -174,7 +178,8 @@ public final class Elements {
 		if (immune) {
 			return 1;
 		}
-		double resistance = MobModifiers.value(victim, element.mobResistance);
+		// a mob resists the elements it deals itself by half
+		double resistance = MobModifiers.value(victim, element.mobResistance) + (MobModifiers.value(victim, element.source) > 0 ? 0.5 : 0);
 		for (EquipmentSlot slot : ARMOR_SLOTS) {
 			ItemStack piece = victim.getItemBySlot(slot);
 			resistance += element == Element.FIRE

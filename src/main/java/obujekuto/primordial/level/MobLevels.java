@@ -49,6 +49,7 @@ public final class MobLevels {
 					&& PrimordialConfig.get().systems().levels()) {
 				assign(mob, MobModifiers.roll(mob, rollLevel(level, mob)));
 				mob.setHealth(mob.getMaxHealth());
+				obujekuto.primordial.mob.ElementModels.match(mob, level);
 			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
