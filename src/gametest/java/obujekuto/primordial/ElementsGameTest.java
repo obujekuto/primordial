@@ -60,6 +60,12 @@ public class ElementsGameTest {
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Primordial.id("wither"))));
 		pig.hurtServer(level, wither, 4);
 		helper.assertValueEqual(pig.getHealth(), 6f, Component.literal("a wither hit ignores armor and Physical Protection"));
+		var cactus = level.damageSources().cactus();
+		var fall = level.damageSources().fall();
+		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, cactus) > 0,
+				Component.literal("Physical Protection counts against cactus"));
+		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, fall), 0f,
+				Component.literal("Physical Protection leaves falls to Feather Falling"));
 		helper.succeed();
 	}
 
