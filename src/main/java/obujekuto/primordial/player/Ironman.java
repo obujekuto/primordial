@@ -26,9 +26,9 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 
 /**
- * Ironman: a player's own opt-in. They live with {@code ironman_health_mult} of their max health, lose all their XP when
- * they die and drop none of it; their name is dark red, and the server hears when they fall. Only an operator can turn
- * it off.
+ * Ironman: a player's own opt-in, at level 1 or below. They live with {@code ironman_health_mult} of their max health,
+ * and when they die all their items are destroyed and all their XP is lost, none of either dropped. Their name is dark
+ * red, and the server hears when they fall. Only an operator can turn it off.
  */
 public final class Ironman {
 	private static final String TEAM = "primordial_ironman";
@@ -80,11 +80,15 @@ public final class Ironman {
 			context.getSource().sendFailure(Component.literal("You're already an Ironman"));
 			return 0;
 		}
+		if (player.experienceLevel > 1) {
+			context.getSource().sendFailure(Component.literal("Only players at level 1 or below can become an Ironman"));
+			return 0;
+		}
 		long now = player.level().getGameTime();
 		Long first = PENDING.remove(player.getUUID());
 		if (first == null || now - first > CONFIRM_TICKS) {
 			PENDING.put(player.getUUID(), now);
-			context.getSource().sendSuccess(() -> Component.literal("You'll have half your health and lose all your XP when you die, and only an"
+			context.getSource().sendSuccess(() -> Component.literal("You'll have half your health and lose all your items and XP when you die, and only an"
 					+ " operator can undo this. Run /primordial ironman again to confirm."), false);
 			return 1;
 		}

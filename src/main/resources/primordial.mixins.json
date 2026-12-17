@@ -28,6 +28,7 @@
 		"mob.ProjectileMixin",
 		"mob.SmallFireballMixin",
 		"player.FireworkRocketItemMixin",
+		"player.PlayerDeathItemsMixin",
 		"player.PlayerFallDamageMixin",
 		"season.AnimalMixin",
 		"season.BlockItemMixin",

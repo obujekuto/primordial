@@ -9,5 +9,9 @@
 	"phantom_spawn_weight": 4,
 	"phantom_insomnia": false,
 	"dragon_elytra": true,
-	"sleep_clears_weather": false
+	"sleep_clears_weather": false,
+	"day_minutes": 10,
+	"night_minutes": 10,
+	"anvil_free_repairs": true,
+	"anvil_never_too_expensive": true
 }

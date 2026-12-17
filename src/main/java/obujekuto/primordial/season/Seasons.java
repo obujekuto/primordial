@@ -106,7 +106,12 @@ public final class Seasons {
 	private static void updateDayLength(MinecraftServer server) {
 		Season season = current(server.overworld());
 		boolean daytime = server.overworld().getOverworldClockTime() % 24000 < 12000;
-		float rate = season != null && PrimordialConfig.get().seasons().seasonalDayLength() ? season.clockRate(daytime) : 1;
+		// vanilla's day and night are 10 minutes each (12000 ticks)
+		var world = PrimordialConfig.get().world();
+		float rate = (float) (10 / (daytime ? world.dayMinutes() : world.nightMinutes()));
+		if (season != null && PrimordialConfig.get().seasons().seasonalDayLength()) {
+			rate *= season.clockRate(daytime);
+		}
 		if (rate != clockRate) {
 			server.clockManager().setRate(overworldClock(server), rate);
 			clockRate = rate;

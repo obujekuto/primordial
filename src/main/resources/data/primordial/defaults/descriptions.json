@@ -615,6 +615,26 @@
 		"sleep_clears_weather": {
 			"name": "Sleeping clears the weather",
 			"unit": "1 = yes"
+		},
+		"day_minutes": {
+			"name": "Day length",
+			"unit": "min",
+			"notes": "Real minutes from sunrise to sunset; 10 = vanilla. Seasonal day length scales it"
+		},
+		"night_minutes": {
+			"name": "Night length",
+			"unit": "min",
+			"notes": "Real minutes from sunset to sunrise; 10 = vanilla"
+		},
+		"anvil_free_repairs": {
+			"name": "Free anvil repairs",
+			"unit": "1 = yes",
+			"notes": "Repairs that add no enchantments cost no levels and add no prior-work penalty"
+		},
+		"anvil_never_too_expensive": {
+			"name": "Anvil never too expensive",
+			"unit": "1 = yes",
+			"notes": "Anvil costs stop at 39 levels"
 		}
 	}
 }

@@ -71,7 +71,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Ironman
 
-- `/primordial ironman` (run twice to confirm) halves your max health, and you lose all your XP when you die. Your name shows dark red. Only an operator can turn it off.
+- `/primordial ironman` (run twice to confirm, at level 1 or below) halves your max health. When you die, all your items are destroyed and all your XP is lost. Your name shows dark red. Only an operator can turn it off.
 
 ### Ores and Diamond Nuggets
 
@@ -85,6 +85,9 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 These can be turned off in `world.json` or `player.json`:
 
 - Right-click harvests and replants crops.
+- Day and night length in real minutes (10 each by default, as in vanilla).
+- Anvil repairs cost no levels and add no prior-work penalty.
+- The anvil never says "Too expensive!": costs stop at 39 levels.
 - Double doors open together.
 - Leaves decay instantly once no log holds them.
 - Leaf litter is less common.
@@ -145,7 +148,7 @@ Each system has its own file in `config/primordial/`:
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules |
 
 A file only needs the values you change; everything else uses the defaults, so updates bring in new defaults without touching your choices:
 

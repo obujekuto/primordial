@@ -13,5 +13,9 @@ public record WorldConfig(
 		@Range(min = 0, max = 1000) int phantomSpawnWeight,
 		boolean phantomInsomnia,
 		boolean dragonElytra,
-		boolean sleepClearsWeather) {
+		boolean sleepClearsWeather,
+		@Range(min = 1, max = 1440) double dayMinutes,
+		@Range(min = 1, max = 1440) double nightMinutes,
+		boolean anvilFreeRepairs,
+		boolean anvilNeverTooExpensive) {
 }
