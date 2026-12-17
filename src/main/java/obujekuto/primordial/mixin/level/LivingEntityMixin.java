@@ -127,8 +127,12 @@ public class LivingEntityMixin implements HealthBeforeHit {
 			original.call(level, pos, amount);
 			return;
 		}
+		boolean overhunted = KillRules.fatigueMultiplier(self) < 1;
 		for (ServerPlayer player : contributors) {
 			Experience.award(player, self.getExperienceReward(level, player));
+			if (overhunted) {
+				obujekuto.primordial.player.Tips.oncePerSession(player, "overhunted", net.minecraft.network.chat.Component.literal("This area is overhunted"));
+			}
 		}
 	}
 
