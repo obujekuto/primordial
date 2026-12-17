@@ -552,6 +552,11 @@
 			"name": "Max enchantments per item",
 			"unit": "enchantments",
 			"notes": "Anvils refuse to go past it."
+		},
+		"trade_rank": {
+			"name": "Highest rank villagers sell",
+			"unit": "rank",
+			"notes": "For Primordial enchantments; vanilla ones stop at their vanilla top rank"
 		}
 	},
 	"hud": {

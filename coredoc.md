@@ -457,6 +457,11 @@ Death works as in vanilla: items and some XP drop where you fell.
 
 XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. The enchanting table and villagers offer Primordial enchantments alongside vanilla ones, at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
+Trades can't farm high ranks:
+
+- **Vanilla ranks only.** Villagers and wandering traders sell vanilla enchantments up to their vanilla top rank (Sharpness V, Protection IV) and Primordial ones up to III (`trade_rank`). A book's price follows its rank, as in vanilla.
+- **No rerolls.** A villager that loses its job keeps its offers; taking the same job again brings them back. Breaking and replacing a lectern gives the same books.
+
 ### Durability and broken items
 
 Items are **never destroyed** by running out of durability. At 0 durability an item becomes **Broken** instead, like vanilla Elytra:

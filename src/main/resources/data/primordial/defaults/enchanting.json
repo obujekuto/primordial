@@ -1,4 +1,5 @@
 {
 	"max_rank": 10,
-	"max_enchantments": 10
+	"max_enchantments": 10,
+	"trade_rank": 3
 }

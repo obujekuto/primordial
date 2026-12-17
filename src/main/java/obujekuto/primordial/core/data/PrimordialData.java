@@ -20,6 +20,10 @@ public final class PrimordialData {
 	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
 			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
 
+	/** Offers a villager had before it lost its job, by job; taking the job again brings them back. */
+	public static final AttachmentType<java.util.Map<String, net.minecraft.world.item.trading.MerchantOffers>> KEPT_OFFERS = AttachmentRegistry.create(
+			Primordial.id("kept_offers"), builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, net.minecraft.world.item.trading.MerchantOffers.CODEC)));
+
 	public static final AttachmentType<ChunkData> CHUNK = AttachmentRegistry.create(Primordial.id("chunk"),
 			builder -> builder.persistent(ChunkData.CODEC).initializer(() -> ChunkData.DEFAULT));
 

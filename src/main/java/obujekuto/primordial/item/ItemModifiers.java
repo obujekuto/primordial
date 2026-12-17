@@ -81,7 +81,17 @@ public final class ItemModifiers {
 	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.LURE,
 			Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
 
+	/** Each vanilla enchantment's own top rank, from before Primordial raised it. */
+	private static final Map<ResourceKey<Enchantment>, Integer> VANILLA_TOP = new java.util.concurrent.ConcurrentHashMap<>();
+
 	private ItemModifiers() {
+	}
+
+	/** The highest rank villagers and wandering traders sell: a vanilla enchantment's own top rank, a Primordial one's {@code trade_rank}. */
+	public static int tradeTop(Holder<Enchantment> enchantment) {
+		int top = enchantment.value().getMaxLevel();
+		return enchantment.unwrapKey().map(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID)
+				? Math.min(top, PrimordialConfig.get().enchanting().tradeRank()) : Math.min(top, VANILLA_TOP.getOrDefault(key, top))).orElse(top);
 	}
 
 	public static void register() {
@@ -93,6 +103,9 @@ public final class ItemModifiers {
 			int maxRank = config.enchanting().maxRank();
 			ModifierDefinition modifier = key.identifier().getNamespace().equals(Primordial.MOD_ID)
 					? config.itemModifiers().get(key.identifier().getPath()) : null;
+			if (modifier == null) {
+				VANILLA_TOP.put(key, old.maxLevel());
+			}
 			if (modifier == null && KEEP_TOP_LEVEL.contains(key)) {
 				return;
 			}
