@@ -1,6 +1,6 @@
 # Primordial: Core Design Document
 
-Primordial is a server-side Fabric mod that adds seasons, a survival temperature system, regional mob levels, RPG-style rarity, and a loot and crafting economy. Everything runs on the server and works with unmodded vanilla clients.
+Primordial is a server-side Fabric mod that adds seasons, a survival temperature system, mob and item rarity with modifiers, and a wild that calms down as players settle it. Everything runs on the server and works with unmodded vanilla clients.
 
 ## Contents
 
@@ -8,9 +8,9 @@ Primordial is a server-side Fabric mod that adds seasons, a survival temperature
 2. [Rarity](#2-rarity)
 3. [Item modifiers](#3-item-modifiers)
 4. [Mob modifiers](#4-mob-modifiers)
-5. [Mob levels](#5-mob-levels)
-6. [Player health and level](#6-player-health-and-level)
-7. [Loot, shards and scrapping](#7-loot-shards-and-scrapping)
+5. [Danger](#5-danger)
+6. [Player health](#6-player-health)
+7. [Loot and area fatigue](#7-loot-and-area-fatigue)
 8. [Temperature, insulation and wetness](#8-temperature-insulation-and-wetness)
 9. [Freezing](#9-freezing)
 10. [Heat stroke](#10-heat-stroke)
@@ -25,19 +25,19 @@ Primordial is a server-side Fabric mod that adds seasons, a survival temperature
 19. [Advancements](#19-advancements)
 20. [Optional extras](#20-optional-extras)
 21. [Open questions](#21-open-questions)
+22. [Wolves](#22-wolves)
 
-The modifier list, insulation values and level tables live in [`modifiers.xlsx`](modifiers.xlsx).
+The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`](modifiers.xlsx).
 
 ---
 
 ## 1. Design principles
 
-- Common, Uncommon, Rare and Epic are shared rarity tiers for items and mobs.
-- Rarity decides how many modifiers something has, not how strong each one is.
-- The world is divided into leveling zones: every biome patch has a level range based on its distance from the world origin, and every mob that can damage a player spawns within it.
-- Mob level raises base health, attack damage and the chance of modifiers. It is generated at spawn and persists.
-- Players start with vanilla health and gain health with their XP level.
-- Modified items come from rare mob drops and chest loot, and can be improved with shards.
+- Common, Uncommon, Rare, Epic and Legendary are shared rarity tiers for items and mobs.
+- A mob's rarity decides how many modifiers it has. An item's rarity follows the sum of its enchantment ranks.
+- There are no levels. Health, XP and enchanting work as in vanilla.
+- The wild is dangerous, and it calms down where players spend time. Chunks players have lived in for hours spawn few modified mobs; the area around world spawn spawns none.
+- Rare and stronger mobs are rare events with real rewards: enchanted books, and for Legendary mobs a guaranteed prize.
 - Equipment provides whole-number insulation points, which combine into an insulation percentage. There are no separate cold or heat resistance values or modifiers.
 - Wetness reduces insulation, and can push it negative.
 - Armor is not automatically the best survival clothing. Equipment trades combat strength against environmental protection.
@@ -48,15 +48,15 @@ The modifier list, insulation values and level tables live in [`modifiers.xlsx`]
 
 ### Design direction
 
-Primordial is a slower, more deliberate way to play Minecraft. Seasons and temperature make the world feel alive and give everyday play stakes. Levels, modifiers and shards give experienced players new goals in a game they already know.
+Primordial is a slower, more deliberate way to play Minecraft. Seasons and temperature make the world feel alive and give everyday play stakes. Rare mobs, enchantment ranks up to X and Legendary hunts give experienced players new goals in a game they already know.
 
 **Pillars**
 
 1. **Time matters.** The year turns, and winter is coming. Players plan ahead: food, fuel, clothing, shelter.
-2. **Distance is the difficulty dial.** Players choose their risk by choosing where to go. Home near spawn is safe; the frontier pays better and can kill you.
+2. **The wild is the difficulty dial.** Players choose their risk by choosing where to go. Home is safe because they live there; unvisited land pays better and can kill you.
 3. **Preparation beats grinding.** Most dangers can be avoided by packing the right gear, food and timing, not by having higher numbers.
 4. **Consequences, not punishment.** Mistakes cost something real (items, time, a wasted expedition), but never wipe out hours of progress.
-5. **Every item tells a story.** A modified item records where it came from and what it took to improve it, so loot is worth looking at.
+5. **Loot is worth looking at.** An item's name colour shows its rarity at a glance, and its lore shows what each enchantment does.
 6. **Readable on a vanilla client.** Everything a player needs to decide is visible through names, lore, the scoreboard or the world itself.
 
 **Guardrails: slow, never tedious**
@@ -70,16 +70,19 @@ Primordial is a slower, more deliberate way to play Minecraft. Seasons and tempe
 
 ## 2. Rarity
 
-Items and mobs share four rarity tiers. They reuse Minecraft's own rarity names and colors.
+Items and mobs share five rarity tiers. The first four reuse Minecraft's own rarity names and colors; Legendary is gold.
 
-| Rarity   | Color (vanilla) | Mob modifiers | Item enchantments | Meaning                                         |
-|----------|-----------------|--------------:|------------------:|-------------------------------------------------|
-| Common   | White           | 0             | 0                 | No modifiers                                    |
-| Uncommon | Yellow          | 1–2           | 1–3               | Basic modified equipment or enemies             |
-| Rare     | Aqua            | 3–4           | 4–6               | Strong combinations of modifiers                |
-| Epic     | Light purple    | exactly 5     | 7 or more         | Highly modified equipment or dangerous enemies  |
+| Rarity    | Color        | Mob modifiers | Item: sum of enchantment ranks |
+|-----------|--------------|--------------:|-------------------------------:|
+| Common    | White        | 0             | 0                              |
+| Uncommon  | Yellow       | 1–2           | 1–9                            |
+| Rare      | Aqua         | 3–4           | 10–19                          |
+| Epic      | Light purple | exactly 5     | 20–34                          |
+| Legendary | Gold         | 6             | 35 or more                     |
 
-A mob's rarity is rolled with its modifiers, and five is its maximum; an element only counts when it fills a modifier slot. An item's rarity follows how many enchantments it carries (vanilla and Primordial alike, curses excluded), so enchanting or a shard can raise it.
+- A mob's rarity is rolled once when it spawns and stored on it (section 5). An element only counts when it fills a modifier slot.
+- An item's rarity follows the **sum of its enchantment ranks**, vanilla and Primordial alike, curses excluded: Sharpness V and Unbreaking III make 8, Uncommon. Enchanted books follow the same rule, so a book's name colour shows how good it is. The thresholds are configurable (`rarity.item_rare_from` and so on).
+- Ranks go up to X, and an item holds at most 10 enchantments.
 
 ---
 
@@ -106,216 +109,120 @@ Mobs can spawn with random modifiers according to their rarity. Modifiers are pi
 
 ### Nameplates
 
-A modified mob shows its level, name and modifiers on one line, using the mob's normal custom name:
+A modified mob shows its name and modifiers on one line, using the mob's normal custom name:
 
-> **Level 40 Zombie** (Hasted, Regenerating, Vampiric)
+> **Zombie** (Hasted, Regenerating, Vampiric)
 
-- "Level 40 Zombie" uses the mob's rarity color; the modifier list is gray.
+- "Zombie" uses the mob's rarity color; the modifier list is gray.
 - The modifier names shown must match the modifiers actually applied.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
-- Bosses (Wither, Ender Dragon) show the same text in their boss bar.
+- Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.
 
 ---
 
-## 5. Mob levels
+## 5. Danger
+
+There are no mob levels. How dangerous an area is depends on how much time players have spent there.
+
+### Settled and wild chunks
+
+Vanilla records for every chunk how long players have spent near it (its *inhabited time*, the same counter vanilla's regional difficulty uses), and saves it with the world. Primordial reads it the other way round: the more time players spend in a chunk, the **safer** it gets.
+
+```
+settled = min(1, inhabited hours / settle_hours)         settle_hours default 10
+danger  = max(dimension floor, (1 − settled) ^ settle_curve)
+```
+
+- A chunk nobody has visited has danger 1, the most dangerous.
+- After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
+- **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
+- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75).
+
+### Rarity chances
+
+When a mob spawns naturally, its rarity is rolled from the danger at its spawn position, times area fatigue (section 7):
+
+| Rarity | Chance at danger 1 |
+|---|---:|
+| Uncommon | 30% |
+| Rare | 8% |
+| Epic | 1.5% |
+| Legendary | see below |
+
+Each chance scales with danger, so a half-settled chunk has half the odds. All chances are configurable (`rarity.json`).
 
 ### Which mobs
 
-Every mob that can deal damage to a player gets a level: hostile mobs, neutral mobs (Enderman, Zombified Piglin, Wolf, Iron Golem, Bee, Polar Bear, Goat, Llama, Dolphin, Panda, Pufferfish) and bosses.
+- Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
+- Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had.
+- Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
+- **Rare and stronger mobs never despawn.** Walking away to make them despawn and respawn as a new roll doesn't work.
 
-- **Harmless neutral mobs** (Bee, Llama, Dolphin, Panda, Pufferfish) get level-scaled health but no modifiers.
-- **Wolves and iron golems** roll a level in their zone's range when they spawn or are built, like any other mob.
-- **Tamed mobs** level up separately by earning XP; see [Tamed mobs](#tamed-mobs).
+### Health and damage
 
-### Level curve
+Common and Uncommon mobs have vanilla health and damage; their modifiers change them. Rare and stronger mobs are tougher:
 
-Level is based on horizontal distance from the world origin. The curve below gives the level at any point; zones (next section) turn it into a level range per area.
+| Rarity | Health | Damage |
+|---|---:|---:|
+| Rare | ×2 | ×1.2 |
+| Epic | ×3 | ×1.4 |
+| Legendary | ×6 | ×1.6 |
 
-```
-distance = sqrt(x² + z²)
-level    = clamp(base + (80 − base) × distance / max distance, base, 80)
-```
+Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for Rare, ×6 for Epic and ×10 for Legendary mobs, before area fatigue.
 
-| Dimension | Level at origin | Reaches level 80 at | Blocks per level |
-|---|---:|---:|---:|
-| Overworld | 1 | 20,000 blocks | about 253 |
-| Nether | 40 | 2,500 blocks (20,000 ÷ 8, matching Nether travel) | about 63 |
-| End | 70 | 10,000 blocks | 1,000 |
+### Legendary mobs
 
-The Ender Dragon, on the End's central island, is level 70. Zones are areas on the map, so height doesn't change a zone's range, except for the small depth bonus below.
+A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players near it, and a generated name from two word lists, such as **Gorefang, the Hollow Maw**.
 
-### Leveling zones
-
-Biomes work like leveling zones in an MMO. Each patch of biome is a **zone** with a name and a **level range**, such as *Dark Forest, level 24–29*, and mobs there spawn within that range. Players always know how dangerous an area is before they fight in it.
-
-**What a zone is.** Biomes are not neat regions, so zones are found like this:
-
-1. The map is sampled on a 16-block grid (one sample per chunk) from the world generator's biome map, at surface height. This works for chunks that haven't been generated yet, and is the same on every server with the same seed.
-2. Neighbouring samples with the same biome are joined into one patch (flood fill), up to 2,048 chunks.
-3. **Edge biomes** (rivers, beaches, stony shores) and patches smaller than 16 chunks don't become zones of their own. They join the largest neighbouring zone, so crossing a river doesn't flash a new banner.
-
-**Level range.** A zone's range runs from the curve's level at its nearest point to the origin to the level at its farthest point:
-
-- At least **6 levels** wide. Smaller zones are widened around their middle.
-- At most **15 levels** wide. Bigger zones (oceans, huge deserts) are split into distance bands of up to 15 levels. Each band is its own zone with the same name.
-- Spawning mobs roll their level evenly within the range, then keep it (next section).
-
-**Caching.** Zones are worked out on a background thread when a player first comes near, and saved in the world's `data/primordial/zones` folder: one small table of zones (id, biome, range) plus a chunk-to-zone index. Each file is written through a temporary file and records the zone settings it was built with; a file that can't be read, or that was built with other settings, is rebuilt. Since zones come from the seed, the cache can be deleted, or rebuilt with `/primordial zone rebuild`, with the same result.
-
-**Seasons.** Zones are always built from the world generator's base biomes, never from the biome currently stored in the chunk. Seasonal swaps (`forest` → `forest_winter`) don't change zones, ranges or names.
-
-**Underground.** Cave biomes (Lush Caves, Dripstone Caves, Deep Dark) use the level range of the surface zone above them. Their banner shows the cave biome's own name.
-
-**Depth bonus.** Below Y 0 (the deepslate layer), mobs spawn slightly higher: **+1 level per 16 blocks below Y 0, up to +4** at the bottom of the world. The whole range shifts, so a level 24–29 zone becomes 28–33 at Y −64, and the banner and scoreboard show the shifted range when you go that deep. The bonus is configurable and can be turned off.
-
-**Nether and End.** Nether and End biomes are split into zones the same way, using their own curves (Nether 40–80, End 70–80).
-
-### Zone banner
-
-Entering a new zone shows a vanilla **title and subtitle**, like a zone announcement in an MMO:
-
-> **Dark Forest**
-> Level 24–29 · Winter
-
-- The level range is colored by how dangerous its top level is for you (see XP by level difference, section 14): gray, green, yellow, orange or red. A zone whose lowest level is a fair fight is never red. A new player's level 0 counts as 1.
-- In the Overworld the subtitle ends with the season.
-- The banner appears after you've been in the new zone for 3 seconds, and the same zone won't announce itself again within 5 minutes. Walking along a border doesn't spam titles.
-- The first time a player enters a zone, the title is gold and reads *Discovered: Dark Forest*.
-- The scoreboard gets a **Zone** line with the current zone's name and range.
-- Servers can switch the banner to the action bar, or turn it off, in `hud.json`.
-
-### Level decided at spawn
-
-Level is rolled once, within the zone's range at the mob's spawn position, and stored on the mob. This means:
-
-- Mobs keep their level when players move away.
-- Luring a mob into a more dangerous region does not make it stronger.
-- Existing mobs keep their generated stats, and levels survive server restarts.
-- Several nearby players never cause a mob's level to change.
-
-### Tamed mobs
-
-- A mob keeps its current level when it is tamed.
-- From then on it earns XP whenever it kills a mob or helps the player kill one, and levels up like a player, up to 80. Leveling raises its health and damage using the mob scaling below.
-- Both the pet and the player get the killed mob's full XP; neither takes it from the other. "Helped" means the pet hit the mob within the last 10 seconds before it died.
-- The pet's level is shown in its name, for example **Level 12 Wolf**.
-
-### Health and damage scaling
-
-Level scaling multiplies the mob's vanilla base health and attack damage **before** modifiers are applied. **A level 1 mob has exactly vanilla stats**; scaling starts from level 2. Scaling compounds, with separate rates for health and damage:
-
-```
-health multiplier = 1.034 ^ (level − 1)     → ×14.0 at level 80
-damage multiplier = 1.014 ^ (level − 1)     → ×3.0 at level 80
-```
-
-A level 80 zombie has about 280 HP and hits for about 9 HP. Weapons grow at the same 3.4% per item level as mob health, so a level-matched weapon keeps kill times steady. Damage grows more slowly than health so that fights get longer rather than just deadlier, because players only reach 40 HP (section 6). Harmless neutral mobs use only the health multiplier.
-
-Alternatives considered (all can be compared in the Levels sheet):
-
-| Method | Formula | At level 80 | Feel |
-|---|---|---|---|
-| Linear % | `1 + r × (L − 1)` | health ×4.2 at r = 4% | Predictable; later levels matter less |
-| Flat per level | `base + n × (L − 1)` | zombie +79 HP at n = 1 | Weak mobs grow relatively more than strong ones |
-| **Compounding (chosen)** | `(1 + r)^(L − 1)` | health ×14.0 at r = 3.4% | Each level matters as much as the last; keeps pace with weapon scaling |
-| Tiers | step every 10 levels | 8 steps | Easy to read ("tier 5 zone"), with jumps at borders |
-
-### Rarity chance by level
-
-- Low-level mobs are mostly Common.
-- Higher-level mobs are increasingly Uncommon.
-- Rare mobs become more common in dangerous regions.
-- Epic mobs are exceptionally dangerous encounters.
-
-The rarity probabilities are configurable. Rarer mobs are worth more: kill XP and drop chances are ×1.5 for Uncommon, ×3 for Rare and ×6 for Epic mobs (`rarity.reward_mult_*`).
+- **Where.** Only in chunks with danger 0.9 or more, outside the spawn area. Chance 0.2% at danger 1.
+- **Reward.** Each player who helped kill it gets a guaranteed Legendary or Epic enchanted book or piece of gear (section 7).
+- **One per region.** A region of 8×8 chunks can produce one Legendary every `legendary_cooldown_days` (default 3) in-game days. The cooldown is saved with the world.
+- **A cap on Rare and stronger mobs.** A region holds at most `region_rare_cap` (default 4) living Rare or stronger mobs. Further spawns there roll no higher than Uncommon.
+- **Farming doesn't pay.** Every way to farm them is closed: rolls happen once and are stored, Rare and stronger mobs don't despawn, the region cooldown and cap hold, staying in one place settles it, and area fatigue lowers the chances further.
 
 ---
 
-## 6. Player health and level
+## 6. Player health
 
-Players start at vanilla's **20 HP (10 hearts)** and grow to **40 HP (20 hearts)** at player level 80.
-
-```
-max health = 20 + 20 × (player level − 1) / 79, rounded to whole hearts
-```
-
-That is one extra heart about every 8 levels. Vital items (+max health) stack on top.
-
-### Player level is the vanilla XP level
-
-Player level is the normal XP level on the XP bar, capped at 80. Because health now depends on it, vanilla XP changes:
-
-- **XP curve.** Vanilla up to level 30, then a flatter curve, and mob XP scales with mob level (section 14).
-- **Enchanting and anvils never spend levels**, because spending levels would cost health. They require a minimum level and cost materials instead (section 14).
-- **Death** keeps your level but loses progress inside it (section 14).
+Players have vanilla health: 20 HP. XP is the vanilla XP bar again, earned and spent as in vanilla. Vital items (+max health) add to it.
 
 ---
 
-## 7. Loot, shards and scrapping
+## 7. Loot and area fatigue
 
-### Where modified items come from
+### Enchanted books from mobs
 
-- **Chest loot.** Uncommon to Epic items, with rarity scaling with the chest's distance from the origin, using the same level curve as mobs.
-- **Mob drops (very rare).** Higher-level mobs drop higher-rarity items more often.
-- Crafted, fished and traded items are always Common.
+Rare and stronger mobs sometimes drop an enchanted book:
 
-**Item level.** A modified item stores the level of the mob or chest region it came from, shown in its lore ("Item level 42"). It is used for scrapping chances below.
+| Mob | Book chance | Book rarity |
+|---|---:|---|
+| Rare | 10% | Uncommon or Rare |
+| Epic | 35% | Rare or Epic |
+| Legendary | always, or a piece of gear | Epic or Legendary |
 
-### Shards
-
-Three custom shards improve modified items, like currency orbs in action RPGs. They look like vanilla shards but are separate items: vanilla Prismarine, Amethyst and Echo Shards do nothing, so farming the real items does not help.
-
-| Shard (custom name) | Looks like | Used on | Effect |
-|---|---|---|---|
-| Shard of Tides | Prismarine Shard | Uncommon | Adds one modifier |
-| Shard of Resonance | Amethyst Shard | Rare | Adds one modifier |
-| Shard of Echoes | Echo Shard | Epic | Rerolls one random modifier |
-
-- Each shard has a custom name, rarity color and lore explaining what it does. Technically it is a plain item with the shard's `item_model` and a Primordial tag, which vanilla clients display correctly.
-- **Rarity upgrades.** Adding a modifier can push an item past its tier. Shard of Tides on an Uncommon with 2 modifiers makes it Rare (3). Shard of Resonance on a Rare with 4 makes it Epic (5).
-- Epic items already have the maximum of 5 modifiers, so Shard of Echoes replaces one random modifier with a new compatible one instead.
-
-### Applying shards
-
-1. **Smithing table (first choice).** Shard in the addition slot, item in the base slot. The vanilla smithing table's template slot only accepts items the server registers as templates, so this needs testing with a vanilla client.
-2. **Fallback, if the smithing table is too difficult:** combine the shard and the item in a crafting table or the inventory crafting grid. The server shows the result in the output slot, which works on vanilla clients.
-
-### Shard drops
-
-- **Shard tier follows the killed mob's level** (default bands, configurable): Shard of Tides from level 10, Resonance from level 30, Echoes from level 60. Higher-level mobs within a band drop more often. Past a band, mobs still drop the lower shards, each rolled on its own at half its base chance (`loot.lower_shard_chance_mult`).
+- A book's enchantments are rolled until its rank sum lands in its rarity (section 2), on enchantments that can roll on some item.
 - **Every helper rolls.** Each player who hit the mob within the last 10 seconds, and dealt their share of the damage, rolls their own drops and gets their own kill XP. Only they can pick up what they got.
-- **Epic kills** always give each helper a modified item.
-- **Player kills only.** The player must have dealt most of the damage. Mobs from spawners and mobs killed by fall damage, lava or other mobs never drop shards.
-- **Area fatigue** (below) lowers shard drops in areas where many mobs were killed recently.
-- No daily cap. Chest loot is never limited: exploration is the intended main source.
+- **Player kills only.** The player must have dealt most of the damage. Mobs killed by fall damage, lava or other mobs drop no books.
+- Vanilla drops are never changed or reduced. Gunpowder, bone and iron farms keep working.
+
+### Chest loot
+
+Chests can hold enchanted gear and books. Their rarity follows the danger where the chest is, so far, unvisited structures hold the best loot.
 
 ### Area fatigue
 
-Player-kill rules alone don't stop XP farms: players can still build farms around natural spawns without spawners. Area fatigue covers:
+Area fatigue stops XP farms and Rare-mob farms. It covers:
 
-- **Modified item drops** and **shard drops**.
-- **All XP from killing mobs**, for players and pets. There is only one XP system, the vanilla XP bar, so this is all kill XP. XP from ores, smelting, breeding and fishing is not affected.
+- **All XP from killing mobs.** XP from ores, smelting, breeding, trading and fishing is not affected.
+- **Rare, Epic and Legendary spawn chances** in the area.
+- **Book and gear drops** from Rare and stronger mobs.
 
 How it works:
 
-- The server counts mob deaths in each small area (default: a 32-block radius) over a rolling window (default: 60 minutes). This count is shared by all players, so splitting a farm between friends doesn't help. A kill counts where the mob spawned, so luring mobs elsewhere doesn't help either, and the count is saved with the world, so a restart forgives nothing. Only hostile kills a player took part in count; raids don't.
-- Each recent kill in the area lowers drop chances and kill XP by a set amount (default 5%), down to zero.
-- Fatigue fades as the window rolls on, so an area recovers after an hour without kills.
-- Players who roam, explore and fight in different places never notice it.
-
-
-### Scrapping
-
-Unwanted modified items are scrapped in a **grindstone**, which already strips enchantments in vanilla. Only looted items (mob drops and chest loot) scrap into shard fragments; crafted and traded gear grinds like vanilla (`loot.scrap_looted_only`). Scrapping gives no XP. The item is destroyed and gives:
-
-- **Fragments** of the item's tier: Uncommon gives Tides fragments, Rare gives Resonance fragments, Epic gives Echoes fragments. Nine fragments combine into one shard in a crafting grid.
-- **A chance at a whole shard** of the same tier. The chance grows with item level, rarity and number of modifiers:
-
-```
-whole shard chance = rarity base + per modifier × modifiers + per level × item level
-```
-
-Default values are in the Shards sheet. For example, a level 60 Epic item has about a 21% chance, and a level 10 Uncommon item with 1 modifier about 3%.
+- The server counts mob deaths in each small area (default: a 32-block radius) over a rolling window (default: 60 minutes). The count is shared by all players. A kill counts where the mob spawned, so luring mobs elsewhere doesn't help, and the count is saved with the world. Only hostile kills a player took part in count; raids don't.
+- Each recent kill lowers XP, rarity chances and drop chances by 10% (`fatigue_per_kill`), down to zero. A farm reaches zero after ten kills.
+- Mobs from spawners count toward fatigue like any other, and never roll a rarity.
+- Fatigue fades as the window rolls on, so an area recovers after an hour without kills. Players who roam and fight in different places never notice it.
 
 ---
 
@@ -378,7 +285,7 @@ This has diminishing returns: more gear always helps, but 100% is never reached.
 | Diamond | 1 / 2 / 2 / 1 | 6 | 38% (Low) |
 | Netherite | 2 / 3 / 2 / 1 | 8 | 44% (Medium) |
 
-Turtle Shell gives 2 and Elytra gives 1. The Insulated modifier adds +1 to +7 points per piece, and item level decides the roll, so only high-level loot reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; a Breathable piece can go negative, shown in red.
+Turtle Shell gives 2 and Elytra gives 1. The Insulated enchantment adds +1 to +7 points per piece, by rank, so only rank X reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; a Breathable piece can go negative, shown in red.
 
 | Insulation | Quality |
 |-----------:|---------|
@@ -468,15 +375,13 @@ One controller handles all temperature damage, so two systems never punish the s
 
 ## 12. Player HUD
 
-Temperature, wetness, insulation and level are shown on the **scoreboard sidebar**, for example:
+Temperature, wetness and insulation are shown on the **scoreboard sidebar**, for example:
 
 ```
  Primordial
  Temperature   Hot
  Wetness       Damp 18%
  Insulation    46%
- Level         23
- Zone          Dark Forest 24–29
 ```
 
 - In the Overworld, a Season line shows the season and day, for example "Winter, day 3/24".
@@ -543,50 +448,11 @@ An optional resource pack could add more later (custom sounds, seasonal textures
 
 ### Death
 
-Death should hurt without erasing progress.
+Death works as in vanilla: items and some XP drop where you fell.
 
-- **Keep XP level** (and so max health). Losing health on death would make a bad run spiral.
-- **Lose progress inside the current level**, and items drop as in vanilla. The real cost is the trip back and the risk to your gear.
-- **Wounded** (respawning with half health and no regeneration for a while) is not built.
+### XP and enchanting
 
-### XP and progression
-
-- XP needed per level follows vanilla up to 30. After that each level costs a flat 120 XP plus 4 per level above 30, so level 80 needs about 12,500 XP in total. That is less than vanilla's 18,020, because levels are no longer spent.
-- Mob XP scales with mob level: `× (1 + 0.02 × (level − 1))`, so a level 1 mob gives vanilla XP and a level 80 mob about 2.6×, times the mob's rarity multiplier (section 5). Pushing outward is the fast way to grow.
-- Kill XP goes straight to every player who helped, each at their own level difference, and repairs Mending gear first; mending never takes a whole level.
-
-### XP by level difference
-
-Like in MMOs, mobs far below your level stop giving XP. This keeps players moving outward and makes XP farms near spawn useless once you outgrow them.
-
-The difference is `mob level − your level`. "Gray" starts at `5 + your level ÷ 10` levels below you (6 at level 10, 9 at level 40, 13 at level 80).
-
-| Mob compared to you | Color | XP |
-|---|---|---|
-| 5 or more levels above | Red | ×1.25 |
-| 3–4 above | Orange | ×1.15–1.20 |
-| 2 below to 2 above | Yellow | ×1 (×1.05–1.10 when above) |
-| More than 2 below, not yet gray | Green | Falls evenly from ×1 to ×0 |
-| Gray threshold or further below | Gray | No XP |
-
-Higher mobs give `+5%` XP per level above you, up to `+25%`. The same colors are used for the level range on zone banners and for the "Level 40" part of mob nameplates (the mob's name keeps its rarity color). Pets use their own level for this.
-
-Gray mobs drop **no shards**. They still drop modified items, at the mob's own level, so the gear is of little use to you; it takes no shards and doesn't scrap into fragments, so farming low mobs can't feed the shard economy. In a group, each helper is judged at their own level. `gray_mob_drops` turns their modified items off.
-
-Area fatigue (section 7) still applies on top, for farms built in high-level zones.
-
-**XP from other sources** (mining, smelting, breeding, trading) is left uncapped. Mob kills are the main source at higher levels: at level 50 a level-50 zombie gives about 10 XP and the next level costs 200 XP (about 20 kills). At level 80, a zombie gives about 13 XP and a level costs 320. Non-combat XP stays flat. An AFK kelp-smelting farm gives roughly 100 XP an hour, about half a level at level 50, and trading halls are limited by villager restocks.
-### Enchanting and repairs
-
-Enchanting and anvils need a minimum level, as in vanilla, but **never spend levels**. The cost moves to materials:
-
-| Action | Vanilla cost | Primordial cost |
-|---|---|---|
-| Enchanting table, option 1 / 2 / 3 | 1 / 2 / 3 Lapis + 1 / 2 / 3 levels | **20 / 40 / 60 Lapis**, no levels |
-| Anvil repair with material | 1 material per 25% durability + levels | **3 materials per 25%**, no levels |
-| Anvil combining and renaming | Levels | Level requirement only |
-
-The prior-work penalty and the "Too Expensive!" limit stay, so an item cannot be reworked forever.
+XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. The enchanting table and villagers offer Primordial enchantments alongside vanilla ones, at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
 ### Durability and broken items
 
@@ -594,25 +460,13 @@ Items are **never destroyed** by running out of durability. At 0 durability an i
 
 - Its name shows a red **[Broken]** tag and its lore says it must be repaired.
 - It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; and all modifiers are inactive.
-- Broken items **cannot be scrapped** in a grindstone. Repair first, then scrap.
 - It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
 
-This makes gear something to maintain rather than replace. Nobody loses a shard-perfected Epic to bad luck, but neglect still has a cost: the item stops working when you need it, and repairs cost three times more material.
+This makes gear something to maintain rather than replace. Nobody loses a perfected Legendary to bad luck, but neglect still has a cost: the item stops working when you need it.
 
-### Item level and modifier values
+### Enchantment ranks
 
-Item level (the level of the mob or chest region an item came from) is stored on the item and shown in its lore. It also decides how strong its modifiers roll:
-
-```
-value = min + (max − min) × random(0.5 × item level / 80, 0.5 + 0.5 × item level / 80)
-```
-
-A level 10 item rolls in the lower half of each modifier's range; a level 80 item rolls in the upper half. Veterans get a reason to push to the frontier even after they own Epic items: a level 80 Epic is far better than a level 20 one.
-
-### Travel and the frontier
-
-- Because the Nether starts at level 40 and covers 8 blocks for every 1, Nether travel is the fast but dangerous road to the frontier. Early players walk; experienced players risk the Nether.
-- Chest loot rarity follows distance, so exploring far structures is the main source of good items.
+Every enchantment has ranks I to X. Its effect grows with rank, from the modifier's minimum at I to its maximum at X (`item_modifiers.json`). For vanilla enchantments, rank V works like vanilla's best, lower ranks are weaker and higher ranks stronger.
 
 ---
 
@@ -620,12 +474,11 @@ A level 10 item rolls in the lower half of each modifier's range; a level 80 ite
 
 Ideas that give experienced players new goals, roughly in order of value for effort.
 
-1. **Elite encounters (built).** Each Epic mob is rare, and its light purple nameplate marks it. Killing one guarantees a modified item and gives ×6 drop chances. Players hunt them deliberately.
-2. **Perfecting gear.** Shards, rerolls and item level make "my perfect boots" a long-term project: the right five modifiers, rolled high, on a high-level item.
-3. **Seasonal expeditions.** Some places are only safe in some seasons: deserts in winter, snowy mountains in summer. Players plan trips around the calendar.
-4. **Named items.** When a modified item reaches Epic, its lore records who improved it and where it dropped ("Found at level 72, east frontier"). Trading these becomes meaningful on multiplayer servers.
-5. **Frontier records.** A scoreboard stat for the farthest distance each player has survived a full night. Lightweight bragging rights.
-6. **Seasonal events (later).** A rare winter-only Epic mob, or summer heat waves, once the base systems are stable.
+1. **Legendary hunts (built).** Rare, named, with a boss bar and a guaranteed prize. Players roam the wild looking for them.
+2. **Perfecting gear.** Ranks up to X and ten enchantments per item make "my perfect boots" a long-term project.
+3. **Raising a wolf.** Wolf armor takes enchantments, so a wolf grows with the gear you give it (section 22).
+4. **Seasonal expeditions.** Some places are only safe in some seasons: deserts in winter, snowy mountains in summer. Players plan trips around the calendar.
+5. **Seasonal events (later).** A rare winter-only Legendary, or summer heat waves, once the base systems are stable.
 
 ### Things to avoid
 
@@ -650,15 +503,15 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | File | Contains |
 |---|---|
 | `primordial.json` | Which systems are on, config version |
-| `levels.json` | Level curves per dimension, zones, mob health/damage scaling, XP by level difference, which mobs get levels |
-| `player.json` | Health range, XP curve, death penalty, elytra |
-| `rarity.json` | Modifier counts per tier, rarity chances by level |
+| `danger.json` | Settling, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules, which mobs roll a rarity |
+| `player.json` | Elytra flight, path speed |
+| `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every item modifier: values, weight, allowed items |
 | `mob_modifiers.json` | Every mob modifier: values, weight, allowed mobs |
 | `temperature.json` | Temperature model, insulation points, wetness, Freezing, heat stroke |
 | `seasons.json` | Season length, effects per season, biome variants, snow and melt |
-| `loot.json` | Item drops, chest loot, shards, scrapping, area fatigue |
-| `enchanting.json` | Lapis and repair costs, broken items |
+| `loot.json` | Book drops, chest loot, area fatigue |
+| `enchanting.json` | Maximum rank and enchantments per item |
 | `hud.json` | Scoreboard lines and colors |
 
 **Format: JSON.** Minecraft already ships the Gson library, so there are no extra dependencies, and JSON is easy for both the mod and a web editor to read and write. Each file has a `$schema` line pointing to a JSON Schema generated from the mod's code. Editors such as VS Code then show descriptions, valid ranges and autocomplete as you type.
@@ -670,7 +523,7 @@ Values are resolved in two layers. A later layer wins:
 1. **Built-in defaults** in the mod.
 2. **Server overrides**: any value written in the system files.
 
-The system files only need to contain the values a server actually changes. A file with just `{ "mob_health_per_level": 0.03 }` is valid; everything else comes from the defaults. This keeps configs small, and updating the mod brings in new defaults without overwriting the server's choices.
+The system files only need to contain the values a server actually changes. A file with just `{ "settle_hours": 20 }` is valid; everything else comes from the defaults. This keeps configs small, and updating the mod brings in new defaults without overwriting the server's choices.
 
 Example `primordial.json`:
 
@@ -678,13 +531,13 @@ Example `primordial.json`:
 {
   "$schema": "./schema/primordial.schema.json",
   "config_version": 1,
-  "systems": { "temperature": true, "seasons": true, "levels": true, "loot": true }
+  "systems": { "temperature": true, "seasons": true, "danger": true, "loot": true }
 }
 ```
 
 ### Loading and checking
 
-- `/primordial reload` reloads config without a restart. Its reply names the changes that only apply after a restart (`enchanting.max_rank`, and an item modifier's `weight`, `ranks` or `rolls_on`, since enchantments are built at start-up) and says when zone settings changed, which apply after `/primordial zone rebuild`.
+- `/primordial reload` reloads config without a restart. Its reply names the changes that only apply after a restart (`enchanting.max_rank`, and an item modifier's `weight`, `ranks` or `rolls_on`, since enchantments are built at start-up).
 - Every value is checked against its allowed range when loaded. A bad value logs a clear warning naming the file and key, and falls back to the default instead of crashing the server.
 - At start-up the server warns about any modifier or enchantment id the code uses that the config or registry doesn't have.
 - `/primordial config` lists every value the server has overridden.
@@ -697,7 +550,7 @@ A small **web page** to edit config without writing JSON.
 - **One HTML file** in the repository (`tools/config-editor/index.html`). It opens in any browser, needs no install and no server, and works offline.
 - It reads the same JSON Schemas the mod generates, so every setting the mod adds shows up in the editor automatically, with its description, range and unit.
 - Changed values are highlighted, with the default shown next to them and a reset button.
-- **Tabs per system** (Levels, Player, Temperature...). The modifier tabs show the item and mob compatibility grids as checkboxes, like the spreadsheet.
+- **Tabs per system** (Danger, Player, Temperature...). The modifier tabs show the item and mob compatibility grids as checkboxes, like the spreadsheet.
 - **Load** an existing `config/primordial` folder (drag and drop) and **export** only the files that differ from the defaults, as a zip, ready to drop into the server.
 - Later, the same page could be published as an artifact or GitHub Pages site so server owners can use it without cloning the repo.
 
@@ -718,8 +571,8 @@ modifiers.xlsx  →  export script  →  src/main/resources/data/primordial/defa
 Primordial permanently changes any world it runs in. Removing the mod from an existing world is not supported, and errors after removal are accepted. Things that would break or be left behind:
 
 - Chunks store seasonal biome variants (`primordial:forest_winter` and so on). Without the mod, those biomes are unknown.
-- Items carry Primordial data: modifiers, item level, Broken state, and custom shards.
-- Mobs and pets store their level and modifiers; player data stores temperature and wetness.
+- Items carry Primordial data: rarity and Broken state, and Primordial enchantments.
+- Mobs store their rarity and modifiers; player data stores temperature and wetness.
 - Snow layers and ice placed by seasons stay where they are.
 
 Because of this, server owners should **back up the world before installing**. The README and the mod's first-start log message say so.
@@ -733,8 +586,8 @@ Advancements are the main way new players learn Primordial. Each one teaches one
 ### How it works on vanilla clients
 
 - Advancements are data files inside the mod (`data/primordial/advancement/...`). The server sends them to players, so they show up in the normal advancements screen as **three new tabs**, with no client mod or resource pack.
-- Where a vanilla trigger fits (changing dimension, crafting, killing a mob, an item entering the inventory), it is used directly. Everything else (temperature, insulation, season, zones) uses an `impossible` criterion that the mod grants from code when the condition is met.
-- Rewards are small items (shard fragments, Lapis) or nothing. No XP rewards, because XP is now health.
+- Where a vanilla trigger fits (changing dimension, crafting, killing a mob, an item entering the inventory), it is used directly. Everything else (temperature, insulation, season, rarity) uses an `impossible` criterion that the mod grants from code when the condition is met.
+- No rewards; the advancement is the reward.
 
 Frames: **task** (normal), **goal** (rounded, a milestone), **challenge** (spiky, purple toast, for veterans). Hidden advancements are marked; they only show once earned.
 
@@ -761,63 +614,46 @@ Root: **Primordial: Survival** · "The world has weather now. Dress for it." · 
 | `survival/full_year` | Full Circle | Be online for all four seasons | Has seen Spring, Summer, Autumn and Winter | challenge | first_winter |
 | `survival/broken` | Wear and Tear | Use an item until it Breaks. It isn't gone, but it does nothing until repaired | An item in the player's inventory becomes Broken | task | root |
 | `survival/repaired` | Good as New | Repair a Broken item | Repair an item from 0 durability | task | broken |
-| `survival/enchant` | Lapis, Not Levels | Enchant an item. Enchanting costs Lapis now, never levels | `enchanted_item` | task | root |
 
-### Tab 2: Frontier (levels, mobs, pets)
+### Tab 2: Frontier (the wild, mobs, wolves)
 
-Root: **Primordial: Frontier** · "The further you go, the harder it gets." · granted on first join · icon Compass · background Stone.
+Root: **Primordial: Frontier** · "The wild is dangerous until you make it home." · granted on first join · icon Compass · background Stone.
 
 | ID | Title | Description | Trigger | Frame | Parent |
 |---|---|---|---|---|---|
-| `frontier/level_10` | Beyond the Walls | Enter a zone with level 10 mobs. Zones get more dangerous the further you go from spawn | Zone range reaches 10 | task | root |
-| `frontier/level_40` | Frontier | Enter a zone with level 40 mobs | Zone range reaches 40 | goal | level_10 |
-| `frontier/level_80` | Edge of the World | Reach a level 80 zone in the Overworld | Overworld zone range reaches 80 | challenge | level_40 |
-| `frontier/nether` | Into the Fire | Enter the Nether, where mobs start at level 40 | `changed_dimension` to the Nether | task | level_10 |
-| `frontier/end` | The Far End | Enter the End, where mobs start at level 70 | `changed_dimension` to the End | goal | nether |
-| `frontier/player_10` | Growing Stronger | Reach XP level 10. Every few levels gives you another heart | XP level ≥ 10 | task | root |
-| `frontier/player_40` | Seasoned Survivor | Reach XP level 40 | XP level ≥ 40 | goal | player_10 |
-| `frontier/player_80` | Primordial | Reach XP level 80 and 20 hearts | XP level 80 | challenge | player_40 |
-| `frontier/explorer` | Explorer | Discover 10 zones. The banner shows each zone's level range | 10 zones discovered | task | root |
-| `frontier/cartographer` | Cartographer | Discover 50 zones | 50 zones discovered | goal | explorer |
-| `frontier/gray_mob` | Beneath You | Kill a mob so far below your level that it gives no XP. Gray means move on | Kill a gray mob | task (hidden) | root |
-| `frontier/death` | Learn From It | Die and respawn. You keep your level, but not your gear | Respawn | task | root |
+| `frontier/nether` | Into the Fire | Enter the Nether. It never fully calms down | `changed_dimension` to the Nether | task | root |
+| `frontier/end` | The Far End | Enter the End, the most dangerous place there is | `changed_dimension` to the End | goal | nether |
 | `frontier/uncommon_mob` | Something's Different | Kill an Uncommon mob. Its name shows its modifiers | Kill a mob with rarity ≥ Uncommon | task | root |
 | `frontier/rare_mob` | Rare Breed | Kill a Rare mob | Kill a Rare mob | task | uncommon_mob |
 | `frontier/epic_mob` | Elite Hunter | Kill an Epic mob | Kill an Epic mob | goal | rare_mob |
-| `frontier/epic_80` | Apex Predator | Kill a level 80 Epic mob | Kill an Epic mob of level 80 | challenge | epic_mob |
-| `frontier/freezing_mob` | Cold Shoulder | Survive a hit from a Freezing mob. Its attacks chill you | Hit by a mob with the Freezing modifier | task | uncommon_mob |
-| `frontier/pet_level` | Loyal Friend | Your tamed pet earns its first level. Pets level up by fighting with you | A pet owned by the player gains a level | task | root |
-| `frontier/pet_20` | Pack Leader | Raise a pet to level 20 | Owned pet level ≥ 20 | goal | pet_level |
-| `frontier/pet_80` | Old Faithful | Raise a pet to level 80 | Owned pet level 80 | challenge | pet_20 |
-| `frontier/fatigue` | Diminishing Returns | Kill so many mobs in one place that drops and XP fall by half. Move on to find fresh hunting grounds | Area fatigue at the kill location ≥ 50% | task (hidden) | root |
+| `frontier/legendary_mob` | Legend Slayer | Kill a Legendary mob | Kill a Legendary mob | challenge | epic_mob |
+| `frontier/freezing_mob` | Cold Shoulder | Survive a hit from a Frostbitten mob. Its attacks chill you | Hit by a mob with the Frostbitten modifier | task | uncommon_mob |
+| `frontier/wolf_armor` | Good Dog | Put enchanted armor on your wolf | Tamed wolf wears enchanted wolf armor | task | root |
+| `frontier/wolf_epic` | Alpha | Put Epic armor on your wolf | Tamed wolf wears Epic wolf armor | challenge | wolf_armor |
+| `frontier/fatigue` | Diminishing Returns | Kill so many mobs in one place that XP falls by half. Move on to find fresh hunting grounds | Area fatigue at the kill location ≥ 50% | task (hidden) | root |
 
-### Tab 3: Treasure (rarity, shards, scrapping)
+### Tab 3: Treasure (rarity and enchantments)
 
-Root: **Primordial: Treasure** · "Every item has a story." · granted when the player first picks up a modified item · icon Amethyst Shard · background Amethyst Block.
+Root: **Primordial: Treasure** · "Every item has a story." · granted when the player first picks up an Uncommon or better item · icon Enchanted Book · background Amethyst Block.
 
 | ID | Title | Description | Trigger | Frame | Parent |
 |---|---|---|---|---|---|
-| `treasure/uncommon` | Not So Common | Find an Uncommon item. Its lore lists its modifiers and item level | `inventory_changed` with an Uncommon item | task | root |
+| `treasure/uncommon` | Not So Common | Find an Uncommon item. Its name colour shows its rarity | `inventory_changed` with an Uncommon item | task | root |
 | `treasure/rare` | Rare Find | Find a Rare item | Rare item in inventory | task | uncommon |
 | `treasure/epic` | Epic Loot | Find an Epic item | Epic item in inventory | goal | rare |
-| `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic | challenge | epic |
-| `treasure/high_item_level` | Frontier Forged | Find an item of item level 60 or higher. Higher item levels roll stronger modifiers | Item level ≥ 60 in inventory | goal | rare |
-| `treasure/shard` | Shiny! | Get a shard from a mob or a chest | Any Primordial shard in inventory | task | root |
-| `treasure/tides` | Rising Tide | Use a Shard of Tides to add a modifier to an Uncommon item | Shard of Tides applied | task | shard |
-| `treasure/upgrade` | Ascension | Push an item up a rarity tier with a shard | Item rarity rises from a shard | goal | tides |
-| `treasure/resonance` | Resonance | Turn a Rare item Epic with a Shard of Resonance | Rare → Epic with Shard of Resonance | goal | upgrade |
-| `treasure/echoes` | Echoes of Perfection | Reroll a modifier on an Epic item with a Shard of Echoes | Shard of Echoes applied | challenge | resonance |
-| `treasure/scrap` | Scrapper | Break down a modified item in a grindstone | Scrap an item | task | root |
-| `treasure/fragments` | Nine Pieces | Craft a shard from nine fragments | `recipe_crafted` for any shard | task | scrap |
-| `treasure/lucky_scrap` | Lucky Break | Get a whole shard from the grindstone | Whole shard from scrapping | task (hidden) | scrap |
+| `treasure/legendary` | The Stuff of Legend | Find a Legendary item | Legendary item in inventory | challenge | epic |
+| `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic or better | challenge | epic |
+| `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | Book drop picked up | task | root |
+| `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
+| `treasure/ten` | Overloaded | Have ten enchantments on one item | Item with 10 enchantments in inventory | challenge | rank_x |
 
 ### Totals
 
-55 advancements: 3 roots, 32 tasks (3 hidden), 12 goals and 8 challenges, about 18 per tab. Each tab is smaller than vanilla's Adventure tab, so it stays readable.
+46 advancements: 3 roots and three tabs of 9 to 17, so each tab stays readable.
 
 ### Note on Best insulation
 
-Best insulation (80%) needs 40 points. It is reachable only with high-level Insulated leather (+7 per piece, section 8), which makes Dressed for the End of the World a real veteran challenge.
+Best insulation (80%) needs 40 points. It is reachable only with high-rank Insulated leather (+7 per piece, section 8), which makes Dressed for the End of the World a real veteran challenge.
 
 ---
 
@@ -826,9 +662,9 @@ Best insulation (80%) needs 40 points. It is reachable only with high-level Insu
 Quality-of-life ideas, parked for now. Revisit after the core systems are built:
 
 - A guide book given on first join, as a reference alongside the advancements (section 19).
-- `/primordial info` showing your temperature, wetness, insulation, current zone and season in chat.
+- `/primordial info` showing your temperature, wetness, insulation, danger and season in chat.
 - A warning in chat or on the action bar when equipped gear is close to Broken.
-- Admin commands: set season, set a player's temperature, spawn a mob with a given level and modifiers, give shards.
+- Admin commands: set season, set a player's temperature, spawn a mob with a given rarity and modifiers.
 - Seasons pause while no players are online.
 - A performance check (`/primordial debug`) showing time spent per system each tick.
 
@@ -837,3 +673,23 @@ Quality-of-life ideas, parked for now. Revisit after the core systems are built:
 ## 21. Open questions
 
 None. The build order is in [devplan.md](devplan.md).
+
+---
+
+## 22. Wolves
+
+Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantments like player armor, from the enchanting table, an anvil and books, and their effects work on the wolf wearing it.
+
+| Enchantment | On the wolf |
+|---|---|
+| Vital | More max health |
+| Reinforced | More armor |
+| Tough | More armor toughness |
+| Savage | More bite damage |
+| Vampiric | Heals a share of the damage it deals |
+| Thorns | Hurts attackers |
+| Swift | Moves faster |
+| Fire, Frost, Poison and Wither Protection | Less damage of that element |
+| Unbreaking, Mending | As on player armor |
+
+Vanilla wolf armor has no slot for anything else, so the wolf's armor is the whole progression. The armor's name colour shows its rarity like any other item.
