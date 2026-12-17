@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import java.util.random.RandomGenerator;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.util.TriState;
@@ -21,19 +20,21 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.AddValue;
-import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
@@ -108,12 +109,6 @@ public final class ItemModifiers {
 			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
-			AttributeEffect effect = modifier == null ? null : ATTRIBUTES.get(modifier.id());
-			if (effect != null) {
-				List<Float> values = IntStream.rangeClosed(1, ranks).mapToObj(rank -> (float) (effect.sign() * modifier.value(rank, maxRank))).toList();
-				builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Primordial.id("enchantment." + modifier.id()),
-						effect.attribute(), LevelBasedValue.lookup(values, LevelBasedValue.constant(values.getLast())), effect.operation()));
-			}
 		});
 		// Primordial enchantments support every modifiable item; the config decides which types each one takes.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
@@ -126,6 +121,31 @@ public final class ItemModifiers {
 			return modifier != null && modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type(stack))
 					? TriState.DEFAULT : TriState.FALSE;
 		});
+	}
+
+	/**
+	 * The stack's attribute modifiers from its Primordial enchantments, in the item's own slot only, so the vanilla
+	 * tooltip shows them where they apply. {@link GearStats#apply} writes them onto the stack.
+	 */
+	public static List<ItemAttributeModifiers.Entry> attributes(ItemStack stack) {
+		List<ItemAttributeModifiers.Entry> entries = new ArrayList<>();
+		ATTRIBUTES.forEach((id, effect) -> {
+			double value = effect.sign() * ItemEffects.value(stack, id);
+			if (value != 0) {
+				entries.add(new ItemAttributeModifiers.Entry(effect.attribute(),
+						new AttributeModifier(Primordial.id("enchantment." + id), value, effect.operation()), ownSlots(stack)));
+			}
+		});
+		return entries;
+	}
+
+	/** Where gear counts: worn gear where it's worn, shields in either hand, the rest in the main hand. */
+	private static EquipmentSlotGroup ownSlots(ItemStack stack) {
+		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+		if (equippable != null) {
+			return EquipmentSlotGroup.bySlot(equippable.slot());
+		}
+		return stack.is(Items.SHIELD) ? EquipmentSlotGroup.HAND : EquipmentSlotGroup.MAINHAND;
 	}
 
 	private static EquipmentSlotGroup slots(String type) {

@@ -111,6 +111,29 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void enchantmentBonusesShowInTheItemsOwnSlot(GameTestHelper helper) {
+		var armorAttr = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+		var CHEST = net.minecraft.world.entity.EquipmentSlot.CHEST;
+		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
+		var foreign = new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.minecraft.resources.Identifier.fromNamespaceAndPath("other", "luck"),
+				1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+		chestplate.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
+				.withModifierAdded(net.minecraft.world.entity.ai.attributes.Attributes.LUCK, foreign, net.minecraft.world.entity.EquipmentSlotGroup.ANY));
+		obujekuto.primordial.item.GearStats.apply(chestplate, null);
+		double plain = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(armorAttr, 0, CHEST);
+		chestplate.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+				.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Primordial.id("reinforced"))), 5);
+		obujekuto.primordial.item.GearStats.apply(chestplate, null);
+		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+		double reinforced = obujekuto.primordial.item.ItemEffects.value(chestplate, "reinforced");
+		helper.assertTrue(reinforced > 0 && modifiers.compute(armorAttr, 0, CHEST) == plain + reinforced,
+				Component.literal("chest armor " + modifiers.compute(armorAttr, 0, CHEST) + ", expected " + plain + " + " + reinforced));
+		helper.assertValueEqual(modifiers.compute(armorAttr, 0, net.minecraft.world.entity.EquipmentSlot.MAINHAND), 0.0, Component.literal("armor while held"));
+		helper.assertTrue(modifiers.modifiers().stream().anyMatch(entry -> entry.modifier().equals(foreign)), Component.literal("other mods' modifiers stay"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void armorFollowsTheArmorFile(GameTestHelper helper) {
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
 		obujekuto.primordial.item.GearStats.apply(chestplate, null);

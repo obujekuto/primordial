@@ -1,12 +1,14 @@
 package obujekuto.primordial.item;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -108,8 +111,9 @@ public final class GearStats {
 	}
 
 	/**
-	 * Writes the stack's attributes: its configured armor, toughness and durability, and attack damage scaled by item
-	 * level. With a {@code holder}, gear too high for them gets no armor and fist damage.
+	 * Writes the stack's attributes: its configured armor, toughness and durability, attack damage scaled by item
+	 * level, and its Primordial enchantments' bonuses. With a {@code holder}, gear too high for them gets no armor and
+	 * fist damage. Attribute modifiers that others put on the stack stay.
 	 */
 	public static void apply(ItemStack stack, Player holder) {
 		if (stack.isEmpty()) {
@@ -120,7 +124,10 @@ public final class GearStats {
 		boolean usable = holder == null || usable(stack, holder);
 		double damageFactor = leveled(stack) ? LevelsConfig.growth(levels.weaponDamagePerLevel(), level(stack)) : 1;
 		ItemAttributeModifiers vanilla = stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-		if (stats == null && !leveled(stack)) {
+		ItemAttributeModifiers current = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		List<ItemAttributeModifiers.Entry> enchanted = ItemModifiers.attributes(stack);
+		boolean hadEnchanted = current.modifiers().stream().anyMatch(entry -> entry.modifier().id().getNamespace().equals(Primordial.MOD_ID));
+		if (stats == null && !leveled(stack) && enchanted.isEmpty() && !hadEnchanted) {
 			return;
 		}
 		double vanillaToughness = vanilla.modifiers().stream().filter(entry -> entry.attribute().equals(Attributes.ARMOR_TOUGHNESS))
@@ -148,6 +155,11 @@ public final class GearStats {
 				entries.add(entry);
 			}
 		}
+		entries.addAll(enchanted);
+		Set<Identifier> vanillaIds = new HashSet<>();
+		vanilla.modifiers().forEach(entry -> vanillaIds.add(entry.modifier().id()));
+		current.modifiers().stream().filter(entry -> !vanillaIds.contains(entry.modifier().id())
+				&& !entry.modifier().id().getNamespace().equals(Primordial.MOD_ID)).forEach(entries::add);
 		ItemAttributeModifiers modifiers = new ItemAttributeModifiers(entries);
 		if (!modifiers.equals(stack.get(DataComponents.ATTRIBUTE_MODIFIERS))) {
 			stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
