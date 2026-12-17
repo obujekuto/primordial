@@ -10,7 +10,7 @@ public enum TemperatureState {
 	COMFORTABLE("Comfortable", ChatFormatting.WHITE),
 	WARM("Warm", ChatFormatting.WHITE),
 	HOT("Hot", ChatFormatting.GOLD),
-	HEAT_STROKE("Heat stroke", ChatFormatting.DARK_RED);
+	HEAT_STROKE("Heat stroke", ChatFormatting.RED);
 
 	private final String label;
 	private final ChatFormatting color;

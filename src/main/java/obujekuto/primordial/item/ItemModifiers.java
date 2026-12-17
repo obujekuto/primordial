@@ -213,7 +213,9 @@ public final class ItemModifiers {
 							.withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false))
 					: Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
 		}
-		for (var entry : stack.getEnchantments().entrySet()) {
+		// alphabetical, like #minecraft:tooltip_order lists them, so lore lines match the enchantment lines above
+		for (var entry : stack.getEnchantments().entrySet().stream()
+				.sorted(java.util.Comparator.comparing(e -> e.getKey().getRegisteredName())).toList()) {
 			String id = entry.getKey().unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
 					.map(key -> key.identifier().getPath()).orElse(null);
 			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) ? null : PrimordialConfig.get().itemModifiers().get(id);

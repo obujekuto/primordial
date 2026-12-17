@@ -17,6 +17,8 @@ MODIFIERS = RESOURCES / "data/primordial/defaults/item_modifiers.json"
 ENCHANTMENTS = RESOURCES / "data/primordial/enchantment"
 MODIFIABLE = RESOURCES / "data/primordial/tags/item/modifiable.json"
 NON_TREASURE = RESOURCES / "data/minecraft/tags/enchantment/non_treasure.json"
+# the client lists enchantments in this tag in its order; lore lines follow the same (alphabetical) order
+TOOLTIP_ORDER = RESOURCES / "data/minecraft/tags/enchantment/tooltip_order.json"
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod"]
 
@@ -39,6 +41,7 @@ def main():
             "weight": max(1, modifier["weight"]),
         })
     write(NON_TREASURE, {"replace": False, "values": [f"primordial:{id_}" for id_ in modifiers]})
+    write(TOOLTIP_ORDER, {"replace": False, "values": [f"primordial:{id_}" for id_ in sorted(modifiers)]})
     print(f"{len(modifiers)} enchantments")
 
 

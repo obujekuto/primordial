@@ -218,7 +218,7 @@
 	},
 	"vampiric": {
 		"name": "Vampiric",
-		"description": "Heal a % of damage dealt",
+		"description": "Heals a share of the damage dealt",
 		"min": 0.05,
 		"max": 0.15,
 		"unit": "{}% Lifesteal",
@@ -397,7 +397,7 @@
 	},
 	"spiked": {
 		"name": "Spiked",
-		"description": "Reflects a % of blocked melee damage to the attacker",
+		"description": "Reflects a share of blocked melee damage to the attacker",
 		"min": 0.2,
 		"max": 0.5,
 		"unit": "{}% Reflect on Block",

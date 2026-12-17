@@ -212,7 +212,7 @@
 	},
 	"vampiric": {
 		"name": "Vampiric",
-		"description": "Heals a % of damage dealt",
+		"description": "Heals a share of the damage it deals",
 		"min": 0.2,
 		"max": 0.5,
 		"unit": "% of damage",
@@ -618,7 +618,7 @@
 	},
 	"thorned": {
 		"name": "Thorned",
-		"description": "Reflects a % of melee damage taken",
+		"description": "Reflects a share of the melee damage it takes",
 		"min": 0.15,
 		"max": 0.3,
 		"unit": "% of damage",

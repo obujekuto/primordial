@@ -357,7 +357,7 @@ In heat, insulation works against you: when the environment is above 0, insulati
 | −15 to 15 | Comfortable | None |
 | 15 to 40 | Warm | Thirstier: hunger drains faster |
 | 40 to 70 | Hot | Slower attack speed; Temperature text turns gold |
-| 70 to 100 | Heat stroke | Blindness, then heat stroke damage (section 10); text turns dark red |
+| 70 to 100 | Heat stroke | Blindness, then heat stroke damage (section 10); text turns red |
 
 Entering Freezing, Hot or Heat stroke also flashes the state on the action bar.
 
@@ -483,7 +483,7 @@ Temperature, wetness, insulation and level are shown on the **scoreboard sidebar
 ```
 
 - A Season line shows the season and day, for example "Winter, day 3/24".
-- The Temperature text changes color with danger: **gold** when Hot, **dark red** in heat stroke, and **aqua** when Cold or Freezing.
+- The Temperature text changes color with danger: **gold** when Hot, **red** in heat stroke, and **aqua** when Cold or Freezing.
 - The vanilla sidebar shows one objective to everyone, listing every player's score, so each player would see everyone's values. To show each player only their own, the server sends each player their own sidebar through scoreboard packets. Vanilla clients support named lines with custom colored text on the right, so states like "Hot" can be shown instead of raw numbers.
 - The sidebar can only show one objective at a time, so this takes it over from vanilla `/scoreboard` and other server-side mods. A per-player command hides or shows it.
 
