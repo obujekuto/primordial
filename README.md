@@ -55,15 +55,15 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Area fatigue
 
 - Every kill lowers mob XP, Rare-and-stronger spawn chances and book drops by 10% within 32 blocks of where the mob spawned, for an hour. Ten kills in one spot bring them to zero.
-- This makes XP farms and Rare-mob farms pointless. Players who roam never notice it.
+- XP farms and Rare-mob farms stop paying, but farms still work for regular mob drops.
 
 ### Villager trades
 
-- Villagers and wandering traders sell enchantments up to rank III, or lower where vanilla's top rank is lower. Higher ranks come from mob books, chests and the anvil.
+- Villagers and wandering traders sell enchantments up to rank III, or lower where vanilla's top rank is lower. Higher ranks come from strong mobs, the enchanting table, chests and the anvil.
 
 ### Wolves
 
-- Wolf armor takes enchantments, and they work on the wolf wearing it: Vital, Reinforced, Tough, Fleet, Savage, Vampiric, the Protections, Thorns, Unbreaking and Mending.
+- Wolf armor takes new enchantments that work on the wolf, such as Vital, Reinforced, Tough, Fleet, Savage and Vampiric.
 
 ### Broken items
 
@@ -71,26 +71,45 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Ironman
 
-- `/primordial ironman` (run twice to confirm) halves your max health and takes all your XP when you die. Your name shows dark red. Only an operator can turn it off.
+- `/primordial ironman` (run twice to confirm) halves your max health, and you lose all your XP when you die. Your name shows dark red. Only an operator can turn it off.
 
 ### Ores and Diamond Nuggets
 
-- Furnaces turn raw iron, gold and copper into one nugget instead of an ingot.
+- Furnaces turn ores and raw iron, gold and copper into one nugget instead of an ingot.
 - Diamonds from ores and loot drop as Diamond Nuggets; nine craft into a diamond.
-- Trades follow: iron golems drop nuggets, smiths buy nuggets, iron gear costs three times the emeralds and enchanted diamond gear also costs diamonds.
+- Iron golems drop nuggets, smiths buy nuggets, iron gear costs three times the emeralds and enchanted diamond gear also costs diamonds (fewer than crafting it).
+- The netherite upgrade takes a netherite block instead of an ingot.
 
-### World rules
+### Quality of life
 
-Each one can be turned off in `world.json` or `player.json`:
+These can be turned off in `world.json` or `player.json`:
 
 - Right-click harvests and replants crops.
 - Double doors open together.
 - Leaves decay instantly once no log holds them.
+- Leaf litter is less common.
 - Endermen don't pick up blocks, and sweet berry bushes don't hurt players.
+- Charged creepers have a shorter fuse but a vanilla-sized blast.
+- Sleeping doesn't clear the weather.
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.
-- Elytra fly like creative mode: double-jump to fly; a hit grounds you for 3 seconds.
-- Dirt paths make you walk faster.
+- Elytra fly like creative mode: double-jump to fly. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds.
+- Dirt paths make you move 5% faster.
+
+### Recipes and drops
+
+- Crafting stairs gives 6 instead of 4.
+- The stonecutter cuts every wood type: logs into planks, planks into stairs, slabs and fences, one for one.
+- Logs craft into 4 wood instead of 3.
+- Any stained glass, glass pane, terracotta, candle or concrete powder can be dyed another colour, one block at a time.
+- Wool crafts into 4 string.
+- Packed Ice crafts into 9 Ice, and Blue Ice into 9 Packed Ice.
+- A Block of Quartz crafts back into 4 Nether Quartz.
+- Chainmail armor is crafted from iron nuggets.
+- Rotten flesh smelts into leather.
+- Ender chests drop as themselves with any tool, no Silk Touch needed.
+- Jungle leaves drop saplings twice as often.
+- Rotten flesh, raw and cooked meat and fish, eggs and poisonous potatoes can be composted.
 
 ### Advancements
 
