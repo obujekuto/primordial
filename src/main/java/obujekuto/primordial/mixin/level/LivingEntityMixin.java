@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -37,10 +38,16 @@ public class LivingEntityMixin {
 		}
 	}
 
-	/** No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here. */
+	/**
+	 * No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here.
+	 * Reflected damage (Thorned, Spiked, Thorns) is already a share of a scaled hit, so it isn't scaled again.
+	 */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
+		if (source.is(DamageTypes.THORNS)) {
+			return amount;
+		}
 		amount = obujekuto.primordial.level.LevelDifference.gap(amount, self, source);
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);

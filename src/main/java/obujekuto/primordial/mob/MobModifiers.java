@@ -90,7 +90,8 @@ public final class MobModifiers {
 			double thorned = value(victim, "thorned");
 			if (thorned > 0 && source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
 					&& !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) && victim.level() instanceof ServerLevel level) {
-				attacker.hurtServer(level, level.damageSources().thorns(victim), (float) (damageTaken * thorned));
+				float cap = (float) (attacker.getMaxHealth() * PrimordialConfig.get().levels().thornedMaxFraction());
+				attacker.hurtServer(level, level.damageSources().thorns(victim), Math.min(cap, (float) (damageTaken * thorned)));
 			}
 		});
 	}

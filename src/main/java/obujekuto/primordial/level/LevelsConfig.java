@@ -22,6 +22,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 1) double secondaryElementShare,
 		@Range(min = 0, max = 1) double physicalMainChance,
 		@Range(min = 0, max = 1) double resistanceCap,
+		@Range(min = 0, max = 1) double thornedMaxFraction,
 		@Range(min = 0, max = 1) double frostAttackSpeed,
 		@Range(min = 0, max = 60) double stunSeconds,
 		@Range(min = 0, max = 60) double playerStunSeconds,

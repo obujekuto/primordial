@@ -133,6 +133,11 @@
 			"unit": "%",
 			"notes": "Highest Fire, Poison, Wither or Frost resistance"
 		},
+		"thorned_max_fraction": {
+			"name": "Thorned reflects at most",
+			"unit": "share of attacker max health",
+			"notes": "Per hit"
+		},
 		"frost_attack_speed": {
 			"name": "Frost attack speed",
 			"unit": "%",
