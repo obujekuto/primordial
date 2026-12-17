@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
-import obujekuto.primordial.hud.ZoneNames;
 
 /**
  * Writes a JSON Schema per config file, built from the config records, their {@link Range}s and the
@@ -30,18 +29,6 @@ public final class ConfigSchema {
 			ConfigLoader.write(dir.resolve(file + ".schema.json"), section(file, section.getValue(), fileDescriptions));
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.MAIN_FILE + ".schema.json"), main());
-		JsonObject zoneWords = builtInFile(ConfigLoader.ZONE_NAMES);
-		JsonObject zoneNames = new JsonObject();
-		zoneNames.add("$schema", type("string"));
-		for (String category : ZoneNames.CATEGORIES) {
-			JsonObject list = type("array");
-			list.add("items", type("string"));
-			list.addProperty("minItems", 1);
-			list.addProperty("description", "Words before " + category + " zone names, easiest first. The zone's level picks one.");
-			list.add("default", zoneWords.get(category));
-			zoneNames.add(category, list);
-		}
-		ConfigLoader.write(dir.resolve(ConfigLoader.ZONE_NAMES + ".schema.json"), root(zoneNames));
 		JsonObject insulation = type("object");
 		insulation.add("properties", new JsonObject());
 		insulation.getAsJsonObject("properties").add("$schema", type("string"));

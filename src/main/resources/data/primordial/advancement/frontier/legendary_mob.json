@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/root",
+	"parent": "primordial:frontier/epic_mob",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,15 +7,15 @@
 	},
 	"display": {
 		"title": {
-			"text": "Learn From It"
+			"text": "Legend Slayer"
 		},
 		"description": {
-			"text": "Die and respawn. You keep your level, but not your gear"
+			"text": "Kill a Legendary mob"
 		},
 		"icon": {
-			"id": "minecraft:bone"
+			"id": "minecraft:dragon_head"
 		},
-		"frame": "task",
+		"frame": "challenge",
 		"hidden": false
 	},
 	"requirements": [

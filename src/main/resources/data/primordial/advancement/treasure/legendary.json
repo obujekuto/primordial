@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/level_40",
+	"parent": "primordial:treasure/epic",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,10 +7,10 @@
 	},
 	"display": {
 		"title": {
-			"text": "Edge of the World"
+			"text": "The Stuff of Legend"
 		},
 		"description": {
-			"text": "Reach a level 80 zone in the Overworld"
+			"text": "Find a Legendary item"
 		},
 		"icon": {
 			"id": "minecraft:netherite_sword"

@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
-import obujekuto.primordial.level.LevelsConfig;
+import obujekuto.primordial.mob.CombatConfig;
 import obujekuto.primordial.mob.MobModifiers;
 
 /**
@@ -80,7 +80,7 @@ public final class Elements {
 	/** Freezing slows attacks as well as movement; a physical hit brings its element hits along. */
 	public static void register() {
 		MobEffects.FREEZING.value().addAttributeModifier(Attributes.ATTACK_SPEED, Primordial.id("frost"),
-				-PrimordialConfig.get().levels().frostAttackSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+				-PrimordialConfig.get().combat().frostAttackSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (!blocked && damageTaken > 0 && victim.isAlive() && victim.level() instanceof ServerLevel level) {
 				dealElements(level, victim, source, baseDamage);
@@ -97,7 +97,7 @@ public final class Elements {
 				|| !(source.getDirectEntity() == attacker || source.getDirectEntity() instanceof Projectile)) {
 			return;
 		}
-		LevelsConfig config = PrimordialConfig.get().levels();
+		CombatConfig config = PrimordialConfig.get().combat();
 		Map<Element, Double> shares = new EnumMap<>(Element.class);
 		Map<Element, Double> mobOrder = new java.util.LinkedHashMap<>();
 		if (attacker instanceof Mob mob && mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB) != null) {
@@ -207,7 +207,7 @@ public final class Elements {
 					? piece.getEnchantments().getLevel(victim.registryAccess().getOrThrow(Enchantments.FIRE_PROTECTION)) * FIRE_PROTECTION_PER_RANK
 					: ItemEffects.value(piece, element.protection);
 		}
-		return Math.min(resistance, PrimordialConfig.get().levels().resistanceCap());
+		return Math.min(resistance, PrimordialConfig.get().combat().resistanceCap());
 	}
 
 	/** The weapon's rank in an element: Fire Aspect or Flame for fire, the element's own enchantment otherwise. */

@@ -23,7 +23,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,10 +46,11 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Item modifiers are enchantments in the primordial namespace (tools/generate_enchantments.py writes them), with
  * ranks as levels. This fits them and vanilla's enchantments to the config at startup, decides which items take them,
- * adds random ones for loot and shards, and draws an item's rarity, which follows its enchantment count.
+ * adds random ones for loot, and draws an item's rarity, which follows the sum of its enchantment ranks.
  */
 public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
+	private static final Set<String> WEAPONS = Set.of("sword", "axe", "spear", "mace", "trident", "bow", "crossbow");
 	/** Enchantments that make an element a weapon's main damage type. */
 	private static final Set<String> ELEMENT_ENCHANTMENTS = Set.of("minecraft:fire_aspect", "minecraft:flame",
 			"primordial:venomous", "primordial:withering", "primordial:frostbitten");
@@ -173,31 +173,39 @@ public final class ItemModifiers {
 		return null;
 	}
 
-	/** Enchantments that count toward an item's rarity: all but curses. */
+	/** Enchantments that count toward the ten an item may hold: all but curses. */
 	public static int enchantmentCount(ItemStack stack) {
-		return (int) stack.getEnchantments().keySet().stream().filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE)).count();
+		return (int) enchantments(stack).keySet().stream().filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE)).count();
 	}
 
-	/** Redraws gear whose rarity no longer matches its enchantments, after an enchanting table, anvil or command. */
-	/** Redraws modifiable gear for the player holding it. */
-	public static void refresh(ItemStack stack, Player holder) {
-		if (type(stack) != null) {
-			draw(stack, holder);
+	/** The sum of the item's enchantment ranks, curses left out; it sets the item's rarity. */
+	public static int rankSum(ItemStack stack) {
+		return enchantments(stack).entrySet().stream().filter(entry -> !entry.getKey().is(EnchantmentTags.CURSE)).mapToInt(java.util.Map.Entry::getValue).sum();
+	}
+
+	/** Enchantments on gear, or stored in an enchanted book. */
+	private static java.util.Map<Holder<Enchantment>, Integer> enchantments(ItemStack stack) {
+		var stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
+		var enchantments = stored != null && !stored.isEmpty() ? stored : stack.getEnchantments();
+		java.util.Map<Holder<Enchantment>, Integer> map = new java.util.LinkedHashMap<>();
+		enchantments.entrySet().forEach(entry -> map.put(entry.getKey(), entry.getIntValue()));
+		return map;
+	}
+
+	/** Redraws modifiable gear and enchanted books. */
+	public static void refresh(ItemStack stack) {
+		if (type(stack) != null || stack.is(Items.ENCHANTED_BOOK)) {
+			draw(stack);
 		}
 	}
 
-	public static void draw(ItemStack stack) {
-		draw(stack, null);
-	}
-
 	/**
-	 * Colors the item's name by its rarity and writes its lore: item level (in red, as the level needed, when the
-	 * holder is too low to use it), the piece's insulation, what each Primordial enchantment does that the attribute
-	 * lines don't show, and the Broken line.
+	 * Colors the item's name by its rarity and writes its lore: the piece's insulation, what each Primordial
+	 * enchantment does that the attribute lines don't show, and the Broken line. Enchanted books only get the color.
 	 */
-	public static void draw(ItemStack stack, Player holder) {
+	public static void draw(ItemStack stack) {
 		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
-		Rarity rarity = Rarity.forEnchantments(enchantmentCount(stack));
+		Rarity rarity = PrimordialConfig.get().rarity().itemRarity(rankSum(stack));
 		Component name = stack.getPrototype().get(DataComponents.ITEM_NAME);
 		if (rarity != Rarity.COMMON) {
 			name = name.copy().withStyle(rarity.color());
@@ -206,13 +214,16 @@ public final class ItemModifiers {
 		if (!name.equals(stack.get(DataComponents.ITEM_NAME))) {
 			stack.set(DataComponents.ITEM_NAME, name);
 		}
-		List<Component> lore = new ArrayList<>();
-		if (old.itemLevel() > 0) {
-			lore.add(holder != null && !GearStats.usable(stack, holder)
-					? Component.literal("Requires level " + Math.max(0, old.itemLevel() - PrimordialConfig.get().levels().gearLevelAllowance()))
-							.withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false))
-					: Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+		ItemData data = old.withRarity(rarity);
+		if (data.equals(ItemData.DEFAULT)) {
+			ItemData.remove(stack);
+		} else {
+			ItemData.set(stack, data);
 		}
+		if (type(stack) == null) {
+			return;
+		}
+		List<Component> lore = new ArrayList<>();
 		int insulation = obujekuto.primordial.temperature.BodyTemperature.points(stack);
 		if (insulation != 0) {
 			lore.add(Component.literal((insulation > 0 ? "+" : "") + insulation + " Insulation")
@@ -238,47 +249,42 @@ public final class ItemModifiers {
 		if (!java.util.Objects.equals(newLore, stack.get(DataComponents.LORE))) {
 			stack.set(DataComponents.LORE, newLore);
 		}
-		ItemData data = old.withRarity(rarity);
-		if (data.equals(ItemData.DEFAULT)) {
-			ItemData.remove(stack);
-		} else {
-			ItemData.set(stack, data);
-		}
 	}
 
 	/**
-	 * Enchants loot gear: as many random enchantments as its rarity gets, each at a rank up to the item level's share
-	 * of the enchantment's top rank, so higher levels give higher ranks.
+	 * Enchants loot gear or a book for a rarity: random enchantments, at most max_enchantments, until their ranks add up
+	 * to a sum inside the rarity's span (Legendary: up to half again its threshold). A weapon's first enchantment may be
+	 * an element at a high rank, its main damage type.
 	 */
-	public static void enchant(ItemStack stack, int itemLevel, Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
+	public static void enchant(ItemStack stack, Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
 		var config = PrimordialConfig.get();
-		double share = Math.clamp((double) itemLevel / config.player().maxLevel(), 0, 1);
-		int count = rarity.enchantmentCount(config.enchanting().maxEnchantments(), random);
-		int first = 0;
-		// a weapon's main damage type: physical by default, else one element at a high rank
-		if (count > 0 && GearStats.leveled(stack) && random.nextDouble() >= config.levels().physicalMainChance()) {
+		int[] span = config.rarity().rankSums(rarity);
+		int high = rarity == Rarity.LEGENDARY ? span[0] + span[0] / 2 : span[1];
+		int target = span[0] + (high > span[0] ? random.nextInt(high - span[0] + 1) : 0);
+		int max = config.enchanting().maxEnchantments();
+		if (target > 0 && !stack.is(Items.ENCHANTED_BOOK) && WEAPONS.contains(type(stack)) && random.nextDouble() >= config.combat().physicalMainChance()) {
 			List<Holder<Enchantment>> elements = registries.lookupOrThrow(Registries.ENCHANTMENT).listElements()
 					.filter(enchantment -> ELEMENT_ENCHANTMENTS.contains(enchantment.key().identifier().toString())
 							&& stack.canBeEnchantedWith(enchantment, EnchantingContext.ACCEPTABLE))
 					.map(enchantment -> (Holder<Enchantment>) enchantment).toList();
 			if (!elements.isEmpty()) {
 				Holder<Enchantment> element = elements.get(random.nextInt(elements.size()));
-				int top = Math.max(1, (int) Math.ceil(element.value().getMaxLevel() * share));
+				int top = Math.min(element.value().getMaxLevel(), target);
 				stack.enchant(element, random.nextInt((top + 1) / 2, top + 1));
-				first = 1;
 			}
 		}
-		for (int i = first; i < count; i++) {
-			// ranks roll from half the item level's cap up to the cap, so high item levels never roll rank I
+		while (rankSum(stack) < target && enchantmentCount(stack) < max) {
+			int remaining = target - rankSum(stack);
+			int slotsLeft = max - enchantmentCount(stack);
+			// ranks lean high enough to reach the target in the slots left, never past it
 			if (!addRandom(stack, registries, top -> {
-				int cap = Math.max(1, (int) Math.ceil(top * share));
-				return random.nextInt((cap + 1) / 2, cap + 1);
+				int cap = Math.min(top, remaining);
+				int floor = Math.min(cap, Math.max(1, (int) Math.ceil((double) remaining / slotsLeft)));
+				return random.nextInt(floor, cap + 1);
 			}, random)) {
 				break;
 			}
 		}
-		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
-		ItemData.set(stack, old.withItemLevel(itemLevel));
 		draw(stack);
 	}
 
@@ -287,9 +293,10 @@ public final class ItemModifiers {
 	 * others, at {@code rank} of the enchantment's top rank. False when none fits.
 	 */
 	public static boolean addRandom(ItemStack stack, HolderLookup.Provider registries, IntUnaryOperator rank, RandomGenerator random) {
-		var current = stack.getEnchantments().keySet();
+		var current = enchantments(stack).keySet();
+		boolean book = stack.is(Items.ENCHANTED_BOOK);
 		List<Holder<Enchantment>> candidates = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT).stream()
-				.filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE) && stack.canBeEnchantedWith(enchantment, EnchantingContext.ACCEPTABLE)
+				.filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE) && (book || stack.canBeEnchantedWith(enchantment, EnchantingContext.ACCEPTABLE))
 						&& EnchantmentHelper.isEnchantmentCompatible(current, enchantment))
 				.toList();
 		if (candidates.isEmpty()) {

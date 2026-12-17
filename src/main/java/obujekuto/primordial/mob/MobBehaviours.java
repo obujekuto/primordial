@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -25,10 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.mixin.mob.CreeperAccessor;
 import obujekuto.primordial.mixin.mob.MobAccessor;
-import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Mob modifiers that change behaviour: Blinking, Shrouded and Summoner on the mob's tick or when hurt, Leaping's
@@ -141,7 +138,7 @@ public final class MobBehaviours {
 			}
 			copy.snapTo(mob.getX() + mob.getRandom().nextInt(-2, 3), mob.getY(), mob.getZ() + mob.getRandom().nextInt(-2, 3), mob.getYRot(), 0);
 			copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-			MobLevels.assign(copy, new MobData(Math.max(1, data.level() / 2), Rarity.COMMON, List.of()));
+			MobRarity.assign(copy, MobData.COMMON);
 			copy.setHealth(copy.getMaxHealth());
 			if (attacker != null) {
 				copy.setTarget(attacker);

@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,7 +22,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -31,13 +29,13 @@ import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.level.LevelDifference;
-import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.loot.KillRules;
-import obujekuto.primordial.loot.Shard;
-import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.rarity.Rarity;
 import obujekuto.primordial.season.Season;
+import obujekuto.primordial.item.ItemModifiers;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.temperature.TemperatureState;
@@ -90,7 +88,7 @@ public final class Advancements {
 				if (PrimordialConfig.get().systems().temperature()) {
 					temperature(player);
 				}
-				progress(player);
+				wolves(player);
 				inventory(player);
 			}
 		});
@@ -185,36 +183,17 @@ public final class Advancements {
 		}
 	}
 
-	private static void progress(ServerPlayer player) {
-		int level = player.experienceLevel;
-		if (level >= 10) {
-			grant(player, "frontier/player_10");
-		}
-		if (level >= 40) {
-			grant(player, "frontier/player_40");
-		}
-		if (level >= PrimordialConfig.get().player().maxLevel()) {
-			grant(player, "frontier/player_80");
-		}
-		int zones = player.getAttachedOrCreate(PrimordialData.PLAYER).discoveredZones().size();
-		if (zones >= 10) {
-			grant(player, "frontier/explorer");
-		}
-		if (zones >= 50) {
-			grant(player, "frontier/cartographer");
-		}
-		ServerLevel world = player.level();
-		Zones.zoneAt(world, player.chunkPosition().x(), player.chunkPosition().z()).ifPresent(zone -> {
-			if (zone.maxLevel() >= 10) {
-				grant(player, "frontier/level_10");
+	/** Good Dog and Alpha: a wolf of the player's near them wears enchanted, or Epic, armor. */
+	private static void wolves(ServerPlayer player) {
+		for (Wolf wolf : player.level().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(32), wolf -> wolf.isOwnedBy(player))) {
+			ItemStack armor = wolf.getBodyArmorItem();
+			if (armor.isEnchanted()) {
+				grant(player, "frontier/wolf_armor");
 			}
-			if (zone.maxLevel() >= 40) {
-				grant(player, "frontier/level_40");
+			if (ItemData.get(armor).map(data -> data.rarity().compareTo(Rarity.EPIC) >= 0).orElse(false)) {
+				grant(player, "frontier/wolf_epic");
 			}
-			if (zone.maxLevel() >= PrimordialConfig.get().player().maxLevel() && world.dimension() == Level.OVERWORLD) {
-				grant(player, "frontier/level_80");
-			}
-		});
+		}
 	}
 
 	/** Treasure found, Broken and repaired items. */
@@ -222,8 +201,12 @@ public final class Advancements {
 		var inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (ShardItems.ofShard(stack).isPresent()) {
-				grant(player, "treasure/shard");
+			if (stack.getEnchantments().entrySet().stream().anyMatch(entry -> entry.getIntValue() >= 10)
+					|| stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream().anyMatch(entry -> entry.getIntValue() >= 10)) {
+				grant(player, "treasure/rank_x");
+			}
+			if (ItemModifiers.enchantmentCount(stack) >= 10) {
+				grant(player, "treasure/ten");
 			}
 			Optional<ItemData> found = ItemData.get(stack);
 			if (found.isEmpty()) {
@@ -242,16 +225,16 @@ public final class Advancements {
 			if (data.rarity().compareTo(Rarity.RARE) >= 0) {
 				grant(player, "treasure/rare");
 			}
-			if (data.rarity() == Rarity.EPIC) {
+			if (data.rarity().compareTo(Rarity.EPIC) >= 0) {
 				grant(player, "treasure/epic");
 			}
-			if (data.itemLevel() >= 60 && data.rarity() != Rarity.COMMON) {
-				grant(player, "treasure/high_item_level");
+			if (data.rarity() == Rarity.LEGENDARY) {
+				grant(player, "treasure/legendary");
 			}
 		}
 		boolean epicSet = true;
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-			epicSet &= ItemData.get(player.getItemBySlot(slot)).map(data -> data.rarity() == Rarity.EPIC).orElse(false);
+			epicSet &= ItemData.get(player.getItemBySlot(slot)).map(data -> data.rarity().compareTo(Rarity.EPIC) >= 0).orElse(false);
 		}
 		if (epicSet) {
 			grant(player, "treasure/epic_set");
@@ -269,14 +252,11 @@ public final class Advancements {
 		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
 			grant(player, "frontier/rare_mob");
 		}
-		if (data.rarity() == Rarity.EPIC) {
+		if (data.rarity().compareTo(Rarity.EPIC) >= 0) {
 			grant(player, "frontier/epic_mob");
-			if (data.level() >= PrimordialConfig.get().player().maxLevel()) {
-				grant(player, "frontier/epic_80");
-			}
 		}
-		if (LevelDifference.xpMultiplier(data.level(), player.experienceLevel, PrimordialConfig.get().levels()) == 0) {
-			grant(player, "frontier/gray_mob");
+		if (data.rarity() == Rarity.LEGENDARY) {
+			grant(player, "frontier/legendary_mob");
 		}
 		if (KillRules.fatigueMultiplier(mob) <= 0.5) {
 			grant(player, "frontier/fatigue");
@@ -287,29 +267,6 @@ public final class Advancements {
 	public static void freezingHit(LivingEntity victim) {
 		if (victim instanceof ServerPlayer player) {
 			grant(player, "frontier/freezing_mob");
-		}
-	}
-
-	/** A shard's roll landed on an item in the player's inventory. */
-	public static void shardApplied(ServerPlayer player, Shard shard, Rarity before, Rarity after) {
-		grant(player, switch (shard) {
-			case TIDES -> "treasure/tides";
-			case RESONANCE -> "treasure/resonance";
-			case ECHOES -> "treasure/echoes";
-		});
-		if (after.compareTo(before) > 0) {
-			grant(player, "treasure/upgrade");
-		}
-	}
-
-	/** A pet owned by the player reached a new level. */
-	public static void petLevel(ServerPlayer owner, int level) {
-		grant(owner, "frontier/pet_level");
-		if (level >= 20) {
-			grant(owner, "frontier/pet_20");
-		}
-		if (level >= PrimordialConfig.get().player().maxLevel()) {
-			grant(owner, "frontier/pet_80");
 		}
 	}
 }

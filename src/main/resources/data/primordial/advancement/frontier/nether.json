@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/level_10",
+	"parent": "primordial:frontier/root",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:changed_dimension",
@@ -13,7 +13,7 @@
 			"text": "Into the Fire"
 		},
 		"description": {
-			"text": "Enter the Nether, where mobs start at level 40"
+			"text": "Enter the Nether. It never fully calms down"
 		},
 		"icon": {
 			"id": "minecraft:netherrack"

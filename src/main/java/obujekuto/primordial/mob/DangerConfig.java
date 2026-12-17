@@ -1,0 +1,38 @@
+package obujekuto.primordial.mob;
+
+import obujekuto.primordial.core.config.Range;
+import obujekuto.primordial.rarity.Rarity;
+
+/** How settling makes an area safe, and how much tougher Rare and stronger mobs are. */
+public record DangerConfig(
+		@Range(min = 0.01, max = 1000) double settleHours,
+		@Range(min = 0.1, max = 10) double settleCurve,
+		@Range(min = 0, max = 64) int spawnSafeRadiusChunks,
+		@Range(min = 0, max = 1) double netherDangerFloor,
+		@Range(min = 0, max = 1) double endDangerFloor,
+		@Range(min = 1, max = 100) double healthMultRare,
+		@Range(min = 1, max = 100) double healthMultEpic,
+		@Range(min = 1, max = 100) double healthMultLegendary,
+		@Range(min = 1, max = 100) double damageMultRare,
+		@Range(min = 1, max = 100) double damageMultEpic,
+		@Range(min = 1, max = 100) double damageMultLegendary) {
+	/** Max health multiplier of a mob of this rarity; Common and Uncommon mobs keep vanilla health. */
+	public double healthMult(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON, UNCOMMON -> 1;
+			case RARE -> healthMultRare;
+			case EPIC -> healthMultEpic;
+			case LEGENDARY -> healthMultLegendary;
+		};
+	}
+
+	/** Damage multiplier of a mob of this rarity; Common and Uncommon mobs keep vanilla damage. */
+	public double damageMult(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON, UNCOMMON -> 1;
+			case RARE -> damageMultRare;
+			case EPIC -> damageMultEpic;
+			case LEGENDARY -> damageMultLegendary;
+		};
+	}
+}

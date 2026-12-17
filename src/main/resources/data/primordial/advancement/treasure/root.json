@@ -12,7 +12,7 @@
 			"text": "Every item has a story."
 		},
 		"icon": {
-			"id": "minecraft:amethyst_shard"
+			"id": "minecraft:enchanted_book"
 		},
 		"frame": "task",
 		"hidden": false,

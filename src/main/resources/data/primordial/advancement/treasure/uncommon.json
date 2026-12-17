@@ -10,7 +10,7 @@
 			"text": "Not So Common"
 		},
 		"description": {
-			"text": "Find an Uncommon item. More enchantments make an item rarer"
+			"text": "Find an Uncommon item. Its name colour shows its rarity"
 		},
 		"icon": {
 			"id": "minecraft:iron_sword"

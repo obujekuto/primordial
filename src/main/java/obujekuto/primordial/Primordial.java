@@ -13,9 +13,8 @@ import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.item.VanillaRanks;
-import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.loot.KillRules;
-import obujekuto.primordial.item.GearStats;
 import obujekuto.primordial.loot.DiamondNuggets;
 import obujekuto.primordial.loot.NuggetEconomy;
 import obujekuto.primordial.player.Travel;
@@ -23,17 +22,13 @@ import obujekuto.primordial.world.WorldTweaks;
 import obujekuto.primordial.loot.LootDrops;
 import obujekuto.primordial.mob.MobBehaviours;
 import obujekuto.primordial.mob.MobModifiers;
-import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.advancement.Advancements;
-import obujekuto.primordial.pet.PetLevels;
 import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.SeasonalSnow;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
-import obujekuto.primordial.hud.ZoneHud;
 import obujekuto.primordial.item.Elements;
-import obujekuto.primordial.player.PlayerLevels;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +44,7 @@ public class Primordial implements ModInitializer {
 			throw new UncheckedIOException("Can't load config from " + configDir(), e);
 		}
 		PrimordialData.register();
-		MobLevels.register();
+		MobRarity.register();
 		MobModifiers.register();
 		MobBehaviours.register();
 		obujekuto.primordial.mob.MobAbilities.register();
@@ -59,18 +54,13 @@ public class Primordial implements ModInitializer {
 		NuggetEconomy.register();
 		Travel.register();
 		WorldTweaks.register();
-		GearStats.register();
 		KillRules.register();
-		PetLevels.register();
 		Advancements.register();
-		Zones.register();
 		Sidebar.register();
 		BodyTemperature.register(); // first sidebar lines
 		Seasons.register();
 		SeasonalBiomes.register();
 		SeasonalSnow.register();
-		ZoneHud.register();
-		PlayerLevels.register();
 		obujekuto.primordial.player.Ironman.register();
 		ItemEffects.register();
 		Elements.register();

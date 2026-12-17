@@ -184,7 +184,7 @@ A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players
 
 ## 6. Player health
 
-Players have vanilla health: 20 HP. XP is the vanilla XP bar again, earned and spent as in vanilla. Vital items (+max health) add to it.
+Players have vanilla health: 20 HP. XP is the vanilla XP bar again, earned and spent as in vanilla. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
 
 ---
 
@@ -450,6 +450,8 @@ An optional resource pack could add more later (custom sounds, seasonal textures
 
 Death works as in vanilla: items and some XP drop where you fell.
 
+**Ironman** is a player's own opt-in (`/primordial ironman`, run twice to confirm). An Ironman has half max health, drops no XP orbs and loses all XP on death, and their name shows dark red so others can tell. The server hears when one falls. Only an operator can turn it off.
+
 ### XP and enchanting
 
 XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. The enchanting table and villagers offer Primordial enchantments alongside vanilla ones, at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
@@ -504,7 +506,8 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 |---|---|
 | `primordial.json` | Which systems are on, config version |
 | `danger.json` | Settling, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules, which mobs roll a rarity |
-| `player.json` | Elytra flight, path speed |
+| `player.json` | Ironman health, elytra flight, path speed |
+| `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every item modifier: values, weight, allowed items |
 | `mob_modifiers.json` | Every mob modifier: values, weight, allowed mobs |
@@ -512,7 +515,8 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `seasons.json` | Season length, effects per season, biome variants, snow and melt |
 | `loot.json` | Book drops, chest loot, area fatigue |
 | `enchanting.json` | Maximum rank and enchantments per item |
-| `hud.json` | Scoreboard lines and colors |
+| `hud.json` | Whether the sidebar shows by default |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms and other world rules |
 
 **Format: JSON.** Minecraft already ships the Gson library, so there are no extra dependencies, and JSON is easy for both the mod and a web editor to read and write. Each file has a `$schema` line pointing to a JSON Schema generated from the mod's code. Editors such as VS Code then show descriptions, valid ranges and autocomplete as you type.
 
@@ -643,13 +647,13 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 | `treasure/epic` | Epic Loot | Find an Epic item | Epic item in inventory | goal | rare |
 | `treasure/legendary` | The Stuff of Legend | Find a Legendary item | Legendary item in inventory | challenge | epic |
 | `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic or better | challenge | epic |
-| `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | Book drop picked up | task | root |
+| `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | A Rare or stronger mob drops a book for the player | task | root |
 | `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
 | `treasure/ten` | Overloaded | Have ten enchantments on one item | Item with 10 enchantments in inventory | challenge | rank_x |
 
 ### Totals
 
-46 advancements: 3 roots and three tabs of 9 to 17, so each tab stays readable.
+38 advancements: 3 roots, Survival 17, Frontier 10, Treasure 8, so each tab stays readable.
 
 ### Note on Best insulation
 

@@ -47,7 +47,7 @@ public class ItemEffectGameTest {
 		for (int i = 0; i < 20; i++) {
 			helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 1)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
 		}
-		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().levels().vampiricMaxPerSecond();
+		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().combat().vampiricMaxPerSecond();
 		helper.assertTrue(player.getHealth() <= 2 + cap + 1e-4, Component.literal("at most " + cap + " a second: " + player.getHealth()));
 		helper.succeed();
 	}
@@ -81,23 +81,6 @@ public class ItemEffectGameTest {
 		pig.removeEffect(MobEffects.FREEZING);
 		helper.assertTrue(pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 3), Component.literal("second hit lands"));
 		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again within the cooldown"));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void mendingTakesXpOnlyFromProgressInTheLevel(GameTestHelper helper) {
-		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
-		pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
-				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 5);
-		pickaxe.setDamageValue(100);
-		ServerPlayer player = playerHolding(helper, pickaxe);
-		player.experienceLevel = 5;
-		player.experienceProgress = 0;
-		var orb = new net.minecraft.world.entity.ExperienceOrb(helper.getLevel(), 0, 0, 0, 10);
-		orb.playerTouch(player);
-		helper.assertTrue(player.getMainHandItem().getDamageValue() < 100, Component.literal("pickaxe repaired"));
-		helper.assertValueEqual(player.experienceLevel, 5, Component.literal("level kept"));
-		helper.assertTrue(player.experienceProgress < 1e-4, Component.literal("repair used the XP: progress " + player.experienceProgress));
 		helper.succeed();
 	}
 

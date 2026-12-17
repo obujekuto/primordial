@@ -1,0 +1,15 @@
+{
+	"element_damage_per_rank": 0.1,
+	"mob_element_mult": 1,
+	"secondary_element_share": 0.33,
+	"physical_main_chance": 0.6,
+	"resistance_cap": 0.8,
+	"thorned_max_fraction": 0.25,
+	"vampiric_max_per_second": 4,
+	"frost_attack_speed": 0.3,
+	"stun_seconds": 1.5,
+	"player_stun_seconds": 0.75,
+	"stun_immunity_seconds": 5,
+	"mob_stun_immunity_seconds": 3,
+	"warding_amplifier": 1
+}

@@ -13,31 +13,22 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.IntFunction;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.loot.DiamondNuggets;
-import obujekuto.primordial.loot.Shard;
-import obujekuto.primordial.loot.ShardItems;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import obujekuto.primordial.hud.Sidebar;
-import net.minecraft.world.level.ChunkPos;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.config.PrimordialConfig;
-import obujekuto.primordial.level.MobLevels;
-import obujekuto.primordial.level.zone.Zone;
-import obujekuto.primordial.level.zone.Zones;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.ModifierRolls;
 
@@ -60,12 +51,6 @@ public final class PrimordialCommand {
 				.then(Commands.literal("config")
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
-				.then(Commands.literal("zone").executes(PrimordialCommand::zone)
-						.then(Commands.literal("rebuild").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).executes(context -> {
-							Zones.rebuild();
-							context.getSource().sendSuccess(() -> Component.literal("Zones will be worked out again"), true);
-							return 1;
-						})))
 				.then(Commands.literal("enchantment").then(Commands.argument("enchantment", StringArgument.word())
 						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 							PrimordialConfig.get().itemModifiers().keySet().stream().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
@@ -101,13 +86,9 @@ public final class PrimordialCommand {
 		return 1;
 	}
 
-	/** {@code give <players> <item> [<count>]}: shards, fragments and Diamond Nuggets, which /give can't make. */
+	/** {@code give <players> <item> [<count>]}: Diamond Nuggets, which /give can't make. */
 	private static LiteralArgumentBuilder<CommandSourceStack> give() {
 		Map<String, IntFunction<ItemStack>> items = new LinkedHashMap<>();
-		for (Shard shard : Shard.values()) {
-			items.put("shard_of_" + shard.id(), count -> ShardItems.shard(shard, count));
-			items.put(shard.id() + "_fragment", count -> ShardItems.fragment(shard, count));
-		}
 		items.put("diamond_nugget", DiamondNuggets::nugget);
 		LiteralArgumentBuilder<CommandSourceStack> give = Commands.literal("give").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 		RequiredArgumentBuilder<CommandSourceStack, ?> players = Commands.argument("players", EntityArgument.players());
@@ -165,9 +146,6 @@ public final class PrimordialCommand {
 		if (!restart.isEmpty()) {
 			source.sendSuccess(() -> Component.literal("Restart to apply: " + String.join(", ", restart)).withStyle(ChatFormatting.YELLOW), false);
 		}
-		if (!Zones.settings(before).equals(Zones.settings(config))) {
-			source.sendSuccess(() -> Component.literal("Zone settings changed: /primordial zone rebuild").withStyle(ChatFormatting.YELLOW), false);
-		}
 		sendWarnings(source, config);
 		return 1;
 	}
@@ -183,21 +161,6 @@ public final class PrimordialCommand {
 					.append(Component.literal(" (" + override.defaultValue() + ")").withStyle(ChatFormatting.GRAY)), false);
 		}
 		sendWarnings(source, config);
-		return 1;
-	}
-
-	private static int zone(CommandContext<CommandSourceStack> context) {
-		CommandSourceStack source = context.getSource();
-		BlockPos pos = BlockPos.containing(source.getPosition());
-		ChunkPos chunk = ChunkPos.containing(pos);
-		Optional<Zone> zone = Zones.zoneAt(source.getLevel(), chunk.x(), chunk.z());
-		if (zone.isEmpty()) {
-			context.getSource().sendFailure(Component.literal("This zone isn't worked out yet. Try again in a moment."));
-			return 0;
-		}
-		Identifier biome = Identifier.parse(zone.get().biome());
-		context.getSource().sendSuccess(() -> Component.translatable(biome.toLanguageKey("biome"))
-				.append(" \u00b7 Level " + zone.get().minLevel() + "\u2013" + zone.get().maxLevel()), false);
 		return 1;
 	}
 

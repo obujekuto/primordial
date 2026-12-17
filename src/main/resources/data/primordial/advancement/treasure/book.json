@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:treasure/tides",
+	"parent": "primordial:treasure/root",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,15 +7,15 @@
 	},
 	"display": {
 		"title": {
-			"text": "Ascension"
+			"text": "Spoils"
 		},
 		"description": {
-			"text": "Push an item up a rarity tier with a shard"
+			"text": "Get an enchanted book from a Rare or stronger mob"
 		},
 		"icon": {
-			"id": "minecraft:experience_bottle"
+			"id": "minecraft:enchanted_book"
 		},
-		"frame": "goal",
+		"frame": "task",
 		"hidden": false
 	},
 	"requirements": [

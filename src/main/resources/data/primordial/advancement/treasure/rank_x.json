@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:treasure/scrap",
+	"parent": "primordial:treasure/book",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,16 +7,16 @@
 	},
 	"display": {
 		"title": {
-			"text": "Lucky Break"
+			"text": "To the Max"
 		},
 		"description": {
-			"text": "Get a whole shard from the grindstone"
+			"text": "Get an enchantment to rank X"
 		},
 		"icon": {
-			"id": "minecraft:prismarine_crystals"
+			"id": "minecraft:experience_bottle"
 		},
-		"frame": "task",
-		"hidden": true
+		"frame": "goal",
+		"hidden": false
 	},
 	"requirements": [
 		[

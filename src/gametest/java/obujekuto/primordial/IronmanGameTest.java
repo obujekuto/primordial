@@ -4,22 +4,25 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import obujekuto.primordial.core.data.PrimordialData;
 
 public class IronmanGameTest {
 	@GameTest
-	public void ironmenRespawnAtLevelOne(GameTestHelper helper) {
+	public void ironmenHaveHalfHealthAndDropNoXp(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setExperienceLevels(20);
-		var players = helper.getLevel().getServer().getPlayerList();
-		ServerPlayer normal = players.respawn(player, false, Entity.RemovalReason.KILLED);
-		helper.assertValueEqual(normal.experienceLevel, 20, Component.literal("a normal player keeps their level"));
+		helper.assertTrue(player.getExperienceReward(helper.getLevel(), null) > 0, Component.literal("a normal player drops XP"));
+		var commands = helper.getLevel().getServer().getCommands();
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
+		helper.assertTrue(player.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("an Ironman after confirming"));
+		helper.assertValueEqual(player.getMaxHealth(), 10f, Component.literal("half health"));
+		helper.assertValueEqual(player.getExperienceReward(helper.getLevel(), null), 0, Component.literal("an Ironman drops no XP"));
 
-		normal.setAttached(PrimordialData.PLAYER, normal.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(true));
-		ServerPlayer ironman = players.respawn(normal, false, Entity.RemovalReason.KILLED);
-		helper.assertValueEqual(ironman.experienceLevel, 0, Component.literal("an Ironman drops to level 1"));
-		helper.assertTrue(ironman.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("still an Ironman"));
+		// respawning copies the player into a fresh one; mock players share a UUID, so copy by hand instead of PlayerList.respawn
+		ServerPlayer respawned = helper.makeMockServerPlayerInLevel();
+		respawned.restoreFrom(player, false);
+		helper.assertValueEqual(respawned.experienceLevel, 0, Component.literal("an Ironman loses all XP"));
 		helper.succeed();
 	}
 }

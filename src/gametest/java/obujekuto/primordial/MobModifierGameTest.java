@@ -15,7 +15,7 @@ import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
@@ -23,14 +23,14 @@ import obujekuto.primordial.rarity.Rarity;
 public class MobModifierGameTest {
 	private static Zombie zombie(GameTestHelper helper, Rarity rarity, ModifierRoll... rolls) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		MobLevels.assign(zombie, new MobData(1, rarity, List.of(rolls)));
+		MobRarity.assign(zombie, new MobData(rarity, List.of(rolls)));
 		zombie.setHealth(zombie.getMaxHealth());
 		return zombie;
 	}
 
 	private static IronGolem golem(GameTestHelper helper) {
 		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
-		MobLevels.assign(golem, new MobData(1, Rarity.COMMON, List.of()));
+		MobRarity.assign(golem, new MobData(Rarity.COMMON, List.of()));
 		golem.setHealth(golem.getMaxHealth());
 		return golem;
 	}
@@ -38,20 +38,20 @@ public class MobModifierGameTest {
 	@GameTest
 	public void nameplateListsModifiersInGray(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
-		helper.assertValueEqual(zombie.getCustomName().getString(), "Level 1 Zombie (Hasted, Vampiric)", Component.literal("nameplate"));
+		helper.assertValueEqual(zombie.getCustomName().getString(), "Zombie (Hasted, Vampiric)", Component.literal("nameplate"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void attributesApplyAndReplace(GameTestHelper helper) {
-		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("armored", 6), new ModifierRoll("hulking", 1), new ModifierRoll("shielded", 8));
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("armored", 6), new ModifierRoll("hulking", 1), new ModifierRoll("shielded", 8));
 		double baseArmor = zombie.getAttribute(Attributes.ARMOR).getBaseValue();
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor + 6, Component.literal("armor"));
 		helper.assertValueEqual(zombie.getMaxHealth(), 40f, Component.literal("hulking doubles health"));
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.SCALE), 1.5, Component.literal("hulking scale"));
 		helper.assertValueEqual(zombie.getAbsorptionAmount(), 8f, Component.literal("shielded absorption"));
 
-		MobLevels.assign(zombie, new MobData(1, Rarity.COMMON, List.of()));
+		MobRarity.assign(zombie, new MobData(Rarity.COMMON, List.of()));
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor, Component.literal("armor removed"));
 		helper.assertValueEqual(zombie.getMaxHealth(), 20f, Component.literal("health back"));
 		helper.succeed();
@@ -59,7 +59,7 @@ public class MobModifierGameTest {
 
 	@GameTest
 	public void onHitEffectsAndBrutal(GameTestHelper helper) {
-		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 0.5),
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("brutal", 0.5), new ModifierRoll("venomous", 0.5),
 				new ModifierRoll("vampiric", 0.5));
 		zombie.setHealth(5);
 		IronGolem golem = golem(helper);
@@ -77,24 +77,24 @@ public class MobModifierGameTest {
 	public void innateMobsAlwaysCarryTheirElement(GameTestHelper helper) {
 		var bogged = helper.spawnWithNoFreeWill(EntityTypes.BOGGED, new BlockPos(1, 2, 1));
 		for (int i = 0; i < 20; i++) {
-			MobLevels.assign(bogged, MobModifiers.roll(bogged, 30));
+			MobRarity.assign(bogged, MobModifiers.roll(bogged, 1, 1, false));
 			helper.assertValueEqual(MobModifiers.mainElement(bogged), "venomous", Component.literal("bogged main element"));
 		}
 		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 1));
 		int physical = 0;
 		for (int i = 0; i < 400; i++) {
-			MobLevels.assign(zombie, MobModifiers.roll(zombie, 30));
+			MobRarity.assign(zombie, MobModifiers.roll(zombie, 1, Rarity.UNCOMMON));
 			physical += MobModifiers.mainElement(zombie) == null ? 1 : 0;
 		}
-		helper.assertTrue(physical > 200 && physical < 280, Component.literal(physical + " of 400 zombies hit physically, about 60% expected"));
+		helper.assertTrue(physical > 200 && physical < 280, Component.literal(physical + " of 400 Uncommon zombies hit physically, about 60% expected"));
 		for (int i = 0; i < 100; i++) {
-			MobLevels.assign(zombie, MobModifiers.roll(zombie, 30));
+			MobRarity.assign(zombie, MobModifiers.roll(zombie, 1, 1, false));
 			var data = zombie.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB);
 			helper.assertTrue(data.rarity().compareTo(Rarity.forCount(data.modifiers().size())) <= 0, Component.literal("an element never raises rarity"));
 		}
 		for (int i = 0; i < 100; i++) {
-			MobData common = MobModifiers.roll(zombie, 5, Rarity.COMMON);
-			helper.assertTrue(common.modifiers().isEmpty(), Component.literal("no element on a Common level 5 zombie: " + common.modifiers()));
+			MobData common = MobModifiers.roll(zombie, 1, Rarity.COMMON);
+			helper.assertTrue(common.modifiers().isEmpty(), Component.literal("no element on a Common zombie: " + common.modifiers()));
 		}
 		helper.assertFalse(MobModifiers.nameplate(bogged, bogged.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB)).getString().contains("Venomous"),
 				Component.literal("innate element left out of the name"));
@@ -114,12 +114,12 @@ public class MobModifierGameTest {
 	@GameTest
 	public void thornedReflectionIsCappedAndUnscaled(GameTestHelper helper) {
 		Zombie thorned = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		MobLevels.assign(thorned, new MobData(80, Rarity.RARE, List.of(new ModifierRoll("thorned", 10), new ModifierRoll("brutal", 1))));
+		MobRarity.assign(thorned, new MobData(Rarity.RARE, List.of(new ModifierRoll("thorned", 10), new ModifierRoll("brutal", 1))));
 		Zombie attacker = zombie(helper, Rarity.COMMON);
 		attacker.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, 3)));
 		float max = attacker.getMaxHealth();
 		thorned.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(attacker), 4);
-		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().levels().thornedMaxFraction();
+		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().combat().thornedMaxFraction();
 		helper.assertTrue(max - attacker.getHealth() <= max * cap + 1e-3, Component.literal("took " + (max - attacker.getHealth()) + " of " + max));
 		helper.succeed();
 	}
@@ -139,7 +139,7 @@ public class MobModifierGameTest {
 	@GameTest(maxTicks = 60)
 	public void regeneratingHealsEachSecond(GameTestHelper helper) {
 		Spider spider = helper.spawn(EntityTypes.SPIDER, new BlockPos(1, 2, 1));
-		MobLevels.assign(spider, new MobData(1, Rarity.UNCOMMON, List.of(new ModifierRoll("regenerating", 1))));
+		MobRarity.assign(spider, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("regenerating", 1))));
 		spider.setHealth(10);
 		helper.runAfterDelay(41, () -> {
 			helper.assertTrue(spider.getHealth() >= 12, Component.literal("health " + spider.getHealth()));
@@ -191,7 +191,7 @@ public class MobModifierGameTest {
 	@GameTest
 	public void chargedCreeperHasAFasterVanillaSizedBlast(GameTestHelper helper) {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));
-		MobLevels.assign(creeper, new MobData(1, Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
+		MobRarity.assign(creeper, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
 		var tag = new net.minecraft.nbt.CompoundTag();
 		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
 		creeper.saveWithoutId(output);

@@ -1,12 +1,5 @@
 {
-	"player_health_min": 20,
-	"player_health_max": 40,
-	"death_levels_lost": 0,
-	"death_keep_progress": false,
-	"max_level": 80,
-	"xp_vanilla_until": 30,
-	"xp_per_level": 120,
-	"xp_step": 4,
+	"ironman_health_mult": 0.5,
 	"elytra_flight": true,
 	"elytra_flight_speed": 0.03,
 	"elytra_grounded_seconds": 3,

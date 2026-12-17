@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/player_10",
+	"parent": "primordial:treasure/rank_x",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,15 +7,15 @@
 	},
 	"display": {
 		"title": {
-			"text": "Seasoned Survivor"
+			"text": "Overloaded"
 		},
 		"description": {
-			"text": "Reach XP level 40"
+			"text": "Have ten enchantments on one item"
 		},
 		"icon": {
-			"id": "minecraft:golden_apple"
+			"id": "minecraft:enchanting_table"
 		},
-		"frame": "goal",
+		"frame": "challenge",
 		"hidden": false
 	},
 	"requirements": [

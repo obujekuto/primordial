@@ -24,8 +24,8 @@ import java.util.Map;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
-import obujekuto.primordial.hud.ZoneNames;
-import obujekuto.primordial.level.LevelsConfig;
+import obujekuto.primordial.mob.CombatConfig;
+import obujekuto.primordial.mob.DangerConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
 import obujekuto.primordial.rarity.ModifierDefinition;
@@ -42,7 +42,6 @@ public final class ConfigLoader {
 	public static final String MAIN_FILE = "primordial";
 	public static final String ITEM_MODIFIERS = "item_modifiers";
 	public static final String MOB_MODIFIERS = "mob_modifiers";
-	public static final String ZONE_NAMES = "zone_names";
 	public static final String INSULATION = "insulation";
 	public static final String ARMOR = "armor";
 	static final String DEFAULTS = "/data/primordial/defaults/";
@@ -59,8 +58,9 @@ public final class ConfigLoader {
 
 	private static Map<String, Class<? extends Record>> sections() {
 		Map<String, Class<? extends Record>> sections = new LinkedHashMap<>();
+		sections.put("danger", DangerConfig.class);
 		sections.put("player", PlayerConfig.class);
-		sections.put("levels", LevelsConfig.class);
+		sections.put("combat", CombatConfig.class);
 		sections.put("rarity", RarityConfig.class);
 		sections.put("temperature", TemperatureConfig.class);
 		sections.put("seasons", SeasonsConfig.class);
@@ -132,14 +132,14 @@ public final class ConfigLoader {
 		}
 		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
-		ZoneNames zoneNames = readZoneNames(dir, warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(systems,
 				(PlayerConfig) values.get(PlayerConfig.class),
-				(LevelsConfig) values.get(LevelsConfig.class),
+				(DangerConfig) values.get(DangerConfig.class),
+				(CombatConfig) values.get(CombatConfig.class),
 				(RarityConfig) values.get(RarityConfig.class),
 				(TemperatureConfig) values.get(TemperatureConfig.class),
 				(SeasonsConfig) values.get(SeasonsConfig.class),
@@ -149,42 +149,9 @@ public final class ConfigLoader {
 				(WorldConfig) values.get(WorldConfig.class),
 				itemModifiers,
 				mobModifiers,
-				zoneNames,
 				insulation,
 				armor,
 				List.copyOf(overrides), List.copyOf(warnings));
-	}
-
-	/** zone_names.json: the built-in word lists, each replaced whole by a valid list in the server's file. */
-	private static ZoneNames readZoneNames(Path dir, List<String> warnings) throws IOException {
-		JsonObject words;
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + ZONE_NAMES + ".json")) {
-			words = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-		}
-		JsonObject server = readServerFile(dir, ZONE_NAMES, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(ZONE_NAMES));
-			write(dir.resolve(ZONE_NAMES + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
-			if (entry.getKey().equals("$schema")) {
-				continue;
-			}
-			if (!words.has(entry.getKey())) {
-				warnings.add(ZONE_NAMES + ".json: unknown biome category '" + entry.getKey() + "', ignored");
-			} else if (!entry.getValue().isJsonArray() || entry.getValue().getAsJsonArray().isEmpty()
-					|| !entry.getValue().getAsJsonArray().asList().stream().allMatch(w -> w.isJsonPrimitive() && w.getAsJsonPrimitive().isString())) {
-				warnings.add(ZONE_NAMES + ".json: '" + entry.getKey() + "' must be a list of words, easiest first; using the built-in list");
-			} else {
-				words.add(entry.getKey(), entry.getValue());
-			}
-		}
-		Map<String, List<String>> lists = new LinkedHashMap<>();
-		for (var entry : words.entrySet()) {
-			lists.put(entry.getKey(), entry.getValue().getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
-		}
-		return new ZoneNames(lists);
 	}
 
 	/**
@@ -291,6 +258,9 @@ public final class ConfigLoader {
 			warnings.add(MAIN_FILE + ".json: 'systems' must be an object; all systems on");
 		} else if (value != null) {
 			for (var entry : value.getAsJsonObject().entrySet()) {
+				if (entry.getKey().equals("levels")) {
+					continue; // removed with levels and zones
+				}
 				if (!systems.has(entry.getKey())) {
 					warnings.add(MAIN_FILE + ".json: unknown system '" + entry.getKey() + "', ignored");
 				} else if (!isBoolean(entry.getValue())) {

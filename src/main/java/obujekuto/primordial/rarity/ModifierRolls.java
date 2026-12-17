@@ -15,18 +15,19 @@ public final class ModifierRolls {
 
 	/**
 	 * Rolls modifiers for an item type or mob: as many as the rarity allows (fewer when the type has fewer compatible
-	 * modifiers), never the same one twice, picked by weight. Item level decides where in each range values land.
+	 * modifiers), never the same one twice, picked by weight. {@code danger} (0 to 1) decides which modifiers can
+	 * roll and where in each range values land.
 	 */
-	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, Rarity rarity, int itemLevel, int maxLevel, RandomGenerator random) {
-		return roll(pool, rollsOn, rarity.rollCount(random), itemLevel, maxLevel, random);
+	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, Rarity rarity, double danger, RandomGenerator random) {
+		return roll(pool, rollsOn, rarity.rollCount(random), danger, random);
 	}
 
 	/** {@code count} modifiers, or fewer when the type has fewer compatible ones. */
-	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, int count, int itemLevel, int maxLevel, RandomGenerator random) {
+	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, int count, double danger, RandomGenerator random) {
 		List<ModifierRoll> rolls = new ArrayList<>();
 		Set<String> taken = new HashSet<>();
 		for (int i = 0; i < count; i++) {
-			Optional<ModifierRoll> roll = rollOne(pool, rollsOn, taken, itemLevel, maxLevel, random);
+			Optional<ModifierRoll> roll = rollOne(pool, rollsOn, taken, danger, random);
 			if (roll.isEmpty()) {
 				break;
 			}
@@ -37,10 +38,10 @@ public final class ModifierRolls {
 	}
 
 	/** One modifier picked by weight among those allowed for the type and not in {@code exclude}, or none left. */
-	public static Optional<ModifierRoll> rollOne(Collection<ModifierDefinition> pool, String rollsOn, Set<String> exclude, int itemLevel, int maxLevel,
+	public static Optional<ModifierRoll> rollOne(Collection<ModifierDefinition> pool, String rollsOn, Set<String> exclude, double danger,
 			RandomGenerator random) {
 		List<ModifierDefinition> candidates = pool.stream()
-				.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.fromLevel() <= itemLevel && modifier.rollsOn().contains(rollsOn)
+				.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.fromDanger() <= danger && modifier.rollsOn().contains(rollsOn)
 						&& !exclude.contains(modifier.id()))
 				.toList();
 		if (candidates.isEmpty()) {
@@ -53,13 +54,12 @@ public final class ModifierRolls {
 			index++;
 		}
 		ModifierDefinition modifier = candidates.get(index);
-		return Optional.of(new ModifierRoll(modifier.id(), rollValue(modifier, itemLevel, maxLevel, random)));
+		return Optional.of(new ModifierRoll(modifier.id(), rollValue(modifier, danger, random)));
 	}
 
-	/** min + (max − min) × random(0.5 × level share, 0.5 + 0.5 × level share); whole numbers when the range is whole. */
-	public static double rollValue(ModifierDefinition modifier, int itemLevel, int maxLevel, RandomGenerator random) {
-		double share = Math.clamp((double) itemLevel / maxLevel, 0, 1);
-		double fraction = 0.5 * share + random.nextDouble() * 0.5;
+	/** min + (max − min) × random(0.5 × danger, 0.5 + 0.5 × danger); whole numbers when the range is whole. */
+	public static double rollValue(ModifierDefinition modifier, double danger, RandomGenerator random) {
+		double fraction = 0.5 * Math.clamp(danger, 0, 1) + random.nextDouble() * 0.5;
 		double value = modifier.min() + (modifier.max() - modifier.min()) * fraction;
 		boolean whole = modifier.min() == Math.rint(modifier.min()) && modifier.max() == Math.rint(modifier.max());
 		return whole ? Math.round(value) : Math.round(value * 100) / 100.0;

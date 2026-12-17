@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 class DataCodecTest {
 	@Test
 	void valuesRoundTrip() {
-		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, List.of(7L, -3L), Optional.of(false), true));
-		roundTrip(MobData.CODEC, new MobData(40, Rarity.EPIC, List.of(new ModifierRoll("hasted", 0.25))));
+		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, Optional.of(false), true));
+		roundTrip(MobData.CODEC, new MobData(Rarity.EPIC, List.of(new ModifierRoll("hasted", 0.25))));
 		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(5)));
-		roundTrip(ItemData.CODEC, new ItemData(Rarity.RARE, 35, false, Optional.of("tides")));
+		roundTrip(ItemData.CODEC, new ItemData(Rarity.RARE, false, Optional.of("diamond_nugget")));
 	}
 
 	@Test
@@ -25,7 +25,7 @@ class DataCodecTest {
 		assertEquals(PlayerData.DEFAULT, decode(PlayerData.CODEC, new CompoundTag()));
 		assertEquals(ChunkData.DEFAULT, decode(ChunkData.CODEC, new CompoundTag()));
 		assertEquals(ItemData.DEFAULT, decode(ItemData.CODEC, new CompoundTag()));
-		assertEquals(new MobData(1, Rarity.COMMON, List.of()), decode(MobData.CODEC, new CompoundTag()));
+		assertEquals(MobData.COMMON, decode(MobData.CODEC, new CompoundTag()));
 	}
 
 	private static <T> void roundTrip(Codec<T> codec, T value) {

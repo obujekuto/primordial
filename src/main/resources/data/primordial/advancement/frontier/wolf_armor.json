@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/epic_mob",
+	"parent": "primordial:frontier/root",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,15 +7,15 @@
 	},
 	"display": {
 		"title": {
-			"text": "Apex Predator"
+			"text": "Good Dog"
 		},
 		"description": {
-			"text": "Kill a level 80 Epic mob"
+			"text": "Put enchanted armor on your wolf"
 		},
 		"icon": {
-			"id": "minecraft:dragon_head"
+			"id": "minecraft:wolf_armor"
 		},
-		"frame": "challenge",
+		"frame": "task",
 		"hidden": false
 	},
 	"requirements": [

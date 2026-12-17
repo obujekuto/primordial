@@ -1,5 +1,5 @@
 {
-	"parent": "primordial:frontier/level_10",
+	"parent": "primordial:frontier/wolf_armor",
 	"criteria": {
 		"done": {
 			"trigger": "minecraft:impossible"
@@ -7,15 +7,15 @@
 	},
 	"display": {
 		"title": {
-			"text": "Frontier"
+			"text": "Alpha"
 		},
 		"description": {
-			"text": "Enter a zone with level 40 mobs"
+			"text": "Put Epic armor on your wolf"
 		},
 		"icon": {
-			"id": "minecraft:diamond_sword"
+			"id": "minecraft:lead"
 		},
-		"frame": "goal",
+		"frame": "challenge",
 		"hidden": false
 	},
 	"requirements": [

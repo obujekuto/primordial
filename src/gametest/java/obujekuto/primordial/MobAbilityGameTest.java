@@ -13,7 +13,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.data.MobData;
-import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.mob.MobAbilities;
 import obujekuto.primordial.mob.Stun;
 import obujekuto.primordial.rarity.ModifierRoll;
@@ -24,11 +24,11 @@ public class MobAbilityGameTest {
 	public void stunHoldsMobsAndPlayersBriefly(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		// a plain mob: a randomly rolled Unstoppable would make it immune
-		MobLevels.assign(zombie, new MobData(1, Rarity.COMMON, List.of()));
+		MobRarity.assign(zombie, new MobData(Rarity.COMMON, List.of()));
 		helper.assertTrue(Stun.apply(zombie) && Stun.stunned(zombie), Component.literal("mob stunned"));
 		helper.assertFalse(Stun.apply(zombie), Component.literal("no chained mob stuns"));
 		Zombie unstoppable = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
-		MobLevels.assign(unstoppable, new MobData(30, Rarity.UNCOMMON, List.of(new ModifierRoll("unstoppable", 1))));
+		MobRarity.assign(unstoppable, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("unstoppable", 1))));
 		helper.assertFalse(Stun.apply(unstoppable), Component.literal("Unstoppable mobs can't be stunned"));
 		ServerPlayer player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel());
 		helper.assertTrue(Stun.apply(player), Component.literal("player stunned"));
@@ -41,14 +41,14 @@ public class MobAbilityGameTest {
 	public void wardingShieldsOthersNotItself(GameTestHelper helper) {
 		var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
 		Zombie warder = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		MobLevels.assign(warder, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("warding", 4))));
+		MobRarity.assign(warder, new MobData(Rarity.RARE, List.of(new ModifierRoll("warding", 4))));
 		Zombie ally = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
-		MobLevels.assign(ally, new MobData(40, Rarity.COMMON, List.of()));
+		MobRarity.assign(ally, new MobData(Rarity.COMMON, List.of()));
 		warder.setTarget(golem);
 		warder.tickCount = 0;
 		MobAbilities.tick(warder);
 		var resistance = ally.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
-		helper.assertTrue(resistance != null && resistance.getAmplifier() == obujekuto.primordial.core.config.PrimordialConfig.get().levels().wardingAmplifier(),
+		helper.assertTrue(resistance != null && resistance.getAmplifier() == obujekuto.primordial.core.config.PrimordialConfig.get().combat().wardingAmplifier(),
 				Component.literal("ally warded: " + resistance + ", target " + warder.getTarget()));
 		helper.assertFalse(warder.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE), Component.literal("caster not warded"));
 		helper.succeed();
@@ -57,7 +57,7 @@ public class MobAbilityGameTest {
 	@GameTest(maxTicks = 80)
 	public void stormcallerBoltsHitOnlyTheTarget(GameTestHelper helper) {
 		Zombie caster = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		MobLevels.assign(caster, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("stormcaller", 1), new ModifierRoll("stunning", 1))));
+		MobRarity.assign(caster, new MobData(Rarity.RARE, List.of(new ModifierRoll("stormcaller", 1), new ModifierRoll("stunning", 1))));
 		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 1));
 		var bystander = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 1));
 		caster.setTarget(target);
@@ -78,7 +78,7 @@ public class MobAbilityGameTest {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		player.snapTo(zombie.position());
-		MobLevels.assign(zombie, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("grievous", 8))));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of(new ModifierRoll("grievous", 8))));
 		MobAbilities.tick(zombie);
 		player.setHealth(2);
 		player.heal(100);
@@ -90,7 +90,7 @@ public class MobAbilityGameTest {
 	public void etherealIgnoresFarAttackers(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
-		MobLevels.assign(zombie, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("ethereal", 3))));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of(new ModifierRoll("ethereal", 3))));
 		player.snapTo(zombie.position().add(8, 0, 0));
 		float before = zombie.getHealth();
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4);
@@ -109,10 +109,10 @@ public class MobAbilityGameTest {
 			}
 		}
 		Zombie owner = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(0, 2, 0));
-		MobLevels.assign(owner, new MobData(1, Rarity.COMMON, List.of()));
+		MobRarity.assign(owner, new MobData(Rarity.COMMON, List.of()));
 		var target = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 1));
 		target.setNoAi(true);
-		MobLevels.assign(target, new MobData(1, Rarity.COMMON, List.of()));
+		MobRarity.assign(target, new MobData(Rarity.COMMON, List.of()));
 		float before = target.getHealth();
 		SmallFireball fireball = new SmallFireball(helper.getLevel(), owner, new Vec3(0, -1, 0));
 		fireball.setPos(helper.absoluteVec(new Vec3(1.5, 5, 1.5)));

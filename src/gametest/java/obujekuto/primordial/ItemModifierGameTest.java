@@ -33,19 +33,12 @@ public class ItemModifierGameTest {
 	}
 
 	@GameTest
-	public void loreShowsEnchantmentValuesAndTheLevelNeeded(GameTestHelper helper) {
+	public void loreShowsEnchantmentValues(GameTestHelper helper) {
 		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 5, "keen", "long_reach");
-		ItemData.set(sword, new ItemData(Rarity.COMMON, 50, false, java.util.Optional.empty()));
-		var player = helper.makeMockServerPlayerInLevel();
-		player.experienceLevel = 1;
-		ItemModifiers.draw(sword, player);
+		ItemModifiers.draw(sword);
 		String keen = obujekuto.primordial.rarity.ModifierRolls.format(obujekuto.primordial.item.ItemEffects.value(sword, "keen"), "{}% Crit Chance");
-		int needed = 50 - obujekuto.primordial.core.config.PrimordialConfig.get().levels().gearLevelAllowance();
 		List<String> lore = sword.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("Requires level " + needed, keen), Component.literal("lore; Long Reach shows as an attribute line"));
-		player.experienceLevel = 50;
-		ItemModifiers.draw(sword, player);
-		helper.assertValueEqual(sword.get(DataComponents.LORE).lines().getFirst().getString(), "Item level 50", Component.literal("usable"));
+		helper.assertValueEqual(lore, List.of(keen), Component.literal("lore; Long Reach shows as an attribute line"));
 		helper.succeed();
 	}
 
@@ -77,13 +70,12 @@ public class ItemModifierGameTest {
 	@GameTest(maxTicks = 40)
 	public void attributeModifiersApplyUnlessBroken(GameTestHelper helper) {
 		ItemStack chestplate = TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "reinforced", "vital");
-		ItemData.set(chestplate, new ItemData(Rarity.COMMON, 50, false, java.util.Optional.empty()));
 		ItemModifiers.draw(chestplate);
-		helper.assertValueEqual(ItemData.get(chestplate).orElseThrow().rarity(), Rarity.UNCOMMON, Component.literal("rarity"));
-		helper.assertValueEqual(chestplate.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.YELLOW),
-				Component.literal("Uncommon name color"));
+		helper.assertValueEqual(ItemData.get(chestplate).orElseThrow().rarity(), Rarity.EPIC, Component.literal("ranks 20: Epic"));
+		helper.assertValueEqual(chestplate.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.LIGHT_PURPLE),
+				Component.literal("Epic name color"));
 		List<String> lore = chestplate.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("Item level 50", "+2 Insulation"), Component.literal("lore"));
+		helper.assertValueEqual(lore, List.of("+2 Insulation"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
@@ -128,15 +120,18 @@ public class ItemModifierGameTest {
 	}
 
 	@GameTest
-	public void rarityFollowsEnchantmentCount(GameTestHelper helper) {
-		helper.assertValueEqual(Rarity.forEnchantments(0), Rarity.COMMON, Component.literal("0"));
-		helper.assertValueEqual(Rarity.forEnchantments(3), Rarity.UNCOMMON, Component.literal("3"));
-		helper.assertValueEqual(Rarity.forEnchantments(4), Rarity.RARE, Component.literal("4"));
-		helper.assertValueEqual(Rarity.forEnchantments(7), Rarity.EPIC, Component.literal("7"));
-		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 1, "keen", "savage", "vampiric", "venomous");
+	public void rarityFollowsTheRankSum(GameTestHelper helper) {
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 3, "keen", "savage", "vampiric", "venomous");
 		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), 1);
-		ItemModifiers.refresh(sword, null);
-		helper.assertValueEqual(ItemData.get(sword).orElseThrow().rarity(), Rarity.RARE, Component.literal("four, curses don't count"));
+		ItemModifiers.refresh(sword);
+		helper.assertValueEqual(ItemData.get(sword).orElseThrow().rarity(), Rarity.RARE, Component.literal("ranks 12, curses don't count"));
+
+		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+		book.set(DataComponents.STORED_ENCHANTMENTS, sword.get(DataComponents.ENCHANTMENTS));
+		ItemModifiers.refresh(book);
+		helper.assertValueEqual(ItemData.get(book).orElseThrow().rarity(), Rarity.RARE, Component.literal("a book counts its stored ranks"));
+		helper.assertValueEqual(book.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.AQUA),
+				Component.literal("Rare book name color"));
 		helper.succeed();
 	}
 }

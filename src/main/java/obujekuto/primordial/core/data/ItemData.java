@@ -12,46 +12,25 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Primordial data of an item stack, kept under the "primordial" key of its custom_data component so it
  * survives on vanilla clients and in every inventory. {@code rarity} is the rarity its name and lore were last drawn
- * for, which follows its enchantment count. {@code shard} marks shard, fragment and Diamond Nugget items.
- * {@code pendingShard} is a shard applied in a smithing table whose roll happens once the item reaches an inventory.
- * {@code looted}: the gear came from a mob drop or chest loot, so it takes shards and scraps into fragments.
+ * for, which follows its enchantment ranks. {@code marker} marks custom items, such as Diamond Nuggets.
  */
-public record ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<String> shard,
-		Optional<String> pendingShard, boolean looted) {
+public record ItemData(Rarity rarity, boolean broken, Optional<String> marker) {
 	public static final String KEY = "primordial";
-	public static final ItemData DEFAULT = new ItemData(Rarity.COMMON, 0, false, Optional.empty());
+	public static final ItemData DEFAULT = new ItemData(Rarity.COMMON, false, Optional.empty());
 
 	public static final Codec<ItemData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Rarity.CODEC.optionalFieldOf("rarity", Rarity.COMMON).forGetter(ItemData::rarity),
-			Codec.INT.optionalFieldOf("item_level", 0).forGetter(ItemData::itemLevel),
 			Codec.BOOL.optionalFieldOf("broken", false).forGetter(ItemData::broken),
-			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::shard),
-			Codec.STRING.optionalFieldOf("pending_shard").forGetter(ItemData::pendingShard),
-			Codec.BOOL.optionalFieldOf("looted", false).forGetter(ItemData::looted)
+			// "shard" is the key the marker was saved under before
+			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::marker)
 	).apply(instance, ItemData::new));
 
-	public ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<String> shard) {
-		this(rarity, itemLevel, broken, shard, Optional.empty(), false);
-	}
-
 	public ItemData withRarity(Rarity newRarity) {
-		return new ItemData(newRarity, itemLevel, broken, shard, pendingShard, looted);
-	}
-
-	public ItemData withItemLevel(int newItemLevel) {
-		return new ItemData(rarity, newItemLevel, broken, shard, pendingShard, looted);
+		return new ItemData(newRarity, broken, marker);
 	}
 
 	public ItemData withBroken(boolean newBroken) {
-		return new ItemData(rarity, itemLevel, newBroken, shard, pendingShard, looted);
-	}
-
-	public ItemData withPendingShard(Optional<String> newPendingShard) {
-		return new ItemData(rarity, itemLevel, broken, shard, newPendingShard, looted);
-	}
-
-	public ItemData withLooted() {
-		return new ItemData(rarity, itemLevel, broken, shard, pendingShard, true);
+		return new ItemData(rarity, newBroken, marker);
 	}
 
 	/** The stack's data, or empty when it has none. */

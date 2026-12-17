@@ -36,7 +36,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"rapid": {
 		"name": "Rapid",
@@ -56,7 +56,7 @@
 			"blaze",
 			"ghast"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"sharpshooter": {
 		"name": "Sharpshooter",
@@ -75,7 +75,7 @@
 			"pillager",
 			"blaze"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"blinding": {
 		"name": "Blinding",
@@ -114,7 +114,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"fiery": {
 		"name": "Fiery",
@@ -160,7 +160,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"frostbitten": {
 		"name": "Frostbitten",
@@ -208,7 +208,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"vampiric": {
 		"name": "Vampiric",
@@ -259,7 +259,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"venomous": {
 		"name": "Venomous",
@@ -297,7 +297,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"weakening": {
 		"name": "Weakening",
@@ -336,7 +336,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"withering": {
 		"name": "Withering",
@@ -386,7 +386,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"armored": {
 		"name": "Armored",
@@ -440,7 +440,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"hulking": {
 		"name": "Hulking",
@@ -488,7 +488,7 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"regenerating": {
 		"name": "Regenerating",
@@ -541,7 +541,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"shielded": {
 		"name": "Shielded",
@@ -595,7 +595,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"sunproof": {
 		"name": "Sunproof",
@@ -614,7 +614,7 @@
 			"bogged",
 			"phantom"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"thorned": {
 		"name": "Thorned",
@@ -668,7 +668,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"unstoppable": {
 		"name": "Unstoppable",
@@ -709,7 +709,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"blinking": {
 		"name": "Blinking",
@@ -745,7 +745,7 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"hasted": {
 		"name": "Hasted",
@@ -794,7 +794,7 @@
 			"warden",
 			"wither"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"leaping": {
 		"name": "Leaping",
@@ -830,7 +830,7 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"charged": {
 		"name": "Charged",
@@ -843,7 +843,7 @@
 		"mobs": [
 			"creeper"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"shrouded": {
 		"name": "Shrouded",
@@ -893,7 +893,7 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"summoner": {
 		"name": "Summoner",
@@ -915,7 +915,7 @@
 			"piglin_brute",
 			"zombified_piglin"
 		],
-		"from_level": 60
+		"from_danger": 0.75
 	},
 	"volatile": {
 		"name": "Volatile",
@@ -963,7 +963,7 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"fireproof": {
 		"name": "Fireproof",
@@ -1017,7 +1017,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"poisonproof": {
 		"name": "Poisonproof",
@@ -1071,7 +1071,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"witherproof": {
 		"name": "Witherproof",
@@ -1125,7 +1125,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"frostproof": {
 		"name": "Frostproof",
@@ -1179,7 +1179,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"stunning": {
 		"name": "Stunning",
@@ -1218,7 +1218,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"hindering": {
 		"name": "Hindering",
@@ -1272,7 +1272,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"rallying": {
 		"name": "Rallying",
@@ -1326,7 +1326,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"grievous": {
 		"name": "Grievous",
@@ -1380,7 +1380,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"warding": {
 		"name": "Warding",
@@ -1434,7 +1434,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"enraging": {
 		"name": "Enraging",
@@ -1473,7 +1473,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"precise": {
 		"name": "Precise",
@@ -1512,7 +1512,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"elusive": {
 		"name": "Elusive",
@@ -1566,7 +1566,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"ethereal": {
 		"name": "Ethereal",
@@ -1620,7 +1620,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"sundering": {
 		"name": "Sundering",
@@ -1659,7 +1659,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 1
+		"from_danger": 0
 	},
 	"devouring": {
 		"name": "Devouring",
@@ -1713,7 +1713,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"healer": {
 		"name": "Healer",
@@ -1767,7 +1767,7 @@
 			"wither",
 			"ender_dragon"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"volley": {
 		"name": "Volley",
@@ -1784,7 +1784,7 @@
 			"pillager",
 			"piglin"
 		],
-		"from_level": 20
+		"from_danger": 0.25
 	},
 	"bombardier": {
 		"name": "Bombardier",
@@ -1823,7 +1823,7 @@
 			"goat",
 			"warden"
 		],
-		"from_level": 40
+		"from_danger": 0.5
 	},
 	"stormcaller": {
 		"name": "Stormcaller",
@@ -1859,6 +1859,6 @@
 			"polar_bear",
 			"goat"
 		],
-		"from_level": 60
+		"from_danger": 0.75
 	}
 }

@@ -10,12 +10,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.Elements;
-import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.mob.MobRarity;
+import obujekuto.primordial.player.Ironman;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.ItemEffects;
@@ -57,12 +57,12 @@ public class LivingEntityMixin implements HealthBeforeHit {
 	@Inject(method = "setItemSlot", at = @At("HEAD"))
 	private void primordial$armorStats(EquipmentSlot slot, ItemStack stack, CallbackInfo ci) {
 		if (!((LivingEntity) (Object) this).level().isClientSide()) {
-			GearStats.apply(stack, (Object) this instanceof Player player ? player : null);
+			GearStats.apply(stack);
 		}
 	}
 
 	/**
-	 * No Fabric event can change damage, so leveled and Brutal attackers and Powerful projectiles scale it here.
+	 * No Fabric event can change damage, so Rare and stronger, and Brutal attackers scale it here.
 	 * Reflected damage (Thorned, Spiked, Thorns) is already a share of a scaled hit, so it isn't scaled again.
 	 */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
@@ -71,14 +71,10 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		if (source.is(DamageTypes.THORNS)) {
 			return amount;
 		}
-		amount = obujekuto.primordial.level.LevelDifference.gap(amount, self, source);
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);
 		}
-		float scaled = MobModifiers.scaleDamage(MobLevels.scaleDamage(amount, source), source);
-		if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player shooter && arrow.getWeaponItem() != null) {
-			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
-		}
+		float scaled = MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(scaled, self, source);
 		return ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source);
@@ -101,23 +97,18 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		return original && !((Object) this instanceof Player && PrimordialConfig.get().systems().temperature());
 	}
 
-	/**
-	 * Mob kill XP scales with the mob's level and the level difference to the player; players drop no XP on
-	 * death since they keep their level.
-	 */
+	/** Mob kill XP scales with the mob's rarity and area fatigue; Ironman players drop no XP. */
 	@ModifyReturnValue(method = "getExperienceReward", at = @At("RETURN"))
-	private int primordial$scaleExperience(int experience, @Local(argsOnly = true) Entity killer) {
+	private int primordial$scaleExperience(int experience) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (self instanceof Player) {
-			return 0;
+		if (self instanceof ServerPlayer player) {
+			return Ironman.is(player) ? 0 : experience;
 		}
-		Player player = killer instanceof Player killerPlayer ? killerPlayer : self.getLastHurtByPlayer();
-		return MobLevels.scaleExperience(experience, self, player);
+		return MobRarity.scaleExperience(experience, self);
 	}
 
 	/**
-	 * Kill XP goes straight to each player who helped kill the mob, each getting the XP for their own level, instead
-	 * of orbs anyone could pick up. Mobs nobody helped with drop orbs as usual.
+	 * Kill XP goes straight to each player who helped kill the mob instead of orbs anyone could pick up. Mobs nobody helped with drop orbs as usual.
 	 */
 	@WrapOperation(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))
 	private void primordial$awardContributors(ServerLevel level, Vec3 pos, int amount, Operation<Void> original) {
@@ -132,7 +123,7 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		}
 	}
 
-	/** Vanilla logs every named mob's death; leveled mobs are named only for their nameplate. */
+	/** Vanilla logs every named mob's death; mobs with a rarity are named only for their nameplate. */
 	@WrapOperation(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hasCustomName()Z"))
 	private boolean primordial$skipNamedDeathLog(LivingEntity entity, Operation<Boolean> original) {
 		return original.call(entity) && !entity.hasAttached(PrimordialData.MOB);

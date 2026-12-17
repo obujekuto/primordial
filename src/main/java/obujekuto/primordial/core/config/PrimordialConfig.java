@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
-import obujekuto.primordial.hud.ZoneNames;
-import obujekuto.primordial.level.LevelsConfig;
+import obujekuto.primordial.mob.CombatConfig;
+import obujekuto.primordial.mob.DangerConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
 import obujekuto.primordial.rarity.ModifierDefinition;
@@ -20,7 +20,8 @@ import obujekuto.primordial.temperature.TemperatureConfig;
 public record PrimordialConfig(
 		Systems systems,
 		PlayerConfig player,
-		LevelsConfig levels,
+		DangerConfig danger,
+		CombatConfig combat,
 		RarityConfig rarity,
 		TemperatureConfig temperature,
 		SeasonsConfig seasons,
@@ -30,7 +31,6 @@ public record PrimordialConfig(
 		WorldConfig world,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
-		ZoneNames zoneNames,
 		Map<String, Integer> insulation,
 		Map<String, GearStats.Stats> armor,
 		List<ConfigLoader.Override> overrides,
@@ -47,6 +47,6 @@ public record PrimordialConfig(
 	}
 
 	/** Which systems are on. Set in primordial.json. */
-	public record Systems(boolean levels, boolean temperature, boolean seasons, boolean loot) {
+	public record Systems(boolean danger, boolean temperature, boolean seasons, boolean loot) {
 	}
 }

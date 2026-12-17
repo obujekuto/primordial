@@ -2,25 +2,26 @@ package obujekuto.primordial.loot;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
-import obujekuto.primordial.rarity.Rarity;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.level.MobLevels;
-import obujekuto.primordial.level.LevelDifference;
-import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.mob.Danger;
+import obujekuto.primordial.rarity.Rarity;
 
-/** Modified items and shards from player kills, a roll for each player who earned it, and modified items in naturally generated chests. */
+/**
+ * Enchanted books (and from Legendary mobs, gear) from Rare and stronger player kills, a roll for each player who
+ * earned it; enchanted gear and books in naturally generated chests, rarer where it's more dangerous.
+ */
 public final class LootDrops {
 	private LootDrops() {
 	}
@@ -38,44 +39,30 @@ public final class LootDrops {
 				return;
 			}
 			MobData data = mob.getAttached(PrimordialData.MOB);
-			List<ServerPlayer> earners = KillRules.dropEarners(mob, source);
-			if (earners.isEmpty() || data == null) {
+			if (data == null || data.rarity().compareTo(Rarity.RARE) < 0) {
 				return;
 			}
-			var config = PrimordialConfig.get();
-			int maxLevel = config.player().maxLevel();
-			double multiplier = config.loot().dropMult() * KillRules.fatigueMultiplier(mob) * config.rarity().rewardMult(data.rarity());
-			// an Epic kill always gives each earner a modified item
-			boolean guaranteed = data.rarity() == Rarity.EPIC;
+			List<ServerPlayer> earners = KillRules.dropEarners(mob, source);
+			LootConfig config = PrimordialConfig.get().loot();
+			double chance = switch (data.rarity()) {
+				case RARE -> config.bookChanceRare();
+				case EPIC -> config.bookChanceEpic();
+				default -> 1;
+			} * config.dropMult() * KillRules.fatigueMultiplier(mob);
+			// a book a tier below the mob's or at it, half and half
+			Rarity low = Rarity.values()[data.rarity().ordinal() - 1];
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			// each earner rolls on their own, and only they can pick up what they got
 			for (ServerPlayer earner : earners) {
-				// a mob gray to this earner drops gear at its own level, which takes no shards and doesn't scrap, and no shards
-				boolean gray = LevelDifference.of(data.level(), earner.experienceLevel) == LevelDifference.GRAY;
-				if (gray && !config.levels().grayMobDrops()) {
+				if (data.rarity() != Rarity.LEGENDARY && random.nextDouble() >= chance) {
 					continue;
 				}
-				if (guaranteed || random.nextDouble() < config.loot().itemDropChance(data.level(), maxLevel) * multiplier) {
-					ItemStack gear = ModifiedGear.create(data.dropLevel(), level.registryAccess(), random);
-					if (gray) {
-						ItemData looted = ItemData.get(gear).orElseThrow();
-						ItemData.set(gear, new ItemData(looted.rarity(), looted.itemLevel(), looted.broken(), looted.shard(), looted.pendingShard(), false));
-					}
-					dropFor(earner, mob, level, gear);
+				Rarity rarity = random.nextBoolean() ? data.rarity() : low;
+				boolean gear = data.rarity() == Rarity.LEGENDARY && random.nextBoolean();
+				dropFor(earner, mob, level, gear ? ModifiedGear.gear(rarity, level.registryAccess(), random) : ModifiedGear.book(rarity, level.registryAccess(), random));
+				if (!gear) {
+					obujekuto.primordial.advancement.Advancements.grant(earner, "treasure/book");
 				}
-				if (gray) {
-					continue;
-				}
-				config.loot().shardDrop(data.level(), maxLevel).ifPresent(drop -> {
-					if (random.nextDouble() < drop.getValue() * multiplier) {
-						dropFor(earner, mob, level, ShardItems.shard(drop.getKey(), 1));
-					}
-				});
-				config.loot().lowerShardDrops(data.level(), maxLevel).forEach((shard, chance) -> {
-					if (random.nextDouble() < chance * multiplier) {
-						dropFor(earner, mob, level, ShardItems.shard(shard, 1));
-					}
-				});
 			}
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
@@ -85,8 +72,12 @@ public final class LootDrops {
 					|| context.getRandom().nextDouble() >= PrimordialConfig.get().loot().chestItemChance()) {
 				return;
 			}
-			int level = MobLevels.levelAt(context.getLevel(), BlockPos.containing(origin), context.getRandom());
-			drops.add(ModifiedGear.create(level, context.getLevel().registryAccess(), ThreadLocalRandom.current()));
+			// Uncommon in settled land, Rare more often the wilder it is, and Epic now and then in the wildest
+			double danger = Danger.at(context.getLevel(), BlockPos.containing(origin));
+			ThreadLocalRandom random = ThreadLocalRandom.current();
+			Rarity rarity = danger >= 0.9 && random.nextDouble() < 0.25 ? Rarity.EPIC : random.nextDouble() < danger ? Rarity.RARE : Rarity.UNCOMMON;
+			var registries = context.getLevel().registryAccess();
+			drops.add(random.nextBoolean() ? ModifiedGear.gear(rarity, registries, random) : ModifiedGear.book(rarity, registries, random));
 		});
 	}
 }

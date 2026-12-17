@@ -17,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -110,7 +109,7 @@ public final class ItemEffects {
 			healed[1] = 0;
 		}
 		double amount = Math.min(HealthBeforeHit.dealt(victim, damageTaken) * share,
-				PrimordialConfig.get().levels().vampiricMaxPerSecond() - healed[1]);
+				PrimordialConfig.get().combat().vampiricMaxPerSecond() - healed[1]);
 		if (amount > 0) {
 			healed[1] += amount;
 			attacker.heal((float) amount);

@@ -171,7 +171,7 @@ public final class MobAbilities {
 		}
 		double warding = MobModifiers.value(mob, "warding");
 		if (warding > 0 && mob.tickCount % WARD_EVERY_TICKS < 20) {
-			int amplifier = PrimordialConfig.get().levels().wardingAmplifier();
+			int amplifier = PrimordialConfig.get().combat().wardingAmplifier();
 			for (Mob ally : allies(mob, level, ALLY_RANGE)) {
 				if (ally == mob) {
 					continue;

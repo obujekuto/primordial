@@ -21,7 +21,8 @@ import obujekuto.primordial.rarity.Rarity;
 public final class DiamondNuggets {
 	private static final String MARKER = "diamond_nugget";
 	/** Vanilla's cyan firework color. */
-	private static final int CYAN = 0x287697;
+	private static final int CYAN = 0x8FFFFF;
+	private static final FireworkExplosion LOOK = new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(CYAN), IntList.of(), false, false);
 
 	private DiamondNuggets() {
 	}
@@ -37,13 +38,20 @@ public final class DiamondNuggets {
 	public static ItemStack nugget(int count) {
 		ItemStack stack = new ItemStack(Items.FIREWORK_STAR, count);
 		stack.set(DataComponents.ITEM_NAME, Component.literal("Diamond Nugget"));
-		stack.set(DataComponents.FIREWORK_EXPLOSION, new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(CYAN), IntList.of(), false, false));
+		stack.set(DataComponents.FIREWORK_EXPLOSION, LOOK);
 		stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.FIREWORK_EXPLOSION, true));
-		ItemData.set(stack, new ItemData(Rarity.COMMON, 0, false, Optional.of(MARKER)));
+		ItemData.set(stack, new ItemData(Rarity.COMMON, false, Optional.of(MARKER)));
 		return stack;
 	}
 
+	/** Nuggets made before the current look get it. */
+	public static void refresh(ItemStack stack) {
+		if (is(stack) && !LOOK.equals(stack.get(DataComponents.FIREWORK_EXPLOSION))) {
+			stack.set(DataComponents.FIREWORK_EXPLOSION, LOOK);
+		}
+	}
+
 	public static boolean is(ItemStack stack) {
-		return !stack.isEmpty() && stack.is(Items.FIREWORK_STAR) && ItemData.get(stack).flatMap(ItemData::shard).filter(MARKER::equals).isPresent();
+		return !stack.isEmpty() && stack.is(Items.FIREWORK_STAR) && ItemData.get(stack).flatMap(ItemData::marker).filter(MARKER::equals).isPresent();
 	}
 }

@@ -66,7 +66,7 @@ public final class Stun {
 			return false;
 		}
 		long now = level.getGameTime();
-		var config = PrimordialConfig.get().levels();
+		var config = PrimordialConfig.get().combat();
 		if (target instanceof Player player) {
 			if (IMMUNE_UNTIL.getOrDefault(player, Long.MIN_VALUE) > now || player.isCreative() || player.isSpectator()) {
 				return false;

@@ -5,14 +5,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
-import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.loot.DiamondNuggets;
 
 public class ProgressionGameTest {
@@ -60,57 +58,6 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
-	public void deeperMobsRollHigherInTheZoneRange(GameTestHelper helper) {
-		var level = helper.getLevel();
-		RandomSource random = RandomSource.create(1);
-		double surface = 0;
-		double bottom = 0;
-		for (int i = 0; i < 1000; i++) {
-			surface += MobLevels.depthShare(level, level.getSeaLevel() + 10, random);
-			bottom += MobLevels.depthShare(level, level.getMinY(), random);
-		}
-		helper.assertTrue(surface / 1000 < 0.1, Component.literal("surface average share " + surface / 1000));
-		helper.assertTrue(bottom / 1000 > 0.9, Component.literal("bottom average share " + bottom / 1000));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void gearScalesWithItemLevel(GameTestHelper helper) {
-		var damage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
-		var hand = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
-		double perLevel = obujekuto.primordial.core.config.PrimordialConfig.get().levels().weaponDamagePerLevel();
-		ItemStack sword = new ItemStack(Items.NETHERITE_SWORD);
-		obujekuto.primordial.item.GearStats.stamp(sword, 21);
-		obujekuto.primordial.item.GearStats.apply(sword, null);
-		double scaled = sword.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(damage, 1, hand);
-		helper.assertTrue(Math.abs(scaled - 8 * Math.pow(1 + perLevel, 20)) < 1e-6, Component.literal("level 21 netherite sword deals " + scaled));
-
-		var player = helper.makeMockServerPlayerInLevel();
-		player.experienceLevel = 1;
-		obujekuto.primordial.item.GearStats.apply(sword, player);
-		double tooHigh = sword.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(damage, 1, hand);
-		helper.assertValueEqual(tooHigh, 1.0, Component.literal("sword 20 levels above its holder"));
-
-		ItemStack crafted = new ItemStack(Items.IRON_SWORD);
-		player.experienceLevel = 7;
-		obujekuto.primordial.item.GearStats.stamp(crafted, player.experienceLevel);
-		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("crafted at level 7"));
-		obujekuto.primordial.item.GearStats.stamp(crafted, 30);
-		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("item level is kept"));
-
-		int offset = obujekuto.primordial.core.config.PrimordialConfig.get().levels().craftedLevelOffset();
-		ItemStack picked = new ItemStack(Items.IRON_SWORD);
-		player.experienceLevel = 25;
-		picked.inventoryTick(helper.getLevel(), player, null);
-		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(picked), 25 - offset, Component.literal("crafted gear below its holder"));
-		ItemStack early = new ItemStack(Items.IRON_SWORD);
-		player.experienceLevel = 3;
-		early.inventoryTick(helper.getLevel(), player, null);
-		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(early), 1, Component.literal("never below level 1"));
-		helper.succeed();
-	}
-
-	@GameTest
 	public void enchantmentBonusesShowInTheItemsOwnSlot(GameTestHelper helper) {
 		var armorAttr = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
 		var CHEST = net.minecraft.world.entity.EquipmentSlot.CHEST;
@@ -119,11 +66,11 @@ public class ProgressionGameTest {
 				1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
 		chestplate.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
 				.withModifierAdded(net.minecraft.world.entity.ai.attributes.Attributes.LUCK, foreign, net.minecraft.world.entity.EquipmentSlotGroup.ANY));
-		obujekuto.primordial.item.GearStats.apply(chestplate, null);
+		obujekuto.primordial.item.GearStats.apply(chestplate);
 		double plain = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).compute(armorAttr, 0, CHEST);
 		chestplate.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
 				.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Primordial.id("reinforced"))), 5);
-		obujekuto.primordial.item.GearStats.apply(chestplate, null);
+		obujekuto.primordial.item.GearStats.apply(chestplate);
 		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 		double reinforced = obujekuto.primordial.item.ItemEffects.value(chestplate, "reinforced");
 		helper.assertTrue(reinforced > 0 && modifiers.compute(armorAttr, 0, CHEST) == plain + reinforced,
@@ -136,25 +83,18 @@ public class ProgressionGameTest {
 	@GameTest
 	public void armorFollowsTheArmorFile(GameTestHelper helper) {
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
-		obujekuto.primordial.item.GearStats.apply(chestplate, null);
+		obujekuto.primordial.item.GearStats.apply(chestplate);
 		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 		double armor = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		helper.assertTrue(armor == 4 && toughness == 0.5, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
 
-		ItemStack leveled = new ItemStack(Items.IRON_CHESTPLATE);
-		obujekuto.primordial.item.GearStats.stamp(leveled, 21);
-		obujekuto.primordial.item.GearStats.apply(leveled, null);
-		double leveledToughness = leveled.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
-				.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
-		helper.assertTrue(leveledToughness == 1.7, Component.literal("level 21 iron chestplate toughness " + leveledToughness + ", 0.5 + 20 × 0.06"));
-
 		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
-		obujekuto.primordial.item.GearStats.apply(boots, null);
+		obujekuto.primordial.item.GearStats.apply(boots);
 		helper.assertTrue(boots.getMaxDamage() == 182, Component.literal("golden boots durability " + boots.getMaxDamage()));
 
 		ItemStack netherite = new ItemStack(Items.NETHERITE_HELMET);
-		obujekuto.primordial.item.GearStats.apply(netherite, null);
+		obujekuto.primordial.item.GearStats.apply(netherite);
 		double knockback = netherite.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS)
 				.compute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE, 0, net.minecraft.world.entity.EquipmentSlot.HEAD);
 		helper.assertTrue(knockback > 0, Component.literal("netherite keeps knockback resistance"));

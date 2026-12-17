@@ -6,7 +6,6 @@ import java.util.Optional;
 
 /**
  * The season the chunk's biomes were last converted for; empty until the first conversion.
- * Zones aren't stored here: they also cover chunks not generated yet, so they live in the zone cache.
  */
 public record ChunkData(Optional<Integer> seasonStamp) {
 	public static final ChunkData DEFAULT = new ChunkData(Optional.empty());

@@ -18,9 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.item.Elements;
-import obujekuto.primordial.rarity.Rarity;
 
 public class ElementsGameTest {
 	private static Holder<Enchantment> enchantment(GameTestHelper helper, Identifier id) {
@@ -113,14 +111,6 @@ public class ElementsGameTest {
 		double before = player.getAttributeValue(Attributes.ATTACK_SPEED);
 		player.addEffect(new MobEffectInstance(MobEffects.FREEZING, 100));
 		helper.assertTrue(player.getAttributeValue(Attributes.ATTACK_SPEED) < before, Component.literal("attack speed while freezing"));
-		helper.succeed();
-	}
-
-	@GameTest
-	public void rareAndEpicMobsDropHigherItemLevels(GameTestHelper helper) {
-		helper.assertValueEqual(new MobData(40, Rarity.COMMON, List.of()).dropLevel(), 40, Component.literal("common"));
-		helper.assertValueEqual(new MobData(40, Rarity.RARE, List.of()).dropLevel(), 41, Component.literal("rare"));
-		helper.assertValueEqual(new MobData(40, Rarity.EPIC, List.of()).dropLevel(), 42, Component.literal("epic"));
 		helper.succeed();
 	}
 }

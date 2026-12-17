@@ -31,7 +31,7 @@ public class DataGameTest {
 	@GameTest
 	public void mobDataSurvivesSaveAndLoad(GameTestHelper helper) {
 		var level = helper.getLevel();
-		MobData data = new MobData(40, Rarity.RARE, List.of(new ModifierRoll("hasted", 0.2), new ModifierRoll("vampiric", 0.1)));
+		MobData data = new MobData(Rarity.RARE, List.of(new ModifierRoll("hasted", 0.2), new ModifierRoll("vampiric", 0.1)));
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setAttached(PrimordialData.MOB, data);
 
@@ -64,7 +64,7 @@ public class DataGameTest {
 	public void itemDataSurvivesSaveAndLoad(GameTestHelper helper) {
 		var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		ItemStack stack = new ItemStack(Items.IRON_BOOTS);
-		ItemData data = new ItemData(Rarity.EPIC, 62, true, Optional.empty());
+		ItemData data = new ItemData(Rarity.EPIC, true, Optional.empty());
 		ItemData.set(stack, data);
 
 		ItemStack loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, stack).getOrThrow()).getOrThrow();

@@ -1,8 +1,4 @@
 {
-	"lapis_1": 20,
-	"lapis_2": 40,
-	"lapis_3": 60,
-	"repair_materials": 3,
 	"max_rank": 10,
 	"max_enchantments": 10
 }

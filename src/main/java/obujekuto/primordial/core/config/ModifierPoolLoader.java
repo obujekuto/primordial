@@ -73,7 +73,7 @@ final class ModifierPoolLoader {
 			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
 					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
 					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items),
-					row.has("from_level") ? row.get("from_level").getAsInt() : 1));
+					row.has("from_danger") ? row.get("from_danger").getAsDouble() : 0));
 		}
 		return modifiers;
 	}
@@ -98,9 +98,9 @@ final class ModifierPoolLoader {
 			case "weight" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 0 up";
 			case "enabled" -> primitive && value.getAsJsonPrimitive().isBoolean() ? null : "must be true or false";
-			case "from_level" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 1
-					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 1 up";
-			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, from_level, " + rollsOnField + ")";
+			case "from_danger" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
+					&& value.getAsDouble() <= 1 ? null : "must be a number from 0 to 1";
+			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, from_danger, " + rollsOnField + ")";
 		};
 	}
 
@@ -136,9 +136,10 @@ final class ModifierPoolLoader {
 		fields.add("unit", ConfigSchema.type("string"));
 		fields.add("weight", weight);
 		fields.add("enabled", ConfigSchema.type("boolean"));
-		JsonObject fromLevel = ConfigSchema.type("integer");
-		fromLevel.addProperty("minimum", 1);
-		fields.add("from_level", fromLevel);
+		JsonObject fromDanger = ConfigSchema.type("number");
+		fromDanger.addProperty("minimum", 0);
+		fromDanger.addProperty("maximum", 1);
+		fields.add("from_danger", fromDanger);
 		fields.add(rollsOnField, items);
 
 		JsonObject properties = new JsonObject();

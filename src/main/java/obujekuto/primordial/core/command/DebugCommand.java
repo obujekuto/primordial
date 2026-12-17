@@ -26,15 +26,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.chunk.LevelChunk;
-import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
-import obujekuto.primordial.level.MobLevels;
-import obujekuto.primordial.loot.Shard;
+import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
-import obujekuto.primordial.loot.ShardItems;
 import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -45,8 +42,8 @@ import obujekuto.primordial.rarity.Rarity;
  * /primordial debug shows and edits stored data as NBT:
  * {@code player [<player>]}, {@code mob <entity>}, {@code chunk [<pos>]}, {@code item} (main hand),
  * each followed by an optional {@code set <nbt>} that merges into the current values.
- * {@code item roll <rarity> [<level>]} rolls fresh modifiers onto the held item; {@code mob <entity> roll <rarity>}
- * onto a leveled mob. {@code shard|fragment <shard> [<count>]} gives shards or fragments.
+ * {@code item roll <rarity>} rolls fresh enchantments onto the held item or book; {@code mob <entity> roll <rarity>}
+ * rolls fresh modifiers onto a mob with a rarity.
  */
 public final class DebugCommand {
 	private DebugCommand() {
@@ -129,7 +126,7 @@ public final class DebugCommand {
 		if (data == null) {
 			data = MobData.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
 		}
-		return showOrSet(c, label, MobData.CODEC, data, patch, value -> MobLevels.assign(mob, value));
+		return showOrSet(c, label, MobData.CODEC, data, patch, value -> MobRarity.assign(mob, value));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> mobRoll() {
@@ -137,10 +134,10 @@ public final class DebugCommand {
 		for (Rarity rarity : Rarity.values()) {
 			roll.then(Commands.literal(rarity.getSerializedName()).executes(c -> {
 				if (!(EntityArgument.getEntity(c, "mob") instanceof Mob mob) || !mob.hasAttached(PrimordialData.MOB)) {
-					c.getSource().sendFailure(Component.literal("Pick a leveled mob"));
+					c.getSource().sendFailure(Component.literal("Pick a mob with a rarity"));
 					return 0;
 				}
-				MobLevels.assign(mob, MobModifiers.roll(mob, mob.getAttached(PrimordialData.MOB).level(), rarity));
+				MobRarity.assign(mob, MobModifiers.roll(mob, 1, rarity));
 				return mob(c, mob, null);
 			}));
 		}
@@ -166,23 +163,20 @@ public final class DebugCommand {
 	private static LiteralArgumentBuilder<CommandSourceStack> roll() {
 		LiteralArgumentBuilder<CommandSourceStack> roll = Commands.literal("roll");
 		for (Rarity rarity : Rarity.values()) {
-			roll.then(Commands.literal(rarity.getSerializedName())
-					.executes(c -> roll(c, rarity, PrimordialConfig.get().player().maxLevel()))
-					.then(Commands.argument("level", IntegerArgument.integer(0))
-							.executes(c -> roll(c, rarity, IntegerArgument.getInteger(c, "level")))));
+			roll.then(Commands.literal(rarity.getSerializedName()).executes(c -> roll(c, rarity)));
 		}
 		return roll;
 	}
 
-	private static int roll(CommandContext<CommandSourceStack> c, Rarity rarity, int level) throws CommandSyntaxException {
+	private static int roll(CommandContext<CommandSourceStack> c, Rarity rarity) throws CommandSyntaxException {
 		ItemStack stack = c.getSource().getPlayerOrException().getMainHandItem();
-		String type = ItemModifiers.type(stack);
-		if (type == null) {
-			c.getSource().sendFailure(Component.literal("Hold an item that modifiers can roll on"));
+		boolean book = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK);
+		if (ItemModifiers.type(stack) == null && !book) {
+			c.getSource().sendFailure(Component.literal("Hold gear or an enchanted book"));
 			return 0;
 		}
-		stack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-		ItemModifiers.enchant(stack, level, rarity, c.getSource().getServer().registryAccess(), ThreadLocalRandom.current());
+		stack.set(book ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+		ItemModifiers.enchant(stack, rarity, c.getSource().getServer().registryAccess(), ThreadLocalRandom.current());
 		return item(c, null);
 	}
 

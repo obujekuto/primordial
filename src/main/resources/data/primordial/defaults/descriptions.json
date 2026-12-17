@@ -1,36 +1,9 @@
 {
 	"player": {
-		"player_health_min": {
-			"name": "Max health at level 1",
-			"unit": "HP"
-		},
-		"player_health_max": {
-			"name": "Max health at max level",
-			"unit": "HP"
-		},
-		"death_levels_lost": {
-			"name": "Levels lost on death",
-			"unit": "levels"
-		},
-		"death_keep_progress": {
-			"name": "Keep progress inside level on death",
-			"unit": "1 = yes"
-		},
-		"max_level": {
-			"name": "Max level",
-			"unit": "level"
-		},
-		"xp_vanilla_until": {
-			"name": "Vanilla XP curve up to level",
-			"unit": "level"
-		},
-		"xp_per_level": {
-			"name": "XP per level after that",
-			"unit": "XP"
-		},
-		"xp_step": {
-			"name": "Extra XP per level above that",
-			"unit": "XP"
+		"ironman_health_mult": {
+			"name": "Ironman max health",
+			"unit": "%",
+			"notes": "Share of normal max health while Ironman"
 		},
 		"elytra_flight": {
 			"name": "Elytra flies like creative mode",
@@ -52,72 +25,60 @@
 			"unit": "%"
 		}
 	},
-	"levels": {
-		"overworld_base": {
-			"name": "Overworld level at origin",
-			"unit": "level"
+	"danger": {
+		"settle_hours": {
+			"name": "Hours to settle a chunk",
+			"unit": "hours",
+			"notes": "Time players spend near a chunk (vanilla's inhabited time) until its mobs are all Common"
 		},
-		"overworld_distance": {
-			"name": "Overworld distance for max level",
-			"unit": "blocks"
+		"settle_curve": {
+			"name": "Settling curve",
+			"unit": "power",
+			"notes": "Danger = (1 - settled) to this power. Above 1, danger falls fast at first"
 		},
-		"nether_base": {
-			"name": "Nether level at origin",
-			"unit": "level"
+		"spawn_safe_radius_chunks": {
+			"name": "Safe area around world spawn",
+			"unit": "chunks",
+			"notes": "Always settled: no modified mobs"
 		},
-		"nether_distance": {
-			"name": "Nether distance for max level",
-			"unit": "blocks",
-			"notes": "Overworld ÷ 8"
-		},
-		"end_base": {
-			"name": "End level at origin",
-			"unit": "level"
-		},
-		"end_distance": {
-			"name": "End distance for max level",
-			"unit": "blocks"
-		},
-		"mob_health_per_level": {
-			"name": "Mob health per level",
+		"nether_danger_floor": {
+			"name": "Nether danger floor",
 			"unit": "%",
-			"notes": "Compounds: each level multiplies health by 1 + this. Level 1 = vanilla"
+			"notes": "The Nether never gets safer than this"
 		},
-		"mob_damage_per_level": {
-			"name": "Mob damage per level",
+		"end_danger_floor": {
+			"name": "End danger floor",
 			"unit": "%",
-			"notes": "Compounds like health. Level 1 = vanilla"
+			"notes": "The End never gets safer than this"
 		},
-		"weapon_damage_per_level": {
-			"name": "Weapon damage per item level",
-			"unit": "%",
-			"notes": "Compounds. Item level 1 = vanilla. Matches mob health so gear keeps pace"
+		"health_mult_rare": {
+			"name": "Rare mob health",
+			"unit": "x",
+			"notes": "Common and Uncommon mobs have vanilla health"
 		},
-		"toughness_per_level": {
-			"name": "Armor toughness per item level",
-			"unit": "toughness",
-			"notes": "Added to each armor piece per item level above 1. Toughness keeps armor working against big hits; vanilla caps it at 20."
+		"health_mult_epic": {
+			"name": "Epic mob health",
+			"unit": "x"
 		},
-		"gear_level_allowance": {
-			"name": "Gear usable above your level",
-			"unit": "levels",
-			"notes": "Higher weapons hit for 1; higher armor gives no armor"
+		"health_mult_legendary": {
+			"name": "Legendary mob health",
+			"unit": "x"
 		},
-		"crafted_level_offset": {
-			"name": "Crafted gear level below its holder",
-			"unit": "levels",
-			"notes": "Crafted and traded gear gets its first holder's level minus this"
+		"damage_mult_rare": {
+			"name": "Rare mob damage",
+			"unit": "x",
+			"notes": "Common and Uncommon mobs deal vanilla damage"
 		},
-		"level_gap_per_level": {
-			"name": "Level gap per level",
-			"unit": "%",
-			"notes": "Per level a mob is above you: it deals this much more damage to you and takes this much less from you"
+		"damage_mult_epic": {
+			"name": "Epic mob damage",
+			"unit": "x"
 		},
-		"level_gap_max": {
-			"name": "Level gap cap",
-			"unit": "%",
-			"notes": "Most the level gap can add or take away"
-		},
+		"damage_mult_legendary": {
+			"name": "Legendary mob damage",
+			"unit": "x"
+		}
+	},
+	"combat": {
 		"element_damage_per_rank": {
 			"name": "Fire Aspect and Flame damage per rank",
 			"unit": "%",
@@ -137,11 +98,6 @@
 			"name": "Loot weapons with physical main damage",
 			"unit": "%",
 			"notes": "The rest get a main element at a high rank"
-		},
-		"element_from_level": {
-			"name": "Elements without a modifier slot from level",
-			"unit": "level",
-			"notes": "Below it a mob only gets an element in a free modifier slot"
 		},
 		"resistance_cap": {
 			"name": "Resistance cap",
@@ -187,142 +143,63 @@
 			"name": "Warding Resistance amplifier",
 			"unit": "amplifier",
 			"notes": "1 = Resistance II; never on the warding mob itself"
-		},
-		"mob_xp_per_level": {
-			"name": "Mob XP per level",
-			"unit": "%",
-			"notes": "Level 1 = vanilla"
-		},
-		"zone_min_width": {
-			"name": "Zone minimum width",
-			"unit": "levels",
-			"notes": "Smaller zones widen around their middle"
-		},
-		"zone_max_width": {
-			"name": "Zone maximum width",
-			"unit": "levels",
-			"notes": "Bigger zones split into distance bands"
-		},
-		"zone_min_chunks": {
-			"name": "Smallest zone of its own",
-			"unit": "chunks",
-			"notes": "Smaller patches join a neighbour"
-		},
-		"zone_max_chunks": {
-			"name": "Largest flood fill",
-			"unit": "chunks"
-		},
-		"zone_bonus_uncommon": {
-			"name": "Uncommon biome level bonus",
-			"unit": "levels",
-			"notes": "Biomes tagged primordial:zone_bonus/uncommon"
-		},
-		"zone_bonus_rare": {
-			"name": "Rare biome level bonus",
-			"unit": "levels",
-			"notes": "Biomes tagged primordial:zone_bonus/rare"
-		},
-		"zone_bonus_very_rare": {
-			"name": "Very rare biome level bonus",
-			"unit": "levels",
-			"notes": "Biomes tagged primordial:zone_bonus/very_rare"
-		},
-		"banner_delay": {
-			"name": "Banner delay after entering",
-			"unit": "seconds"
-		},
-		"banner_cooldown": {
-			"name": "Same zone banner cooldown",
-			"unit": "minutes"
-		},
-		"gray_base": {
-			"name": "Gray threshold, base",
-			"unit": "levels",
-			"notes": "Mobs this many levels below you (plus level ÷ 10) give no XP"
-		},
-		"gray_per_10": {
-			"name": "Gray threshold, per 10 player levels",
-			"unit": "levels"
-		},
-		"full_xp_below": {
-			"name": "Full XP down to",
-			"unit": "levels",
-			"notes": "Mobs this far below still give full XP"
-		},
-		"xp_bonus_per_level": {
-			"name": "XP bonus per level above you",
-			"unit": "%"
-		},
-		"xp_bonus_cap": {
-			"name": "XP bonus cap",
-			"unit": "%"
-		},
-		"gray_mob_drops": {
-			"name": "Gray mobs drop modified items",
-			"unit": "1 = yes",
-			"notes": "At the mob's level. Never shards, and the gear takes no shards and does not scrap into fragments"
-		},
-		"depth_level_spread": {
-			"name": "Depth level spread",
-			"unit": "share",
-			"notes": "Mobs at sea level roll the low end of the zone range and mobs at the bottom of the world the high end. This is how far a roll can stray from that, as a share of the range."
 		}
 	},
 	"rarity": {
 		"modifier_chance_mult": {
 			"name": "Chance of modifiers",
 			"unit": "×",
-			"notes": "Multiplies the level-based rarity chances"
+			"notes": "Multiplies every rarity chance"
 		},
-		"uncommon_chance_min": {
-			"name": "Uncommon chance at level 1",
+		"uncommon_chance": {
+			"name": "Uncommon chance",
 			"unit": "%",
-			"notes": "Rises evenly to the max-level chance"
+			"notes": "Where danger is 1. Scales with danger and area fatigue"
 		},
-		"uncommon_chance_max": {
-			"name": "Uncommon chance at max level",
+		"rare_chance": {
+			"name": "Rare chance",
 			"unit": "%"
 		},
-		"rare_chance_min": {
-			"name": "Rare chance at level 1",
+		"epic_chance": {
+			"name": "Epic chance",
 			"unit": "%"
 		},
-		"rare_chance_max": {
-			"name": "Rare chance at max level",
+		"legendary_chance": {
+			"name": "Legendary chance",
 			"unit": "%"
 		},
-		"epic_chance_min": {
-			"name": "Epic chance at level 1",
-			"unit": "%"
+		"item_rare_from": {
+			"name": "Rare items from rank sum",
+			"unit": "ranks",
+			"notes": "Sum of enchantment ranks. Uncommon from 1"
 		},
-		"epic_chance_max": {
-			"name": "Epic chance at max level",
-			"unit": "%"
+		"item_epic_from": {
+			"name": "Epic items from rank sum",
+			"unit": "ranks"
 		},
-		"rare_from_level": {
-			"name": "Rare mobs and loot from level",
-			"unit": "level",
-			"notes": "Below this level nothing rolls Rare; the chance rises from here to the max-level chance"
-		},
-		"epic_from_level": {
-			"name": "Epic mobs and loot from level",
-			"unit": "level",
-			"notes": "Below this level nothing rolls Epic"
+		"item_legendary_from": {
+			"name": "Legendary items from rank sum",
+			"unit": "ranks"
 		},
 		"reward_mult_uncommon": {
 			"name": "Uncommon mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances"
+			"notes": "Kill XP"
 		},
 		"reward_mult_rare": {
 			"name": "Rare mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances"
+			"notes": "Kill XP"
 		},
 		"reward_mult_epic": {
 			"name": "Epic mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances; Epic mobs also always drop a modified item"
+			"notes": "Kill XP"
+		},
+		"reward_mult_legendary": {
+			"name": "Legendary mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP"
 		}
 	},
 	"temperature": {
@@ -612,14 +489,14 @@
 	},
 	"loot": {
 		"drop_mult": {
-			"name": "Modified item and shard drops",
+			"name": "Book and gear drops",
 			"unit": "×",
-			"notes": "Multiplies modified item and shard drop chances"
+			"notes": "Multiplies the book and gear drop chances of Rare and stronger mobs"
 		},
 		"fatigue_per_kill": {
 			"name": "Area fatigue per recent kill",
 			"unit": "%",
-			"notes": "Drops and kill XP"
+			"notes": "Kill XP, Rare and stronger spawn chances, and book and gear drops"
 		},
 		"fatigue_radius": {
 			"name": "Area fatigue radius",
@@ -633,165 +510,28 @@
 			"name": "Player share of damage for drops",
 			"unit": "%"
 		},
-		"item_drop_chance_min": {
-			"name": "Modified item drop chance at level 1",
+		"book_chance_rare": {
+			"name": "Rare mob book chance",
 			"unit": "%",
-			"notes": "Player kills; rises evenly to the max-level chance"
+			"notes": "Player kills"
 		},
-		"item_drop_chance_max": {
-			"name": "Modified item drop chance at max level",
-			"unit": "%"
+		"book_chance_epic": {
+			"name": "Epic mob book chance",
+			"unit": "%",
+			"notes": "Legendary mobs always drop a book or a piece of gear"
 		},
 		"chest_item_chance": {
-			"name": "Chest modified item chance",
+			"name": "Chest enchanted item chance",
 			"unit": "%",
-			"notes": "Naturally generated chests, at the zone's level"
-		},
-		"iron_from_level": {
-			"name": "Iron and gold gear from level",
-			"unit": "level",
-			"notes": "Below it: wood, stone, leather and chain"
-		},
-		"diamond_from_level": {
-			"name": "Diamond gear from level",
-			"unit": "level"
-		},
-		"netherite_from_level": {
-			"name": "Netherite gear from level",
-			"unit": "level"
+			"notes": "Naturally generated chests. Rarer where it's more dangerous"
 		},
 		"ore_nuggets": {
 			"name": "Ores smelt into one nugget",
 			"unit": "1 = yes",
 			"notes": "Furnaces, blast furnaces and the Smelting modifier turn raw iron, gold and copper and their ores into one nugget instead of an ingot"
-		},
-		"scrap_looted_only": {
-			"name": "Only looted gear takes shards and scraps",
-			"unit": "1 = yes",
-			"notes": "Crafted and traded gear grinds like vanilla and takes no shards"
-		},
-		"lower_shard_chance_mult": {
-			"name": "Lower shard tier drop chance",
-			"unit": "x",
-			"notes": "Past a shard's band, mobs still drop it at its base chance times this"
-		},
-		"tides_drop_level": {
-			"name": "Shard of Tides: drops from mob level",
-			"unit": "level"
-		},
-		"tides_drop_chance": {
-			"name": "Shard of Tides: base drop chance",
-			"unit": "%",
-			"notes": "Doubles from the band's first level to the next shard's"
-		},
-		"tides_scrap_fragments_min": {
-			"name": "Shard of Tides: fewest fragments per scrap",
-			"unit": "fragments"
-		},
-		"tides_scrap_fragments_max": {
-			"name": "Shard of Tides: most fragments per scrap",
-			"unit": "fragments"
-		},
-		"tides_fragments_per_shard": {
-			"name": "Shard of Tides: fragments per shard",
-			"unit": "fragments"
-		},
-		"resonance_drop_level": {
-			"name": "Shard of Resonance: drops from mob level",
-			"unit": "level"
-		},
-		"resonance_drop_chance": {
-			"name": "Shard of Resonance: base drop chance",
-			"unit": "%",
-			"notes": "Doubles from the band's first level to the next shard's"
-		},
-		"resonance_scrap_fragments_min": {
-			"name": "Shard of Resonance: fewest fragments per scrap",
-			"unit": "fragments"
-		},
-		"resonance_scrap_fragments_max": {
-			"name": "Shard of Resonance: most fragments per scrap",
-			"unit": "fragments"
-		},
-		"resonance_fragments_per_shard": {
-			"name": "Shard of Resonance: fragments per shard",
-			"unit": "fragments"
-		},
-		"echoes_drop_level": {
-			"name": "Shard of Echoes: drops from mob level",
-			"unit": "level"
-		},
-		"echoes_drop_chance": {
-			"name": "Shard of Echoes: base drop chance",
-			"unit": "%",
-			"notes": "Doubles from the band's first level to the next shard's"
-		},
-		"echoes_scrap_fragments_min": {
-			"name": "Shard of Echoes: fewest fragments per scrap",
-			"unit": "fragments"
-		},
-		"echoes_scrap_fragments_max": {
-			"name": "Shard of Echoes: most fragments per scrap",
-			"unit": "fragments"
-		},
-		"echoes_fragments_per_shard": {
-			"name": "Shard of Echoes: fragments per shard",
-			"unit": "fragments"
-		},
-		"tides_whole_base": {
-			"name": "Uncommon scrap: whole shard base chance",
-			"unit": "%"
-		},
-		"tides_whole_per_modifier": {
-			"name": "Uncommon scrap: chance per modifier",
-			"unit": "%"
-		},
-		"tides_whole_per_level": {
-			"name": "Uncommon scrap: chance per item level",
-			"unit": "%"
-		},
-		"resonance_whole_base": {
-			"name": "Rare scrap: whole shard base chance",
-			"unit": "%"
-		},
-		"resonance_whole_per_modifier": {
-			"name": "Rare scrap: chance per modifier",
-			"unit": "%"
-		},
-		"resonance_whole_per_level": {
-			"name": "Rare scrap: chance per item level",
-			"unit": "%"
-		},
-		"echoes_whole_base": {
-			"name": "Epic scrap: whole shard base chance",
-			"unit": "%"
-		},
-		"echoes_whole_per_modifier": {
-			"name": "Epic scrap: chance per modifier",
-			"unit": "%"
-		},
-		"echoes_whole_per_level": {
-			"name": "Epic scrap: chance per item level",
-			"unit": "%"
 		}
 	},
 	"enchanting": {
-		"lapis_1": {
-			"name": "Lapis, option 1",
-			"unit": "Lapis"
-		},
-		"lapis_2": {
-			"name": "Lapis, option 2",
-			"unit": "Lapis"
-		},
-		"lapis_3": {
-			"name": "Lapis, option 3",
-			"unit": "Lapis"
-		},
-		"repair_materials": {
-			"name": "Repair materials per 25% durability",
-			"unit": "items"
-		},
 		"max_rank": {
 			"name": "Max enchantment rank",
 			"unit": "rank",
@@ -800,15 +540,10 @@
 		"max_enchantments": {
 			"name": "Max enchantments per item",
 			"unit": "enchantments",
-			"notes": "Anvils and shards refuse to go past it."
+			"notes": "Anvils refuse to go past it."
 		}
 	},
 	"hud": {
-		"banner_mode": {
-			"name": "Zone banner",
-			"unit": "title, actionbar or off",
-			"notes": "Where the zone name and level range appear"
-		},
 		"sidebar_default": {
 			"name": "Sidebar shown by default",
 			"unit": "1 = yes",

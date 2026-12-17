@@ -8,17 +8,16 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import obujekuto.primordial.core.config.PrimordialConfig;
-import obujekuto.primordial.core.data.ItemData;
+import net.minecraft.world.item.Items;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.Rarity;
 
-/** A random enchanted item for mob drops and chest loot: a gear type, a material for the level, a rarity and its enchantments. */
+/** Random enchanted gear and books for mob drops and chest loot: rarer loot comes in better materials. */
 public final class ModifiedGear {
 	private static final Set<String> ARMOR = Set.of("helmet", "chestplate", "leggings", "boots");
 	private static final Set<String> TOOLS = Set.of("sword", "axe", "spear", "pickaxe", "shovel", "hoe");
-	/** Gear with no materials that only shows up from the diamond level on. */
+	/** Gear with no materials that only comes as Epic or Legendary loot. */
 	private static final Set<String> LATE = Set.of("elytra", "mace", "trident");
 	/** Item ids of types with one item, where it differs from the type name. */
 	private static final Map<String, String> SINGLE = Map.of("fishing_rod", "fishing_rod");
@@ -32,15 +31,12 @@ public final class ModifiedGear {
 	private ModifiedGear() {
 	}
 
-	public static ItemStack create(int level, HolderLookup.Provider registries, RandomGenerator random) {
-		var config = PrimordialConfig.get();
-		LootConfig loot = config.loot();
-		int maxLevel = config.player().maxLevel();
-		List<String> types = ModifierDefinition.ITEM_TYPES.stream()
-				.filter(type -> level >= loot.diamondFromLevel() || !LATE.contains(type))
-				.toList();
+	/** A random piece of gear of this rarity: Uncommon below iron, Rare iron, Epic diamond, Legendary netherite. */
+	public static ItemStack gear(Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
+		boolean late = rarity.compareTo(Rarity.EPIC) >= 0;
+		List<String> types = ModifierDefinition.ITEM_TYPES.stream().filter(type -> late || !LATE.contains(type)).toList();
 		String type = types.get(random.nextInt(types.size()));
-		int tier = level >= loot.netheriteFromLevel() ? 3 : level >= loot.diamondFromLevel() ? 2 : level >= loot.ironFromLevel() ? 1 : 0;
+		int tier = Math.max(0, rarity.ordinal() - 1);
 		String id;
 		if (ARMOR.contains(type) || TOOLS.contains(type)) {
 			List<String> materials = (ARMOR.contains(type) ? ARMOR_MATERIALS : TOOL_MATERIALS).get(tier);
@@ -49,9 +45,14 @@ public final class ModifiedGear {
 			id = SINGLE.getOrDefault(type, type);
 		}
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
-		Rarity rarity = config.rarity().itemRarity(level, maxLevel, random.nextDouble());
-		ItemModifiers.enchant(stack, level, rarity, registries, random);
-		ItemData.set(stack, ItemData.get(stack).orElseThrow().withLooted());
+		ItemModifiers.enchant(stack, rarity, registries, random);
+		return stack;
+	}
+
+	/** An enchanted book of this rarity. */
+	public static ItemStack book(Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
+		ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
+		ItemModifiers.enchant(stack, rarity, registries, random);
 		return stack;
 	}
 }

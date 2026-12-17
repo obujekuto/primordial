@@ -13,7 +13,7 @@ public class AdvancementGameTest {
 	public void allTabsLoad(GameTestHelper helper) {
 		ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
 		long count = manager.getAllAdvancements().stream().filter(holder -> holder.id().getNamespace().equals(Primordial.MOD_ID)).count();
-		helper.assertValueEqual(count, 55L, Component.literal("advancements"));
+		helper.assertValueEqual(count, 38L, Component.literal("advancements"));
 		helper.succeed();
 	}
 
@@ -21,8 +21,8 @@ public class AdvancementGameTest {
 	public void grantingFromCodeAlsoShowsTheTab(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
-		Advancements.grant(player, "treasure/scrap");
-		helper.assertTrue(player.getAdvancements().getOrStartProgress(manager.get(Primordial.id("treasure/scrap"))).isDone(), Component.literal("granted"));
+		Advancements.grant(player, "treasure/book");
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(manager.get(Primordial.id("treasure/book"))).isDone(), Component.literal("granted"));
 		helper.assertTrue(player.getAdvancements().getOrStartProgress(manager.get(Primordial.id("treasure/root"))).isDone(), Component.literal("tab root"));
 		for (String season : new String[] {"spring", "summer", "autumn"}) {
 			Advancements.grant(player, "survival/full_year", season);

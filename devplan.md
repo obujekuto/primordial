@@ -35,22 +35,18 @@ obujekuto.primordial
 │   ├── command/                 /primordial root command, reload, config, debug
 │   ├── text/                    colors, rarity styling, number formatting
 │   └── util/                    math, random, spatial hashing
-├── level/                       level curve, zones, depth bonus, mob level at spawn, scaling
-│   └── zone/                    biome sampling, flood fill, zone cache, zone lookup
-├── player/                      max health from level, XP curve, XP by level difference, death, Ironman
+├── player/                      Ironman, elytra flight, path speed
 ├── rarity/                      rarity tiers and roll tables shared by items and mobs
-├── item/                        item modifiers, item level, lore, Broken items, durability
-├── mob/                         mob modifiers, nameplates, on-hit behaviours
+├── item/                        item modifiers, rarity from rank sum, lore, Broken items, durability
+├── mob/                         danger, mob rarity, mob modifiers, nameplates, on-hit behaviours
 │   └── behaviour/               one class per custom mob modifier (Blinking, Summoner, ...)
-├── pet/                         tamed mob levels and XP
-├── loot/                        chest loot and mob drops, area fatigue
-├── shard/                       shard items, applying shards, fragments, grindstone scrapping
-├── enchanting/                  Lapis costs, anvil costs, no level spending
+├── loot/                        enchanted books and gear from Rare and stronger mobs, chest loot, area fatigue
+├── enchanting/                  top rank and enchantments per item
 ├── temperature/                 environment temperature, body temperature, insulation, wetness
 │   └── effect/                  Freezing integration, heat stroke, single damage controller
 ├── season/                      calendar, crop and breeding rules, greenhouses
 │   └── world/                   seasonal biome swapping, snow placement and melting
-├── hud/                         per-player sidebar, zone banner
+├── hud/                         per-player sidebar
 ├── advancement/                 criteria granted from code
 └── mixin/                       mixins only, in sub-packages named after the system they serve
 ```
@@ -67,7 +63,7 @@ src/main/resources/
     ├── tags/                    biome and item tags, including the variants
     ├── advancement/             the three advancement tabs (generated)
     ├── loot_table/              loot injections
-    └── recipe/                  fragment → shard recipes, crafting fallback for shards
+    └── recipe/                  chainmail and Diamond Nugget recipes
 ```
 
 Data that is generated (biome variants, advancements, tags) comes from Fabric's data generator, so it is never edited by hand.
@@ -244,6 +240,16 @@ M19 (pets) after M6 · M20 (advancements) after the systems it covers · M21, M2
 - **Needs:** everything.
 - **Delivers:** a playtest world, a checklist per system, and tuned defaults written back to the sheet.
 - **Risk:** design rather than code.
+
+## The redesign
+
+After M0–M22 the game dropped levels. What changed, in order:
+
+1. **Levels, zones and shards out.** Mob, player, item and pet levels, zones and zone names, shards, fragments and scrapping are gone; health, XP, enchanting and anvils are vanilla again. Old saves still load: unknown stored fields are ignored. Ironman keeps its dark red name, and now means half max health and losing all XP on death.
+2. **Books and rarity by rank sum.** Rare and stronger mobs drop enchanted books (sometimes); an item's or book's rarity follows the sum of its enchantment ranks.
+3. **Danger.** A chunk's danger falls as players spend time in it (vanilla's inhabited time); the spawn area is always safe. Danger drives rarity chances and modifier strength. Strict area fatigue, Rare and stronger mobs never despawn, and spawner, egg, bred and command mobs never roll a rarity.
+4. **Wolves.** Wolf armor takes enchantments that work on the wolf.
+5. **Legendary mobs.** A boss bar, a generated name, a guaranteed drop, and per-region limits so reloading chunks can't farm them.
 
 ## Biggest risks, in order
 

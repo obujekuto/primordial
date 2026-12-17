@@ -2,19 +2,20 @@ package obujekuto.primordial.rarity;
 
 import obujekuto.primordial.core.config.Range;
 
+/** Mob rarity chances, the rewards of rarer mobs, and the enchantment rank sums at which items reach each rarity. */
 public record RarityConfig(
 		@Range(min = 0, max = 100) double modifierChanceMult,
-		@Range(min = 0, max = 1) double uncommonChanceMin,
-		@Range(min = 0, max = 1) double uncommonChanceMax,
-		@Range(min = 0, max = 1) double rareChanceMin,
-		@Range(min = 0, max = 1) double rareChanceMax,
-		@Range(min = 0, max = 1) double epicChanceMin,
-		@Range(min = 0, max = 1) double epicChanceMax,
-		@Range(min = 1, max = 1000) int rareFromLevel,
-		@Range(min = 1, max = 1000) int epicFromLevel,
+		@Range(min = 0, max = 1) double uncommonChance,
+		@Range(min = 0, max = 1) double rareChance,
+		@Range(min = 0, max = 1) double epicChance,
+		@Range(min = 0, max = 1) double legendaryChance,
 		@Range(min = 0, max = 100) double rewardMultUncommon,
 		@Range(min = 0, max = 100) double rewardMultRare,
-		@Range(min = 0, max = 100) double rewardMultEpic) {
+		@Range(min = 0, max = 100) double rewardMultEpic,
+		@Range(min = 0, max = 100) double rewardMultLegendary,
+		@Range(min = 1, max = 1000) int itemRareFrom,
+		@Range(min = 1, max = 1000) int itemEpicFrom,
+		@Range(min = 1, max = 1000) int itemLegendaryFrom) {
 	/** How much more kill XP and drop chance a mob of this rarity gives. */
 	public double rewardMult(Rarity rarity) {
 		return switch (rarity) {
@@ -22,52 +23,51 @@ public record RarityConfig(
 			case UNCOMMON -> rewardMultUncommon;
 			case RARE -> rewardMultRare;
 			case EPIC -> rewardMultEpic;
+			case LEGENDARY -> rewardMultLegendary;
 		};
 	}
 
 	/**
-	 * A mob's rarity for its level: each tier's chance rises evenly from the level it unlocks at (1 for Uncommon) to max
-	 * level, times modifier_chance_mult; Epic is checked first, then Rare, then Uncommon. {@code roll} is uniform in [0, 1).
+	 * A mob's rarity: each tier's chance times {@code odds} (the danger where it spawns times area fatigue) and
+	 * modifier_chance_mult, rarest checked first. Legendary only where {@code legendary} allows it. {@code roll} is
+	 * uniform in [0, 1).
 	 */
-	public Rarity rarity(int level, int maxLevel, double roll) {
-		double epic = chance(level, maxLevel, epicFromLevel, epicChanceMin, epicChanceMax) * modifierChanceMult;
-		double rare = chance(level, maxLevel, rareFromLevel, rareChanceMin, rareChanceMax) * modifierChanceMult;
-		double uncommon = chance(level, maxLevel, 1, uncommonChanceMin, uncommonChanceMax) * modifierChanceMult;
-		return pick(roll, epic, rare, uncommon);
-	}
-
-	/**
-	 * The rarity of a dropped or looted modified item: never Common, with Uncommon, Rare and Epic weighted by their
-	 * chances at this level, so higher levels give rarer items. {@code roll} is uniform in [0, 1).
-	 */
-	public Rarity itemRarity(int level, int maxLevel, double roll) {
-		double epic = chance(level, maxLevel, epicFromLevel, epicChanceMin, epicChanceMax);
-		double rare = chance(level, maxLevel, rareFromLevel, rareChanceMin, rareChanceMax);
-		double uncommon = chance(level, maxLevel, 1, uncommonChanceMin, uncommonChanceMax);
-		double total = epic + rare + uncommon;
-		if (total <= 0) {
-			return Rarity.UNCOMMON;
+	public Rarity rarity(double odds, boolean legendary, double roll) {
+		double scale = odds * modifierChanceMult;
+		double[] chances = {legendary ? legendaryChance * scale : 0, epicChance * scale, rareChance * scale, uncommonChance * scale};
+		Rarity[] tiers = {Rarity.LEGENDARY, Rarity.EPIC, Rarity.RARE, Rarity.UNCOMMON};
+		double sum = 0;
+		for (int i = 0; i < tiers.length; i++) {
+			sum += chances[i];
+			if (roll < sum) {
+				return tiers[i];
+			}
 		}
-		Rarity rarity = pick(roll * total, epic, rare, uncommon);
-		return rarity == Rarity.COMMON ? Rarity.UNCOMMON : rarity;
+		return Rarity.COMMON;
 	}
 
-	/** 0 below {@code from}, then rising evenly from {@code min} at {@code from} to {@code max} at max level. */
-	private static double chance(int level, int maxLevel, int from, double min, double max) {
-		if (level < from) {
-			return 0;
+	/** An item's rarity from the sum of its enchantment ranks: Uncommon from 1, then the configured thresholds. */
+	public Rarity itemRarity(int rankSum) {
+		if (rankSum >= itemLegendaryFrom) {
+			return Rarity.LEGENDARY;
 		}
-		double share = maxLevel <= from ? 1 : Math.clamp((level - (double) from) / (maxLevel - from), 0, 1);
-		return min + (max - min) * share;
-	}
-
-	private static Rarity pick(double roll, double epic, double rare, double uncommon) {
-		if (roll < epic) {
+		if (rankSum >= itemEpicFrom) {
 			return Rarity.EPIC;
 		}
-		if (roll < epic + rare) {
+		if (rankSum >= itemRareFrom) {
 			return Rarity.RARE;
 		}
-		return roll < epic + rare + uncommon ? Rarity.UNCOMMON : Rarity.COMMON;
+		return rankSum > 0 ? Rarity.UNCOMMON : Rarity.COMMON;
+	}
+
+	/** The rank sums an item of this rarity spans, inclusive; Legendary is open-ended. */
+	public int[] rankSums(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON -> new int[] {0, 0};
+			case UNCOMMON -> new int[] {1, itemRareFrom - 1};
+			case RARE -> new int[] {itemRareFrom, itemEpicFrom - 1};
+			case EPIC -> new int[] {itemEpicFrom, itemLegendaryFrom - 1};
+			case LEGENDARY -> new int[] {itemLegendaryFrom, Integer.MAX_VALUE};
+		};
 	}
 }

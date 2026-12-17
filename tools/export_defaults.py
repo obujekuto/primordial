@@ -3,10 +3,10 @@
 Usage: python tools/export_defaults.py   (needs openpyxl: pip install openpyxl)
 
 Writes src/main/resources/data/primordial/defaults/:
-  <file>.json            every value of one config file (player.json, levels.json, ...)
+  <file>.json            every value of one config file (player.json, danger.json, ...)
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
   item_modifiers.json    every row of the Item modifiers sheet
-  (the Shards and Temperature sheets' values go into loot.json and temperature.json)
+  (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
@@ -24,8 +24,8 @@ OUT = ROOT / "src/main/resources/data/primordial/defaults"
 # Settings sheet "System" column -> config file
 FILES = {
     "Player": "player",
-    "Mob levels": "levels",
-    "Zones": "levels",
+    "Danger": "danger",
+    "Combat": "combat",
     "Rarity": "rarity",
     "Temperature": "temperature",
     "Seasons": "seasons",
@@ -65,8 +65,6 @@ def main():
         if notes:
             description["notes"] = notes
         rows[key] = (FILES[system], value, description, number)
-    for key, value, description in shard_rows():
-        rows[key] = ("loot", value, description, "Shards")
     for key, value, description in temperature_rows():
         rows[key] = ("temperature", value, description, "Temperature")
 
@@ -185,44 +183,13 @@ def export_armor():
     print(f"Exported armor for {len(stats)} items")
 
 
-def shard_rows():
-    """The Shards sheet, as loot.json keys named after each shard (tides, resonance, echoes)."""
-    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Shards"]
-    shards = {}  # rarity name -> shard id
-    out = []
-    for row in sheet.iter_rows(values_only=True):
-        name = row[0]
-        if isinstance(name, str) and name.startswith("Shard of ") and row[4] is not None:
-            shard = name.removeprefix("Shard of ").lower()
-            shards[row[2]] = shard
-            low, high = (int(n) for n in str(row[6]).replace("–", "-").split("-"))
-            out += [
-                (f"{shard}_drop_level", int(row[4]), {"name": f"{name}: drops from mob level", "unit": "level"}),
-                (f"{shard}_drop_chance", convert(row[5], None), {"name": f"{name}: base drop chance", "unit": "%",
-                                                                 "notes": "Doubles from the band's first level to the next shard's"}),
-                (f"{shard}_scrap_fragments_min", low, {"name": f"{name}: fewest fragments per scrap", "unit": "fragments"}),
-                (f"{shard}_scrap_fragments_max", high, {"name": f"{name}: most fragments per scrap", "unit": "fragments"}),
-                (f"{shard}_fragments_per_shard", int(row[7]), {"name": f"{name}: fragments per shard", "unit": "fragments"}),
-            ]
-        elif name in shards and isinstance(row[1], (int, float)):
-            shard = shards[name]
-            out += [
-                (f"{shard}_whole_base", convert(row[1], None), {"name": f"{name} scrap: whole shard base chance", "unit": "%"}),
-                (f"{shard}_whole_per_modifier", convert(row[2], None), {"name": f"{name} scrap: chance per modifier", "unit": "%"}),
-                (f"{shard}_whole_per_level", convert(row[3], None), {"name": f"{name} scrap: chance per item level", "unit": "%"}),
-            ]
-    if len(out) != 24:
-        sys.exit(f"Shards sheet: expected 3 shards with drop and scrap values, found {len(out)} values.")
-    return out
-
-
 def export_modifiers(sheet_name, file, field):
     """A modifier sheet: one row per modifier from row 4, header on row 3. Item type or mob columns start at M (12), or
-    right after a "From level" column: the lowest mob level the modifier rolls at."""
+    right after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
-    from_level = header.index("From level") if "From level" in header else None
-    first = 12 if from_level is None else from_level + 1
+    from_danger = header.index("From danger") if "From danger" in header else None
+    first = 12 if from_danger is None else from_danger + 1
     types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= first and name}
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
@@ -241,8 +208,8 @@ def export_modifiers(sheet_name, file, field):
             "enabled": on == "Y",
             field: [types[column] for column in types if row[column]],
         }
-        if from_level is not None:
-            modifiers[key]["from_level"] = int(row[from_level] or 1)
+        if from_danger is not None:
+            modifiers[key]["from_danger"] = convert(float(row[from_danger] or 0), None)
     write(OUT / f"{file}.json", modifiers)
     print(f"Exported {len(modifiers)} rows of {sheet_name}")
 

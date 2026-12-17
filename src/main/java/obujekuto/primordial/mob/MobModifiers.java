@@ -31,14 +31,13 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
-import obujekuto.primordial.level.MobLevels;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Mob rarity and modifiers, rolled at spawn from the mob's level: attribute modifiers, on-hit effects, and the
+ * Mob rarity and modifiers, rolled at spawn from the danger where the mob appears: attribute modifiers, on-hit effects, and the
  * defensive ones that tick (Regenerating, Shielded). Behaviours are in {@link MobBehaviours}.
  */
 public final class MobModifiers {
@@ -90,29 +89,30 @@ public final class MobModifiers {
 			double thorned = value(victim, "thorned");
 			if (thorned > 0 && source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
 					&& !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) && victim.level() instanceof ServerLevel level) {
-				float cap = (float) (attacker.getMaxHealth() * PrimordialConfig.get().levels().thornedMaxFraction());
+				float cap = (float) (attacker.getMaxHealth() * PrimordialConfig.get().combat().thornedMaxFraction());
 				attacker.hurtServer(level, level.damageSources().thorns(victim), Math.min(cap, (float) (damageTaken * thorned)));
 			}
 		});
 	}
 
-	/** Rarity by level, then that many modifiers from the pool allowed for the mob's type. Harmless mobs get none. */
-	public static MobData roll(Mob mob, int level) {
-		if (mob.typeHolder().is(MobLevels.HEALTH_ONLY)) {
-			return new MobData(level, Rarity.COMMON, List.of());
+	/**
+	 * Rarity by {@code danger} (0 to 1) times {@code odds} (area fatigue), then that many modifiers from the pool
+	 * allowed for the mob's type. Harmless mobs get none.
+	 */
+	public static MobData roll(Mob mob, double danger, double odds, boolean legendary) {
+		if (mob.typeHolder().is(MobRarity.HARMLESS)) {
+			return MobData.COMMON;
 		}
-		var config = PrimordialConfig.get();
-		int maxLevel = config.player().maxLevel();
-		Rarity rarity = config.rarity().rarity(level, maxLevel, mob.getRandom().nextDouble());
-		return roll(mob, level, rarity);
+		Rarity rarity = PrimordialConfig.get().rarity().rarity(danger * odds, legendary, mob.getRandom().nextDouble());
+		return roll(mob, danger, rarity);
 	}
 
 	/**
 	 * Modifiers for a given rarity; the stored rarity drops to match when the mob allows fewer modifiers. An element
-	 * never raises the rarity: below {@code element_from_level} a mob only gets one when its rarity has a modifier
-	 * slot for it, so near spawn a plain-looking mob doesn't burn or poison.
+	 * never raises the rarity: a Common mob only gets one its kind always has, so a plain-looking mob doesn't burn
+	 * or poison.
 	 */
-	public static MobData roll(Mob mob, int level, Rarity rarity) {
+	public static MobData roll(Mob mob, double danger, Rarity rarity) {
 		var config = PrimordialConfig.get();
 		String path = EntityType.getKey(mob.getType()).getPath();
 		String type = SAME_POOL.getOrDefault(path, path);
@@ -120,27 +120,26 @@ public final class MobModifiers {
 		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
 		List<ModifierRoll> modifiers = new ArrayList<>();
-		boolean elementAllowed = slots > 0 || level >= config.levels().elementFromLevel();
-		String main = INNATE.containsKey(path) ? INNATE.get(path) : elementAllowed ? rollElement(type, null, random) : null;
+		String main = INNATE.containsKey(path) ? INNATE.get(path) : slots > 0 ? rollElement(type, null, random) : null;
 		if (main != null) {
-			modifiers.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), level, config.player().maxLevel(), random)));
+			modifiers.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), danger, random)));
 			String second = rarity.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
 			if (second != null) {
-				modifiers.add(new ModifierRoll(second, ModifierRolls.rollValue(config.mobModifiers().get(second), level, config.player().maxLevel(), random)));
+				modifiers.add(new ModifierRoll(second, ModifierRolls.rollValue(config.mobModifiers().get(second), danger, random)));
 			}
 		}
 		// elements take the rarity's modifier slots, except one the mob's kind always has: that is part of what it is
 		int elements = (int) modifiers.stream().filter(roll -> !roll.id().equals(INNATE.get(path))).count();
 		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
-		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), level, config.player().maxLevel(), random);
+		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), danger, random);
 		modifiers.addAll(others);
-		return new MobData(level, Rarity.forCount(Math.min(slots, elements + others.size())), modifiers);
+		return new MobData(rarity.capped(Math.min(slots, elements + others.size())), modifiers);
 	}
 
 	/** Physical (none) at {@code physical_main_chance}, otherwise one of the elements the mob's type takes, evenly. */
 	private static String rollElement(String type, String exclude, ThreadLocalRandom random) {
 		var config = PrimordialConfig.get();
-		if (random.nextDouble() < config.levels().physicalMainChance()) {
+		if (random.nextDouble() < config.combat().physicalMainChance()) {
 			return null;
 		}
 		List<String> allowed = ELEMENTS.stream().filter(id -> !id.equals(exclude) && config.mobModifiers().containsKey(id)
@@ -185,11 +184,9 @@ public final class MobModifiers {
 		MobBehaviours.apply(mob, data);
 	}
 
-	/** "Level 40 Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. */
+	/** "Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
-		String petName = mob.getAttached(PrimordialData.PET_NAME);
-		Component type = petName != null ? Component.literal(petName) : mob.getType().getDescription();
-		MutableComponent name = Component.literal("Level " + data.level() + " ").append(type).withStyle(data.rarity().color());
+		MutableComponent name = mob.getType().getDescription().copy().withStyle(data.rarity().color());
 		if (data.modifiers().isEmpty()) {
 			return name;
 		}

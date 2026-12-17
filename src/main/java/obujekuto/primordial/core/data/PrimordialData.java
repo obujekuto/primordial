@@ -21,8 +21,6 @@ public final class PrimordialData {
 	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
 			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
 	/** The name a player gave their wolf; its nameplate shows it after the level. */
-	public static final AttachmentType<String> PET_NAME = AttachmentRegistry.create(Primordial.id("pet_name"),
-			builder -> builder.persistent(Codec.STRING));
 	public static final AttachmentType<Boolean> FROM_SPAWNER = AttachmentRegistry.create(Primordial.id("from_spawner"),
 			builder -> builder.persistent(Codec.BOOL));
 
