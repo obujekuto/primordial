@@ -1,5 +1,11 @@
 package obujekuto.primordial.temperature;
 
+import java.util.HashMap;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -44,6 +50,11 @@ import obujekuto.primordial.season.Seasons;
 public final class BodyTemperature {
 	public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Primordial.id("heat_source"));
 	private static final int HEAT_RANGE = 5;
+	/** Per player: the heat source warmth last worked out, where and when, reused for a second at the same spot. */
+	private static final Map<UUID, Heat> HEAT = new HashMap<>();
+
+	private record Heat(long time, long pos, double value) {
+	}
 	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
 	private static final Identifier COLD_MINING = Primordial.id("cold_mining");
 	private static final Identifier HOT_ATTACK = Primordial.id("hot_attack");
@@ -57,15 +68,18 @@ public final class BodyTemperature {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % 20 != 0 || !server.tickRateManager().runsNormally() || !PrimordialConfig.get().systems().temperature()) {
+			if (!server.tickRateManager().runsNormally() || !PrimordialConfig.get().systems().temperature()) {
 				return;
 			}
+			// each player once a second, spread over the second
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (!player.isSpectator() && !player.isCreative()) {
+				if ((server.getTickCount() + player.getUUID().hashCode()) % 20 == 0 && !player.isSpectator() && !player.isCreative()) {
 					tick(player);
 				}
 			}
 		});
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HEAT.remove(handler.player.getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HEAT.clear());
 		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
 				return Optional.empty();
@@ -189,7 +203,7 @@ public final class BodyTemperature {
 		if (gain > 0) {
 			return gain * config.wetnessGain() * repellent;
 		}
-		double heat = config.envHeatSource() > 0 ? heatSource(level, player.blockPosition(), config) / config.envHeatSource() : 0;
+		double heat = config.envHeatSource() > 0 ? heatSource(player) / config.envHeatSource() : 0;
 		double warmth = Math.max(0, environment(player, 0)) / 10;
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
@@ -241,7 +255,7 @@ public final class BodyTemperature {
 		if (pos.getY() < 40 && !sky && level.dimension() == Level.OVERWORLD) {
 			temperature -= temperature * config.envUndergroundPull();
 		}
-		temperature += heatSource(level, pos, config);
+		temperature += heatSource(player);
 		if (player.isInWater()) {
 			temperature += config.envWater();
 		}
@@ -251,15 +265,53 @@ public final class BodyTemperature {
 		return temperature;
 	}
 
-	/** The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance. */
+	/** {@link #heatSource(ServerLevel, BlockPos, TemperatureConfig)} at the player, reused for a second while they stay put. */
+	public static double heatSource(ServerPlayer player) {
+		long now = player.level().getGameTime();
+		long pos = player.blockPosition().asLong();
+		Heat heat = HEAT.get(player.getUUID());
+		if (heat == null || heat.pos() != pos || now - heat.time() >= 20 || now < heat.time()) {
+			heat = new Heat(now, pos, heatSource(player.level(), player.blockPosition(), PrimordialConfig.get().temperature()));
+			HEAT.put(player.getUUID(), heat);
+		}
+		return heat.value();
+	}
+
+	/**
+	 * The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance. Chunk sections
+	 * without any heat source block are skipped whole.
+	 */
 	public static double heatSource(ServerLevel level, BlockPos center, TemperatureConfig config) {
-		double nearest = Double.MAX_VALUE;
-		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-HEAT_RANGE, -HEAT_RANGE, -HEAT_RANGE), center.offset(HEAT_RANGE, HEAT_RANGE, HEAT_RANGE))) {
-			BlockState state = level.getBlockState(pos);
-			if (state.is(HEAT_SOURCES) && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
-				nearest = Math.min(nearest, Math.sqrt(pos.distSqr(center)));
+		double nearestSqr = Double.MAX_VALUE;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		int minX = center.getX() - HEAT_RANGE, maxX = center.getX() + HEAT_RANGE;
+		int minY = Math.max(level.getMinY(), center.getY() - HEAT_RANGE), maxY = Math.min(level.getMaxY(), center.getY() + HEAT_RANGE);
+		int minZ = center.getZ() - HEAT_RANGE, maxZ = center.getZ() + HEAT_RANGE;
+		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+				LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+				if (chunk == null) {
+					continue;
+				}
+				for (int sy = minY >> 4; sy <= maxY >> 4; sy++) {
+					LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
+					if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(HEAT_SOURCES))) {
+						continue;
+					}
+					for (int x = Math.max(minX, cx << 4); x <= Math.min(maxX, (cx << 4) + 15); x++) {
+						for (int y = Math.max(minY, sy << 4); y <= Math.min(maxY, (sy << 4) + 15); y++) {
+							for (int z = Math.max(minZ, cz << 4); z <= Math.min(maxZ, (cz << 4) + 15); z++) {
+								BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
+								if (state.is(HEAT_SOURCES) && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
+									nearestSqr = Math.min(nearestSqr, pos.set(x, y, z).distSqr(center));
+								}
+							}
+						}
+					}
+				}
 			}
 		}
+		double nearest = Math.sqrt(nearestSqr);
 		return nearest > HEAT_RANGE + 1 ? 0 : config.envHeatSource() * (1 - Math.max(0, nearest - 1) / HEAT_RANGE);
 	}
 

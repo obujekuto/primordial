@@ -167,7 +167,7 @@ public final class Advancements {
 			grant(player, "survival/frozen");
 		}
 		if (last != null && last.compareTo(TemperatureState.COLD) <= 0 && state.compareTo(TemperatureState.COLD) > 0
-				&& BodyTemperature.heatSource(player.level(), player.blockPosition(), config) > 0) {
+				&& BodyTemperature.heatSource(player) > 0) {
 			grant(player, "survival/warm_up");
 		}
 		if (extreme) {
