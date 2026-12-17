@@ -18,9 +18,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -49,7 +47,8 @@ public final class MobAbilities {
 	private static final int WARD_EVERY_TICKS = 300;
 	private static final int HEAL_COOLDOWN_TICKS = 200;
 	private static final int STORM_EVERY_TICKS = 240;
-	private static final int STORM_DELAY_TICKS = 20;
+	/** The marker shows this long before the bolt lands, time enough to step out. */
+	private static final int STORM_DELAY_TICKS = 35;
 	private static final double GRIEVOUS_CAP = 0.5;
 	private static final int DEVOUR_MAX_SOULS = 10;
 	private static final double DEVOUR_RANGE = 12;
@@ -64,6 +63,8 @@ public final class MobAbilities {
 	/** Game time until which a player can't heal above half health. */
 	private static final Map<Player, Long> GRIEVED = new WeakHashMap<>();
 	private static final List<Strike> STRIKES = new ArrayList<>();
+	/** Set while a bolt or Bombardier fireball deals its damage: on-hit modifiers and elements don't follow it. */
+	private static final ThreadLocal<Boolean> ABILITY_HIT = ThreadLocal.withInitial(() -> false);
 
 	private MobAbilities() {
 	}
@@ -71,7 +72,7 @@ public final class MobAbilities {
 	public static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobAbilities::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT)) {
+			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit()) {
 				return;
 			}
 			if (source.getEntity() instanceof Player player && source.getDirectEntity() == player
@@ -113,9 +114,12 @@ public final class MobAbilities {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (Iterator<Strike> it = STRIKES.iterator(); it.hasNext(); ) {
 				Strike strike = it.next();
-				if (strike.level().getGameTime() >= strike.when()) {
+				long now = strike.level().getGameTime();
+				if (now >= strike.when()) {
 					it.remove();
 					strike(strike);
+				} else if ((strike.when() - now) % 5 == 0) {
+					marker(strike);
 				}
 			}
 		});
@@ -177,12 +181,14 @@ public final class MobAbilities {
 			bombard(mob, target, level);
 		}
 		double stormcaller = MobModifiers.value(mob, "stormcaller");
-		if (stormcaller > 0 && distance < 24 && mob.tickCount % STORM_EVERY_TICKS < 20) {
+		if (stormcaller > 0 && distance < 24 && mob.tickCount % STORM_EVERY_TICKS < 20 && mob.hasLineOfSight(target)) {
 			for (int i = 0; i < stormcaller; i++) {
 				Vec3 at = target.position().add(i == 0 ? 0 : mob.getRandom().nextInt(-3, 4), 0, i == 0 ? 0 : mob.getRandom().nextInt(-3, 4));
-				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.1, at.z, 30, 0.6, 0.05, 0.6, 0.05);
-				STRIKES.add(new Strike(level, at, mob, now + STORM_DELAY_TICKS));
+				Strike strike = new Strike(level, at, mob, now + STORM_DELAY_TICKS);
+				STRIKES.add(strike);
+				marker(strike);
 			}
+			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_ACTIVATE, mob.getSoundSource(), 0.8f, 1.8f);
 		}
 	}
 
@@ -291,25 +297,49 @@ public final class MobAbilities {
 	/** A Bombardier fireball's hit: fire damage from its owner, no burning, no blocks touched. */
 	public static void bombardHit(Projectile fireball, LivingEntity hit) {
 		if (fireball.level() instanceof ServerLevel level && fireball.getOwner() instanceof Mob owner && hit != owner) {
-			hit.hurtServer(level, level.damageSources().fireball((net.minecraft.world.entity.projectile.hurtingprojectile.Fireball) fireball, owner), 5);
+			abilityDamage(hit, level, level.damageSources().fireball((net.minecraft.world.entity.projectile.hurtingprojectile.Fireball) fireball, owner), 5);
 		}
 	}
 
-	/** Stormcaller: a visual-only bolt, so no fire, with the damage dealt by the caster to whoever stands there. */
+	/** Whether the damage being dealt comes from a bolt or Bombardier fireball. */
+	public static boolean abilityHit() {
+		return ABILITY_HIT.get();
+	}
+
+	private static void abilityDamage(LivingEntity target, ServerLevel level, DamageSource source, float amount) {
+		ABILITY_HIT.set(true);
+		try {
+			target.hurtServer(level, source, amount);
+		} finally {
+			ABILITY_HIT.set(false);
+		}
+	}
+
+	/** The spot a bolt will land: a ring of sparks. */
+	private static void marker(Strike strike) {
+		Vec3 at = strike.at();
+		strike.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.1, at.z, 20, 0.6, 0.05, 0.6, 0.05);
+	}
+
+	/**
+	 * Stormcaller: a bolt of particles and a crack of thunder heard nearby, no lightning entity, so no fire, no
+	 * charged creepers and no server-wide thunder. Only players and the caster's target standing there are hit.
+	 */
 	private static void strike(Strike strike) {
 		ServerLevel level = strike.level();
-		if (!strike.caster().isAlive()) {
+		Mob caster = strike.caster();
+		if (!caster.isAlive()) {
 			return;
 		}
-		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-		if (bolt != null) {
-			bolt.snapTo(strike.at());
-			bolt.setVisualOnly(true);
-			level.addFreshEntity(bolt);
+		Vec3 at = strike.at();
+		for (int y = 0; y < 12; y++) {
+			level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + y, at.z, 4, 0.1, 0.4, 0.1, 0.02);
 		}
-		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(strike.at())).inflate(1, 2, 1),
-				entity -> !(entity instanceof Enemy) && entity.isAlive())) {
-			hit.hurtServer(level, level.damageSources().mobAttack(strike.caster()), 6);
+		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.5, at.z, 12, 0.3, 0.6, 0.3, 0.05);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, caster.getSoundSource(), 1.5f, 1);
+		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, new AABB(BlockPos.containing(at)).inflate(1, 2, 1),
+				entity -> entity.isAlive() && (entity == caster.getTarget() || entity instanceof Player player && !player.isCreative() && !player.isSpectator()))) {
+			abilityDamage(hit, level, level.damageSources().mobAttack(caster), 6);
 		}
 	}
 

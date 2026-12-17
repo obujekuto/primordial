@@ -84,7 +84,7 @@ public final class MobModifiers {
 			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT)) {
 				return;
 			}
-			if (source.getEntity() instanceof Mob attacker) {
+			if (source.getEntity() instanceof Mob attacker && !MobAbilities.abilityHit()) {
 				onHit(attacker, victim, damageTaken);
 			}
 			double thorned = value(victim, "thorned");

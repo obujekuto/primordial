@@ -51,6 +51,25 @@ public class MobAbilityGameTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 80)
+	public void stormcallerBoltsHitOnlyTheTarget(GameTestHelper helper) {
+		Zombie caster = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobLevels.assign(caster, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("stormcaller", 1), new ModifierRoll("stunning", 1))));
+		var target = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 1));
+		var bystander = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 1));
+		caster.setTarget(target);
+		float targetHealth = target.getHealth();
+		float bystanderHealth = bystander.getHealth();
+		MobAbilities.tick(caster);
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(target.getHealth() < targetHealth, Component.literal("target struck"));
+			helper.assertValueEqual(bystander.getHealth(), bystanderHealth, Component.literal("bystander spared"));
+			helper.assertFalse(Stun.stunned(target), Component.literal("a bolt doesn't stun"));
+			helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT).isEmpty(), Component.literal("no lightning entity"));
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void grievousStopsHealingAboveHalf(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
