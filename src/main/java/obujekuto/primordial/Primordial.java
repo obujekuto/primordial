@@ -64,6 +64,7 @@ public class Primordial implements ModInitializer {
 		PetLevels.register();
 		Advancements.register();
 		Zones.register();
+		obujekuto.primordial.player.Tips.register();
 		Sidebar.register();
 		BodyTemperature.register(); // first sidebar lines
 		Seasons.register();
