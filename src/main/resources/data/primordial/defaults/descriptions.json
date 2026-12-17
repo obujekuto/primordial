@@ -43,9 +43,9 @@
 			"notes": "Creative flight is 0.05"
 		},
 		"elytra_grounded_seconds": {
-			"name": "No elytra flight after a hit",
-			"unit": "seconds",
-			"notes": "Taking damage or attacking in flight drops the flier out of the air for this long"
+			"name": "Elytra grounded after a hit",
+			"unit": "sec",
+			"notes": "Getting hit or attacking stops elytra flight for this long"
 		},
 		"path_speed": {
 			"name": "Speed on dirt paths",
@@ -106,7 +106,7 @@
 		"crafted_level_offset": {
 			"name": "Crafted gear level below its holder",
 			"unit": "levels",
-			"notes": "Gear that isn't loot (crafted, traded) gets its first holder's level minus this, at least 1"
+			"notes": "Crafted and traded gear gets its first holder's level minus this"
 		},
 		"level_gap_per_level": {
 			"name": "Level gap per level",
@@ -139,9 +139,9 @@
 			"notes": "The rest get a main element at a high rank"
 		},
 		"element_from_level": {
-			"name": "Common mobs roll an element from level",
+			"name": "Elements without a modifier slot from level",
 			"unit": "level",
-			"notes": "Below it only Uncommon and rarer mobs get one, in a modifier slot. Mobs whose kind always has one keep it"
+			"notes": "Below it a mob only gets an element in a free modifier slot"
 		},
 		"resistance_cap": {
 			"name": "Resistance cap",
@@ -149,14 +149,14 @@
 			"notes": "Highest Fire, Poison, Wither or Frost resistance"
 		},
 		"thorned_max_fraction": {
-			"name": "Thorned reflects at most",
-			"unit": "share of attacker max health",
-			"notes": "Per hit"
+			"name": "Thorned reflection cap",
+			"unit": "%",
+			"notes": "Share of the attacker's max health one reflection can deal"
 		},
 		"vampiric_max_per_second": {
-			"name": "Vampiric heals at most",
+			"name": "Vampiric healing cap",
 			"unit": "HP per second",
-			"notes": "Items and mobs alike"
+			"notes": "Most a Vampiric weapon heals each second"
 		},
 		"frost_attack_speed": {
 			"name": "Frost attack speed",
@@ -179,14 +179,14 @@
 			"notes": "After a stun, a player cannot be stunned again for this long"
 		},
 		"mob_stun_immunity_seconds": {
-			"name": "Mob can't be stunned again for",
-			"unit": "seconds",
-			"notes": "After its stun ends"
+			"name": "Mob stun immunity",
+			"unit": "sec",
+			"notes": "After a stun ends, a mob cannot be stunned again for this long"
 		},
 		"warding_amplifier": {
 			"name": "Warding Resistance amplifier",
-			"unit": "0 = Resistance I",
-			"notes": "Warding mobs give it to the mobs around them, not themselves. 4 = Resistance V, immune to damage"
+			"unit": "amplifier",
+			"notes": "1 = Resistance II; never on the warding mob itself"
 		},
 		"mob_xp_per_level": {
 			"name": "Mob XP per level",
@@ -312,26 +312,26 @@
 		"reward_mult_uncommon": {
 			"name": "Uncommon mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances of Uncommon mobs"
+			"notes": "Kill XP and drop chances"
 		},
 		"reward_mult_rare": {
 			"name": "Rare mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances of Rare mobs"
+			"notes": "Kill XP and drop chances"
 		},
 		"reward_mult_epic": {
 			"name": "Epic mob reward multiplier",
 			"unit": "x",
-			"notes": "Kill XP and drop chances of Epic mobs; Epic mobs also always drop a modified item"
+			"notes": "Kill XP and drop chances; Epic mobs also always drop a modified item"
 		},
 		"epic_spawn_warning": {
-			"name": "Warn nearby players when an Epic mob spawns",
-			"unit": "on/off",
+			"name": "Warn nearby players when an Epic spawns",
+			"unit": "1 = yes",
 			"notes": "Players within 48 blocks"
 		},
 		"epic_kill_announcement": {
 			"name": "Announce Epic kills in chat",
-			"unit": "on/off"
+			"unit": "1 = yes"
 		}
 	},
 	"temperature": {
@@ -677,7 +677,12 @@
 		"scrap_looted_only": {
 			"name": "Only looted gear takes shards and scraps",
 			"unit": "1 = yes",
-			"notes": "Gear from mob drops and chests. Crafted, traded and fished gear grinds like vanilla"
+			"notes": "Crafted and traded gear grinds like vanilla and takes no shards"
+		},
+		"lower_shard_chance_mult": {
+			"name": "Lower shard tier drop chance",
+			"unit": "x",
+			"notes": "Past a shard's band, mobs still drop it at its base chance times this"
 		},
 		"tides_drop_level": {
 			"name": "Shard of Tides: drops from mob level",
@@ -729,11 +734,6 @@
 			"name": "Shard of Echoes: base drop chance",
 			"unit": "%",
 			"notes": "Doubles from the band's first level to the next shard's"
-		},
-		"lower_shard_chance_mult": {
-			"name": "Lower shard tier drop chance",
-			"unit": "x",
-			"notes": "Past a shard's band, mobs still drop it at its base chance times this"
 		},
 		"echoes_scrap_fragments_min": {
 			"name": "Shard of Echoes: fewest fragments per scrap",
@@ -852,9 +852,9 @@
 			"unit": "1 = yes"
 		},
 		"charged_breaks_blocks": {
-			"name": "Charged creepers blast bigger",
+			"name": "Charged creepers break more blocks",
 			"unit": "1 = yes",
-			"notes": "Off: a Charged creeper only has a shorter fuse, its blast stays vanilla-sized"
+			"notes": "Off: a charged creeper only has a shorter fuse; its blast is vanilla-sized"
 		},
 		"phantom_spawn_weight": {
 			"name": "Phantom spawn weight",
