@@ -51,6 +51,8 @@ public final class ZoneBuilder {
 
 	/** No zone. Not a valid chunk position: no world reaches chunk z = -2^31. */
 	public static final long NONE = Long.MIN_VALUE;
+	/** Bump when a change here makes zones come out differently, so cached zones are rebuilt. */
+	public static final int VERSION = 1;
 	/** How far edge chunks look for a real zone before becoming a zone themselves. */
 	static final int EDGE_SEARCH_RADIUS = 16;
 	private static final int MEMO_LIMIT = 500_000;

@@ -58,7 +58,12 @@ public final class PrimordialCommand {
 				.then(Commands.literal("config")
 						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(PrimordialCommand::config))
-				.then(Commands.literal("zone").executes(PrimordialCommand::zone))
+				.then(Commands.literal("zone").executes(PrimordialCommand::zone)
+						.then(Commands.literal("rebuild").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS)).executes(context -> {
+							Zones.rebuild();
+							context.getSource().sendSuccess(() -> Component.literal("Zones will be worked out again"), true);
+							return 1;
+						})))
 				.then(Commands.literal("enchantment").then(Commands.argument("enchantment", StringArgument.word())
 						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 							PrimordialConfig.get().itemModifiers().keySet().stream().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);

@@ -2,6 +2,7 @@ package obujekuto.primordial.level.zone;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -78,27 +79,26 @@ public final class Zones {
 		});
 	}
 
-	/** The chunk's zone, if it has been worked out. Asks for it otherwise. */
+	/** The chunk's zone, if it has been worked out and loaded. Asks for it otherwise. */
 	public static Optional<Zone> zoneAt(ServerLevel level, int chunkX, int chunkZ) {
-		ZoneStorage storage = zones(level).storage();
-		long id = storage.zoneOf(ZoneBuilder.pack(chunkX, chunkZ));
-		if (id == ZoneBuilder.NONE) {
+		Zone zone = zones(level).storage().loadedZoneAt(ZoneBuilder.pack(chunkX, chunkZ));
+		if (zone == null) {
 			request(level, chunkX, chunkZ);
-			return Optional.empty();
 		}
-		return Optional.of(storage.zone(id));
+		return Optional.ofNullable(zone);
 	}
 
+	/** Works out or loads the chunk's zone on the zone thread, so the server thread never waits for files. */
 	public static void request(ServerLevel level, int chunkX, int chunkZ) {
 		LevelZones zones = zones(level);
 		long chunk = ZoneBuilder.pack(chunkX, chunkZ);
-		if (worker == null || zones.storage().zoneOf(chunk) != ZoneBuilder.NONE || !zones.pending().add(chunk)) {
+		if (worker == null || zones.storage().loadedZoneAt(chunk) != null || !zones.pending().add(chunk)) {
 			return;
 		}
 		worker.execute(() -> {
 			try {
 				long start = System.nanoTime();
-				zones.builder().zoneOf(chunkX, chunkZ);
+				zones.storage().zone(zones.builder().zoneOf(chunkX, chunkZ));
 				long millis = (System.nanoTime() - start) / 1_000_000;
 				if (millis > SLOW_MILLIS) {
 					Primordial.LOGGER.info("Working out the zone of chunk {}, {} took {} ms", chunkX, chunkZ, millis);
@@ -112,6 +112,22 @@ public final class Zones {
 				zones.pending().remove(chunk);
 			}
 		});
+	}
+
+	/** Forgets every cached zone, so they are worked out again with the current settings. */
+	public static void rebuild() {
+		if (worker == null) {
+			return;
+		}
+		Map<ResourceKey<Level>, LevelZones> levels = Map.copyOf(LEVELS);
+		LEVELS.clear();
+		worker.execute(() -> levels.values().forEach(zones -> {
+			try {
+				zones.storage().clear();
+			} catch (IOException e) {
+				Primordial.LOGGER.error("Clearing the zone cache failed", e);
+			}
+		}));
 	}
 
 	private static void stop(MinecraftServer server) {
@@ -166,7 +182,12 @@ public final class Zones {
 	private static LevelZones create(ServerLevel level) {
 		var id = level.dimension().identifier();
 		Path dir = level.getServer().getWorldPath(LevelResource.DATA).resolve("primordial/zones").resolve(id.getNamespace()).resolve(id.getPath());
-		ZoneStorage storage = new ZoneStorage(dir);
+		LevelsConfig config = PrimordialConfig.get().levels();
+		// Everything that changes how zones come out; a cache built with other values is rebuilt.
+		int stamp = List.of(ZoneBuilder.VERSION, config.zoneMinWidth(), config.zoneMaxWidth(), config.zoneMinChunks(), config.zoneMaxChunks(),
+				config.zoneBonusUncommon(), config.zoneBonusRare(), config.zoneBonusVeryRare(), config.overworldBase(), config.overworldDistance(),
+				config.netherBase(), config.netherDistance(), config.endBase(), config.endDistance(), PrimordialConfig.get().player().maxLevel()).hashCode();
+		ZoneStorage storage = new ZoneStorage(dir, stamp);
 		return new LevelZones(storage, builder(level, storage), ConcurrentHashMap.newKeySet());
 	}
 }
