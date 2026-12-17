@@ -1,6 +1,7 @@
 package obujekuto.primordial.season;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -37,6 +39,10 @@ public final class SeasonalBiomes {
 	private static final int CHUNKS_PER_TICK = 8;
 	private static final Queue<ChunkPos> QUEUE = new ArrayDeque<>();
 	private static final Map<ResourceKey<Biome>, ResourceKey<Biome>> BASE = new HashMap<>();
+	/** Look for stale chunks again only after the season changes, a player enters a new chunk, or the last look found some. */
+	private static boolean dirty = true;
+	private static Season lastSeason;
+	private static final Map<UUID, ChunkPos> PLAYER_CHUNKS = new HashMap<>();
 
 	private SeasonalBiomes() {
 	}
@@ -46,6 +52,9 @@ public final class SeasonalBiomes {
 			BASE.clear();
 			server.registryAccess().lookupOrThrow(Registries.BIOME).listElementIds().forEach(key -> base(key).ifPresent(base -> BASE.put(key, base)));
 			QUEUE.clear();
+			PLAYER_CHUNKS.clear();
+			lastSeason = null;
+			dirty = true;
 		});
 		// a chunk loading in a stale season converts before any player gets it
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
@@ -58,20 +67,36 @@ public final class SeasonalBiomes {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerLevel level = server.overworld();
 			Season season = Seasons.current(level);
+			if (season != lastSeason) {
+				lastSeason = season;
+				dirty = true;
+			}
 			if (season == null) {
 				return;
 			}
 			if (QUEUE.isEmpty() && server.getTickCount() % 20 == 0) {
-				findStale(level, season);
+				for (ServerPlayer player : level.players()) {
+					if (!player.chunkPosition().equals(PLAYER_CHUNKS.put(player.getUUID(), player.chunkPosition()))) {
+						dirty = true;
+					}
+				}
+				PLAYER_CHUNKS.keySet().retainAll(level.players().stream().map(ServerPlayer::getUUID).toList());
+				if (dirty) {
+					dirty = false;
+					findStale(level, season);
+				}
 			}
-			for (int done = 0; done < CHUNKS_PER_TICK && !QUEUE.isEmpty(); ) {
+			List<ChunkAccess> converted = new ArrayList<>();
+			while (converted.size() < CHUNKS_PER_TICK && !QUEUE.isEmpty()) {
 				ChunkPos pos = QUEUE.poll();
 				LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
 				if (chunk != null && stale(chunk, season)) {
 					convert(level, chunk, season);
-					level.getChunkSource().chunkMap.resendBiomesForChunks(List.<ChunkAccess>of(chunk));
-					done++;
+					converted.add(chunk);
 				}
+			}
+			if (!converted.isEmpty()) {
+				level.getChunkSource().chunkMap.resendBiomesForChunks(converted);
 			}
 		});
 	}
@@ -95,6 +120,7 @@ public final class SeasonalBiomes {
 						LevelChunk chunk = level.getChunkSource().getChunkNow(center.x() + dx, center.z() + dz);
 						if (chunk != null && stale(chunk, season) && queued.add(chunk.getPos())) {
 							QUEUE.add(chunk.getPos());
+							dirty = true;
 						}
 					}
 				}
