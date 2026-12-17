@@ -64,6 +64,8 @@ public final class MobAbilities {
 	/** Game time until which a player can't heal above half health. */
 	private static final Map<Player, Long> GRIEVED = new WeakHashMap<>();
 	private static final List<Strike> STRIKES = new ArrayList<>();
+	/** Game time of a Precise crit, shown once the hit lands. */
+	private static final Map<LivingEntity, Long> PRECISE_AT = new WeakHashMap<>();
 	/** Set while a bolt or Bombardier fireball deals its damage: on-hit modifiers and elements don't follow it. */
 	private static final ThreadLocal<Boolean> ABILITY_HIT = ThreadLocal.withInitial(() -> false);
 
@@ -73,6 +75,8 @@ public final class MobAbilities {
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STRIKES.clear());
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobAbilities::allowDamage);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> preciseParticles(victim));
+		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> preciseParticles(victim));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit()) {
 				return;
@@ -217,10 +221,17 @@ public final class MobAbilities {
 	public static float precise(float amount, LivingEntity victim, DamageSource source) {
 		if (source.getEntity() instanceof Mob attacker && MobModifiers.value(attacker, "precise") > attacker.getRandom().nextDouble()
 				&& victim.level() instanceof ServerLevel level) {
-			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
+			PRECISE_AT.put(victim, level.getGameTime());
 			return amount * 1.5f;
 		}
 		return amount;
+	}
+
+	private static void preciseParticles(LivingEntity victim) {
+		Long at = PRECISE_AT.remove(victim);
+		if (at != null && at == victim.level().getGameTime() && victim.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
+		}
 	}
 
 	/** Grievous: a player near a Grievous mob doesn't heal above half health. */

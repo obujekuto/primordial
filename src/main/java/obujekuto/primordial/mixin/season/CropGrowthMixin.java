@@ -19,22 +19,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin({CropBlock.class, StemBlock.class, SweetBerryBushBlock.class, CocoaBlock.class})
 public class CropGrowthMixin {
 	@Unique
-	private static boolean primordial$extraTick;
+	private static final ThreadLocal<Boolean> primordial$extraTick = ThreadLocal.withInitial(() -> false);
 
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
 	private void primordial$seasonalGrowth(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-		if (primordial$extraTick) {
+		if (primordial$extraTick.get()) {
 			return;
 		}
 		double growth = Seasons.cropGrowth(level, pos);
 		if (growth < 1 && random.nextDouble() >= growth) {
 			ci.cancel();
 		} else if (growth > 1 && random.nextDouble() < growth - 1) {
-			primordial$extraTick = true;
+			primordial$extraTick.set(true);
 			try {
 				state.randomTick(level, pos, random);
 			} finally {
-				primordial$extraTick = false;
+				primordial$extraTick.set(false);
 			}
 		}
 	}

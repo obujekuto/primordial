@@ -6,6 +6,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import obujekuto.primordial.item.VanillaRanks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import obujekuto.primordial.item.ItemEffects;
 import net.minecraft.world.item.ItemStack;
@@ -19,13 +20,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ArrowMixin {
 	@Shadow
 	private double baseDamage;
+	@Unique
+	private boolean primordial$velocityApplied;
 
 	@ModifyVariable(method = "shoot", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float primordial$velocity(float velocity) {
 		ItemStack weapon = ((AbstractArrow) (Object) this).getWeaponItem();
 		double faster = 1 + (weapon == null ? 0 : ItemEffects.value(weapon, "velocity"));
-		// vanilla multiplies arrow damage by speed, so the base drops to keep the hit the same
-		baseDamage /= faster;
+		// vanilla multiplies arrow damage by speed, so the base drops to keep the hit the same, once per arrow
+		if (!primordial$velocityApplied) {
+			primordial$velocityApplied = true;
+			baseDamage /= faster;
+		}
 		return (float) (velocity * faster);
 	}
 

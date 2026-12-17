@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public class MobMixin {
 	@Unique
-	private static boolean primordial$spawningExtra;
+	private static final ThreadLocal<Boolean> primordial$spawningExtra = ThreadLocal.withInitial(() -> false);
 
 	@Shadow
 	@Final
@@ -79,7 +79,7 @@ public class MobMixin {
 			SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir) {
 		Mob self = (Mob) (Object) this;
 		ServerLevel level = accessor.getLevel();
-		if (primordial$spawningExtra || reason != EntitySpawnReason.NATURAL || !(self instanceof Enemy) || !level.isDarkOutside()
+		if (primordial$spawningExtra.get() || reason != EntitySpawnReason.NATURAL || !(self instanceof Enemy) || !level.isDarkOutside()
 				|| level.dimension() != Level.OVERWORLD || Seasons.current(level) != Season.WINTER
 				|| level.getRandom().nextDouble() >= PrimordialConfig.get().seasons().winterNightSpawns()) {
 			return;
@@ -93,11 +93,11 @@ public class MobMixin {
 		Entity extra = self.getType().create(level, EntitySpawnReason.NATURAL);
 		if (extra instanceof Mob mob) {
 			mob.snapTo(self.getX(), self.getY(), self.getZ(), level.getRandom().nextFloat() * 360, 0);
-			primordial$spawningExtra = true;
+			primordial$spawningExtra.set(true);
 			try {
 				mob.finalizeSpawn(accessor, difficulty, EntitySpawnReason.NATURAL, null);
 			} finally {
-				primordial$spawningExtra = false;
+				primordial$spawningExtra.set(false);
 			}
 			level.addFreshEntityWithPassengers(mob);
 		}
