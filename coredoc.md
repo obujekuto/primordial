@@ -479,7 +479,7 @@ Temperature, wetness, insulation and level are shown on the **scoreboard sidebar
  Zone          Dark Forest 24–29
 ```
 
-- A Season line shows the season and day, for example "Winter, day 3/24".
+- In the Overworld, a Season line shows the season and day, for example "Winter, day 3/24".
 - The Temperature text changes color with danger: **gold** when Hot, **red** in heat stroke, and **aqua** when Cold or Freezing.
 - The vanilla sidebar shows one objective to everyone, listing every player's score, so each player would see everyone's values. To show each player only their own, the server sends each player their own sidebar through scoreboard packets. Vanilla clients support named lines with custom colored text on the right, so states like "Hot" can be shown instead of raw numbers.
 - The sidebar can only show one objective at a time, so this takes it over from vanilla `/scoreboard` and other server-side mods. A per-player command hides or shows it.

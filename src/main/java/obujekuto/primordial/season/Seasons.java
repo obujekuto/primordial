@@ -35,7 +35,7 @@ public final class Seasons {
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clockRate = Float.NaN);
 		Sidebar.addLine("season", Component.literal("Season"), player -> {
-			if (!PrimordialConfig.get().systems().seasons()) {
+			if (!PrimordialConfig.get().systems().seasons() || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 				return Optional.empty();
 			}
 			long day = day(player.level());
