@@ -31,7 +31,7 @@ public final class SeasonalSnow {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerLevel level = server.overworld();
 			Season season = Seasons.current(level);
-			if (season == null) {
+			if (season == null || !server.tickRateManager().runsNormally()) {
 				return;
 			}
 			if (season == Season.WINTER) {

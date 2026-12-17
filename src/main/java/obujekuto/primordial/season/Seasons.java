@@ -43,7 +43,7 @@ public final class Seasons {
 			return Optional.of(Component.literal(Season.of(day, days).label() + ", day " + Season.dayOfSeason(day, days) + "/" + days));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % 20 == 0) {
+			if (server.getTickCount() % 20 == 0 && server.tickRateManager().runsNormally()) {
 				updateDayLength(server);
 			}
 		});

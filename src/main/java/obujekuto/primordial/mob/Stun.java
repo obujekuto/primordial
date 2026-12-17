@@ -29,6 +29,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
  * Stun: a stunned mob's AI stops (see {@code MobMixin}); a stunned player can't move, jump, attack, mine or use items.
  * A vanilla client still turns the camera and swings, so player stuns are shorter. After a stun, players and mobs
  * can't be stunned again for a while, so stuns can't be chained. Bosses and Unstoppable mobs can't be stunned.
+ * Stuns run on game time, so they pause while the tick rate is frozen; the player hold is never saved.
  */
 public final class Stun {
 	private static final AttributeModifier FROZEN = new AttributeModifier(Primordial.id("stun"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -104,7 +105,8 @@ public final class Stun {
 	private static void hold(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance != null) {
-			instance.addOrReplacePermanentModifier(FROZEN);
+			instance.removeModifier(FROZEN.id());
+			instance.addTransientModifier(FROZEN);
 		}
 	}
 

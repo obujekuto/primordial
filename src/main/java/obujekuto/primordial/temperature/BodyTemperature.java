@@ -57,7 +57,7 @@ public final class BodyTemperature {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % 20 != 0 || !PrimordialConfig.get().systems().temperature()) {
+			if (server.getTickCount() % 20 != 0 || !server.tickRateManager().runsNormally() || !PrimordialConfig.get().systems().temperature()) {
 				return;
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
