@@ -36,6 +36,22 @@ public class MobAbilityGameTest {
 	}
 
 	@GameTest
+	public void wardingShieldsOthersNotItself(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Zombie warder = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobLevels.assign(warder, new MobData(40, Rarity.RARE, List.of(new ModifierRoll("warding", 4))));
+		Zombie ally = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
+		MobLevels.assign(ally, new MobData(40, Rarity.COMMON, List.of()));
+		warder.setTarget(player);
+		MobAbilities.tick(warder);
+		var resistance = ally.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+		helper.assertTrue(resistance != null && resistance.getAmplifier() == obujekuto.primordial.core.config.PrimordialConfig.get().levels().wardingAmplifier(),
+				Component.literal("ally warded: " + resistance));
+		helper.assertFalse(warder.hasEffect(net.minecraft.world.effect.MobEffects.RESISTANCE), Component.literal("caster not warded"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void grievousStopsHealingAboveHalf(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));

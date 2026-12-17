@@ -178,6 +178,11 @@
 			"unit": "seconds",
 			"notes": "After its stun ends"
 		},
+		"warding_amplifier": {
+			"name": "Warding Resistance amplifier",
+			"unit": "0 = Resistance I",
+			"notes": "Warding mobs give it to the mobs around them, not themselves. 4 = Resistance V, immune to damage"
+		},
 		"mob_xp_per_level": {
 			"name": "Mob XP per level",
 			"unit": "%",

@@ -34,6 +34,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
  * Mob modifiers after Path of Exile 2's: auras (Hindering, Rallying, Grievous, Warding), fight changers (Stunning,
@@ -159,8 +160,12 @@ public final class MobAbilities {
 		}
 		double warding = MobModifiers.value(mob, "warding");
 		if (warding > 0 && mob.tickCount % WARD_EVERY_TICKS < 20) {
+			int amplifier = PrimordialConfig.get().levels().wardingAmplifier();
 			for (Mob ally : allies(mob, level, ALLY_RANGE)) {
-				ally.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, (int) Math.round(warding * 20), 4, false, true));
+				if (ally == mob) {
+					continue;
+				}
+				ally.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, (int) Math.round(warding * 20), amplifier, false, true));
 				level.sendParticles(ParticleTypes.ENCHANT, ally.getX(), ally.getY(0.5), ally.getZ(), 12, 0.4, 0.5, 0.4, 0.2);
 			}
 		}
