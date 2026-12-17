@@ -112,6 +112,19 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
+	public void thornedReflectionIsCappedAndUnscaled(GameTestHelper helper) {
+		Zombie thorned = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobLevels.assign(thorned, new MobData(80, Rarity.RARE, List.of(new ModifierRoll("thorned", 10), new ModifierRoll("brutal", 1))));
+		Zombie attacker = zombie(helper, Rarity.COMMON);
+		attacker.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, 3)));
+		float max = attacker.getMaxHealth();
+		thorned.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(attacker), 4);
+		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().levels().thornedMaxFraction();
+		helper.assertTrue(max - attacker.getHealth() <= max * cap + 1e-3, Component.literal("took " + (max - attacker.getHealth()) + " of " + max));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void fieryMobsHalveFire(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 4));
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 4);

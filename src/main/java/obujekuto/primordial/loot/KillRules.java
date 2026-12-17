@@ -49,20 +49,11 @@ public final class KillRules {
 	}
 
 	public static void register() {
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (victim instanceof Mob && damageTaken > 0) {
-				// overkill doesn't count: a one-shot can't outweigh the damage others did
-				float dealt = HealthBeforeHit.dealt(victim, damageTaken);
-				Fight fight = FIGHTS.computeIfAbsent(victim, v -> new Fight());
-				ServerPlayer player = contributor(source.getEntity());
-				if (player != null) {
-					float[] hits = fight.players.computeIfAbsent(player.getUUID(), id -> new float[2]);
-					hits[0] += dealt;
-					hits[1] = victim.level().getGameTime();
-					fight.playerDamage += dealt;
-				}
-				fight.total += dealt;
-			}
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> record(victim, source, damageTaken));
+		// AFTER_DAMAGE skips the hit that kills, so the killing blow is counted here
+		ServerLivingEntityEvents.ALLOW_DEATH.register((victim, source, amount) -> {
+			record(victim, source, amount);
+			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Mob mob && entity.level() instanceof ServerLevel level && tiresArea(mob, source)) {
@@ -88,6 +79,23 @@ public final class KillRules {
 	private static BlockPos where(LivingEntity entity) {
 		MobData data = entity.getAttached(PrimordialData.MOB);
 		return data != null && data.spawn().isPresent() ? data.spawn().get() : entity.blockPosition();
+	}
+
+	private static void record(LivingEntity victim, DamageSource source, float damageTaken) {
+		if (!(victim instanceof Mob) || damageTaken <= 0) {
+			return;
+		}
+		// overkill doesn't count: a one-shot can't outweigh the damage others did
+		float dealt = HealthBeforeHit.dealt(victim, damageTaken);
+		Fight fight = FIGHTS.computeIfAbsent(victim, v -> new Fight());
+		ServerPlayer player = contributor(source.getEntity());
+		if (player != null) {
+			float[] hits = fight.players.computeIfAbsent(player.getUUID(), id -> new float[2]);
+			hits[0] += dealt;
+			hits[1] = victim.level().getGameTime();
+			fight.playerDamage += dealt;
+		}
+		fight.total += dealt;
 	}
 
 	/** The player behind a hit: the attacker, or the owner of an attacking tamed pet. */

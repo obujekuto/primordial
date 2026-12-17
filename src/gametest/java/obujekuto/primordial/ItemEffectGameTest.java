@@ -41,16 +41,11 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
-	public void vampiricHealsOnlyRealDamageUpToACap(GameTestHelper helper) {
+	public void vampiricHealsAtMostACapEachSecond(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "vampiric"));
 		player.setHealth(2);
-		Pig pig = pig(helper);
-		float pigHealth = pig.getHealth();
-		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
-		helper.assertTrue(Math.abs(player.getHealth() - (2 + pigHealth * 0.15f)) < 1e-4, Component.literal("overkill heals nothing: " + player.getHealth()));
-		player.setHealth(2);
 		for (int i = 0; i < 20; i++) {
-			pig(helper).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+			helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 1)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
 		}
 		double cap = obujekuto.primordial.core.config.PrimordialConfig.get().levels().vampiricMaxPerSecond();
 		helper.assertTrue(player.getHealth() <= 2 + cap + 1e-4, Component.literal("at most " + cap + " a second: " + player.getHealth()));

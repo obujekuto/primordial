@@ -101,9 +101,11 @@ public class LootGameTest {
 	public void everyHelperGetsKillXpAndADropRoll(GameTestHelper helper) {
 		ServerPlayer first = player(helper, 10);
 		ServerPlayer second = player(helper, 10);
+		second.setUUID(java.util.UUID.randomUUID()); // mock players share one
 		Zombie zombie = zombie(helper, 10);
 		zombie.hurtServer(helper.getLevel(), first.damageSources().playerAttack(first), 2);
-		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 2);
+		// within the hurt cooldown only damage above the last hit lands
+		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 3);
 		helper.assertValueEqual(KillRules.dropEarners(zombie, second.damageSources().playerAttack(second)).size(), 2, Component.literal("earners"));
 		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 1000);
 		helper.assertTrue(first.totalExperience > 0 && second.totalExperience > 0,
