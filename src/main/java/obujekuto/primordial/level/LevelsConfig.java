@@ -29,6 +29,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 60) double stunSeconds,
 		@Range(min = 0, max = 60) double playerStunSeconds,
 		@Range(min = 0, max = 600) double stunImmunitySeconds,
+		@Range(min = 0, max = 600) double mobStunImmunitySeconds,
 		@Range(min = 1, max = 1000) int zoneMinWidth,
 		@Range(min = 1, max = 1000) int zoneMaxWidth,
 		@Range(min = 1, max = 1_000_000) int zoneMinChunks,

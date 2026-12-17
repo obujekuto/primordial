@@ -27,12 +27,12 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
  * Stun: a stunned mob's AI stops (see {@code MobMixin}); a stunned player can't move, jump, attack, mine or use items.
- * A vanilla client still turns the camera and swings, so player stuns are shorter, and after one a player can't be
- * stunned again for a while. Bosses and Unstoppable mobs can't be stunned.
+ * A vanilla client still turns the camera and swings, so player stuns are shorter. After a stun, players and mobs
+ * can't be stunned again for a while, so stuns can't be chained. Bosses and Unstoppable mobs can't be stunned.
  */
 public final class Stun {
 	private static final AttributeModifier FROZEN = new AttributeModifier(Primordial.id("stun"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-	/** Game time each stun ends, and for players when they can be stunned again. */
+	/** Game time each stun ends, and when the target can be stunned again. */
 	private static final Map<LivingEntity, Long> UNTIL = new WeakHashMap<>();
 	private static final Map<LivingEntity, Long> IMMUNE_UNTIL = new WeakHashMap<>();
 
@@ -78,7 +78,12 @@ public final class Stun {
 			hold(player, Attributes.BLOCK_BREAK_SPEED);
 			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ticks + 20, 0, false, false));
 		} else {
-			UNTIL.put(target, now + Math.round(config.stunSeconds() * 20));
+			if (IMMUNE_UNTIL.getOrDefault(target, Long.MIN_VALUE) > now) {
+				return false;
+			}
+			long ticks = Math.round(config.stunSeconds() * 20);
+			UNTIL.put(target, now + ticks);
+			IMMUNE_UNTIL.put(target, now + ticks + Math.round(config.mobStunImmunitySeconds() * 20));
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}

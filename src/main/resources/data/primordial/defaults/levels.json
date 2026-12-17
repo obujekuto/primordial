@@ -24,6 +24,7 @@
 	"stun_seconds": 1.5,
 	"player_stun_seconds": 0.75,
 	"stun_immunity_seconds": 5,
+	"mob_stun_immunity_seconds": 3,
 	"mob_xp_per_level": 0.02,
 	"zone_min_width": 6,
 	"zone_max_width": 15,

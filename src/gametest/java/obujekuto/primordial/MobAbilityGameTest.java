@@ -24,6 +24,7 @@ public class MobAbilityGameTest {
 	public void stunHoldsMobsAndPlayersBriefly(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		helper.assertTrue(Stun.apply(zombie) && Stun.stunned(zombie), Component.literal("mob stunned"));
+		helper.assertFalse(Stun.apply(zombie), Component.literal("no chained mob stuns"));
 		Zombie unstoppable = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
 		MobLevels.assign(unstoppable, new MobData(30, Rarity.UNCOMMON, List.of(new ModifierRoll("unstoppable", 1))));
 		helper.assertFalse(Stun.apply(unstoppable), Component.literal("Unstoppable mobs can't be stunned"));

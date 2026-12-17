@@ -173,6 +173,11 @@
 			"unit": "sec",
 			"notes": "After a stun, a player cannot be stunned again for this long"
 		},
+		"mob_stun_immunity_seconds": {
+			"name": "Mob can't be stunned again for",
+			"unit": "seconds",
+			"notes": "After its stun ends"
+		},
 		"mob_xp_per_level": {
 			"name": "Mob XP per level",
 			"unit": "%",
