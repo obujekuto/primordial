@@ -25,7 +25,7 @@ import obujekuto.primordial.level.MobLevels;
 /**
  * Armor values from armor.json and item levels on weapons and armor. Values are written onto each stack, not into the
  * item's defaults, so vanilla clients see them in tooltips: a client only learns what differs from its own defaults.
- * A weapon's attack damage grows by {@code weapon_damage_per_level} per item level; armor gains {@code toughness_per_level}
+ * Gear that isn't loot gets its first holder's level minus {@code crafted_level_offset}. A weapon's attack damage grows by {@code weapon_damage_per_level} per item level; armor gains {@code toughness_per_level}
  * armor toughness per item level, which keeps its armor working against the big hits of high-level mobs. Gear more than {@code gear_level_allowance} levels above
  * its holder deals 1 damage and gives no armor.
  */

@@ -15,6 +15,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double weaponDamagePerLevel,
 		@Range(min = 0, max = 10) double toughnessPerLevel,
 		@Range(min = 0, max = 1000) int gearLevelAllowance,
+		@Range(min = 0, max = 1000) int craftedLevelOffset,
 		@Range(min = 0, max = 1) double levelGapPerLevel,
 		@Range(min = 0, max = 1) double levelGapMax,
 		@Range(min = 0, max = 10) double elementDamagePerRank,

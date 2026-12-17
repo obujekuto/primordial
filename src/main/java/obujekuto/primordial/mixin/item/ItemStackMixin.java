@@ -10,6 +10,7 @@ import obujekuto.primordial.loot.ShardCrafting;
 import java.util.Optional;
 import net.minecraft.server.level.ServerPlayer;
 import obujekuto.primordial.advancement.Advancements;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.loot.Shard;
 import obujekuto.primordial.item.BrokenItems;
@@ -44,7 +45,8 @@ public class ItemStackMixin {
 			return;
 		}
 		if (entity instanceof ServerPlayer player) {
-			GearStats.stamp(self, player.experienceLevel);
+			// gear that isn't loot (crafted, traded) comes out below its first holder's level
+			GearStats.stamp(self, player.experienceLevel - PrimordialConfig.get().levels().craftedLevelOffset());
 		}
 		ItemModifiers.refresh(self);
 		GearStats.apply(self, entity instanceof ServerPlayer player ? player : null);

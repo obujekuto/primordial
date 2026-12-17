@@ -10,6 +10,7 @@
 	"weapon_damage_per_level": 0.034,
 	"toughness_per_level": 0.06,
 	"gear_level_allowance": 10,
+	"crafted_level_offset": 10,
 	"level_gap_per_level": 0.04,
 	"level_gap_max": 0.4,
 	"element_damage_per_rank": 0.1,

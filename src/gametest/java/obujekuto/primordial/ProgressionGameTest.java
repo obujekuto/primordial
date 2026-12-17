@@ -97,6 +97,16 @@ public class ProgressionGameTest {
 		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("crafted at level 7"));
 		obujekuto.primordial.item.GearStats.stamp(crafted, 30);
 		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(crafted), 7, Component.literal("item level is kept"));
+
+		int offset = obujekuto.primordial.core.config.PrimordialConfig.get().levels().craftedLevelOffset();
+		ItemStack picked = new ItemStack(Items.IRON_SWORD);
+		player.experienceLevel = 25;
+		picked.inventoryTick(helper.getLevel(), player, null);
+		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(picked), 25 - offset, Component.literal("crafted gear below its holder"));
+		ItemStack early = new ItemStack(Items.IRON_SWORD);
+		player.experienceLevel = 3;
+		early.inventoryTick(helper.getLevel(), player, null);
+		helper.assertValueEqual(obujekuto.primordial.item.GearStats.level(early), 1, Component.literal("never below level 1"));
 		helper.succeed();
 	}
 

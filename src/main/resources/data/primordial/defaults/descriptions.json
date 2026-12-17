@@ -103,6 +103,11 @@
 			"unit": "levels",
 			"notes": "Higher weapons hit for 1; higher armor gives no armor"
 		},
+		"crafted_level_offset": {
+			"name": "Crafted gear level below its holder",
+			"unit": "levels",
+			"notes": "Gear that isn't loot (crafted, traded) gets its first holder's level minus this, at least 1"
+		},
 		"level_gap_per_level": {
 			"name": "Level gap per level",
 			"unit": "%",
