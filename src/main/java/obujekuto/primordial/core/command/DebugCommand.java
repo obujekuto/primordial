@@ -54,7 +54,7 @@ public final class DebugCommand {
 
 	public static LiteralArgumentBuilder<CommandSourceStack> build() {
 		return Commands.literal("debug")
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
 				.then(Commands.literal("player")
 						.executes(c -> player(c, c.getSource().getPlayerOrException(), null))
 						.then(Commands.argument("player", EntityArgument.player())
