@@ -1,6 +1,10 @@
 package obujekuto.primordial.item;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import obujekuto.primordial.core.data.HealthBeforeHit;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import java.util.ArrayList;
@@ -39,12 +43,19 @@ public final class ItemEffects {
 			"weakening", MobEffects.WEAKNESS);
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
 	private static final Map<LivingEntity, Long> LAST_FROZEN = new WeakHashMap<>();
+	/** Vampiric healing per entity in the current second: [second, healed]. */
+	private static final Map<UUID, double[]> VAMPIRIC_HEALED = new HashMap<>();
 
 	private ItemEffects() {
 	}
 
 	public static void register() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VAMPIRIC_HEALED.clear());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 1200 == 0) {
+				long second = server.overworld().getGameTime() / 20;
+				VAMPIRIC_HEALED.values().removeIf(healed -> healed[0] < second - 1);
+			}
 			if (server.getTickCount() % 2 == 0) {
 				server.getPlayerList().getPlayers().forEach(ItemEffects::pullItems);
 			}
@@ -76,7 +87,7 @@ public final class ItemEffects {
 			}
 			double vampiric = value(weapon, "vampiric");
 			if (vampiric > 0) {
-				attacker.heal((float) (damageTaken * vampiric));
+				vampiricHeal(attacker, victim, damageTaken, vampiric);
 			}
 			for (var effect : HIT_EFFECTS.entrySet()) {
 				double seconds = value(weapon, effect.getKey());
@@ -85,6 +96,25 @@ public final class ItemEffects {
 				}
 			}
 		});
+	}
+
+	/**
+	 * Vampiric, on items and mobs: heals a share of the damage the hit really did (never more than the victim had
+	 * left), at most {@code vampiric_max_per_second} each second.
+	 */
+	public static void vampiricHeal(LivingEntity attacker, LivingEntity victim, float damageTaken, double share) {
+		long second = attacker.level().getGameTime() / 20;
+		double[] healed = VAMPIRIC_HEALED.computeIfAbsent(attacker.getUUID(), id -> new double[2]);
+		if (healed[0] != second) {
+			healed[0] = second;
+			healed[1] = 0;
+		}
+		double amount = Math.min(HealthBeforeHit.dealt(victim, damageTaken) * share,
+				PrimordialConfig.get().levels().vampiricMaxPerSecond() - healed[1]);
+		if (amount > 0) {
+			healed[1] += amount;
+			attacker.heal((float) amount);
+		}
 	}
 
 	/** Keen: a fully charged melee hit may crit without jumping. */

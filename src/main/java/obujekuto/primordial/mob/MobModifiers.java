@@ -253,7 +253,7 @@ public final class MobModifiers {
 				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(roll.value() * 20)), attacker);
 			}
 			switch (roll.id()) {
-				case "vampiric" -> attacker.heal((float) (damage * roll.value()));
+				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, roll.value());
 				default -> {
 				}
 			}

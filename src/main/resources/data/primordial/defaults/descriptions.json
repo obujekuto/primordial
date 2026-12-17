@@ -148,6 +148,11 @@
 			"unit": "share of attacker max health",
 			"notes": "Per hit"
 		},
+		"vampiric_max_per_second": {
+			"name": "Vampiric heals at most",
+			"unit": "HP per second",
+			"notes": "Items and mobs alike"
+		},
 		"frost_attack_speed": {
 			"name": "Frost attack speed",
 			"unit": "%",
