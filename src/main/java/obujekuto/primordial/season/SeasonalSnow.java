@@ -1,7 +1,6 @@
 package obujekuto.primordial.season;
 
-import java.util.ArrayList;
-import java.util.List;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -66,18 +65,23 @@ public final class SeasonalSnow {
 		}
 	}
 
-	/** Remembers snow or ice a player placed, so it never melts. */
+	/** Remembers snow or ice a player placed, so it never melts; forgets placed blocks that are gone. */
 	public static void placed(ServerLevel level, BlockPos pos, BlockState state) {
 		if (state.is(Blocks.SNOW) || state.is(Blocks.ICE)) {
 			LevelChunk chunk = level.getChunkAt(pos);
-			List<Long> placed = new ArrayList<>(chunk.getAttachedOrElse(PrimordialData.PLACED_SNOW, List.of()));
+			LongOpenHashSet placed = chunk.getAttachedOrCreate(PrimordialData.PLACED_SNOW, LongOpenHashSet::new);
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			placed.removeIf(packed -> {
+				BlockState there = chunk.getBlockState(at.set(packed));
+				return !there.is(Blocks.SNOW) && !there.is(Blocks.ICE);
+			});
 			placed.add(pos.asLong());
-			chunk.setAttached(PrimordialData.PLACED_SNOW, List.copyOf(placed));
 			chunk.markUnsaved();
 		}
 	}
 
 	private static boolean placedByPlayer(ServerLevel level, BlockPos pos) {
-		return level.getChunkAt(pos).getAttachedOrElse(PrimordialData.PLACED_SNOW, List.of()).contains(pos.asLong());
+		LongOpenHashSet placed = level.getChunkAt(pos).getAttached(PrimordialData.PLACED_SNOW);
+		return placed != null && placed.contains(pos.asLong());
 	}
 }

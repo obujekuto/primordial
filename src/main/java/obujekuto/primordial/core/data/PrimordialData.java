@@ -17,9 +17,9 @@ public final class PrimordialData {
 	/** The season a chunk's biomes were last converted to; see SeasonalBiomes. */
 	public static final AttachmentType<String> CHUNK_SEASON = AttachmentRegistry.create(Primordial.id("season"),
 			builder -> builder.persistent(com.mojang.serialization.Codec.STRING));
-	/** Snow and ice placed by players in a chunk, as packed block positions; seasonal melting leaves them. */
-	public static final AttachmentType<java.util.List<Long>> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
-			builder -> builder.persistent(com.mojang.serialization.Codec.LONG.listOf()));
+	/** Snow and ice placed by players in a chunk, as packed block positions; seasonal melting leaves them. Saved as a list. */
+	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
+			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
 	/** The name a player gave their wolf; its nameplate shows it after the level. */
 	public static final AttachmentType<String> PET_NAME = AttachmentRegistry.create(Primordial.id("pet_name"),
 			builder -> builder.persistent(Codec.STRING));
