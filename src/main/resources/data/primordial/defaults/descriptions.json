@@ -323,15 +323,6 @@
 			"name": "Epic mob reward multiplier",
 			"unit": "x",
 			"notes": "Kill XP and drop chances; Epic mobs also always drop a modified item"
-		},
-		"epic_spawn_warning": {
-			"name": "Warn nearby players when an Epic spawns",
-			"unit": "1 = yes",
-			"notes": "Players within 48 blocks"
-		},
-		"epic_kill_announcement": {
-			"name": "Announce Epic kills in chat",
-			"unit": "1 = yes"
 		}
 	},
 	"temperature": {

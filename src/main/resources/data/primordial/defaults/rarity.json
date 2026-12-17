@@ -10,7 +10,5 @@
 	"epic_from_level": 40,
 	"reward_mult_uncommon": 1.5,
 	"reward_mult_rare": 3,
-	"reward_mult_epic": 6,
-	"epic_spawn_warning": true,
-	"epic_kill_announcement": true
+	"reward_mult_epic": 6
 }

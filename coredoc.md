@@ -284,7 +284,7 @@ Three custom shards improve modified items, like currency orbs in action RPGs. T
 
 - **Shard tier follows the killed mob's level** (default bands, configurable): Shard of Tides from level 10, Resonance from level 30, Echoes from level 60. Higher-level mobs within a band drop more often. Past a band, mobs still drop the lower shards, each rolled on its own at half its base chance (`loot.lower_shard_chance_mult`).
 - **Every helper rolls.** Each player who hit the mob within the last 10 seconds, and dealt their share of the damage, rolls their own drops and gets their own kill XP. Only they can pick up what they got.
-- **Epic kills** always give each helper a modified item. An Epic mob spawning warns players within 48 blocks, and its death is announced in chat (`rarity.epic_spawn_warning`, `rarity.epic_kill_announcement`).
+- **Epic kills** always give each helper a modified item.
 - **Player kills only.** The player must have dealt most of the damage. Mobs from spawners and mobs killed by fall damage, lava or other mobs never drop shards.
 - **Area fatigue** (below) lowers shard drops in areas where many mobs were killed recently.
 - No daily cap. Chest loot is never limited: exploration is the intended main source.
@@ -299,7 +299,6 @@ Player-kill rules alone don't stop XP farms: players can still build farms aroun
 How it works:
 
 - The server counts mob deaths in each small area (default: a 32-block radius) over a rolling window (default: 60 minutes). This count is shared by all players, so splitting a farm between friends doesn't help. A kill counts where the mob spawned, so luring mobs elsewhere doesn't help either, and the count is saved with the world, so a restart forgives nothing. Only hostile kills a player took part in count; raids don't.
-- The first time fatigue lowers a player's XP in a session, the action bar says "This area is overhunted".
 - Each recent kill in the area lowers drop chances and kill XP by a set amount (default 5%), down to zero.
 - Fatigue fades as the window rolls on, so an area recovers after an hour without kills.
 - Players who roam, explore and fight in different places never notice it.
@@ -358,8 +357,6 @@ In heat, insulation works against you: when the environment is above 0, insulati
 | 15 to 40 | Warm | Thirstier: hunger drains faster |
 | 40 to 70 | Hot | Slower attack speed; Temperature text turns gold |
 | 70 to 100 | Heat stroke | Blindness, then heat stroke damage (section 10); text turns red |
-
-Entering Freezing, Hot or Heat stroke also flashes the state on the action bar.
 
 ### Insulation points
 
@@ -623,7 +620,7 @@ A level 10 item rolls in the lower half of each modifier's range; a level 80 ite
 
 Ideas that give experienced players new goals, roughly in order of value for effort.
 
-1. **Elite encounters (built).** Each Epic mob is rare and announced to players within 48 blocks ("Level 63 Freezing Stray hunts nearby"), and its death is announced in chat. Killing one guarantees a modified item and gives ×6 drop chances. Players hunt them deliberately.
+1. **Elite encounters (built).** Each Epic mob is rare, and its light purple nameplate marks it. Killing one guarantees a modified item and gives ×6 drop chances. Players hunt them deliberately.
 2. **Perfecting gear.** Shards, rerolls and item level make "my perfect boots" a long-term project: the right five modifiers, rolled high, on a high-level item.
 3. **Seasonal expeditions.** Some places are only safe in some seasons: deserts in winter, snowy mountains in summer. Players plan trips around the calendar.
 4. **Named items.** When a modified item reaches Epic, its lore records who improved it and where it dropped ("Found at level 72, east frontier"). Trading these becomes meaningful on multiplayer servers.

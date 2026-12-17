@@ -102,7 +102,7 @@ M19 (pets) after M6 · M20 (advancements) after the systems it covers · M21, M2
 ### M2. Data storage and debug tools
 
 - **Needs:** M1.
-- **Delivers:** persistent attachments for players (temperature, wetness, discovered zones, seen tips), mobs (level, rarity, modifiers) and chunks (zone id, season stamp); item data in the `custom_data` component with read/write helpers; `/primordial debug` to view and set them.
+- **Delivers:** persistent attachments for players (temperature, wetness, discovered zones), mobs (level, rarity, modifiers) and chunks (zone id, season stamp); item data in the `custom_data` component with read/write helpers; `/primordial debug` to view and set them.
 - **Check:** game test that values survive saving and reloading a chunk and the server.
 - **Risk:** low. Decide the data layout once here; later milestones only add fields.
 

@@ -21,7 +21,6 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.HealthBeforeHit;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.level.LevelDifference;
 
 /**
  * Who earns a kill, and area fatigue. Every player who hurt a mob in its last {@value #CONTRIBUTION_TICKS} ticks

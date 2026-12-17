@@ -1,7 +1,5 @@
 package obujekuto.primordial.mob;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -16,8 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -81,9 +77,6 @@ public final class Stun {
 			hold(player, Attributes.MOVEMENT_SPEED);
 			hold(player, Attributes.JUMP_STRENGTH);
 			hold(player, Attributes.BLOCK_BREAK_SPEED);
-			if (player instanceof ServerPlayer serverPlayer) {
-				obujekuto.primordial.player.Tips.actionBar(serverPlayer, Component.literal("STUNNED").withStyle(ChatFormatting.YELLOW));
-			}
 		} else {
 			if (IMMUNE_UNTIL.getOrDefault(target, Long.MIN_VALUE) > now) {
 				return false;

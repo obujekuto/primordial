@@ -1,8 +1,5 @@
 package obujekuto.primordial.temperature;
 
-import obujekuto.primordial.player.Tips;
-import java.util.HashMap;
-import java.util.UUID;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.Map;
@@ -110,10 +107,6 @@ public final class BodyTemperature {
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
-		if (state != TemperatureState.of(data.temperature(), config)
-				&& (state == TemperatureState.FREEZING || state == TemperatureState.HOT || state == TemperatureState.HEAT_STROKE)) {
-			Tips.actionBar(player, Component.literal(state.label()).withStyle(state.color()));
-		}
 		boolean cold = state == TemperatureState.COLD || state == TemperatureState.FREEZING;
 		boolean hot = state == TemperatureState.HOT || state == TemperatureState.HEAT_STROKE;
 		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, cold ? config.coldSlowness() : 0);

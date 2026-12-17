@@ -1,8 +1,5 @@
 package obujekuto.primordial.level;
 
-import obujekuto.primordial.rarity.Rarity;
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.BlockPos;
@@ -53,12 +50,6 @@ public final class MobLevels {
 				assign(mob, MobModifiers.roll(mob, rollLevel(level, mob)).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				obujekuto.primordial.mob.ElementModels.match(mob, level);
-				if (mob.getAttached(PrimordialData.MOB).rarity() == Rarity.EPIC && PrimordialConfig.get().rarity().epicSpawnWarning()) {
-					Component warning = Component.empty().append(mob.getDisplayName()).append(" hunts nearby").withStyle(ChatFormatting.LIGHT_PURPLE);
-					for (var player : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, mob.getBoundingBox().inflate(EPIC_WARNING_RANGE))) {
-						player.sendSystemMessage(warning);
-					}
-				}
 			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
@@ -68,8 +59,6 @@ public final class MobLevels {
 			}
 		});
 	}
-
-	private static final double EPIC_WARNING_RANGE = 48;
 
 	public static boolean isLeveled(Mob mob) {
 		return mob instanceof Enemy || mob.typeHolder().is(LEVELED);

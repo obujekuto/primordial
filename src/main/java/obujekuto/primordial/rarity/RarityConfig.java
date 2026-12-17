@@ -14,9 +14,7 @@ public record RarityConfig(
 		@Range(min = 1, max = 1000) int epicFromLevel,
 		@Range(min = 0, max = 100) double rewardMultUncommon,
 		@Range(min = 0, max = 100) double rewardMultRare,
-		@Range(min = 0, max = 100) double rewardMultEpic,
-		boolean epicSpawnWarning,
-		boolean epicKillAnnouncement) {
+		@Range(min = 0, max = 100) double rewardMultEpic) {
 	/** How much more kill XP and drop chance a mob of this rarity gives. */
 	public double rewardMult(Rarity rarity) {
 		return switch (rarity) {

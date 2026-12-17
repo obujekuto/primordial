@@ -1,7 +1,5 @@
 package obujekuto.primordial.loot;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -40,11 +38,6 @@ public final class LootDrops {
 				return;
 			}
 			MobData data = mob.getAttached(PrimordialData.MOB);
-			if (data != null && data.rarity() == Rarity.EPIC && PrimordialConfig.get().rarity().epicKillAnnouncement()
-					&& KillRules.contributor(source.getEntity()) instanceof ServerPlayer killer) {
-				level.getServer().getPlayerList().broadcastSystemMessage(Component.empty().append(killer.getDisplayName()).append(" slew ")
-						.append(mob.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
-			}
 			List<ServerPlayer> earners = KillRules.dropEarners(mob, source);
 			if (earners.isEmpty() || data == null) {
 				return;

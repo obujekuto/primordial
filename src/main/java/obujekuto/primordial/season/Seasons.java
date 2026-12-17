@@ -1,10 +1,5 @@
 package obujekuto.primordial.season;
 
-import obujekuto.primordial.player.Tips;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.server.level.ServerPlayer;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -39,13 +34,6 @@ public final class Seasons {
 
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clockRate = Float.NaN);
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (player instanceof ServerPlayer serverPlayer && entity instanceof Animal animal && !animal.isBaby()
-					&& animal.isFood(player.getItemInHand(hand)) && current(level) == Season.WINTER) {
-				Tips.oncePerSession(serverPlayer, "winter_breeding", Component.literal("Animals don't breed in winter"));
-			}
-			return InteractionResult.PASS;
-		});
 		Sidebar.addLine("season", Component.literal("Season"), player -> {
 			if (!PrimordialConfig.get().systems().seasons()) {
 				return Optional.empty();

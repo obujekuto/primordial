@@ -1,8 +1,5 @@
 package obujekuto.primordial.mob;
 
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -149,11 +146,7 @@ public final class MobAbilities {
 		double grievous = MobModifiers.value(mob, "grievous");
 		if (grievous > 0) {
 			for (Player player : level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(grievous))) {
-				Long before = GRIEVED.put(player, now + 40);
-				if ((before == null || before < now) && player instanceof ServerPlayer serverPlayer) {
-					obujekuto.primordial.player.Tips.actionBar(serverPlayer,
-							Component.literal("Healing capped at half health").withStyle(ChatFormatting.DARK_RED));
-				}
+				GRIEVED.put(player, now + 40);
 			}
 			level.sendParticles(ParticleTypes.CRIMSON_SPORE, mob.getX(), mob.getY(0.5), mob.getZ(), 12, grievous / 3, 0.4, grievous / 3, 0);
 		}
@@ -213,9 +206,6 @@ public final class MobAbilities {
 		}
 		double ethereal = MobModifiers.value(victim, "ethereal");
 		if (ethereal > 0 && attacker.distanceTo(victim) > ethereal) {
-			if (attacker instanceof ServerPlayer player) {
-				obujekuto.primordial.player.Tips.actionBar(player, Component.literal("Too far"));
-			}
 			victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.ALLAY_HURT, victim.getSoundSource(), 0.6f, 0.6f);
 			return false;
 		}
