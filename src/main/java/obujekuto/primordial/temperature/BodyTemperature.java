@@ -2,8 +2,6 @@ package obujekuto.primordial.temperature;
 
 import java.util.HashMap;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import java.util.Map;
@@ -50,11 +48,6 @@ import obujekuto.primordial.season.Seasons;
 public final class BodyTemperature {
 	public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Primordial.id("heat_source"));
 	private static final int HEAT_RANGE = 5;
-	/** Per player: the heat source warmth last worked out, where and when, reused for a second at the same spot. */
-	private static final Map<UUID, Heat> HEAT = new HashMap<>();
-
-	private record Heat(long time, long pos, double value) {
-	}
 	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
 	private static final Identifier COLD_MINING = Primordial.id("cold_mining");
 	private static final Identifier HOT_ATTACK = Primordial.id("hot_attack");
@@ -78,8 +71,6 @@ public final class BodyTemperature {
 				}
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> HEAT.remove(handler.player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HEAT.clear());
 		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
 				return Optional.empty();
@@ -107,9 +98,10 @@ public final class BodyTemperature {
 	public static void tick(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
-		double wetness = Math.clamp(data.wetness() + wetnessChange(player), 0, 100);
+		double heat = heatSource(player);
+		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat), 0, 100);
 		double insulation = insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
-		double body = TemperatureModel.step(data.temperature(), environment(player, insulation), insulation,
+		double body = TemperatureModel.step(data.temperature(), environment(player, insulation, heat), insulation,
 				config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
@@ -181,6 +173,11 @@ public final class BodyTemperature {
 	 * the player, lost to drying, faster by a heat source or in warmth and with Quick-drying.
 	 */
 	public static double wetnessChange(ServerPlayer player) {
+		return wetnessChange(player, heatSource(player));
+	}
+
+	/** {@link #wetnessChange(ServerPlayer)} with the heat source warmth already worked out. */
+	private static double wetnessChange(ServerPlayer player, double heatSource) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
 		double gain = 0;
@@ -203,8 +200,8 @@ public final class BodyTemperature {
 		if (gain > 0) {
 			return gain * config.wetnessGain() * repellent;
 		}
-		double heat = config.envHeatSource() > 0 ? heatSource(player) / config.envHeatSource() : 0;
-		double warmth = Math.max(0, environment(player, 0)) / 10;
+		double heat = config.envHeatSource() > 0 ? heatSource / config.envHeatSource() : 0;
+		double warmth = Math.max(0, environment(player, 0, heatSource)) / 10;
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
@@ -225,6 +222,10 @@ public final class BodyTemperature {
 
 	/** The temperature around the player (coredoc section 8). */
 	public static double environment(ServerPlayer player, double insulation) {
+		return environment(player, insulation, heatSource(player));
+	}
+
+	private static double environment(ServerPlayer player, double insulation, double heatSource) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
 		BlockPos pos = player.blockPosition();
@@ -255,7 +256,7 @@ public final class BodyTemperature {
 		if (pos.getY() < 40 && !sky && level.dimension() == Level.OVERWORLD) {
 			temperature -= temperature * config.envUndergroundPull();
 		}
-		temperature += heatSource(player);
+		temperature += heatSource;
 		if (player.isInWater()) {
 			temperature += config.envWater();
 		}
@@ -265,16 +266,8 @@ public final class BodyTemperature {
 		return temperature;
 	}
 
-	/** {@link #heatSource(ServerLevel, BlockPos, TemperatureConfig)} at the player, reused for a second while they stay put. */
 	public static double heatSource(ServerPlayer player) {
-		long now = player.level().getGameTime();
-		long pos = player.blockPosition().asLong();
-		Heat heat = HEAT.get(player.getUUID());
-		if (heat == null || heat.pos() != pos || now - heat.time() >= 20 || now < heat.time()) {
-			heat = new Heat(now, pos, heatSource(player.level(), player.blockPosition(), PrimordialConfig.get().temperature()));
-			HEAT.put(player.getUUID(), heat);
-		}
-		return heat.value();
+		return heatSource(player.level(), player.blockPosition(), PrimordialConfig.get().temperature());
 	}
 
 	/**
