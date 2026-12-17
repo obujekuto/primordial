@@ -192,8 +192,8 @@ public final class ItemModifiers {
 
 	/**
 	 * Colors the item's name by its rarity and writes its lore: item level (in red, as the level needed, when the
-	 * holder is too low to use it), what each Primordial enchantment does that the attribute lines don't show, and
-	 * the Broken line.
+	 * holder is too low to use it), the piece's insulation, what each Primordial enchantment does that the attribute
+	 * lines don't show, and the Broken line.
 	 */
 	public static void draw(ItemStack stack, Player holder) {
 		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
@@ -213,12 +213,19 @@ public final class ItemModifiers {
 							.withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false))
 					: Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
 		}
+		int insulation = obujekuto.primordial.temperature.BodyTemperature.points(stack);
+		if (insulation != 0) {
+			lore.add(Component.literal((insulation > 0 ? "+" : "") + insulation + " Insulation")
+					.withStyle(style -> style.withColor(insulation > 0 ? ChatFormatting.BLUE : ChatFormatting.RED).withItalic(false)));
+		}
 		// alphabetical, like #minecraft:tooltip_order lists them, so lore lines match the enchantment lines above
 		for (var entry : stack.getEnchantments().entrySet().stream()
 				.sorted(java.util.Comparator.comparing(e -> e.getKey().getRegisteredName())).toList()) {
 			String id = entry.getKey().unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
 					.map(key -> key.identifier().getPath()).orElse(null);
-			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) ? null : PrimordialConfig.get().itemModifiers().get(id);
+			// Insulated and Breathable are part of the Insulation line
+			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) || id.equals("insulated") || id.equals("breathable")
+					? null : PrimordialConfig.get().itemModifiers().get(id);
 			double value = modifier == null ? 0 : ItemEffects.value(stack, id);
 			if (value != 0) {
 				lore.add(Component.literal(ModifierRolls.format(value, modifier.unit())).withStyle(style -> style.withColor(ChatFormatting.BLUE).withItalic(false)));

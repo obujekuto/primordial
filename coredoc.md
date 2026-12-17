@@ -378,7 +378,7 @@ This has diminishing returns: more gear always helps, but 100% is never reached.
 | Diamond | 1 / 2 / 2 / 1 | 6 | 38% (Low) |
 | Netherite | 2 / 3 / 2 / 1 | 8 | 44% (Medium) |
 
-Turtle Shell gives 2 and Elytra gives 1. The Insulated modifier adds +1 to +7 points per piece, and item level decides the roll, so only high-level loot reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best.
+Turtle Shell gives 2 and Elytra gives 1. The Insulated modifier adds +1 to +7 points per piece, and item level decides the roll, so only high-level loot reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; a Breathable piece can go negative, shown in red.
 
 | Insulation | Quality |
 |-----------:|---------|

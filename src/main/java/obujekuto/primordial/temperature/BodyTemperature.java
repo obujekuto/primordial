@@ -205,17 +205,20 @@ public final class BodyTemperature {
 
 	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable modifier. */
 	public static double insulation(ServerPlayer player) {
-		var config = PrimordialConfig.get();
 		int points = 0;
 		for (EquipmentSlot slot : WORN) {
-			ItemStack stack = player.getItemBySlot(slot);
-			if (!stack.isEmpty()) {
-				points += config.insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0);
-				points += (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable"));
-			}
+			points += points(player.getItemBySlot(slot));
 		}
-		points = Math.max(0, points);
-		return TemperatureModel.insulation(points, config.temperature().insulationK());
+		return TemperatureModel.insulation(Math.max(0, points), PrimordialConfig.get().temperature().insulationK());
+	}
+
+	/** One piece's insulation points: the item's own, plus its Insulated and minus its Breathable modifier. */
+	public static int points(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return 0;
+		}
+		return PrimordialConfig.get().insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0)
+				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable"));
 	}
 
 	/** The temperature around the player (coredoc section 8). */
