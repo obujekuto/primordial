@@ -50,7 +50,7 @@ public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
 	/** Enchantments that make an element a weapon's main damage type. */
 	private static final Set<String> ELEMENT_ENCHANTMENTS = Set.of("minecraft:fire_aspect", "minecraft:flame",
-			"primordial:venomous", "primordial:withering", "primordial:freezing");
+			"primordial:venomous", "primordial:withering", "primordial:frostbitten");
 	private static final List<TagKey<Item>> TYPE_TAGS = TYPES.stream()
 			.map(type -> TagKey.create(Registries.ITEM, Primordial.id("modifier_types/" + type))).toList();
 
@@ -80,6 +80,7 @@ public final class ItemModifiers {
 	}
 
 	public static void register() {
+		obujekuto.primordial.core.config.ReferenceCheck.register(List.copyOf(ELEMENT_ENCHANTMENTS));
 		EnchantmentEvents.MODIFY.register((key, builder, source) -> {
 			EnchantmentBuilderAccessor accessor = (EnchantmentBuilderAccessor) builder;
 			Enchantment.EnchantmentDefinition old = accessor.primordial$definition();
