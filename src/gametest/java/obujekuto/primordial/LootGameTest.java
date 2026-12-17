@@ -50,22 +50,50 @@ public class LootGameTest {
 		ServerPlayer player = player(helper, 10);
 		Zombie zombie = zombie(helper, 10);
 		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-		helper.assertTrue(KillRules.dropEarner(zombie, player.damageSources().playerAttack(player)) == player, Component.literal("player kill"));
-		helper.assertTrue(null == KillRules.dropEarner(zombie, helper.getLevel().damageSources().fall()), Component.literal("fall kill"));
+		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).equals(List.of(player)), Component.literal("player kill"));
+		helper.assertTrue(KillRules.dropEarners(zombie, helper.getLevel().damageSources().fall()).isEmpty(), Component.literal("fall kill"));
 
 		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
 		Zombie shared = zombie(helper, 10);
 		shared.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(golem), 6);
 		shared.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertTrue(null == KillRules.dropEarner(shared, player.damageSources().playerAttack(player)), Component.literal("golem did most"));
+		helper.assertTrue(KillRules.dropEarners(shared, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("golem did most"));
 
 		Zombie spawned = zombie(helper, 10);
 		spawned.setAttached(PrimordialData.FROM_SPAWNER, true);
 		spawned.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-		helper.assertTrue(null == KillRules.dropEarner(spawned, player.damageSources().playerAttack(player)), Component.literal("spawner mob"));
+		helper.assertTrue(KillRules.dropEarners(spawned, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("spawner mob"));
 
 		player.experienceLevel = 60;
-		helper.assertTrue(null == KillRules.dropEarner(zombie, player.damageSources().playerAttack(player)), Component.literal("gray mob"));
+		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("gray mob"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void overkillDoesNotOutweighOthersDamage(GameTestHelper helper) {
+		ServerPlayer player = player(helper, 10);
+		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		Zombie zombie = zombie(helper, 1);
+		float health = zombie.getHealth();
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(golem), health * 0.75f);
+		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).isEmpty(),
+				Component.literal("a 1000 damage finishing blow counts as the quarter it took"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyHelperGetsKillXpAndADropRoll(GameTestHelper helper) {
+		ServerPlayer first = player(helper, 10);
+		ServerPlayer second = player(helper, 10);
+		Zombie zombie = zombie(helper, 10);
+		zombie.hurtServer(helper.getLevel(), first.damageSources().playerAttack(first), 2);
+		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 2);
+		helper.assertValueEqual(KillRules.dropEarners(zombie, second.damageSources().playerAttack(second)).size(), 2, Component.literal("earners"));
+		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 1000);
+		helper.assertTrue(first.totalExperience > 0 && second.totalExperience > 0,
+				Component.literal("both got XP: " + first.totalExperience + ", " + second.totalExperience));
+		helper.assertTrue(helper.getEntities(EntityTypes.EXPERIENCE_ORB).isEmpty(), Component.literal("no orbs to grab"));
 		helper.succeed();
 	}
 }

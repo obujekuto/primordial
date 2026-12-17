@@ -20,6 +20,15 @@ import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.loot.KillRules;
+import obujekuto.primordial.player.Experience;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.server.level.ServerLevel;
+import obujekuto.primordial.core.data.HealthBeforeHit;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,7 +38,21 @@ import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.item.GearStats;
 
 @Mixin(LivingEntity.class)
-public class LivingEntityMixin {
+public class LivingEntityMixin implements HealthBeforeHit {
+	@Unique
+	private float primordial$healthBeforeHit;
+
+	@Override
+	public float primordial$healthBeforeHit() {
+		return primordial$healthBeforeHit;
+	}
+
+	@Inject(method = "hurtServer", at = @At("HEAD"))
+	private void primordial$rememberHealth(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		primordial$healthBeforeHit = self.getHealth() + self.getAbsorptionAmount();
+	}
+
 	/** Armor put on any entity (mob spawn gear, pickups, commands) gets its armor.json values. */
 	@Inject(method = "setItemSlot", at = @At("HEAD"))
 	private void primordial$armorStats(EquipmentSlot slot, ItemStack stack, CallbackInfo ci) {
@@ -90,6 +113,23 @@ public class LivingEntityMixin {
 		}
 		Player player = killer instanceof Player killerPlayer ? killerPlayer : self.getLastHurtByPlayer();
 		return MobLevels.scaleExperience(experience, self, player);
+	}
+
+	/**
+	 * Kill XP goes straight to each player who helped kill the mob, each getting the XP for their own level, instead
+	 * of orbs anyone could pick up. Mobs nobody helped with drop orbs as usual.
+	 */
+	@WrapOperation(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))
+	private void primordial$awardContributors(ServerLevel level, Vec3 pos, int amount, Operation<Void> original) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		List<ServerPlayer> contributors = KillRules.contributors(self);
+		if (contributors.isEmpty()) {
+			original.call(level, pos, amount);
+			return;
+		}
+		for (ServerPlayer player : contributors) {
+			Experience.award(player, self.getExperienceReward(level, player));
+		}
 	}
 
 	/** Vanilla logs every named mob's death; leveled mobs are named only for their nameplate. */
