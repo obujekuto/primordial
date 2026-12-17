@@ -18,11 +18,13 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.loot.KillRules;
+import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Rolls a rarity and modifiers for every mob that can hurt a player the first time it enters a world, stores them,
- * and makes Rare and stronger mobs tougher: max health through an attribute modifier, damage dealt through
- * {@link #scaleDamage}.
+ * and makes Rare and stronger mobs tougher (max health through an attribute modifier, damage dealt through
+ * {@link #scaleDamage}) and permanent: they never despawn. Area fatigue lowers the chance of Rare and stronger.
+ * Mobs from spawners, spawn eggs, breeding and commands stay Common.
  */
 public final class MobRarity {
 	/** Non-hostile mobs that still roll a rarity. Hostile mobs ({@link Enemy}) always do. */
@@ -39,7 +41,7 @@ public final class MobRarity {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {
 				double danger = Danger.at(level, mob.blockPosition());
-				assign(mob, MobModifiers.roll(mob, danger, 1, true).withSpawn(mob.blockPosition()));
+				assign(mob, MobModifiers.roll(mob, danger, KillRules.fatigueMultiplier(mob), true).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				ElementModels.match(mob, level);
 			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.hasCustomName()
@@ -75,6 +77,9 @@ public final class MobRarity {
 			}
 		}
 		MobModifiers.apply(mob, data);
+		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
+			mob.setPersistenceRequired();
+		}
 		if (ours) {
 			mob.setCustomName(MobModifiers.nameplate(mob, data));
 		}

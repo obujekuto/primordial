@@ -147,7 +147,9 @@ public final class DebugCommand {
 	private static int chunk(CommandContext<CommandSourceStack> c, BlockPos pos, CompoundTag patch) {
 		LevelChunk chunk = c.getSource().getLevel().getChunkAt(pos);
 		ChunkData data = chunk.getAttachedOrCreate(PrimordialData.CHUNK);
-		return showOrSet(c, "Chunk " + chunk.getPos(), ChunkData.CODEC, data, patch, value -> chunk.setAttached(PrimordialData.CHUNK, value));
+		String label = String.format(java.util.Locale.ROOT, "Chunk %s, settled %.1f h, danger %.2f", chunk.getPos(), chunk.getInhabitedTime() / 72000.0,
+				obujekuto.primordial.mob.Danger.at(c.getSource().getLevel(), pos));
+		return showOrSet(c, label, ChunkData.CODEC, data, patch, value -> chunk.setAttached(PrimordialData.CHUNK, value));
 	}
 
 	private static int item(CommandContext<CommandSourceStack> c, CompoundTag patch) throws CommandSyntaxException {

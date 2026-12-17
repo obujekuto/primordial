@@ -28,13 +28,14 @@ public record RarityConfig(
 	}
 
 	/**
-	 * A mob's rarity: each tier's chance times {@code odds} (the danger where it spawns times area fatigue) and
-	 * modifier_chance_mult, rarest checked first. Legendary only where {@code legendary} allows it. {@code roll} is
-	 * uniform in [0, 1).
+	 * A mob's rarity: each tier's chance times the {@code danger} where it spawns and modifier_chance_mult, and Rare and
+	 * stronger also times {@code rareOdds} (area fatigue), rarest checked first. Legendary only where {@code legendary}
+	 * allows it. {@code roll} is uniform in [0, 1).
 	 */
-	public Rarity rarity(double odds, boolean legendary, double roll) {
-		double scale = odds * modifierChanceMult;
-		double[] chances = {legendary ? legendaryChance * scale : 0, epicChance * scale, rareChance * scale, uncommonChance * scale};
+	public Rarity rarity(double danger, double rareOdds, boolean legendary, double roll) {
+		double scale = danger * modifierChanceMult;
+		double rare = scale * rareOdds;
+		double[] chances = {legendary ? legendaryChance * rare : 0, epicChance * rare, rareChance * rare, uncommonChance * scale};
 		Rarity[] tiers = {Rarity.LEGENDARY, Rarity.EPIC, Rarity.RARE, Rarity.UNCOMMON};
 		double sum = 0;
 		for (int i = 0; i < tiers.length; i++) {

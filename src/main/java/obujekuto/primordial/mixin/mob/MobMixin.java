@@ -64,12 +64,20 @@ public class MobMixin {
 		}
 	}
 
-	/** Spawner mobs never drop shards or modified items. */
+	/**
+	 * Spawner mobs earn no drops or kill credit. Mobs from spawners, spawn eggs, breeding and commands are stored as
+	 * Common before they enter the world, so they never roll a rarity: none of them can be farmed for Rare and stronger.
+	 */
 	@Inject(method = "finalizeSpawn", at = @At("HEAD"))
-	private void primordial$markSpawnerMobs(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
+	private void primordial$markMadeMobs(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
 			SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir) {
+		Mob self = (Mob) (Object) this;
 		if (reason == EntitySpawnReason.SPAWNER || reason == EntitySpawnReason.TRIAL_SPAWNER) {
-			((Mob) (Object) this).setAttached(PrimordialData.FROM_SPAWNER, true);
+			self.setAttached(PrimordialData.FROM_SPAWNER, true);
+		}
+		if (reason == EntitySpawnReason.SPAWNER || reason == EntitySpawnReason.TRIAL_SPAWNER || reason == EntitySpawnReason.SPAWN_ITEM_USE
+				|| reason == EntitySpawnReason.DISPENSER || reason == EntitySpawnReason.BREEDING || reason == EntitySpawnReason.COMMAND) {
+			self.setAttached(PrimordialData.MOB, obujekuto.primordial.core.data.MobData.COMMON);
 		}
 	}
 

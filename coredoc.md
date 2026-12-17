@@ -140,7 +140,7 @@ danger  = max(dimension floor, (1 − settled) ^ settle_curve)
 
 ### Rarity chances
 
-When a mob spawns naturally, its rarity is rolled from the danger at its spawn position, times area fatigue (section 7):
+When a mob spawns naturally, its rarity is rolled from the danger at its spawn position. Rare and stronger chances are also multiplied by area fatigue (section 7):
 
 | Rarity | Chance at danger 1 |
 |---|---:|

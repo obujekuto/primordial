@@ -96,14 +96,14 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * Rarity by {@code danger} (0 to 1) times {@code odds} (area fatigue), then that many modifiers from the pool
-	 * allowed for the mob's type. Harmless mobs get none.
+	 * Rarity by {@code danger} (0 to 1), with Rare and stronger chances also times {@code rareOdds} (area fatigue), then
+	 * that many modifiers from the pool allowed for the mob's type. Harmless mobs get none.
 	 */
-	public static MobData roll(Mob mob, double danger, double odds, boolean legendary) {
+	public static MobData roll(Mob mob, double danger, double rareOdds, boolean legendary) {
 		if (mob.typeHolder().is(MobRarity.HARMLESS)) {
 			return MobData.COMMON;
 		}
-		Rarity rarity = PrimordialConfig.get().rarity().rarity(danger * odds, legendary, mob.getRandom().nextDouble());
+		Rarity rarity = PrimordialConfig.get().rarity().rarity(danger, rareOdds, legendary, mob.getRandom().nextDouble());
 		return roll(mob, danger, rarity);
 	}
 
