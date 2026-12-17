@@ -175,7 +175,7 @@ Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for R
 A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players within 48 blocks, and a generated name from two word lists, such as **Gorefang, the Hollow Maw**.
 
 - **Where.** Only in chunks with danger 0.9 or more (`legendary_min_danger`), outside the spawn area. Chance 0.2% at danger 1.
-- **Reward.** Each player who helped kill it gets a guaranteed Legendary or Epic enchanted book or piece of gear (section 7).
+- **Reward.** Each player who helped kill it gets a guaranteed Legendary or Epic enchanted book with at least one enchantment at rank X (section 7).
 - **One per region.** A region of 8×8 chunks can produce one Legendary every `legendary_cooldown_days` (default 3) in-game days. The cooldown is saved with the world.
 - **A cap on Rare and stronger mobs.** A region holds at most `region_rare_cap` (default 4) living Rare or stronger mobs. Further spawns there roll no higher than Uncommon.
 - **Farming doesn't pay.** Every way to farm them is closed: rolls happen once and are stored, Rare and stronger mobs don't despawn, the region cooldown and cap hold, staying in one place settles it, and area fatigue lowers the chances further.
@@ -198,12 +198,13 @@ Rare and stronger mobs sometimes drop an enchanted book:
 |---|---:|---|
 | Rare | 10% | Uncommon or Rare |
 | Epic | 35% | Rare or Epic |
-| Legendary | always, or a piece of gear | Epic or Legendary |
+| Legendary | always, with one enchantment at rank X | Epic or Legendary |
 
 - A book's enchantments are rolled until its rank sum lands in its rarity (section 2), on enchantments that can roll on some item.
 - **Every helper rolls.** Each player who hit the mob within the last 10 seconds, and dealt their share of the damage, rolls their own drops and gets their own kill XP. Only they can pick up what they got.
 - **Player kills only.** The player must have dealt most of the damage. Mobs killed by fall damage, lava or other mobs drop no books.
 - Vanilla drops are never changed or reduced. Gunpowder, bone and iron farms keep working.
+- Mobs drop gear only the vanilla way, from what they wear. Enchanted gear comes from chests, the enchanting table and books.
 
 ### Chest loot
 
@@ -215,7 +216,7 @@ Area fatigue stops XP farms and Rare-mob farms. It covers:
 
 - **All XP from killing mobs.** XP from ores, smelting, breeding, trading and fishing is not affected.
 - **Rare, Epic and Legendary spawn chances** in the area.
-- **Book and gear drops** from Rare and stronger mobs.
+- **Book drops** from Rare and stronger mobs.
 
 How it works:
 
@@ -695,6 +696,6 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Protection, Fire, Blast and Projectile Protection | As on player armor |
 | Frost, Poison and Wither Protection | Less damage of that element |
 | Thorns | Hurts attackers |
-| Unbreaking | The armor wears out slower |
+| Unbreaking, Mending | As in vanilla |
 
 Vanilla wolf armor has no slot for anything else, so the wolf's armor is the whole progression. The armor's name colour shows its rarity like any other item.

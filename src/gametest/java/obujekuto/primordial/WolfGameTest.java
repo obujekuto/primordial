@@ -28,6 +28,7 @@ public class WolfGameTest {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.THORNS), EnchantingContext.ACCEPTABLE), Component.literal("Thorns"));
 		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.UNBREAKING), EnchantingContext.ACCEPTABLE), Component.literal("Unbreaking"));
+		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.MENDING), EnchantingContext.ACCEPTABLE), Component.literal("Mending"));
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
 		helper.succeed();
 	}

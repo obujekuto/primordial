@@ -504,9 +504,9 @@
 	},
 	"loot": {
 		"drop_mult": {
-			"name": "Book and gear drops",
+			"name": "Book drops",
 			"unit": "×",
-			"notes": "Multiplies the book and gear drop chances of Rare and stronger mobs"
+			"notes": "Multiplies the book drop chances of Rare and Epic mobs"
 		},
 		"fatigue_per_kill": {
 			"name": "Area fatigue per recent kill",

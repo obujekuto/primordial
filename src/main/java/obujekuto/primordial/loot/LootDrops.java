@@ -19,8 +19,9 @@ import obujekuto.primordial.mob.Danger;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Enchanted books (and from Legendary mobs, gear) from Rare and stronger player kills, a roll for each player who
- * earned it; enchanted gear and books in naturally generated chests, rarer where it's more dangerous.
+ * Enchanted books from Rare and stronger player kills, a roll for each player who earned it (Legendary mobs always
+ * drop one, with an enchantment at rank X); enchanted gear and books in naturally generated chests, rarer where it's
+ * more dangerous. Mobs drop gear only the vanilla way, from what they wear.
  */
 public final class LootDrops {
 	private LootDrops() {
@@ -58,11 +59,9 @@ public final class LootDrops {
 					continue;
 				}
 				Rarity rarity = random.nextBoolean() ? data.rarity() : low;
-				boolean gear = data.rarity() == Rarity.LEGENDARY && random.nextBoolean();
-				dropFor(earner, mob, level, gear ? ModifiedGear.gear(rarity, level.registryAccess(), random) : ModifiedGear.book(rarity, level.registryAccess(), random));
-				if (!gear) {
-					obujekuto.primordial.advancement.Advancements.grant(earner, "treasure/book");
-				}
+				dropFor(earner, mob, level, data.rarity() == Rarity.LEGENDARY ? ModifiedGear.legendaryBook(rarity, level.registryAccess(), random)
+						: ModifiedGear.book(rarity, level.registryAccess(), random));
+				obujekuto.primordial.advancement.Advancements.grant(earner, "treasure/book");
 			}
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {

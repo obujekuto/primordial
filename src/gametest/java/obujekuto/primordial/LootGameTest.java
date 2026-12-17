@@ -89,9 +89,11 @@ public class LootGameTest {
 		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of()));
 		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 100000);
 		helper.runAfterDelay(1, () -> {
-			var treasure = helper.getEntities(EntityTypes.ITEM).stream().map(item -> item.getItem())
-					.filter(stack -> obujekuto.primordial.core.data.ItemData.get(stack).map(data -> data.rarity().compareTo(Rarity.COMMON) > 0).orElse(false)).toList();
-			helper.assertValueEqual(treasure.size(), 1, Component.literal("a Legendary always drops a book or gear"));
+			var books = helper.getEntities(EntityTypes.ITEM).stream().map(item -> item.getItem()).filter(stack -> stack.is(Items.ENCHANTED_BOOK)).toList();
+			helper.assertValueEqual(books.size(), 1, Component.literal("a Legendary always drops a book"));
+			int maxRank = PrimordialConfig.get().enchanting().maxRank();
+			helper.assertTrue(books.getFirst().get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS).entrySet().stream()
+					.anyMatch(entry -> entry.getIntValue() == maxRank), Component.literal("with a rank X enchantment"));
 			helper.succeed();
 		});
 	}

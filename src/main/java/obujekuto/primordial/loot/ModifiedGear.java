@@ -4,11 +4,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.random.RandomGenerator;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.Rarity;
@@ -53,6 +59,30 @@ public final class ModifiedGear {
 	public static ItemStack book(Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
 		ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
 		ItemModifiers.enchant(stack, rarity, registries, random);
+		return stack;
+	}
+
+	/**
+	 * A Legendary mob's book: rolled like any book of this rarity, then one of its enchantments that ranks to X is raised
+	 * to X, or one is added when none does.
+	 */
+	public static ItemStack legendaryBook(Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
+		ItemStack stack = book(rarity, registries, random);
+		int maxRank = PrimordialConfig.get().enchanting().maxRank();
+		List<Holder<Enchantment>> ranked = stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).keySet().stream()
+				.filter(enchantment -> enchantment.value().getMaxLevel() >= maxRank).toList();
+		if (ranked.isEmpty()) {
+			for (int tries = 0; tries < 20 && ranked.isEmpty(); tries++) {
+				ItemModifiers.addRandom(stack, registries, top -> top, random);
+				ranked = stack.get(DataComponents.STORED_ENCHANTMENTS).keySet().stream()
+						.filter(enchantment -> enchantment.value().getMaxLevel() >= maxRank).toList();
+			}
+		}
+		if (!ranked.isEmpty()) {
+			Holder<Enchantment> raised = ranked.get(random.nextInt(ranked.size()));
+			EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.set(raised, maxRank));
+		}
+		ItemModifiers.draw(stack);
 		return stack;
 	}
 }
