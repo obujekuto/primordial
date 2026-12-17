@@ -36,7 +36,7 @@ A file only needs the values you change; everything else uses the defaults, so u
 
 Each file links to a JSON Schema in `config/primordial/schema/`, so editors such as VS Code show descriptions, ranges and autocomplete. A bad value logs a warning naming the file and key, and the default is used instead.
 
-- `/primordial reload` applies changes without a restart, except enchantment ranks, weights, slots and attribute values, which apply on the next start.
+- `/primordial reload` applies changes without a restart. Its reply names the changes that need one: `enchanting.max_rank` and each item modifier's `weight`, `ranks` and `rolls_on`. Zone size, bonus and level-curve changes apply to new zones after `/primordial zone rebuild`.
 - `/primordial config` shows every value you've changed.
 
 ### Config editor
@@ -49,11 +49,19 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 |---|---|---|
 | `/primordial hud` | Everyone | Show or hide the sidebar |
 | `/primordial enchantment <name>` | Everyone | What a Primordial enchantment does, and its value at each rank |
-| `/primordial ironman` | Everyone | Become an Ironman: dying sends you back to level 1. Run it twice to confirm |
+| `/primordial zone` | Everyone | The zone you're in and its level range |
+| `/primordial ironman` | Everyone | Become an Ironman: dying sends you back to level 0. Run it twice to confirm |
 | `/primordial ironman off <player>` | Operators | Turn Ironman off for a player |
 | `/primordial reload` | Operators | Reload config |
 | `/primordial config` | Operators | Show changed values |
-| `/primordial debug ...` | Operators | Inspect and set levels, zones, seasons, temperature, items and mobs |
+| `/primordial zone rebuild` | Admins (level 3) | Work out every zone again, after changing zone settings |
+| `/primordial debug ...` | Admins (level 3) | Inspect and set levels, zones, seasons, temperature, items and mobs |
+
+## Compatibility
+
+- **Sidebar.** Primordial's sidebar uses the scoreboard sidebar slot, so it replaces vanilla `/scoreboard` sidebars and other mods' sidebars for players who have it shown. `/primordial hud` hides it per player; `hud.json` sets the default.
+- **Map mods.** Seasonal biomes are real biomes stored in the chunks (`primordial:<biome>_spring`, `_autumn`, `_winter`), so BlueMap, Distant Horizons and similar tools see and render them under those ids.
+- **Permissions.** Commands use vanilla permission levels; there are no permission nodes.
 
 ## Development
 
