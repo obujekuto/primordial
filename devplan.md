@@ -50,8 +50,8 @@ obujekuto.primordial
 │   └── effect/                  Freezing integration, heat stroke, single damage controller
 ├── season/                      calendar, crop and breeding rules, greenhouses
 │   └── world/                   seasonal biome swapping, snow placement and melting
-├── hud/                         per-player sidebar, zone banner, chat tips
-├── advancement/                 criteria granted from code, tip messages
+├── hud/                         per-player sidebar, zone banner
+├── advancement/                 criteria granted from code
 └── mixin/                       mixins only, in sub-packages named after the system they serve
 ```
 
@@ -225,10 +225,10 @@ M19 (pets) after M6 · M20 (advancements) after the systems it covers · M21, M2
 - **Check:** game test with a wolf assisting kills.
 - **Risk:** low.
 
-### M20. Advancements and tips
+### M20. Advancements
 
 - **Needs:** the systems each advancement covers; can be built tab by tab.
-- **Delivers:** the three tabs (55 advancements) from data generation; criteria granted from code; chat tips.
+- **Delivers:** the three tabs (55 advancements) from data generation; criteria granted from code.
 - **Check:** game tests that each code-granted advancement fires; manual look at the tabs on a vanilla client.
 - **Risk:** low.
 

@@ -734,7 +734,6 @@ Advancements are the main way new players learn Primordial. Each one teaches one
 
 - Advancements are data files inside the mod (`data/primordial/advancement/...`). The server sends them to players, so they show up in the normal advancements screen as **three new tabs**, with no client mod or resource pack.
 - Where a vanilla trigger fits (changing dimension, crafting, killing a mob, an item entering the inventory), it is used directly. Everything else (temperature, insulation, season, zones) uses an `impossible` criterion that the mod grants from code when the condition is met.
-- When an advancement is granted, the mod also sends a one-line **tip** in chat, in gray, with the practical detail that doesn't fit in the description. Example: *"Tip: Insulation also traps heat. Take warm clothes off in hot places."*
 - Rewards are small items (shard fragments, Lapis) or nothing. No XP rewards, because XP is now health.
 
 Frames: **task** (normal), **goal** (rounded, a milestone), **challenge** (spiky, purple toast, for veterans). Hidden advancements are marked; they only show once earned.

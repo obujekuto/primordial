@@ -10,15 +10,10 @@ import obujekuto.primordial.advancement.Advancements;
 
 public class AdvancementGameTest {
 	@GameTest
-	public void allTabsLoadWithTips(GameTestHelper helper) {
+	public void allTabsLoad(GameTestHelper helper) {
 		ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
 		long count = manager.getAllAdvancements().stream().filter(holder -> holder.id().getNamespace().equals(Primordial.MOD_ID)).count();
 		helper.assertValueEqual(count, 55L, Component.literal("advancements"));
-		for (AdvancementHolder holder : manager.getAllAdvancements()) {
-			if (holder.id().getNamespace().equals(Primordial.MOD_ID) && !holder.id().getPath().endsWith("/root")) {
-				helper.assertTrue(Advancements.tip(holder).isPresent(), Component.literal("tip for " + holder.id()));
-			}
-		}
 		helper.succeed();
 	}
 

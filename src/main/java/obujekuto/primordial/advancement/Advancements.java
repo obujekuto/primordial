@@ -1,11 +1,5 @@
 package obujekuto.primordial.advancement;
 
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,9 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -52,11 +44,10 @@ import obujekuto.primordial.temperature.TemperatureState;
 import obujekuto.primordial.temperature.WetnessState;
 
 /**
- * Grants the Primordial advancements that no vanilla trigger covers (coredoc section 19), and sends each
- * advancement's tip in chat when it is earned. The advancement files come from tools/generate_advancements.py.
+ * Grants the Primordial advancements that no vanilla trigger covers (coredoc section 19). The advancement files
+ * come from tools/generate_advancements.py.
  */
 public final class Advancements {
-	private static final Map<String, String> TIPS = new HashMap<>();
 	/** Per player, while online: the last body state, and whether they've been extreme or Soaked since. */
 	private static final Map<UUID, TemperatureState> LAST_STATE = new HashMap<>();
 	private static final Set<UUID> WAS_EXTREME = new HashSet<>();
@@ -68,12 +59,6 @@ public final class Advancements {
 	}
 
 	public static void register() {
-		try (InputStream stream = Advancements.class.getResourceAsStream("/data/primordial/advancement_tips.json")) {
-			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
-					.entrySet().forEach(entry -> TIPS.put(entry.getKey(), entry.getValue().getAsString()));
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		}
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST_STATE.remove(handler.player.getUUID());
 			WAS_EXTREME.remove(handler.player.getUUID());
@@ -148,15 +133,6 @@ public final class Advancements {
 		if (advancement != null) {
 			player.getAdvancements().award(advancement, criterion);
 		}
-	}
-
-	/** The gray chat tip for a Primordial advancement the player just completed. */
-	public static Optional<Component> tip(AdvancementHolder advancement) {
-		if (!advancement.id().getNamespace().equals(Primordial.MOD_ID)) {
-			return Optional.empty();
-		}
-		return Optional.ofNullable(TIPS.get(advancement.id().getPath()))
-				.map(tip -> Component.literal("Tip: " + tip).withStyle(ChatFormatting.GRAY));
 	}
 
 	private static void temperature(ServerPlayer player) {
