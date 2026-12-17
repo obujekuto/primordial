@@ -73,17 +73,19 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
-	public void mendingRepairsWithoutTakingXp(GameTestHelper helper) {
+	public void mendingTakesXpOnlyFromProgressInTheLevel(GameTestHelper helper) {
 		ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
 		pickaxe.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
 				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING), 5);
 		pickaxe.setDamageValue(100);
 		ServerPlayer player = playerHolding(helper, pickaxe);
-		int before = player.totalExperience;
+		player.experienceLevel = 5;
+		player.experienceProgress = 0;
 		var orb = new net.minecraft.world.entity.ExperienceOrb(helper.getLevel(), 0, 0, 0, 10);
 		orb.playerTouch(player);
-		helper.assertValueEqual(player.totalExperience - before, 10, Component.literal("XP gained"));
 		helper.assertTrue(player.getMainHandItem().getDamageValue() < 100, Component.literal("pickaxe repaired"));
+		helper.assertValueEqual(player.experienceLevel, 5, Component.literal("level kept"));
+		helper.assertTrue(player.experienceProgress < 1e-4, Component.literal("repair used the XP: progress " + player.experienceProgress));
 		helper.succeed();
 	}
 

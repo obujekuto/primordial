@@ -7,7 +7,10 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-/** XP a player gets, from orbs or straight from a kill: Mending repairs from it as with a vanilla orb. */
+/**
+ * XP a player gets, from orbs or straight from a kill. Mending repairs from it as with a vanilla orb, and the XP it
+ * used comes off the player's progress in their level, never the level itself: levels are the player's progression.
+ */
 public final class Experience {
 	private Experience() {
 	}
@@ -16,8 +19,13 @@ public final class Experience {
 		if (amount <= 0) {
 			return;
 		}
-		mend(player, amount);
+		int used = mend(player, amount);
 		player.giveExperiencePoints(amount);
+		int needed = player.getXpNeededForNextLevel();
+		int progress = Math.round(player.experienceProgress * needed);
+		int taken = Math.min(used, progress);
+		player.experienceProgress = (progress - taken) / (float) needed;
+		player.totalExperience -= taken;
 	}
 
 	/** Vanilla's orb repair: random damaged Mending items take the XP's repair worth. Returns the XP it used. */
