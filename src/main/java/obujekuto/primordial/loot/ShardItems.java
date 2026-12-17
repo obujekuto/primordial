@@ -26,6 +26,8 @@ public final class ShardItems {
 	public static ItemStack shard(Shard shard, int count) {
 		ItemStack stack = stack(shard, count, "Shard of " + shard.title(), shard.id(), shard.effect());
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		stack.set(DataComponents.LORE, stack.get(DataComponents.LORE).withLineAdded(
+				Component.literal("Use in a Smithing Table").withStyle(style -> style.withItalic(false).withColor(ChatFormatting.DARK_GRAY))));
 		return stack;
 	}
 

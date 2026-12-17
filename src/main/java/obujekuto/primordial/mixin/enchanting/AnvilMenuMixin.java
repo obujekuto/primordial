@@ -24,10 +24,7 @@ import obujekuto.primordial.core.data.ItemData;
 public class AnvilMenuMixin {
 	@Inject(method = "onTake", at = @At("HEAD"))
 	private void primordial$repairedAdvancement(Player player, ItemStack taken, CallbackInfo ci) {
-		boolean wasBroken = ItemData.get(((AnvilMenu) (Object) this).getSlot(0).getItem()).map(ItemData::broken).orElse(false);
-		if (wasBroken && !ItemData.get(taken).map(ItemData::broken).orElse(false) && player instanceof ServerPlayer serverPlayer) {
-			Advancements.grant(serverPlayer, "survival/repaired");
-		}
+		Advancements.repaired(player, java.util.List.of(((AnvilMenu) (Object) this).getSlot(0).getItem()), taken);
 	}
 
 	@ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getCount()I", ordinal = 0))

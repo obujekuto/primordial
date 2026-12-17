@@ -1,5 +1,8 @@
 package obujekuto.primordial.player;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -28,6 +31,14 @@ public final class Tips {
 			SHOWN_THIS_SESSION.removeIf(key -> key.startsWith(prefix));
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHOWN_THIS_SESSION.clear());
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> once(handler.player, "welcome",
+				Component.literal("Welcome to Primordial. Your XP level is your health and decides which gear you can use. The advancements (L) show the way.")));
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (player instanceof ServerPlayer serverPlayer && level.getBlockState(hit.getBlockPos()).is(Blocks.ENCHANTING_TABLE)) {
+				once(serverPlayer, "enchanting", Component.literal("Enchanting costs Lapis, never levels."));
+			}
+			return InteractionResult.PASS;
+		});
 		// the first fight with each mob modifier says what it does
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			ServerPlayer player = victim instanceof ServerPlayer hurt ? hurt : source.getEntity() instanceof ServerPlayer attacker ? attacker : null;

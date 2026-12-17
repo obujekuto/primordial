@@ -38,6 +38,7 @@ public class GrindstoneResultSlotMixin {
 	@Inject(method = "onTake", at = @At("HEAD"))
 	private void primordial$wholeShard(Player player, ItemStack taken, CallbackInfo ci) {
 		Container inputs = ((GrindstoneMenuAccessor) this$0).primordial$repairSlots();
+		Advancements.repaired(player, java.util.List.of(inputs.getItem(0), inputs.getItem(1)), taken);
 		Scrapping.of(inputs.getItem(0), inputs.getItem(1)).or(() -> Scrapping.of(inputs.getItem(1), inputs.getItem(0))).ifPresent(scrap -> {
 			ServerPlayer serverPlayer = player instanceof ServerPlayer p ? p : null;
 			if (serverPlayer != null) {

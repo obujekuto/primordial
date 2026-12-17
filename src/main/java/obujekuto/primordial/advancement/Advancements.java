@@ -29,6 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
@@ -119,6 +120,17 @@ public final class Advancements {
 				grant(serverPlayer, "survival/greenhouse");
 			}
 		});
+	}
+
+	/** Good as New: a Broken item went in and a working one came out of an anvil, grindstone or crafting grid. */
+	public static void repaired(Player player, Iterable<ItemStack> inputs, ItemStack taken) {
+		boolean wasBroken = false;
+		for (ItemStack input : inputs) {
+			wasBroken |= input.is(taken.getItem()) && ItemData.get(input).map(ItemData::broken).orElse(false);
+		}
+		if (wasBroken && !ItemData.get(taken).map(ItemData::broken).orElse(false) && player instanceof ServerPlayer serverPlayer) {
+			grant(serverPlayer, "survival/repaired");
+		}
 	}
 
 	/** Awards the advancement's only criterion, and its tab's root so the tab shows. */

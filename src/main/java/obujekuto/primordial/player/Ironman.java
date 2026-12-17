@@ -20,7 +20,7 @@ import net.minecraft.world.scores.Scoreboard;
 import obujekuto.primordial.core.data.PrimordialData;
 
 /**
- * Ironman: a player's own opt-in. Dying sends them back to level 1 with no XP; their name is dark red, and the server
+ * Ironman: a player's own opt-in. Dying sends them back to level 0 with no XP; their name is dark red, and the server
  * hears when they fall. Only an operator can turn it off.
  */
 public final class Ironman {
@@ -75,7 +75,7 @@ public final class Ironman {
 		Long first = PENDING.remove(player.getUUID());
 		if (first == null || now - first > CONFIRM_TICKS) {
 			PENDING.put(player.getUUID(), now);
-			context.getSource().sendSuccess(() -> Component.literal("Dying will send you back to level 1, and only an operator can undo this."
+			context.getSource().sendSuccess(() -> Component.literal("Dying will send you back to level 0, and only an operator can undo this."
 					+ " Run /primordial ironman again to confirm."), false);
 			return 1;
 		}

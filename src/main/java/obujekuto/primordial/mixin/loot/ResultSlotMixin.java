@@ -6,7 +6,10 @@ import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import obujekuto.primordial.loot.ShardCrafting;
+import net.minecraft.world.inventory.CraftingContainer;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,8 +21,13 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 @Mixin(ResultSlot.class)
 public class ResultSlotMixin {
+	@Shadow
+	@Final
+	private CraftingContainer craftSlots;
+
 	@Inject(method = "onTake", at = @At("HEAD"))
 	private void primordial$shardCraftedAdvancement(Player player, ItemStack taken, CallbackInfo ci) {
+		Advancements.repaired(player, craftSlots.getItems(), taken);
 		if (ShardItems.ofShard(taken).isPresent() && player instanceof ServerPlayer serverPlayer) {
 			Advancements.grant(serverPlayer, "treasure/fragments");
 		}
