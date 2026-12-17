@@ -8,8 +8,10 @@ import java.io.IOException;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntFunction;
@@ -136,6 +138,7 @@ public final class PrimordialCommand {
 
 	private static int reload(CommandContext<CommandSourceStack> context) {
 		CommandSourceStack source = context.getSource();
+		PrimordialConfig before = PrimordialConfig.get();
 		PrimordialConfig config;
 		try {
 			config = ConfigLoader.load(Primordial.configDir());
@@ -146,6 +149,25 @@ public final class PrimordialCommand {
 		}
 		config.warnings().forEach(Primordial.LOGGER::warn);
 		source.sendSuccess(() -> Component.literal("Config reloaded"), true);
+		// enchantments are built once at server start
+		List<String> restart = new ArrayList<>();
+		if (before.enchanting().maxRank() != config.enchanting().maxRank()) {
+			restart.add("enchanting.max_rank");
+		} else {
+			config.itemModifiers().forEach((id, modifier) -> {
+				ModifierDefinition old = before.itemModifiers().get(id);
+				int maxRank = config.enchanting().maxRank();
+				if (old == null || old.weight() != modifier.weight() || old.ranks(maxRank) != modifier.ranks(maxRank) || !old.rollsOn().equals(modifier.rollsOn())) {
+					restart.add("item_modifiers." + id);
+				}
+			});
+		}
+		if (!restart.isEmpty()) {
+			source.sendSuccess(() -> Component.literal("Restart to apply: " + String.join(", ", restart)).withStyle(ChatFormatting.YELLOW), false);
+		}
+		if (!Zones.settings(before).equals(Zones.settings(config))) {
+			source.sendSuccess(() -> Component.literal("Zone settings changed: /primordial zone rebuild").withStyle(ChatFormatting.YELLOW), false);
+		}
 		sendWarnings(source, config);
 		return 1;
 	}

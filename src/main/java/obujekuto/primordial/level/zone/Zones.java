@@ -114,6 +114,14 @@ public final class Zones {
 		});
 	}
 
+	/** Everything that changes how zones come out; a cache built with other values is rebuilt. */
+	public static List<Integer> settings(PrimordialConfig all) {
+		LevelsConfig config = all.levels();
+		return List.of(ZoneBuilder.VERSION, config.zoneMinWidth(), config.zoneMaxWidth(), config.zoneMinChunks(), config.zoneMaxChunks(),
+				config.zoneBonusUncommon(), config.zoneBonusRare(), config.zoneBonusVeryRare(), config.overworldBase(), config.overworldDistance(),
+				config.netherBase(), config.netherDistance(), config.endBase(), config.endDistance(), all.player().maxLevel());
+	}
+
 	/** Forgets every cached zone, so they are worked out again with the current settings. */
 	public static void rebuild() {
 		if (worker == null) {
@@ -182,12 +190,7 @@ public final class Zones {
 	private static LevelZones create(ServerLevel level) {
 		var id = level.dimension().identifier();
 		Path dir = level.getServer().getWorldPath(LevelResource.DATA).resolve("primordial/zones").resolve(id.getNamespace()).resolve(id.getPath());
-		LevelsConfig config = PrimordialConfig.get().levels();
-		// Everything that changes how zones come out; a cache built with other values is rebuilt.
-		int stamp = List.of(ZoneBuilder.VERSION, config.zoneMinWidth(), config.zoneMaxWidth(), config.zoneMinChunks(), config.zoneMaxChunks(),
-				config.zoneBonusUncommon(), config.zoneBonusRare(), config.zoneBonusVeryRare(), config.overworldBase(), config.overworldDistance(),
-				config.netherBase(), config.netherDistance(), config.endBase(), config.endDistance(), PrimordialConfig.get().player().maxLevel()).hashCode();
-		ZoneStorage storage = new ZoneStorage(dir, stamp);
+		ZoneStorage storage = new ZoneStorage(dir, settings(PrimordialConfig.get()).hashCode());
 		return new LevelZones(storage, builder(level, storage), ConcurrentHashMap.newKeySet());
 	}
 }
