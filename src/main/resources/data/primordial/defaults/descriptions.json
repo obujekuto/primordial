@@ -822,6 +822,11 @@
 			"name": "Endermen pick up blocks",
 			"unit": "1 = yes"
 		},
+		"charged_breaks_blocks": {
+			"name": "Charged creepers blast bigger",
+			"unit": "1 = yes",
+			"notes": "Off: a Charged creeper only has a shorter fuse, its blast stays vanilla-sized"
+		},
 		"phantom_spawn_weight": {
 			"name": "Phantom spawn weight",
 			"unit": "weight",

@@ -5,6 +5,7 @@
 	"leaf_litter": 0.25,
 	"berry_bushes_hurt": false,
 	"enderman_griefing": false,
+	"charged_breaks_blocks": false,
 	"phantom_spawn_weight": 4,
 	"phantom_insomnia": false,
 	"dragon_elytra": true,

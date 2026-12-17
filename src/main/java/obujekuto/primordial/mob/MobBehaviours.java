@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.level.MobLevels;
@@ -57,7 +58,10 @@ public final class MobBehaviours {
 		});
 	}
 
-	/** Charged creepers: radius times 1 + value, fuse divided by it. Stored in the creeper's own save data. */
+	/**
+	 * Charged creepers: fuse divided by 1 + value; the blast grows by it too only with {@code charged_breaks_blocks},
+	 * so by default they don't blow bigger holes than vanilla creepers. Stored in the creeper's own save data.
+	 */
 	public static void apply(Mob mob, MobData data) {
 		var goals = ((MobAccessor) mob).primordial$goalSelector();
 		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
@@ -66,7 +70,8 @@ public final class MobBehaviours {
 		double charged = MobModifiers.value(mob, "charged");
 		if (charged > 0 && mob instanceof Creeper creeper) {
 			CreeperAccessor accessor = (CreeperAccessor) creeper;
-			accessor.primordial$setExplosionRadius((int) Math.round(3 * (1 + charged)));
+			boolean bigger = PrimordialConfig.get().world().chargedBreaksBlocks();
+			accessor.primordial$setExplosionRadius(bigger ? (int) Math.round(3 * (1 + charged)) : 3);
 			accessor.primordial$setMaxSwell((int) Math.round(30 / (1 + charged)));
 		}
 	}

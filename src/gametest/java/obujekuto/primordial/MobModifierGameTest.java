@@ -170,14 +170,14 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
-	public void chargedCreeperHasBiggerFasterBlast(GameTestHelper helper) {
+	public void chargedCreeperHasAFasterVanillaSizedBlast(GameTestHelper helper) {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));
 		MobLevels.assign(creeper, new MobData(1, Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
 		var tag = new net.minecraft.nbt.CompoundTag();
 		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
 		creeper.saveWithoutId(output);
 		tag = output.buildResult();
-		helper.assertValueEqual(tag.getByteOr("ExplosionRadius", (byte) 0), (byte) 5, Component.literal("radius"));
+		helper.assertValueEqual(tag.getByteOr("ExplosionRadius", (byte) 0), (byte) 3, Component.literal("vanilla radius"));
 		helper.assertValueEqual(tag.getShortOr("Fuse", (short) 0), (short) 20, Component.literal("fuse"));
 		helper.succeed();
 	}
