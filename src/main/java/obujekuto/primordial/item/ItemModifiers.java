@@ -129,11 +129,13 @@ public final class ItemModifiers {
 	 */
 	public static List<ItemAttributeModifiers.Entry> attributes(ItemStack stack) {
 		List<ItemAttributeModifiers.Entry> entries = new ArrayList<>();
+		EquipmentSlotGroup slots = ownSlots(stack);
 		ATTRIBUTES.forEach((id, effect) -> {
 			double value = effect.sign() * ItemEffects.value(stack, id);
 			if (value != 0) {
+				// one id per slot, or the same bonus on two worn pieces would count once
 				entries.add(new ItemAttributeModifiers.Entry(effect.attribute(),
-						new AttributeModifier(Primordial.id("enchantment." + id), value, effect.operation()), ownSlots(stack)));
+						new AttributeModifier(Primordial.id("enchantment." + id + "." + slots.getSerializedName()), value, effect.operation()), slots));
 			}
 		});
 		return entries;
