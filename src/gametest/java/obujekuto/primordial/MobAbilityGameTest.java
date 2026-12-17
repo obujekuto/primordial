@@ -23,6 +23,8 @@ public class MobAbilityGameTest {
 	@GameTest
 	public void stunHoldsMobsAndPlayersBriefly(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		// a plain mob: a randomly rolled Unstoppable would make it immune
+		MobLevels.assign(zombie, new MobData(1, Rarity.COMMON, List.of()));
 		helper.assertTrue(Stun.apply(zombie) && Stun.stunned(zombie), Component.literal("mob stunned"));
 		helper.assertFalse(Stun.apply(zombie), Component.literal("no chained mob stuns"));
 		Zombie unstoppable = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));

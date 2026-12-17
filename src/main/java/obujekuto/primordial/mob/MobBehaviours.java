@@ -1,5 +1,10 @@
 package obujekuto.primordial.mob;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -40,6 +45,12 @@ public final class MobBehaviours {
 	/** Game time of each mob's last Blink or Shroud. */
 	private static final Map<Mob, Long> LAST_BLINK = new WeakHashMap<>();
 	private static final Map<Mob, Long> LAST_SHROUD = new WeakHashMap<>();
+	/** Volatile blasts go off this long after death, hissing and smoking, so players can step away. */
+	private static final int VOLATILE_FUSE = 24;
+	private static final List<Fuse> FUSES = new ArrayList<>();
+
+	private record Fuse(ServerLevel level, LivingEntity source, Vec3 at, float power, long blowsAt) {
+	}
 
 	private MobBehaviours() {
 	}
@@ -47,10 +58,24 @@ public final class MobBehaviours {
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			double power = MobModifiers.value(entity, "volatile");
-			if (power > 0) {
-				entity.level().explode(entity, entity.getX(), entity.getY(), entity.getZ(), (float) power, Level.ExplosionInteraction.NONE);
+			if (power > 0 && entity.level() instanceof ServerLevel level) {
+				level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.CREEPER_PRIMED, entity.getSoundSource(), 1, 0.8f);
+				FUSES.add(new Fuse(level, entity, entity.position(), (float) power, level.getGameTime() + VOLATILE_FUSE));
 			}
 		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (Iterator<Fuse> it = FUSES.iterator(); it.hasNext(); ) {
+				Fuse fuse = it.next();
+				long now = fuse.level().getGameTime();
+				if (now >= fuse.blowsAt()) {
+					it.remove();
+					fuse.level().explode(fuse.source(), fuse.at().x, fuse.at().y, fuse.at().z, fuse.power(), Level.ExplosionInteraction.NONE);
+				} else if (now % 4 == 0) {
+					fuse.level().sendParticles(ParticleTypes.SMOKE, fuse.at().x, fuse.at().y + 0.5, fuse.at().z, 6, 0.3, 0.3, 0.3, 0.02);
+				}
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FUSES.clear());
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (victim instanceof Mob mob && victim.isAlive() && victim.getHealth() < victim.getMaxHealth() / 2) {
 				summon(mob, source.getEntity() instanceof LivingEntity attacker ? attacker : null);

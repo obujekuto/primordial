@@ -162,14 +162,20 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 60)
 	public void volatileExplodesOnDeath(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("volatile", 1));
-		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(2, 2, 1));
-		zombie.kill(helper.getLevel());
-		helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), Component.literal("pig hurt by the blast"));
-		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(1, 2, 1));
-		helper.succeed();
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 2, 1));
+		// let both land first, so the blast happens where the pig stands
+		helper.runAfterDelay(10, () -> {
+			zombie.kill(helper.getLevel());
+			helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), Component.literal("the blast waits for its fuse"));
+			helper.runAfterDelay(25, () -> {
+				helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), Component.literal("pig hurt by the blast"));
+				helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(1, 2, 1));
+				helper.succeed();
+			});
+		});
 	}
 
 	@GameTest

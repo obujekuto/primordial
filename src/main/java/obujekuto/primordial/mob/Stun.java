@@ -1,5 +1,7 @@
 package obujekuto.primordial.mob;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -52,7 +54,9 @@ public final class Stun {
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> stunned(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (!stunned(player)) {
+				if (stunned(player)) {
+					particles(player);
+				} else {
 					release(player);
 				}
 			}
@@ -77,7 +81,9 @@ public final class Stun {
 			hold(player, Attributes.MOVEMENT_SPEED);
 			hold(player, Attributes.JUMP_STRENGTH);
 			hold(player, Attributes.BLOCK_BREAK_SPEED);
-			player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, ticks + 20, 0, false, false));
+			if (player instanceof ServerPlayer serverPlayer) {
+				obujekuto.primordial.player.Tips.actionBar(serverPlayer, Component.literal("STUNNED").withStyle(ChatFormatting.YELLOW));
+			}
 		} else {
 			if (IMMUNE_UNTIL.getOrDefault(target, Long.MIN_VALUE) > now) {
 				return false;
@@ -93,8 +99,8 @@ public final class Stun {
 		return true;
 	}
 
-	/** A few stars circling the stunned mob's head; from the mob's tick. */
-	public static void particles(Mob mob) {
+	/** A few stars circling the stunned head; from the mob's tick, and each tick for players. */
+	public static void particles(LivingEntity mob) {
 		if (mob.level() instanceof ServerLevel level && mob.tickCount % 4 == 0) {
 			double angle = mob.tickCount * 0.6;
 			level.sendParticles(ParticleTypes.ENCHANTED_HIT, mob.getX() + Math.cos(angle) * 0.4, mob.getY() + mob.getBbHeight() + 0.3,
