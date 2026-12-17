@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
@@ -130,7 +131,7 @@ public final class SeasonalBiomes {
 	}
 
 	private static ResourceKey<Biome> variantKey(ResourceKey<Biome> base, Season season) {
-		return ResourceKey.create(Registries.BIOME, Primordial.id(base.identifier().getPath() + "_" + season.name().toLowerCase()));
+		return ResourceKey.create(Registries.BIOME, Primordial.id(base.identifier().getPath() + "_" + season.name().toLowerCase(Locale.ROOT)));
 	}
 
 	/** primordial:forest_winter → minecraft:forest. */
@@ -140,7 +141,7 @@ public final class SeasonalBiomes {
 			return Optional.empty();
 		}
 		for (Season season : Season.values()) {
-			String suffix = "_" + season.name().toLowerCase();
+			String suffix = "_" + season.name().toLowerCase(Locale.ROOT);
 			if (id.getPath().endsWith(suffix)) {
 				return Optional.of(ResourceKey.create(Registries.BIOME,
 						Identifier.withDefaultNamespace(id.getPath().substring(0, id.getPath().length() - suffix.length()))));

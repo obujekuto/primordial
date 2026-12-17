@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -81,7 +82,7 @@ public final class Advancements {
 					if (season == Season.WINTER) {
 						grant(player, "survival/first_winter");
 					}
-					grant(player, "survival/full_year", season.name().toLowerCase());
+					grant(player, "survival/full_year", season.name().toLowerCase(Locale.ROOT));
 				}
 				if (PrimordialConfig.get().systems().temperature()) {
 					temperature(player);
