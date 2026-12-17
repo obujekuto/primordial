@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -70,6 +71,7 @@ public final class MobAbilities {
 	}
 
 	public static void register() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STRIKES.clear());
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobAbilities::allowDamage);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit()) {

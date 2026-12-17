@@ -1,6 +1,7 @@
 package obujekuto.primordial.season;
 
 import java.util.Optional;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
@@ -26,12 +27,13 @@ import obujekuto.primordial.temperature.BodyTemperature;
  * give a bonus crop. A greenhouse (a roof and a heat source within 5 blocks) grows at the spring speed all year.
  */
 public final class Seasons {
-	private static float clockRate = 1;
+	private static float clockRate = Float.NaN;
 
 	private Seasons() {
 	}
 
 	public static void register() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clockRate = Float.NaN);
 		Sidebar.addLine("season", Component.literal("Season"), player -> {
 			if (!PrimordialConfig.get().systems().seasons()) {
 				return Optional.empty();

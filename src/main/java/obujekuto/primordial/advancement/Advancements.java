@@ -6,13 +6,19 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
@@ -51,10 +57,10 @@ import obujekuto.primordial.temperature.WetnessState;
 public final class Advancements {
 	private static final Map<String, String> TIPS = new HashMap<>();
 	/** Per player, while online: the last body state, and whether they've been extreme or Soaked since. */
-	private static final Map<ServerPlayer, TemperatureState> LAST_STATE = new WeakHashMap<>();
-	private static final Map<ServerPlayer, Boolean> WAS_EXTREME = new WeakHashMap<>();
-	private static final Map<ServerPlayer, Boolean> WAS_SOAKED = new WeakHashMap<>();
-	private static final Map<ItemStack, ServerPlayer> SEEN_BROKEN = new WeakHashMap<>();
+	private static final Map<UUID, TemperatureState> LAST_STATE = new HashMap<>();
+	private static final Set<UUID> WAS_EXTREME = new HashSet<>();
+	private static final Set<UUID> WAS_SOAKED = new HashSet<>();
+	private static final Set<ItemStack> SEEN_BROKEN = Collections.newSetFromMap(new WeakHashMap<>());
 	private static Season lastSeason;
 
 	private Advancements() {
@@ -67,6 +73,17 @@ public final class Advancements {
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			LAST_STATE.remove(handler.player.getUUID());
+			WAS_EXTREME.remove(handler.player.getUUID());
+			WAS_SOAKED.remove(handler.player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LAST_STATE.clear();
+			WAS_EXTREME.clear();
+			WAS_SOAKED.clear();
+			lastSeason = null;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0) {
 				return;
@@ -134,7 +151,7 @@ public final class Advancements {
 		var config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		TemperatureState state = TemperatureState.of(data.temperature(), config);
-		TemperatureState last = LAST_STATE.put(player, state);
+		TemperatureState last = LAST_STATE.put(player.getUUID(), state);
 		boolean cold = state.compareTo(TemperatureState.CHILLY) <= 0;
 		boolean extreme = state == TemperatureState.COLD || state == TemperatureState.FREEZING || state.compareTo(TemperatureState.HOT) >= 0;
 		if (cold) {
@@ -154,8 +171,8 @@ public final class Advancements {
 			grant(player, "survival/warm_up");
 		}
 		if (extreme) {
-			WAS_EXTREME.put(player, true);
-		} else if (state == TemperatureState.COMFORTABLE && player.getY() < 40 && WAS_EXTREME.remove(player) != null) {
+			WAS_EXTREME.add(player.getUUID());
+		} else if (state == TemperatureState.COMFORTABLE && player.getY() < 40 && WAS_EXTREME.remove(player.getUUID())) {
 			grant(player, "survival/cave_shelter");
 		}
 
@@ -167,8 +184,8 @@ public final class Advancements {
 			grant(player, "survival/drenched");
 		}
 		if (wetness.compareTo(WetnessState.SOAKED) >= 0) {
-			WAS_SOAKED.put(player, true);
-		} else if (wetness == WetnessState.DRY && WAS_SOAKED.remove(player) != null) {
+			WAS_SOAKED.add(player.getUUID());
+		} else if (wetness == WetnessState.DRY && WAS_SOAKED.remove(player.getUUID())) {
 			grant(player, "survival/dry_off");
 		}
 		double insulation = BodyTemperature.effectiveInsulation(player);
@@ -227,8 +244,8 @@ public final class Advancements {
 			ItemData data = found.get();
 			if (data.broken()) {
 				grant(player, "survival/broken");
-				SEEN_BROKEN.put(stack, player);
-			} else if (SEEN_BROKEN.remove(stack) != null) {
+				SEEN_BROKEN.add(stack);
+			} else if (SEEN_BROKEN.remove(stack)) {
 				grant(player, "survival/repaired");
 			}
 			if (data.rarity().compareTo(Rarity.UNCOMMON) >= 0) {
