@@ -32,6 +32,23 @@ public class ItemModifierGameTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void loreShowsEnchantmentValuesAndTheLevelNeeded(GameTestHelper helper) {
+		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 5, "keen", "long_reach");
+		ItemData.set(sword, new ItemData(Rarity.COMMON, 50, false, java.util.Optional.empty()));
+		var player = helper.makeMockServerPlayerInLevel();
+		player.experienceLevel = 1;
+		ItemModifiers.draw(sword, player);
+		String keen = obujekuto.primordial.rarity.ModifierRolls.format(obujekuto.primordial.item.ItemEffects.value(sword, "keen"), "{}% Crit Chance");
+		int needed = 50 - obujekuto.primordial.core.config.PrimordialConfig.get().levels().gearLevelAllowance();
+		List<String> lore = sword.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
+		helper.assertValueEqual(lore, List.of("Requires level " + needed, keen), Component.literal("lore; Long Reach shows as an attribute line"));
+		player.experienceLevel = 50;
+		ItemModifiers.draw(sword, player);
+		helper.assertValueEqual(sword.get(DataComponents.LORE).lines().getFirst().getString(), "Item level 50", Component.literal("usable"));
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40)
 	public void attributeModifiersApplyUnlessBroken(GameTestHelper helper) {
 		ItemStack chestplate = TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "reinforced", "vital");
@@ -93,7 +110,7 @@ public class ItemModifierGameTest {
 		helper.assertValueEqual(Rarity.forEnchantments(7), Rarity.EPIC, Component.literal("7"));
 		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 1, "keen", "savage", "vampiric", "venomous");
 		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), 1);
-		ItemModifiers.refresh(sword);
+		ItemModifiers.refresh(sword, null);
 		helper.assertValueEqual(ItemData.get(sword).orElseThrow().rarity(), Rarity.RARE, Component.literal("four, curses don't count"));
 		helper.succeed();
 	}

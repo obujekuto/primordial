@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,6 +41,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
 import obujekuto.primordial.rarity.ModifierDefinition;
+import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
@@ -177,29 +179,56 @@ public final class ItemModifiers {
 	}
 
 	/** Redraws gear whose rarity no longer matches its enchantments, after an enchanting table, anvil or command. */
-	public static void refresh(ItemStack stack) {
-		if (type(stack) != null && Rarity.forEnchantments(enchantmentCount(stack)) != ItemData.get(stack).orElse(ItemData.DEFAULT).rarity()) {
-			draw(stack);
+	/** Redraws modifiable gear for the player holding it. */
+	public static void refresh(ItemStack stack, Player holder) {
+		if (type(stack) != null) {
+			draw(stack, holder);
 		}
 	}
 
-	/** Colors the item's name by its rarity and writes its lore: item level and the Broken line. */
 	public static void draw(ItemStack stack) {
+		draw(stack, null);
+	}
+
+	/**
+	 * Colors the item's name by its rarity and writes its lore: item level (in red, as the level needed, when the
+	 * holder is too low to use it), what each Primordial enchantment does that the attribute lines don't show, and
+	 * the Broken line.
+	 */
+	public static void draw(ItemStack stack, Player holder) {
 		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
 		Rarity rarity = Rarity.forEnchantments(enchantmentCount(stack));
 		Component name = stack.getPrototype().get(DataComponents.ITEM_NAME);
 		if (rarity != Rarity.COMMON) {
 			name = name.copy().withStyle(rarity.color());
 		}
-		stack.set(DataComponents.ITEM_NAME, old.broken() ? Component.empty().append(BrokenItems.TAG).append(name) : name);
+		name = old.broken() ? Component.empty().append(BrokenItems.TAG).append(name) : name;
+		if (!name.equals(stack.get(DataComponents.ITEM_NAME))) {
+			stack.set(DataComponents.ITEM_NAME, name);
+		}
 		List<Component> lore = new ArrayList<>();
 		if (old.itemLevel() > 0) {
-			lore.add(Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+			lore.add(holder != null && !GearStats.usable(stack, holder)
+					? Component.literal("Requires level " + Math.max(0, old.itemLevel() - PrimordialConfig.get().levels().gearLevelAllowance()))
+							.withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false))
+					: Component.literal("Item level " + old.itemLevel()).withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY).withItalic(false)));
+		}
+		for (var entry : stack.getEnchantments().entrySet()) {
+			String id = entry.getKey().unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
+					.map(key -> key.identifier().getPath()).orElse(null);
+			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) ? null : PrimordialConfig.get().itemModifiers().get(id);
+			double value = modifier == null ? 0 : ItemEffects.value(stack, id);
+			if (value != 0) {
+				lore.add(Component.literal(ModifierRolls.format(value, modifier.unit())).withStyle(style -> style.withColor(ChatFormatting.BLUE).withItalic(false)));
+			}
 		}
 		if (old.broken()) {
 			lore.add(BrokenItems.LORE);
 		}
-		stack.set(DataComponents.LORE, lore.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lore));
+		ItemLore newLore = lore.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lore);
+		if (!java.util.Objects.equals(newLore, stack.get(DataComponents.LORE))) {
+			stack.set(DataComponents.LORE, newLore);
+		}
 		ItemData data = old.withRarity(rarity);
 		if (data.equals(ItemData.DEFAULT)) {
 			ItemData.remove(stack);

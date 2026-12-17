@@ -55,7 +55,7 @@ public class ItemStackMixin {
 				// gear that isn't loot (crafted, traded) comes out below its first holder's level
 				GearStats.stamp(self, player.experienceLevel - PrimordialConfig.get().levels().craftedLevelOffset());
 			}
-			ItemModifiers.refresh(self);
+			ItemModifiers.refresh(self, entity instanceof ServerPlayer player ? player : null);
 			GearStats.apply(self, entity instanceof ServerPlayer player ? player : null);
 		}
 		Optional<ItemData> before = ItemData.get(self).filter(data -> data.pendingShard().isPresent());
