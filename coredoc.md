@@ -239,7 +239,7 @@ Temperature uses one scale for both the environment and the player's body: **−
 
 | Factor | Effect |
 |---|---|
-| Biome | From the vanilla biome temperature: snowy biomes about −40, plains 0, desert and badlands +35, Nether +45 |
+| Biome | From the biome table (`biomes.json`, below). Biomes not in it (modded ones) follow vanilla's base temperature: snowy −40, plains 0, desert +35. Nether +45, End −50 |
 | Season | Winter −25, autumn and spring −5, summer +15 (section 13) |
 | Time of day | Night −10 on the surface; deserts −25 at night |
 | Weather | Rain −10, snow −15, thunderstorm −15 |
@@ -248,13 +248,44 @@ Temperature uses one scale for both the environment and the player's body: **−
 | Heat sources | Campfire, fire, furnace, lava or magma within 5 blocks: up to +30, stronger the closer you are |
 | Water | Standing in water −40, and wetness rises |
 
-**Body temperature** moves toward the environment every second:
+**Body temperature** heads for a target set by the environment and what you wear, closing 5% of the gap every second (cooling is slowed by insulation as well):
 
 ```
-change = (environment − body) × base rate × (1 − effective insulation)
+warmth = insulation % × wetness multiplier        (gear with positive points)
+shield = −insulation %                            (gear with negative points)
+
+cold (environment < 0):  target = environment × (1 − warmth)
+heat (environment ≥ 0):  target = environment × (1 − shield) + 60 × warmth
+change per second        = (target − body) × 5% × (1 − warmth while cooling)
 ```
 
-In heat, insulation works against you: when the environment is above 0, insulation also adds `+40 × insulation %` to the environment. Heavy winter clothing in a desert causes heat stroke. Players have to change clothes for the climate, which is the main reason insulation and armor are separate.
+- Warm clothing keeps its share of the cold out, so leather holds a winter night at Chilly instead of Freezing.
+- In heat it works against you: warm clothing traps heat (`env_insulation_heat`, 60 × warmth). Leather, iron or diamond in a summer desert cause heat stroke. Players change clothes for the climate, which is the main reason insulation and armor are separate.
+- **Heat shielding.** Chainmail, gold and netherite have negative points. Their share keeps heat out (desert sun, the Nether, lava nearby) but does nothing against cold. Netherite lets you stand next to lava; in it, you still burn.
+- Wetness only weakens warmth; a heat shield works wet or dry.
+
+**Biome table** (`biomes.json`, the Biomes sheet), before season, time of day and weather. Rare cold biomes are colder than common ones, and warm biomes are graded:
+
+| Temperature | Biomes |
+|---:|---|
+| −60 | Ice Spikes, Frozen Peaks |
+| −55 | Jagged Peaks, Deep Frozen Ocean |
+| −50 | Ice Caves, Frozen Ocean, Snowy Slopes |
+| −45 | Snowy Taiga, Frozen River |
+| −40 | Snowy Plains |
+| −35 | Grove, Snowy Beach |
+| −20 | Taigas, Windswept Hills, Windswept Gravelly Hills, Deep Cold Ocean |
+| −15 | Windswept Forest, Stony Shore, Cold Ocean |
+| −10 | Stony Peaks, Pale Garden, Meadow |
+| −5 | Cherry Grove, Birch Forests, Dappled Forest, Deep Ocean, River |
+| 0 | Plains, Sunflower Plains, Forest, Flower Forest, Dark Forest, Ocean, Mushroom Fields, Deep Dark, Dripstone Caves |
+| 5 | Beach, Deep Lukewarm Ocean |
+| 10 | Lukewarm Ocean, Swamp, Lush Caves, Sulfur Caves |
+| 15 | Warm Ocean, Mangrove Swamp, Sparse Jungle |
+| 20 | Savanna Plateau, Windswept Savanna |
+| 22 | Savanna, Jungle, Bamboo Jungle |
+| 35 | Desert, Wooded Badlands |
+| 40 | Badlands, Eroded Badlands |
 
 | Body temperature | State | Effect |
 |---:|---|---|
@@ -268,25 +299,25 @@ In heat, insulation works against you: when the environment is above 0, insulati
 
 ### Insulation points
 
-Each wearable piece gives a whole number of **insulation points**. The player's points are added up and turned into an insulation percentage:
+Each wearable piece gives a whole number of **insulation points**, negative for heat-shielding metals. The player's points are added up and turned into an insulation percentage:
 
 ```
-insulation % = 100 × points / (points + K)        (default K = 10)
+insulation % = 100 × points / (|points| + K)        (default K = 10)
 ```
 
 This has diminishing returns: more gear always helps, but 100% is never reached. Defaults (editable in the Insulation sheet):
 
-| Set | Head / Chest / Legs / Feet | Points | Insulation |
-|---|---|---:|---:|
-| Leather | 3 / 5 / 4 / 2 | 14 | 58% (Medium) |
-| Copper | 1 / 2 / 2 / 1 | 6 | 38% (Low) |
-| Chainmail | 0 / 1 / 1 / 0 | 2 | 17% (Worst) |
-| Iron | 1 / 2 / 1 / 1 | 5 | 33% (Low) |
-| Gold | 1 / 1 / 1 / 1 | 4 | 29% (Low) |
-| Diamond | 1 / 2 / 2 / 1 | 6 | 38% (Low) |
-| Netherite | 2 / 3 / 2 / 1 | 8 | 44% (Medium) |
+| Set | Head / Chest / Legs / Feet | Points | Insulation | Role |
+|---|---|---:|---:|---|
+| Leather | 3 / 5 / 4 / 2 | 14 | 58% (Medium) | Best for the cold; heat stroke in the desert |
+| Copper | 1 / 2 / 2 / 1 | 6 | 38% (Low) | Some warmth |
+| Iron | 2 / 2 / 2 / 1 | 7 | 41% (Medium) | Short trips in the cold |
+| Diamond | 2 / 2 / 2 / 2 | 8 | 44% (Medium) | Short trips in the cold |
+| Chainmail | −1 / −1 / −1 / −1 | −4 | −29% (heat shield) | Breathable: fine in the desert |
+| Gold | −1 / −2 / −2 / −1 | −6 | −38% (heat shield) | The Nether and the desert |
+| Netherite | −3 / −4 / −4 / −3 | −14 | −58% (heat shield) | Stand next to lava |
 
-Turtle Shell gives 2 and Elytra gives 1. The Insulated enchantment adds +1 to +7 points per piece, by rank, so only rank X reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; a Breathable piece can go negative, shown in red.
+Turtle Shell gives 2 and Elytra gives 1. The Insulated enchantment adds +1 to +7 points per piece, by rank, so only rank X reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; heat-shielding pieces, and Breathable ones, show negative points in red. Breathable turns any piece toward a heat shield.
 
 | Insulation | Quality |
 |-----------:|---------|
@@ -322,11 +353,25 @@ Wetness decreases through natural drying over time, standing near heat sources, 
 
 ### How it plays out
 
-- High insulation protects against cold.
-- Low insulation gives limited protection.
+- High insulation protects against cold; low insulation gives limited protection.
 - Wet equipment becomes less effective, and Drenched equipment speeds up heat loss.
 - Heat sources help players recover from cold.
 - Specialized equipment makes otherwise deadly regions survivable.
+
+Where a full set settles, and seconds from a comfortable body to that state (default config, standing still, dry, no Insulated or Breathable enchantments; "next to lava" is the full +30 heat source):
+
+| Place | Env | None | Leather | Chainmail | Copper | Iron | Gold | Diamond | Netherite |
+|---|---:|---|---|---|---|---|---|---|---|
+| Desert, summer day | 50 | Hot 32s | Heat stroke 34s | Warm 11s | Heat stroke 66s | Heat stroke 54s | Warm 13s | Heat stroke 48s | Warm 25s |
+| Desert, spring day | 30 | Warm 14s | Hot 19s | Warm 24s | Hot 28s | Hot 26s | Warm 32s | Hot 24s | Comfortable |
+| Jungle, summer day | 37 | Warm 11s | Heat stroke 70s | Warm 17s | Hot 22s | Hot 21s | Warm 21s | Hot 20s | Warm 71s |
+| Badlands, summer day | 55 | Hot 26s | Heat stroke 30s | Warm 10s | Heat stroke 46s | Heat stroke 42s | Warm 12s | Heat stroke 38s | Warm 21s |
+| Nether | 45 | Hot 43s | Heat stroke 41s | Warm 13s | Hot 18s | Hot 17s | Warm 15s | Heat stroke 74s | Warm 32s |
+| Nether, next to lava | 75 | Heat stroke 53s | Heat stroke 20s | Hot 27s | Heat stroke 25s | Heat stroke 24s | Hot 38s | Heat stroke 23s | Warm 13s |
+| Snowy plains, winter night | −75 | Freezing 53s | Chilly 32s | Freezing 53s | Cold 61s | Cold 80s | Freezing 53s | Cold 115s | Freezing 53s |
+| Ice spikes, winter day | −85 | Freezing 34s | Chilly 27s | Freezing 34s | Cold 45s | Cold 54s | Freezing 34s | Cold 67s | Freezing 34s |
+| Ice spikes, winter night | −95 | Freezing 27s | Chilly 23s | Freezing 27s | Cold 36s | Cold 43s | Freezing 27s | Cold 51s | Freezing 27s |
+| Frozen peaks, winter night (Y 200) | −107.5 | Freezing 21s | Cold 107s | Freezing 21s | Cold 29s | Cold 34s | Freezing 21s | Cold 40s | Freezing 21s |
 
 ---
 
@@ -514,7 +559,9 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every item modifier: values, weight, allowed items |
 | `mob_modifiers.json` | Every mob modifier: values, weight, allowed mobs |
-| `temperature.json` | Temperature model, insulation points, wetness, Freezing, heat stroke |
+| `temperature.json` | Temperature model, wetness, Freezing, heat stroke |
+| `insulation.json` | Insulation points per wearable item |
+| `biomes.json` | Temperature per Overworld biome |
 | `seasons.json` | Season length, effects per season, biome variants, snow and melt |
 | `loot.json` | Book drops, chest loot, area fatigue |
 | `enchanting.json` | Maximum rank and enchantments per item |

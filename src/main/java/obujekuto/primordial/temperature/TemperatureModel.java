@@ -24,9 +24,21 @@ public final class TemperatureModel {
 		return Math.min(config.envDesert(), config.envDesert() * (baseTemperature - PLAINS) / (DESERT - PLAINS));
 	}
 
-	/** {@code points / (points + K)}: more gear always helps, but never reaches 100%. */
+	/**
+	 * {@code points / (|points| + K)}: more gear always helps, but never reaches 100%. Negative points give a negative
+	 * share, which shields from heat instead of keeping warmth in.
+	 */
 	public static double insulation(int points, double k) {
-		return points <= 0 ? 0 : points / (points + k);
+		return points == 0 ? 0 : points / (Math.abs(points) + k);
+	}
+
+	/**
+	 * The temperature the body heads for. In the cold, warmth (insulation after wetness; negative when Drenched) keeps
+	 * that share of the cold out. In heat, a heat shield (negative insulation) keeps its share of the heat out, while
+	 * warmth traps heat: {@code insulationHeat × warmth} on top.
+	 */
+	public static double target(double environment, double warmth, double shield, double insulationHeat) {
+		return environment < 0 ? environment * (1 - warmth) : environment * (1 - shield) + insulationHeat * Math.max(0, warmth);
 	}
 
 	/** One second of the body moving toward the environment. Insulation slows cooling, never heating. */

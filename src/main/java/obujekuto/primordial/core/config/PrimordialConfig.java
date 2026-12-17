@@ -32,6 +32,7 @@ public record PrimordialConfig(
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
 		Map<String, Integer> insulation,
+		Map<String, Double> biomes,
 		Map<String, GearStats.Stats> armor,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {

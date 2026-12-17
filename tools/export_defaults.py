@@ -8,6 +8,7 @@ Writes src/main/resources/data/primordial/defaults/:
   item_modifiers.json    every row of the Item modifiers sheet
   (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
+  biomes.json            the Biomes sheet: environment temperature per Overworld biome id
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
 """
@@ -87,6 +88,7 @@ def main():
     export_modifiers("Item modifiers", "item_modifiers", "items")
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
     export_insulation()
+    export_biomes()
     export_armor()
 
 
@@ -160,6 +162,15 @@ def export_insulation():
             points["minecraft:elytra"] = int(row[2])
     write(OUT / "insulation.json", points)
     print(f"Exported insulation for {len(points)} items")
+
+
+def export_biomes():
+    """Biomes sheet: environment temperature per Overworld biome id."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Biomes"]
+    temperatures = {row[0]: convert(row[1], None) for row in sheet.iter_rows(values_only=True)
+                    if isinstance(row[0], str) and ":" in row[0] and isinstance(row[1], (int, float))}
+    write(OUT / "biomes.json", temperatures)
+    print(f"Exported temperatures for {len(temperatures)} biomes")
 
 
 def export_armor():

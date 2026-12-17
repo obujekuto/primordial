@@ -44,6 +44,7 @@ public final class ConfigLoader {
 	public static final String MOB_MODIFIERS = "mob_modifiers";
 	public static final String INSULATION = "insulation";
 	public static final String ARMOR = "armor";
+	public static final String BIOMES = "biomes";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -133,6 +134,7 @@ public final class ConfigLoader {
 		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
+		Map<String, Double> biomes = readBiomes(dir, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
@@ -150,13 +152,14 @@ public final class ConfigLoader {
 				itemModifiers,
 				mobModifiers,
 				insulation,
+				biomes,
 				armor,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
 	/**
-	 * insulation.json: insulation points per wearable item id. The server's file changes or adds items; a value
-	 * that isn't a whole number from 0 is skipped with a warning.
+	 * insulation.json: insulation points per wearable item id; negative points shield from heat. The server's file
+	 * changes or adds items; a value that isn't a whole number is skipped with a warning.
 	 */
 	private static Map<String, Integer> readInsulation(Path dir, List<String> warnings) throws IOException {
 		Map<String, Integer> points = new LinkedHashMap<>();
@@ -174,13 +177,43 @@ public final class ConfigLoader {
 			if (entry.getKey().equals("$schema")) {
 				continue;
 			}
-			if (isWholeNumber(entry.getValue()) && entry.getValue().getAsInt() >= 0) {
+			if (isWholeNumber(entry.getValue())) {
 				points.put(entry.getKey(), entry.getValue().getAsInt());
 			} else {
-				warnings.add(INSULATION + ".json: '" + entry.getKey() + "' must be a whole number of points from 0, ignored");
+				warnings.add(INSULATION + ".json: '" + entry.getKey() + "' must be a whole number of points, ignored");
 			}
 		}
 		return Map.copyOf(points);
+	}
+
+	/**
+	 * biomes.json: environment temperature per biome id. The server's file changes or adds biomes; a value that isn't a
+	 * number from −100 to 100 is skipped with a warning.
+	 */
+	private static Map<String, Double> readBiomes(Path dir, List<String> warnings) throws IOException {
+		Map<String, Double> temperatures = new LinkedHashMap<>();
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + BIOMES + ".json")) {
+			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
+					.entrySet().forEach(entry -> temperatures.put(entry.getKey(), entry.getValue().getAsDouble()));
+		}
+		JsonObject server = readServerFile(dir, BIOMES, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(BIOMES));
+			write(dir.resolve(BIOMES + ".json"), server);
+		}
+		for (var entry : server.entrySet()) {
+			if (entry.getKey().equals("$schema")) {
+				continue;
+			}
+			if (entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isNumber()
+					&& Math.abs(entry.getValue().getAsDouble()) <= 100) {
+				temperatures.put(entry.getKey(), entry.getValue().getAsDouble());
+			} else {
+				warnings.add(BIOMES + ".json: '" + entry.getKey() + "' must be a temperature from -100 to 100, ignored");
+			}
+		}
+		return Map.copyOf(temperatures);
 	}
 
 	/**

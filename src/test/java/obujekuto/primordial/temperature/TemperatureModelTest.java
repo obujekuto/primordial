@@ -23,6 +23,12 @@ class TemperatureModelTest {
 	void insulationAndBodyChange() {
 		assertEquals(14 / 24.0, TemperatureModel.insulation(14, 10), 1e-9, "full leather is 58%");
 		assertEquals(0, TemperatureModel.insulation(0, 10));
+		assertEquals(-14 / 24.0, TemperatureModel.insulation(-14, 10), 1e-9, "full netherite is a 58% heat shield");
+		assertEquals(-40 * 0.5, TemperatureModel.target(-40, 0.5, 0, 60), 1e-9, "warmth keeps its share of the cold out");
+		assertEquals(-40, TemperatureModel.target(-40, 0, 0.5, 60), 1e-9, "a heat shield doesn't help in the cold");
+		assertEquals(-40 * 1.15, TemperatureModel.target(-40, -0.15, 0, 60), 1e-9, "drenched clothes make it colder");
+		assertEquals(50 * 0.5, TemperatureModel.target(50, 0, 0.5, 60), 1e-9, "a heat shield keeps its share of the heat out");
+		assertEquals(50 + 60 * 0.5, TemperatureModel.target(50, 0.5, 0, 60), 1e-9, "warmth traps heat");
 		assertEquals(-2, TemperatureModel.step(0, -40, 0, 1), 1e-9, "5% of the gap per second bare");
 		assertEquals(-1, TemperatureModel.step(0, -40, 0.5, 1), 1e-9, "cooling half as fast at 50% insulation");
 		assertEquals(2, TemperatureModel.step(0, 40, 0.5, 1), 1e-9, "insulation never slows heating");

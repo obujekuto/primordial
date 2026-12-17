@@ -98,8 +98,10 @@ public final class BodyTemperature {
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		double heat = heatSource(player);
 		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat), 0, 100);
-		double insulation = insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
-		double body = TemperatureModel.step(data.temperature(), environment(player, insulation, heat), insulation,
+		double insulation = insulation(player);
+		double warmth = Math.max(0, insulation) * WetnessState.of(wetness, config).insulationMultiplier(config);
+		double target = TemperatureModel.target(environment(player, heat), warmth, Math.max(0, -insulation), config.envInsulationHeat());
+		double body = TemperatureModel.step(data.temperature(), target, warmth,
 				config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
@@ -159,11 +161,12 @@ public final class BodyTemperature {
 		return (int) Math.round(ticks * (1 - config.freezingInsulation() * Math.clamp(effectiveInsulation(player), 0, 1)));
 	}
 
-	/** Insulation after the wetness multiplier; negative when Drenched. */
+	/** Insulation after the wetness multiplier, negative when Drenched; a heat shield is negative and stays dry. */
 	public static double effectiveInsulation(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
-		return insulation(player) * WetnessState.of(wetness, config).insulationMultiplier(config);
+		double insulation = insulation(player);
+		return insulation < 0 ? insulation : insulation * WetnessState.of(wetness, config).insulationMultiplier(config);
 	}
 
 	/**
@@ -199,17 +202,17 @@ public final class BodyTemperature {
 			return gain * config.wetnessGain() * repellent;
 		}
 		double heat = config.envHeatSource() > 0 ? heatSource / config.envHeatSource() : 0;
-		double warmth = Math.max(0, environment(player, 0, heatSource)) / 10;
+		double warmth = Math.max(0, environment(player, heatSource)) / 10;
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
-	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable modifier. */
+	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable modifier; negative is a heat shield. */
 	public static double insulation(ServerPlayer player) {
 		int points = 0;
 		for (EquipmentSlot slot : WORN) {
 			points += points(player.getItemBySlot(slot));
 		}
-		return TemperatureModel.insulation(Math.max(0, points), PrimordialConfig.get().temperature().insulationK());
+		return TemperatureModel.insulation(points, PrimordialConfig.get().temperature().insulationK());
 	}
 
 	/** One piece's insulation points: the item's own, plus its Insulated and minus its Breathable modifier. */
@@ -221,24 +224,27 @@ public final class BodyTemperature {
 				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable"));
 	}
 
-	/** The temperature around the player (coredoc section 8). */
-	public static double environment(ServerPlayer player, double insulation) {
-		return environment(player, insulation, heatSource(player));
+	/** The temperature around the player, before what they wear (coredoc section 8). */
+	public static double environment(ServerPlayer player) {
+		return environment(player, heatSource(player));
 	}
 
-	private static double environment(ServerPlayer player, double insulation, double heatSource) {
+	private static double environment(ServerPlayer player, double heatSource) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
 		BlockPos pos = player.blockPosition();
 		Holder<Biome> here = level.getBiome(pos);
 		Biome biome = here.value();
 		// the base biome's temperature; the season's offset is added separately
-		float baseTemperature = SeasonalBiomes.base(level, here).value().getBaseTemperature();
+		Holder<Biome> base = SeasonalBiomes.base(level, here);
+		float baseTemperature = base.value().getBaseTemperature();
 		boolean sky = level.canSeeSky(pos);
 		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;
 
 		double temperature = level.dimension() == Level.NETHER ? config.envNether()
-				: level.dimension() == Level.END ? config.envEnd() : TemperatureModel.biome(baseTemperature, config);
+				: level.dimension() == Level.END ? config.envEnd()
+				: base.unwrapKey().map(key -> PrimordialConfig.get().biomes().get(key.identifier().toString())).orElse(null) instanceof Double listed
+						? listed : TemperatureModel.biome(baseTemperature, config);
 		temperature += Seasons.temperature(level);
 		if (sky && level.dimensionType().hasSkyLight() && level.isDarkOutside()) {
 			temperature += dryHot ? config.envNightDesert() : config.envNight();
@@ -260,9 +266,6 @@ public final class BodyTemperature {
 		temperature += heatSource;
 		if (player.isInWater()) {
 			temperature += config.envWater();
-		}
-		if (temperature > 0) {
-			temperature += config.envInsulationHeat() * Math.max(0, insulation);
 		}
 		return temperature;
 	}

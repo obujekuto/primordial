@@ -265,11 +265,13 @@
 		},
 		"env_snowy": {
 			"name": "Snowy biome",
-			"unit": "temperature"
+			"unit": "temperature",
+			"notes": "For biomes missing from the Biomes sheet"
 		},
 		"env_desert": {
 			"name": "Desert / badlands",
-			"unit": "temperature"
+			"unit": "temperature",
+			"notes": "For biomes missing from the Biomes sheet"
 		},
 		"env_nether": {
 			"name": "Nether",
@@ -335,7 +337,7 @@
 		"env_insulation_heat": {
 			"name": "Insulation heat in hot places",
 			"unit": "temperature",
-			"notes": "× insulation %, only when environment > 0. Insulation slows cooling, never heating."
+			"notes": "x insulation %, only when environment > 0. Negative insulation removes that share of the heat instead. Insulation slows cooling, never heating."
 		},
 		"water_speed": {
 			"name": "Water speeds temperature change",

@@ -15,7 +15,8 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 - Body temperature follows the environment: biome, season, time of day, weather, altitude, caves, water and nearby heat sources (campfires, furnaces, lava).
 - From comfortable outward: Chilly and Warm drain hunger faster; Cold slows you; Freezing applies vanilla's Freezing effect and cold damage. Hot slows attacks; heat stroke blinds you and deals damage.
-- Every piece of armor gives insulation points, which add up to an insulation percentage. Insulation slows cold, but in heat it makes things worse, so you change clothes for the climate. Leather insulates best; most metal armor barely does.
+- Every biome has its own temperature: Ice Spikes and Frozen Peaks are colder than Snowy Plains, and jungles, savannas, deserts and badlands get hotter in that order.
+- Armor has a climate role. Leather keeps out the cold best; iron and diamond do for short trips. In heat, warm armor traps heat: leather, iron or diamond in a summer desert means heat stroke. Chainmail, gold and netherite shield from heat instead: fine in the desert, gold and netherite in the Nether, and netherite lets you stand next to lava.
 - Rain, swimming and powder snow make you wet. Wet clothes insulate less, and Drenched clothes make you colder than none. Heat and shelter dry you off.
 - Leather no longer cancels Freezing; insulation decides how long it lasts.
 
@@ -143,7 +144,7 @@ Each system has its own file in `config/primordial/`:
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
-| `temperature.json`, `insulation.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item |
+| `temperature.json`, `insulation.json`, `biomes.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item, temperature per biome |
 | `armor.json` | Armor, toughness and durability per armor piece |
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |

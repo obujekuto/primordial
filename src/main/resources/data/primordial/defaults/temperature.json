@@ -25,7 +25,7 @@
 	"env_underground_pull": 0.5,
 	"env_heat_source": 30,
 	"env_water": -40,
-	"env_insulation_heat": 40,
+	"env_insulation_heat": 60,
 	"water_speed": 3,
 	"cold_slowness": 0.15,
 	"cold_mining_slowness": 0.2,
