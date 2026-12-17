@@ -87,11 +87,10 @@ public final class ItemModifiers {
 	private ItemModifiers() {
 	}
 
-	/** The highest rank villagers and wandering traders sell: a vanilla enchantment's own top rank, a Primordial one's {@code trade_rank}. */
+	/** The highest rank villagers and wandering traders sell: {@code trade_rank}, or lower where the enchantment's vanilla top rank is. */
 	public static int tradeTop(Holder<Enchantment> enchantment) {
-		int top = enchantment.value().getMaxLevel();
-		return enchantment.unwrapKey().map(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID)
-				? Math.min(top, PrimordialConfig.get().enchanting().tradeRank()) : Math.min(top, VANILLA_TOP.getOrDefault(key, top))).orElse(top);
+		int top = Math.min(enchantment.value().getMaxLevel(), PrimordialConfig.get().enchanting().tradeRank());
+		return enchantment.unwrapKey().map(key -> Math.min(top, VANILLA_TOP.getOrDefault(key, top))).orElse(top);
 	}
 
 	public static void register() {

@@ -556,7 +556,7 @@
 		"trade_rank": {
 			"name": "Highest rank villagers sell",
 			"unit": "rank",
-			"notes": "For Primordial enchantments; vanilla ones stop at their vanilla top rank"
+			"notes": "For every enchantment; ones whose vanilla top rank is lower stop there"
 		}
 	},
 	"hud": {

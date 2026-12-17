@@ -19,7 +19,6 @@
 		"loot.ResultSlotMixin",
 		"loot.SingleItemRecipeMixin",
 		"loot.SmithingMenuMixin",
-		"loot.VillagerMixin",
 		"loot.VillagerTradeMixin",
 		"mob.CreeperAccessor",
 		"mob.EndermanTakeBlockGoalMixin",
