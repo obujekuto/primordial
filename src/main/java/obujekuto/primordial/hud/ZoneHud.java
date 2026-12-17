@@ -1,5 +1,7 @@
 package obujekuto.primordial.hud;
 
+import obujekuto.primordial.season.Seasons;
+import obujekuto.primordial.season.Season;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,7 +123,11 @@ public final class ZoneHud {
 				? Component.literal("Discovered: ").append(name(located.place(), located.zone())).withStyle(ChatFormatting.GOLD)
 				: name(located.place(), located.zone());
 		Component range = range(player, located.zone());
-		Component subtitle = Component.literal("Level ").withStyle(range.getStyle()).append(range);
+		MutableComponent subtitle = Component.literal("Level ").withStyle(range.getStyle()).append(range);
+		Season season = Seasons.current(player.level());
+		if (season != null && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+			subtitle.append(Component.literal(" · " + season.label()).withStyle(ChatFormatting.GRAY));
+		}
 		switch (PrimordialConfig.get().hud().bannerMode()) {
 			case TITLE -> {
 				player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
@@ -143,8 +149,12 @@ public final class ZoneHud {
 	}
 
 	/** "24–29", colored by danger for the player. */
+	/** The zone's level range, colored by its top level; a zone whose bottom is a fair fight is never red. */
 	private static Component range(ServerPlayer player, Zone zone) {
-		return Component.literal(zone.minLevel() + "–" + zone.maxLevel())
-				.withStyle(LevelDifference.of(zone.maxLevel(), player.experienceLevel).color());
+		LevelDifference top = LevelDifference.of(zone.maxLevel(), player.experienceLevel);
+		if (top == LevelDifference.RED && LevelDifference.of(zone.minLevel(), player.experienceLevel).compareTo(LevelDifference.YELLOW) <= 0) {
+			top = LevelDifference.ORANGE;
+		}
+		return Component.literal(zone.minLevel() + "–" + zone.maxLevel()).withStyle(top.color());
 	}
 }

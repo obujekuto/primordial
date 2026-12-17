@@ -47,8 +47,9 @@ public enum LevelDifference {
 		return Math.min(config.levelGapMax(), Math.max(0, levelsAbove) * config.levelGapPerLevel());
 	}
 
+	/** A new player's level 0 counts as 1, so level 1 mobs don't look dangerous to them. */
 	public static LevelDifference of(int mobLevel, int playerLevel) {
-		return of(mobLevel, playerLevel, PrimordialConfig.get().levels());
+		return of(mobLevel, Math.max(1, playerLevel), PrimordialConfig.get().levels());
 	}
 
 	/**
