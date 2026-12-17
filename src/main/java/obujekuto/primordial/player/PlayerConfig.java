@@ -13,5 +13,6 @@ public record PlayerConfig(
 		@Range(min = 0, max = 1_000_000) int xpStep,
 		boolean elytraFlight,
 		@Range(min = 0, max = 1) double elytraFlightSpeed,
+		@Range(min = 0, max = 600) double elytraGroundedSeconds,
 		@Range(min = 0, max = 10) double pathSpeed) {
 }

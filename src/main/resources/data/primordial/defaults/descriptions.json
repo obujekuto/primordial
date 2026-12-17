@@ -42,6 +42,11 @@
 			"unit": "speed",
 			"notes": "Creative flight is 0.05"
 		},
+		"elytra_grounded_seconds": {
+			"name": "No elytra flight after a hit",
+			"unit": "seconds",
+			"notes": "Taking damage or attacking in flight drops the flier out of the air for this long"
+		},
 		"path_speed": {
 			"name": "Speed on dirt paths",
 			"unit": "%"
