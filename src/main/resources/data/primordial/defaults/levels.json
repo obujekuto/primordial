@@ -17,6 +17,7 @@
 	"mob_element_mult": 1,
 	"secondary_element_share": 0.33,
 	"physical_main_chance": 0.6,
+	"element_from_level": 15,
 	"resistance_cap": 0.8,
 	"thorned_max_fraction": 0.25,
 	"vampiric_max_per_second": 4,

@@ -107,15 +107,21 @@ public final class MobModifiers {
 		return roll(mob, level, rarity);
 	}
 
-	/** Modifiers for a given rarity; the stored rarity drops to match when the mob allows fewer modifiers. */
+	/**
+	 * Modifiers for a given rarity; the stored rarity drops to match when the mob allows fewer modifiers. An element
+	 * never raises the rarity: below {@code element_from_level} a mob only gets one when its rarity has a modifier
+	 * slot for it, so near spawn a plain-looking mob doesn't burn or poison.
+	 */
 	public static MobData roll(Mob mob, int level, Rarity rarity) {
 		var config = PrimordialConfig.get();
 		String path = EntityType.getKey(mob.getType()).getPath();
 		String type = SAME_POOL.getOrDefault(path, path);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
+		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
 		List<ModifierRoll> modifiers = new ArrayList<>();
-		String main = INNATE.containsKey(path) ? INNATE.get(path) : rollElement(type, null, random);
+		boolean elementAllowed = slots > 0 || level >= config.levels().elementFromLevel();
+		String main = INNATE.containsKey(path) ? INNATE.get(path) : elementAllowed ? rollElement(type, null, random) : null;
 		if (main != null) {
 			modifiers.add(new ModifierRoll(main, ModifierRolls.rollValue(config.mobModifiers().get(main), level, config.player().maxLevel(), random)));
 			String second = rarity.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
@@ -126,9 +132,9 @@ public final class MobModifiers {
 		// elements take the rarity's modifier slots, except one the mob's kind always has: that is part of what it is
 		int elements = (int) modifiers.stream().filter(roll -> !roll.id().equals(INNATE.get(path))).count();
 		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
-		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, rarity.rollCount(random) - elements), level, config.player().maxLevel(), random);
+		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), level, config.player().maxLevel(), random);
 		modifiers.addAll(others);
-		return new MobData(level, Rarity.forCount(elements + others.size()), modifiers);
+		return new MobData(level, Rarity.forCount(Math.min(slots, elements + others.size())), modifiers);
 	}
 
 	/** Physical (none) at {@code physical_main_chance}, otherwise one of the elements the mob's type takes, evenly. */

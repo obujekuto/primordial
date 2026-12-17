@@ -138,6 +138,11 @@
 			"unit": "%",
 			"notes": "The rest get a main element at a high rank"
 		},
+		"element_from_level": {
+			"name": "Common mobs roll an element from level",
+			"unit": "level",
+			"notes": "Below it only Uncommon and rarer mobs get one, in a modifier slot. Mobs whose kind always has one keep it"
+		},
 		"resistance_cap": {
 			"name": "Resistance cap",
 			"unit": "%",

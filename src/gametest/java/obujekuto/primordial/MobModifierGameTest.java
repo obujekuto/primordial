@@ -90,7 +90,11 @@ public class MobModifierGameTest {
 		for (int i = 0; i < 100; i++) {
 			MobLevels.assign(zombie, MobModifiers.roll(zombie, 30));
 			var data = zombie.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB);
-			helper.assertValueEqual(data.rarity(), Rarity.forCount(data.modifiers().size()), Component.literal("rarity counts the element"));
+			helper.assertTrue(data.rarity().compareTo(Rarity.forCount(data.modifiers().size())) <= 0, Component.literal("an element never raises rarity"));
+		}
+		for (int i = 0; i < 100; i++) {
+			MobData common = MobModifiers.roll(zombie, 5, Rarity.COMMON);
+			helper.assertTrue(common.modifiers().isEmpty(), Component.literal("no element on a Common level 5 zombie: " + common.modifiers()));
 		}
 		helper.assertFalse(MobModifiers.nameplate(bogged, bogged.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB)).getString().contains("Venomous"),
 				Component.literal("innate element left out of the name"));
@@ -135,8 +139,7 @@ public class MobModifierGameTest {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		for (Rarity rarity : Rarity.values()) {
 			MobData data = MobModifiers.roll(zombie, 40, rarity);
-			// a Common zombie that rolls an element is Uncommon
-			helper.assertTrue(data.rarity() == rarity || rarity == Rarity.COMMON && data.rarity() == Rarity.UNCOMMON,
+			helper.assertTrue(data.rarity() == rarity,
 					Component.literal("zombie has enough modifiers for " + rarity + ", got " + data.rarity()));
 			helper.assertValueEqual(data.modifiers().stream().map(ModifierRoll::id).distinct().count(), (long) data.modifiers().size(),
 					Component.literal("no repeats"));

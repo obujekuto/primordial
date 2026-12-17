@@ -22,6 +22,7 @@ public record LevelsConfig(
 		@Range(min = 0, max = 10) double mobElementMult,
 		@Range(min = 0, max = 1) double secondaryElementShare,
 		@Range(min = 0, max = 1) double physicalMainChance,
+		@Range(min = 1, max = 1000) int elementFromLevel,
 		@Range(min = 0, max = 1) double resistanceCap,
 		@Range(min = 0, max = 1) double thornedMaxFraction,
 		@Range(min = 0, max = 1000) double vampiricMaxPerSecond,
