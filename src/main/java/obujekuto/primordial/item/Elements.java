@@ -72,7 +72,8 @@ public final class Elements {
 	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
 	/** Fire Protection counts like the sheet's other Protections at rank X: 2% resistance per rank. */
 	private static final double FIRE_PROTECTION_PER_RANK = 0.02;
-	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	/** Worn armor, and a wolf's armor in the body slot. */
+	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY};
 
 	private Elements() {
 	}

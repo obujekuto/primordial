@@ -21,6 +21,7 @@
 			"obujekuto.primordial.SeasonGameTest",
 			"obujekuto.primordial.TemperatureGameTest",
 			"obujekuto.primordial.VanillaRankGameTest",
+			"obujekuto.primordial.WolfGameTest",
 			"obujekuto.primordial.WorldGameTest",
 			"obujekuto.primordial.ElementsGameTest",
 			"obujekuto.primordial.IronmanGameTest",

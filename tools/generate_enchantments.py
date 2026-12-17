@@ -20,7 +20,7 @@ NON_TREASURE = RESOURCES / "data/minecraft/tags/enchantment/non_treasure.json"
 # the client lists enchantments in this tag in its order; lore lines follow the same (alphabetical) order
 TOOLTIP_ORDER = RESOURCES / "data/minecraft/tags/enchantment/tooltip_order.json"
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
-         "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod"]
+         "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
 
 
 def main():

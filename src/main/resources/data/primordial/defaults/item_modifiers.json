@@ -44,7 +44,8 @@
 			"leggings",
 			"boots",
 			"elytra",
-			"shield"
+			"shield",
+			"wolf_armor"
 		]
 	},
 	"steadfast": {
@@ -76,7 +77,8 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"shield"
+			"shield",
+			"wolf_armor"
 		]
 	},
 	"vital": {
@@ -92,7 +94,8 @@
 			"chestplate",
 			"leggings",
 			"boots",
-			"elytra"
+			"elytra",
+			"wolf_armor"
 		]
 	},
 	"fleet": {
@@ -108,7 +111,8 @@
 			"pickaxe",
 			"shovel",
 			"hoe",
-			"fishing_rod"
+			"fishing_rod",
+			"wolf_armor"
 		]
 	},
 	"springy": {
@@ -231,7 +235,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"wolf_armor"
 		]
 	},
 	"venomous": {
@@ -347,7 +352,8 @@
 			"axe",
 			"spear",
 			"mace",
-			"trident"
+			"trident",
+			"wolf_armor"
 		]
 	},
 	"hasty": {
@@ -501,7 +507,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"wolf_armor"
 		]
 	},
 	"wither_protection": {
@@ -516,7 +523,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"wolf_armor"
 		]
 	},
 	"frost_protection": {
@@ -531,7 +539,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"wolf_armor"
 		]
 	},
 	"velocity": {

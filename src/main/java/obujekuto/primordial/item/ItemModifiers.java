@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import java.util.random.RandomGenerator;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.util.TriState;
@@ -28,13 +29,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.item.enchantment.Enchantable;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.AddValue;
+import net.minecraft.world.item.equipment.Equippable;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
@@ -112,6 +114,9 @@ public final class ItemModifiers {
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
 		});
+		// wolf armor takes enchantments from the enchanting table, like the armor it is
+		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(List.of(Items.WOLF_ARMOR),
+				(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10))));
 		// Primordial enchantments support every modifiable item; the config decides which types each one takes.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
 			String id = enchantment.unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
@@ -159,6 +164,7 @@ public final class ItemModifiers {
 			case "leggings" -> EquipmentSlotGroup.LEGS;
 			case "boots" -> EquipmentSlotGroup.FEET;
 			case "shield" -> EquipmentSlotGroup.HAND;
+			case "wolf_armor" -> EquipmentSlotGroup.BODY;
 			default -> EquipmentSlotGroup.MAINHAND;
 		};
 	}

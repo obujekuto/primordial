@@ -682,18 +682,19 @@ None. The build order is in [devplan.md](devplan.md).
 
 ## 22. Wolves
 
-Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantments like player armor, from the enchanting table, an anvil and books, and their effects work on the wolf wearing it.
+Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantments like player armor, from the enchanting table, an anvil, books and loot, and their effects work on the wolf wearing it.
 
 | Enchantment | On the wolf |
 |---|---|
 | Vital | More max health |
 | Reinforced | More armor |
 | Tough | More armor toughness |
-| Savage | More bite damage |
+| Fleet | Moves faster |
+| Savage | Stronger bite |
 | Vampiric | Heals a share of the damage it deals |
+| Protection, Fire, Blast and Projectile Protection | As on player armor |
+| Frost, Poison and Wither Protection | Less damage of that element |
 | Thorns | Hurts attackers |
-| Swift | Moves faster |
-| Fire, Frost, Poison and Wither Protection | Less damage of that element |
-| Unbreaking, Mending | As on player armor |
+| Unbreaking | The armor wears out slower |
 
 Vanilla wolf armor has no slot for anything else, so the wolf's armor is the whole progression. The armor's name colour shows its rarity like any other item.

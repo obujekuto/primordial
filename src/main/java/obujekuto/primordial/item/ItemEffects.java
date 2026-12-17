@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.temperature.BodyTemperature;
@@ -80,7 +81,7 @@ public final class ItemEffects {
 			if (blocked || damageTaken <= 0) {
 				return;
 			}
-			ItemStack weapon = source.getWeaponItem();
+			ItemStack weapon = weapon(source);
 			if (weapon == null) {
 				return;
 			}
@@ -178,6 +179,17 @@ public final class ItemEffects {
 			}
 		}
 		return 0;
+	}
+
+	/** What a hit was dealt with: the weapon, or for a wolf's bite its armor, which carries the wolf's enchantments. */
+	public static ItemStack weapon(DamageSource source) {
+		return source.getDirectEntity() instanceof Wolf wolf && source.getEntity() == wolf ? wolf.getBodyArmorItem() : source.getWeaponItem();
+	}
+
+	/** Savage on wolf armor: a stronger bite. */
+	public static float wolfBite(float amount, DamageSource source) {
+		return source.getDirectEntity() instanceof Wolf wolf && source.getEntity() == wolf
+				? (float) (amount * (1 + value(wolf.getBodyArmorItem(), "savage"))) : amount;
 	}
 
 	/** Executing: more damage to targets below 30% health. */

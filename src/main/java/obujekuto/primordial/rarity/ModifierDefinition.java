@@ -9,7 +9,7 @@ import java.util.List;
 public record ModifierDefinition(String id, String name, String description, double min, double max, String unit, int weight, boolean enabled, List<String> rollsOn, double fromDanger) {
 	/** Item types of the Item modifiers sheet, in column order. Each has an item tag primordial:modifier_types/<type>. */
 	public static final List<String> ITEM_TYPES = List.of("helmet", "chestplate", "leggings", "boots", "elytra", "shield",
-			"sword", "axe", "spear", "mace", "trident", "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod");
+			"sword", "axe", "spear", "mace", "trident", "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor");
 
 	/** How many ranks the modifier has: one when its value can't change, otherwise {@code maxRank}. */
 	public int ranks(int maxRank) {
