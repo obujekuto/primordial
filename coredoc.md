@@ -172,9 +172,9 @@ Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for R
 
 ### Legendary mobs
 
-A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players near it, and a generated name from two word lists, such as **Gorefang, the Hollow Maw**.
+A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players within 48 blocks, and a generated name from two word lists, such as **Gorefang, the Hollow Maw**.
 
-- **Where.** Only in chunks with danger 0.9 or more, outside the spawn area. Chance 0.2% at danger 1.
+- **Where.** Only in chunks with danger 0.9 or more (`legendary_min_danger`), outside the spawn area. Chance 0.2% at danger 1.
 - **Reward.** Each player who helped kill it gets a guaranteed Legendary or Epic enchanted book or piece of gear (section 7).
 - **One per region.** A region of 8×8 chunks can produce one Legendary every `legendary_cooldown_days` (default 3) in-game days. The cooldown is saved with the world.
 - **A cap on Rare and stronger mobs.** A region holds at most `region_rare_cap` (default 4) living Rare or stronger mobs. Further spawns there roll no higher than Uncommon.

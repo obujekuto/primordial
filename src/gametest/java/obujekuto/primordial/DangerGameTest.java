@@ -55,4 +55,34 @@ public class DangerGameTest {
 		helper.assertTrue(rare.isPersistenceRequired(), Component.literal("Rare stays"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void legendaryMobsGetANameAndStay(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of()));
+		String name = zombie.getAttached(PrimordialData.MOB).name().orElseThrow();
+		helper.assertTrue(name.contains(", the "), Component.literal("generated name " + name));
+		helper.assertValueEqual(zombie.getCustomName().getString(), name, Component.literal("nameplate"));
+		helper.assertValueEqual(zombie.getMaxHealth(), 20f * 6, Component.literal("Legendary health"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFullRegionRollsNothingRare(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		var chunk = level.getChunkAt(pos);
+		long before = chunk.getInhabitedTime();
+		chunk.setInhabitedTime(0);
+		for (int i = 0; i < obujekuto.primordial.core.config.PrimordialConfig.get().danger().regionRareCap(); i++) {
+			MobRarity.assign(helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1)), new MobData(Rarity.RARE, List.of()));
+		}
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		for (int i = 0; i < 300; i++) {
+			Rarity rarity = obujekuto.primordial.mob.Legendary.roll(zombie, level).rarity();
+			helper.assertTrue(rarity.compareTo(Rarity.UNCOMMON) <= 0, Component.literal("rolled " + rarity));
+		}
+		chunk.setInhabitedTime(before);
+		helper.succeed();
+	}
 }

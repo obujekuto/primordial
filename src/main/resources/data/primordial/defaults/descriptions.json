@@ -76,6 +76,21 @@
 		"damage_mult_legendary": {
 			"name": "Legendary mob damage",
 			"unit": "x"
+		},
+		"legendary_min_danger": {
+			"name": "Legendary mobs from danger",
+			"unit": "%",
+			"notes": "Legendary mobs spawn only where danger is at least this"
+		},
+		"legendary_cooldown_days": {
+			"name": "Legendary cooldown per region",
+			"unit": "days",
+			"notes": "A region of 8x8 chunks spawns one Legendary per this many in-game days"
+		},
+		"region_rare_cap": {
+			"name": "Rare and stronger mobs per region",
+			"unit": "mobs",
+			"notes": "Above this many living Rare or stronger mobs in a region of 8x8 chunks, new spawns there roll no higher than Uncommon"
 		}
 	},
 	"combat": {

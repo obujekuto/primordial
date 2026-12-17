@@ -40,10 +40,11 @@ public final class MobRarity {
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {
-				double danger = Danger.at(level, mob.blockPosition());
-				assign(mob, MobModifiers.roll(mob, danger, KillRules.fatigueMultiplier(mob), true).withSpawn(mob.blockPosition()));
+				assign(mob, Legendary.roll(mob, level).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				ElementModels.match(mob, level);
+			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.getAttached(PrimordialData.MOB).rarity() == Rarity.LEGENDARY) {
+				Legendary.track(mob);
 			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.hasCustomName()
 					&& mob.getCustomName().getString().startsWith("Level ")) {
 				// mobs saved before levels were removed
@@ -62,8 +63,11 @@ public final class MobRarity {
 		return mob instanceof Enemy || mob.typeHolder().is(ROLLS_RARITY);
 	}
 
-	/** Stores the data and applies its health, modifiers and nameplate. Safe to call again on the same mob. */
+	/** Stores the data and applies its health, modifiers and nameplate; a Legendary gets a name. Safe to call again on the same mob. */
 	public static void assign(Mob mob, MobData data) {
+		if (data.rarity() == Rarity.LEGENDARY && data.name().isEmpty()) {
+			data = data.withName(Legendary.name(mob.getRandom()));
+		}
 		MobData old = mob.getAttached(PrimordialData.MOB);
 		boolean ours = !mob.hasCustomName() || old != null && mob.getCustomName().equals(MobModifiers.nameplate(mob, old));
 		mob.setAttached(PrimordialData.MOB, data);
@@ -79,6 +83,9 @@ public final class MobRarity {
 		MobModifiers.apply(mob, data);
 		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
 			mob.setPersistenceRequired();
+		}
+		if (data.rarity() == Rarity.LEGENDARY) {
+			Legendary.track(mob);
 		}
 		if (ours) {
 			mob.setCustomName(MobModifiers.nameplate(mob, data));

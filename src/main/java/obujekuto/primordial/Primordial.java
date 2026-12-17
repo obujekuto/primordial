@@ -13,6 +13,7 @@ import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.item.VanillaRanks;
+import obujekuto.primordial.mob.Legendary;
 import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.loot.DiamondNuggets;
@@ -45,6 +46,7 @@ public class Primordial implements ModInitializer {
 		}
 		PrimordialData.register();
 		MobRarity.register();
+		Legendary.register();
 		MobModifiers.register();
 		MobBehaviours.register();
 		obujekuto.primordial.mob.MobAbilities.register();

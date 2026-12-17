@@ -184,9 +184,10 @@ public final class MobModifiers {
 		MobBehaviours.apply(mob, data);
 	}
 
-	/** "Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. */
+	/** "Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. A Legendary mob shows its own name. */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
-		MutableComponent name = mob.getType().getDescription().copy().withStyle(data.rarity().color());
+		MutableComponent name = data.name().map(Component::literal).orElseGet(() -> mob.getType().getDescription().copy())
+				.withStyle(data.rarity().color());
 		if (data.modifiers().isEmpty()) {
 			return name;
 		}

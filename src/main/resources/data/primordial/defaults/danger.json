@@ -9,5 +9,8 @@
 	"health_mult_legendary": 6,
 	"damage_mult_rare": 1.2,
 	"damage_mult_epic": 1.4,
-	"damage_mult_legendary": 1.6
+	"damage_mult_legendary": 1.6,
+	"legendary_min_danger": 0.9,
+	"legendary_cooldown_days": 3,
+	"region_rare_cap": 4
 }
