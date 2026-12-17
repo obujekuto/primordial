@@ -42,6 +42,6 @@
 	"full_xp_below": 2,
 	"xp_bonus_per_level": 0.05,
 	"xp_bonus_cap": 0.25,
-	"gray_mob_drops": false,
+	"gray_mob_drops": true,
 	"depth_level_spread": 0.15
 }

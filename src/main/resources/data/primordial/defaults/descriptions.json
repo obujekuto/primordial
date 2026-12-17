@@ -258,9 +258,9 @@
 			"unit": "%"
 		},
 		"gray_mob_drops": {
-			"name": "Gray mobs drop shards and modified items",
+			"name": "Gray mobs drop modified items",
 			"unit": "1 = yes",
-			"notes": "Off: gray mobs drop only vanilla loot"
+			"notes": "At the mob's level. Never shards, and the gear takes no shards and does not scrap into fragments"
 		},
 		"depth_level_spread": {
 			"name": "Depth level spread",

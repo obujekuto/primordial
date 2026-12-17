@@ -84,7 +84,7 @@ ROWS = [
     ("frontier/cartographer", "Cartographer", "Discover 50 zones", "filled_map", "goal", "frontier/explorer", False, None,
      "Seasons change how zones look, never their level."),
     ("frontier/gray_mob", "Beneath You", "Kill a mob so far below your level that it gives no XP. Gray means move on", "rotten_flesh", "task", "frontier/root", True, None,
-     "Gray mobs give no XP and no shards or modified items."),
+     "Gray mobs give no XP and no shards."),
     ("frontier/death", "Learn From It", "Die and respawn. You keep your level, but not your gear", "bone", "task", "frontier/root", False, None,
      "Your gear stays where you fell. Go back for it."),
     ("frontier/uncommon_mob", "Something's Different", "Kill an Uncommon mob. Its name shows its modifiers", "zombie_head", "task", "frontier/root", False, None,

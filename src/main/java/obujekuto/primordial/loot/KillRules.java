@@ -27,8 +27,8 @@ import obujekuto.primordial.level.LevelDifference;
  * Who earns a kill, and area fatigue. Every player who hurt a mob in its last {@value #CONTRIBUTION_TICKS} ticks
  * (themselves or through their tamed pet) is a contributor: each gets the kill XP for their own level and their own
  * roll for shards and modified items. Drops need the killing blow from a contributor and at least
- * {@code player_damage_share} of the mob's damage from contributors, never come from spawner mobs, and (unless
- * {@code gray_mob_drops}) not when the mob is gray to every contributor.
+ * {@code player_damage_share} of the mob's damage from contributors, and never come from spawner mobs. What a
+ * contributor gets from a mob that is gray to them is up to {@link LootDrops}.
  */
 public final class KillRules {
 	private static final int CONTRIBUTION_TICKS = 200;
@@ -130,9 +130,7 @@ public final class KillRules {
 				|| fight.playerDamage < fight.total * PrimordialConfig.get().loot().playerDamageShare()) {
 			return List.of();
 		}
-		List<ServerPlayer> earners = contributors(mob);
-		boolean gray = earners.stream().allMatch(player -> LevelDifference.of(data.level(), player.experienceLevel) == LevelDifference.GRAY);
-		return gray && !PrimordialConfig.get().levels().grayMobDrops() ? List.of() : earners;
+		return contributors(mob);
 	}
 
 	/** Drop and kill XP multiplier from recent kills around where the entity spawned; once per death. */

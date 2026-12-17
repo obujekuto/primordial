@@ -80,8 +80,26 @@ public class LootGameTest {
 		helper.assertTrue(KillRules.dropEarners(spawned, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("spawner mob"));
 
 		player.experienceLevel = 60;
-		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("gray mob"));
+		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).equals(List.of(player)),
+				Component.literal("gray mob: still an earner, LootDrops decides what it gives"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void grayMobsDropGearThatTakesNoShards(GameTestHelper helper) {
+		ServerPlayer player = player(helper, 60);
+		Zombie zombie = zombie(helper, 10);
+		MobLevels.assign(zombie, new MobData(10, Rarity.EPIC, List.of()));
+		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10000);
+		helper.runAfterDelay(1, () -> {
+			var gear = helper.getEntities(EntityTypes.ITEM).stream().map(item -> item.getItem())
+					.filter(stack -> obujekuto.primordial.core.data.ItemData.get(stack).map(data -> data.itemLevel() > 0).orElse(false)).toList();
+			helper.assertValueEqual(gear.size(), 1, Component.literal("an Epic always drops gear, gray or not"));
+			var data = obujekuto.primordial.core.data.ItemData.get(gear.getFirst()).orElseThrow();
+			helper.assertValueEqual(data.itemLevel(), 12, Component.literal("the Epic mob's drop level"));
+			helper.assertTrue(!data.looted(), Component.literal("gray gear isn't looted, so it takes no shards and doesn't scrap"));
+			helper.succeed();
+		});
 	}
 
 	@GameTest

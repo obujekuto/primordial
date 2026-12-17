@@ -574,7 +574,7 @@ The difference is `mob level âˆ’ your level`. "Gray" starts at `5 + your level Ã
 
 Higher mobs give `+5%` XP per level above you, up to `+25%`. The same colors are used for the level range on zone banners and for the "Level 40" part of mob nameplates (the mob's name keeps its rarity color). Pets use their own level for this.
 
-Gray mobs also drop **no shards and no modified items**. This is configurable (`gray_mob_drops`).
+Gray mobs drop **no shards**. They still drop modified items, at the mob's own level, so the gear is of little use to you; it takes no shards and doesn't scrap into fragments, so farming low mobs can't feed the shard economy. In a group, each helper is judged at their own level. `gray_mob_drops` turns their modified items off.
 
 Area fatigue (section 7) still applies on top, for farms built in high-level zones.
 

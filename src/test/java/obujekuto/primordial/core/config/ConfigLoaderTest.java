@@ -70,7 +70,7 @@ class ConfigLoaderTest {
 
 		assertEquals(0.034, config.levels().mobHealthPerLevel());
 		assertEquals(6, config.levels().zoneMinWidth());
-		assertFalse(config.levels().grayMobDrops());
+		assertTrue(config.levels().grayMobDrops());
 		assertEquals(4, config.warnings().size(), config.warnings().toString());
 		assertTrue(config.warnings().stream().allMatch(w -> w.startsWith("levels.json: ")));
 		assertTrue(config.warnings().stream().anyMatch(w -> w.contains("'typo_key'")));

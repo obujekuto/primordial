@@ -19,6 +19,8 @@ import obujekuto.primordial.rarity.Rarity;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.level.MobLevels;
+import obujekuto.primordial.level.LevelDifference;
+import obujekuto.primordial.core.data.ItemData;
 
 /** Modified items and shards from player kills, a roll for each player who earned it, and modified items in naturally generated chests. */
 public final class LootDrops {
@@ -55,8 +57,21 @@ public final class LootDrops {
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			// each earner rolls on their own, and only they can pick up what they got
 			for (ServerPlayer earner : earners) {
+				// a mob gray to this earner drops gear at its own level, which takes no shards and doesn't scrap, and no shards
+				boolean gray = LevelDifference.of(data.level(), earner.experienceLevel) == LevelDifference.GRAY;
+				if (gray && !config.levels().grayMobDrops()) {
+					continue;
+				}
 				if (guaranteed || random.nextDouble() < config.loot().itemDropChance(data.level(), maxLevel) * multiplier) {
-					dropFor(earner, mob, level, ModifiedGear.create(data.dropLevel(), level.registryAccess(), random));
+					ItemStack gear = ModifiedGear.create(data.dropLevel(), level.registryAccess(), random);
+					if (gray) {
+						ItemData looted = ItemData.get(gear).orElseThrow();
+						ItemData.set(gear, new ItemData(looted.rarity(), looted.itemLevel(), looted.broken(), looted.shard(), looted.pendingShard(), false));
+					}
+					dropFor(earner, mob, level, gear);
+				}
+				if (gray) {
+					continue;
 				}
 				config.loot().shardDrop(data.level(), maxLevel).ifPresent(drop -> {
 					if (random.nextDouble() < drop.getValue() * multiplier) {
