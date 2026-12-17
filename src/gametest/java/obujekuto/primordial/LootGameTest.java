@@ -33,14 +33,29 @@ public class LootGameTest {
 	}
 
 	@GameTest
-	public void killsNearbyTireTheArea(GameTestHelper helper) {
+	public void playerKillsNearbyTireTheArea(GameTestHelper helper) {
+		ServerPlayer player = player(helper, 1);
 		Zombie probe = zombie(helper, 1);
 		double before = KillRules.fatigueMultiplier(probe);
 		for (int i = 0; i < 4; i++) {
-			zombie(helper, 1).kill(helper.getLevel());
+			zombie(helper, 1).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		}
 		double perKill = PrimordialConfig.get().loot().fatiguePerKill();
 		helper.assertTrue(KillRules.fatigueMultiplier(probe) <= before - 4 * perKill + 1e-9,
+				Component.literal("multiplier " + before + " → " + KillRules.fatigueMultiplier(probe)));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void otherDeathsDontTireTheArea(GameTestHelper helper) {
+		Zombie probe = zombie(helper, 1);
+		double before = KillRules.fatigueMultiplier(probe);
+		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
+		for (int i = 0; i < 4; i++) {
+			zombie(helper, 1).kill(helper.getLevel());
+			zombie(helper, 1).hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(golem), 1000);
+		}
+		helper.assertTrue(KillRules.fatigueMultiplier(probe) >= before - 1e-9,
 				Component.literal("multiplier " + before + " → " + KillRules.fatigueMultiplier(probe)));
 		helper.succeed();
 	}

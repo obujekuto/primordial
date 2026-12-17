@@ -47,7 +47,7 @@ public final class MobLevels {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && isLeveled(mob)
 					&& PrimordialConfig.get().systems().levels()) {
-				assign(mob, MobModifiers.roll(mob, rollLevel(level, mob)));
+				assign(mob, MobModifiers.roll(mob, rollLevel(level, mob)).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				obujekuto.primordial.mob.ElementModels.match(mob, level);
 			}

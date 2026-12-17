@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.entity.MobCategory;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.season.Season;
 import obujekuto.primordial.season.Seasons;
@@ -71,7 +73,7 @@ public class MobMixin {
 		}
 	}
 
-	/** Winter nights bring a second monster with some natural spawns. */
+	/** Winter nights bring a second monster with some natural spawns, while the monster cap has room. */
 	@Inject(method = "finalizeSpawn", at = @At("TAIL"))
 	private void primordial$winterNightSpawns(ServerLevelAccessor accessor, DifficultyInstance difficulty, EntitySpawnReason reason,
 			SpawnGroupData groupData, CallbackInfoReturnable<SpawnGroupData> cir) {
@@ -80,6 +82,12 @@ public class MobMixin {
 		if (primordial$spawningExtra || reason != EntitySpawnReason.NATURAL || !(self instanceof Enemy) || !level.isDarkOutside()
 				|| level.dimension() != Level.OVERWORLD || Seasons.current(level) != Season.WINTER
 				|| level.getRandom().nextDouble() >= PrimordialConfig.get().seasons().winterNightSpawns()) {
+			return;
+		}
+		NaturalSpawner.SpawnState spawns = level.getChunkSource().getLastSpawnState();
+		// vanilla's global cap: per-chunk limit × spawnable chunks ÷ 17²
+		if (spawns != null && spawns.getMobCategoryCounts().getInt(MobCategory.MONSTER)
+				>= MobCategory.MONSTER.getMaxInstancesPerChunk() * spawns.getSpawnableChunkCount() / 289) {
 			return;
 		}
 		Entity extra = self.getType().create(level, EntitySpawnReason.NATURAL);

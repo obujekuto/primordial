@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,7 +15,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.raid.Raider;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.HealthBeforeHit;
 import obujekuto.primordial.core.data.MobData;
@@ -37,10 +38,12 @@ public final class KillRules {
 		final Map<UUID, float[]> players = new HashMap<>();
 		float playerDamage;
 		float total;
+		/** The fatigue multiplier, worked out once when the mob dies. */
+		Double fatigue;
 	}
 
+	/** Kept until the mob is gone, so every death handler sees the same fight. */
 	private static final Map<LivingEntity, Fight> FIGHTS = new WeakHashMap<>();
-	private static final Map<ResourceKey<Level>, AreaFatigue> FATIGUE = new HashMap<>();
 
 	private KillRules() {
 	}
@@ -62,12 +65,29 @@ public final class KillRules {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Mob) {
-				LootConfig config = PrimordialConfig.get().loot();
-				fatigue(entity.level()).add(entity.getX(), entity.getZ(), entity.level().getGameTime(), config.fatigueRadius());
-				FIGHTS.remove(entity);
+			if (entity instanceof Mob mob && entity.level() instanceof ServerLevel level && tiresArea(mob, source)) {
+				BlockPos at = where(mob);
+				fatigue(level).add(at.getX(), at.getZ(), level.getGameTime(), PrimordialConfig.get().loot().fatigueRadius());
 			}
 		});
+	}
+
+	/**
+	 * Kills that count toward area fatigue: leveled hostile mobs, outside raids, that a player or their pet killed or
+	 * did most of the damage to. Animals, golems and mobs killed by other mobs don't tire an area.
+	 */
+	private static boolean tiresArea(Mob mob, DamageSource killingBlow) {
+		if (!(mob instanceof Enemy) || !mob.hasAttached(PrimordialData.MOB) || mob instanceof Raider raider && raider.getCurrentRaid() != null) {
+			return false;
+		}
+		Fight fight = FIGHTS.get(mob);
+		return contributor(killingBlow.getEntity()) != null || fight != null && fight.playerDamage > fight.total / 2;
+	}
+
+	/** Where a mob's kill counts: where it spawned, or where it is. */
+	private static BlockPos where(LivingEntity entity) {
+		MobData data = entity.getAttached(PrimordialData.MOB);
+		return data != null && data.spawn().isPresent() ? data.spawn().get() : entity.blockPosition();
 	}
 
 	/** The player behind a hit: the attacker, or the owner of an attacking tamed pet. */
@@ -107,15 +127,27 @@ public final class KillRules {
 		return gray && !PrimordialConfig.get().levels().grayMobDrops() ? List.of() : earners;
 	}
 
-	/** Drop and kill XP multiplier from recent kills around the entity. */
+	/** Drop and kill XP multiplier from recent kills around where the entity spawned; once per death. */
 	public static double fatigueMultiplier(LivingEntity entity) {
+		Fight fight = entity.isDeadOrDying() ? FIGHTS.get(entity) : null;
+		if (fight != null && fight.fatigue != null) {
+			return fight.fatigue;
+		}
+		if (!(entity.level() instanceof ServerLevel level)) {
+			return 1;
+		}
 		LootConfig config = PrimordialConfig.get().loot();
-		int kills = fatigue(entity.level()).count(entity.getX(), entity.getZ(), entity.level().getGameTime(),
-				config.fatigueRadius(), config.fatigueMinutes() * 1200L);
-		return AreaFatigue.multiplier(kills, config.fatiguePerKill());
+		BlockPos at = where(entity);
+		int kills = fatigue(level).count(at.getX(), at.getZ(), level.getGameTime(), config.fatigueRadius(), config.fatigueMinutes() * 1200L,
+				AreaFatigue.zeroAt(config.fatiguePerKill()));
+		double multiplier = AreaFatigue.multiplier(kills, config.fatiguePerKill());
+		if (fight != null) {
+			fight.fatigue = multiplier;
+		}
+		return multiplier;
 	}
 
-	private static AreaFatigue fatigue(Level level) {
-		return FATIGUE.computeIfAbsent(level.dimension(), d -> new AreaFatigue());
+	private static AreaFatigue fatigue(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(AreaFatigue.TYPE);
 	}
 }
