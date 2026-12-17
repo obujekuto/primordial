@@ -3,7 +3,6 @@
 	"fatigue_per_kill": 0.1,
 	"fatigue_radius": 32,
 	"fatigue_minutes": 60,
-	"player_damage_share": 0.5,
 	"book_chance_rare": 0.1,
 	"book_chance_epic": 0.35,
 	"chest_item_chance": 0.35,

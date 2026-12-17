@@ -521,10 +521,6 @@
 			"name": "Area fatigue window",
 			"unit": "minutes"
 		},
-		"player_damage_share": {
-			"name": "Player share of damage for drops",
-			"unit": "%"
-		},
 		"book_chance_rare": {
 			"name": "Rare mob book chance",
 			"unit": "%",

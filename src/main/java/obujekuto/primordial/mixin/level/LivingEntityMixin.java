@@ -20,11 +20,7 @@ import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
-import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
-import obujekuto.primordial.loot.KillRules;
-import obujekuto.primordial.player.Experience;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
@@ -105,22 +101,6 @@ public class LivingEntityMixin implements HealthBeforeHit {
 			return Ironman.is(player) ? 0 : experience;
 		}
 		return MobRarity.scaleExperience(experience, self);
-	}
-
-	/**
-	 * Kill XP goes straight to each player who helped kill the mob instead of orbs anyone could pick up. Mobs nobody helped with drop orbs as usual.
-	 */
-	@WrapOperation(method = "dropExperience", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ExperienceOrb;award(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/phys/Vec3;I)V"))
-	private void primordial$awardContributors(ServerLevel level, Vec3 pos, int amount, Operation<Void> original) {
-		LivingEntity self = (LivingEntity) (Object) this;
-		List<ServerPlayer> contributors = KillRules.contributors(self);
-		if (contributors.isEmpty()) {
-			original.call(level, pos, amount);
-			return;
-		}
-		for (ServerPlayer player : contributors) {
-			Experience.award(player, self.getExperienceReward(level, player));
-		}
 	}
 
 	/** Vanilla logs every named mob's death; mobs with a rarity are named only for their nameplate. */

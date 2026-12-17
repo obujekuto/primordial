@@ -13,7 +13,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.item.Items;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
-import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.rarity.Rarity;
@@ -61,28 +60,6 @@ public class LootGameTest {
 	}
 
 	@GameTest
-	public void dropsNeedAPlayerKillWithMostOfTheDamage(GameTestHelper helper) {
-		ServerPlayer player = player(helper);
-		Zombie zombie = zombie(helper);
-		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).equals(List.of(player)), Component.literal("player kill"));
-		helper.assertTrue(KillRules.dropEarners(zombie, helper.getLevel().damageSources().fall()).isEmpty(), Component.literal("fall kill"));
-
-		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
-		Zombie shared = zombie(helper);
-		shared.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(golem), 6);
-		shared.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertTrue(KillRules.dropEarners(shared, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("golem did most"));
-
-		Zombie spawned = zombie(helper);
-		spawned.setAttached(PrimordialData.FROM_SPAWNER, true);
-		spawned.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-		helper.assertTrue(KillRules.dropEarners(spawned, player.damageSources().playerAttack(player)).isEmpty(), Component.literal("spawner mob"));
-
-		helper.succeed();
-	}
-
-	@GameTest
 	public void legendaryMobsAlwaysDropTreasure(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		Zombie zombie = zombie(helper);
@@ -110,32 +87,24 @@ public class LootGameTest {
 	}
 
 	@GameTest
-	public void overkillDoesNotOutweighOthersDamage(GameTestHelper helper) {
+	public void killXpDropsAsOrbs(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
-		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, new BlockPos(3, 2, 3));
-		Zombie zombie = zombie(helper);
-		float health = zombie.getHealth();
-		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(golem), health * 0.75f);
-		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
-		helper.assertTrue(KillRules.dropEarners(zombie, player.damageSources().playerAttack(player)).isEmpty(),
-				Component.literal("a 1000 damage finishing blow counts as the quarter it took"));
-		helper.succeed();
+		zombie(helper).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 100000);
+		helper.runAfterDelay(1, () -> {
+			helper.assertFalse(helper.getEntities(EntityTypes.EXPERIENCE_ORB).isEmpty(), Component.literal("orbs anyone can pick up"));
+			helper.succeed();
+		});
 	}
 
 	@GameTest
-	public void everyHelperGetsKillXpAndADropRoll(GameTestHelper helper) {
-		ServerPlayer first = player(helper);
-		ServerPlayer second = player(helper);
-		second.setUUID(java.util.UUID.randomUUID()); // mock players share one
+	public void mobsNobodyHurtDropNoBook(GameTestHelper helper) {
 		Zombie zombie = zombie(helper);
-		zombie.hurtServer(helper.getLevel(), first.damageSources().playerAttack(first), 2);
-		// within the hurt cooldown only damage above the last hit lands
-		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 3);
-		helper.assertValueEqual(KillRules.dropEarners(zombie, second.damageSources().playerAttack(second)).size(), 2, Component.literal("earners"));
-		zombie.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 1000);
-		helper.assertTrue(first.totalExperience > 0 && second.totalExperience > 0,
-				Component.literal("both got XP: " + first.totalExperience + ", " + second.totalExperience));
-		helper.assertTrue(helper.getEntities(EntityTypes.EXPERIENCE_ORB).isEmpty(), Component.literal("no orbs to grab"));
-		helper.succeed();
+		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of()));
+		zombie.kill(helper.getLevel());
+		helper.runAfterDelay(1, () -> {
+			helper.assertTrue(helper.getEntities(EntityTypes.ITEM).stream().noneMatch(item -> item.getItem().is(Items.ENCHANTED_BOOK)),
+					Component.literal("no book without a player"));
+			helper.succeed();
+		});
 	}
 }
