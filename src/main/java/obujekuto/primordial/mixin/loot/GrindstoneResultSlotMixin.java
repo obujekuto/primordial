@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.world.level.Level;
 
 /** Taking scrap fragments may also give a whole shard, before the grindstone clears its inputs. */
 @Mixin(targets = "net.minecraft.world.inventory.GrindstoneMenu$4")
@@ -23,6 +25,15 @@ public class GrindstoneResultSlotMixin {
 	@Shadow
 	@Final
 	GrindstoneMenu this$0;
+
+	/** A scrap gives fragments, not the XP vanilla gives for grinding enchantments off. */
+	@Inject(method = "getExperienceAmount", at = @At("HEAD"), cancellable = true)
+	private void primordial$noScrapXp(Level level, CallbackInfoReturnable<Integer> cir) {
+		Container inputs = ((GrindstoneMenuAccessor) this$0).primordial$repairSlots();
+		if (Scrapping.of(inputs.getItem(0), inputs.getItem(1)).or(() -> Scrapping.of(inputs.getItem(1), inputs.getItem(0))).isPresent()) {
+			cir.setReturnValue(0);
+		}
+	}
 
 	@Inject(method = "onTake", at = @At("HEAD"))
 	private void primordial$wholeShard(Player player, ItemStack taken, CallbackInfo ci) {

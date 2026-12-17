@@ -31,13 +31,13 @@ public final class ShardCrafting {
 	/**
 	 * The smithing result of a shard on gear of its rarity: the gear marked with the pending shard and a lore line
 	 * saying what it will do, but not the roll itself, which happens in {@link #resolve} once the item reaches an
-	 * inventory. Empty when the shard doesn't fit the gear or no enchantment can be added.
+	 * inventory. Empty when the shard doesn't fit the gear, the gear isn't looted, or no enchantment can be added.
 	 */
 	public static ItemStack apply(ItemStack gear, Shard shard, HolderLookup.Provider registries) {
 		ItemData data = ItemData.get(gear).orElse(ItemData.DEFAULT);
 		int count = ItemModifiers.enchantmentCount(gear);
 		boolean adds = shard != Shard.ECHOES;
-		if (ItemModifiers.type(gear) == null || data.broken() || data.pendingShard().isPresent() || Rarity.forEnchantments(count) != shard.usedOn()
+		if (ItemModifiers.type(gear) == null || data.broken() || !Scrapping.takesShards(gear) || data.pendingShard().isPresent() || Rarity.forEnchantments(count) != shard.usedOn()
 				|| adds && count >= PrimordialConfig.get().enchanting().maxEnchantments()
 				|| !ItemModifiers.addRandom(gear.copy(), registries, top -> 1, ThreadLocalRandom.current())) {
 			return ItemStack.EMPTY;
@@ -48,7 +48,7 @@ public final class ShardCrafting {
 		preview.set(DataComponents.LORE, new ItemLore(lore));
 		Rarity after = Rarity.forEnchantments(count + (adds ? 1 : 0));
 		preview.set(DataComponents.ITEM_NAME, preview.getPrototype().get(DataComponents.ITEM_NAME).copy().withStyle(after.color()));
-		ItemData.set(preview, new ItemData(data.rarity(), data.itemLevel(), false, data.shard(), Optional.of(shard.id())));
+		ItemData.set(preview, data.withBroken(false).withPendingShard(Optional.of(shard.id())));
 		return preview;
 	}
 
@@ -66,7 +66,7 @@ public final class ShardCrafting {
 			EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.removeIf(removed::equals));
 		}
 		ItemModifiers.addRandom(stack, registries, top -> Math.max(random.nextInt(1, top + 1), random.nextInt(1, top + 1)), random);
-		ItemData.set(stack, new ItemData(data.rarity(), data.itemLevel(), data.broken(), data.shard(), Optional.empty()));
+		ItemData.set(stack, data.withPendingShard(Optional.empty()));
 		ItemModifiers.draw(stack);
 	}
 

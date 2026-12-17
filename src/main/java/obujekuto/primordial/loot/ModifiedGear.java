@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.Rarity;
@@ -50,6 +51,7 @@ public final class ModifiedGear {
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
 		Rarity rarity = config.rarity().itemRarity(level, maxLevel, random.nextDouble());
 		ItemModifiers.enchant(stack, level, rarity, registries, random);
+		ItemData.set(stack, ItemData.get(stack).orElseThrow().withLooted());
 		return stack;
 	}
 }

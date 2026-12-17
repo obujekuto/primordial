@@ -9,7 +9,7 @@ import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Scrapping enchanted gear alone in a grindstone: the result is fragments of its tier's shard (a count seeded by
+ * Scrapping looted enchanted gear alone in a grindstone: the result is fragments of its tier's shard (a count seeded by
  * the item, so it doesn't change on re-insert), and taking them may also give a whole shard:
  * {@code rarity base + per modifier × enchantments + per level × item level}.
  */
@@ -20,9 +20,14 @@ public final class Scrapping {
 	private Scrapping() {
 	}
 
-	/** What scrapping {@code input} gives, when it is enchanted gear and {@code other} is empty. */
+	/** Whether the gear takes shards and scraps into fragments: only looted gear does, unless {@code scrap_looted_only} is off. */
+	public static boolean takesShards(ItemStack gear) {
+		return !PrimordialConfig.get().loot().scrapLootedOnly() || ItemData.get(gear).map(ItemData::looted).orElse(false);
+	}
+
+	/** What scrapping {@code input} gives, when it is looted enchanted gear and {@code other} is empty. */
 	public static Optional<Scrap> of(ItemStack input, ItemStack other) {
-		if (input.isEmpty() || !other.isEmpty() || input.isBroken() || ItemModifiers.type(input) == null) {
+		if (input.isEmpty() || !other.isEmpty() || input.isBroken() || ItemModifiers.type(input) == null || !takesShards(input)) {
 			return Optional.empty();
 		}
 		int enchantments = ItemModifiers.enchantmentCount(input);

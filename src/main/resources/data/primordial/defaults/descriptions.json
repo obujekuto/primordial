@@ -615,6 +615,11 @@
 			"unit": "1 = yes",
 			"notes": "Furnaces, blast furnaces and the Smelting modifier turn raw iron, gold and copper and their ores into one nugget instead of an ingot"
 		},
+		"scrap_looted_only": {
+			"name": "Only looted gear takes shards and scraps",
+			"unit": "1 = yes",
+			"notes": "Gear from mob drops and chests. Crafted, traded and fished gear grinds like vanilla"
+		},
 		"tides_drop_level": {
 			"name": "Shard of Tides: drops from mob level",
 			"unit": "level"

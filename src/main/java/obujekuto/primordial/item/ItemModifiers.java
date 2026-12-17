@@ -177,7 +177,7 @@ public final class ItemModifiers {
 			lore.add(BrokenItems.LORE);
 		}
 		stack.set(DataComponents.LORE, lore.isEmpty() ? stack.getPrototype().get(DataComponents.LORE) : new ItemLore(lore));
-		ItemData data = new ItemData(rarity, old.itemLevel(), old.broken(), old.shard(), old.pendingShard());
+		ItemData data = old.withRarity(rarity);
 		if (data.equals(ItemData.DEFAULT)) {
 			ItemData.remove(stack);
 		} else {
@@ -217,7 +217,7 @@ public final class ItemModifiers {
 			}
 		}
 		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
-		ItemData.set(stack, new ItemData(old.rarity(), itemLevel, old.broken(), old.shard(), old.pendingShard()));
+		ItemData.set(stack, old.withItemLevel(itemLevel));
 		draw(stack);
 	}
 

@@ -14,9 +14,10 @@ import obujekuto.primordial.rarity.Rarity;
  * survives on vanilla clients and in every inventory. {@code rarity} is the rarity its name and lore were last drawn
  * for, which follows its enchantment count. {@code shard} marks shard, fragment and Diamond Nugget items.
  * {@code pendingShard} is a shard applied in a smithing table whose roll happens once the item reaches an inventory.
+ * {@code looted}: the gear came from a mob drop or chest loot, so it takes shards and scraps into fragments.
  */
 public record ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<String> shard,
-		Optional<String> pendingShard) {
+		Optional<String> pendingShard, boolean looted) {
 	public static final String KEY = "primordial";
 	public static final ItemData DEFAULT = new ItemData(Rarity.COMMON, 0, false, Optional.empty());
 
@@ -25,11 +26,32 @@ public record ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<St
 			Codec.INT.optionalFieldOf("item_level", 0).forGetter(ItemData::itemLevel),
 			Codec.BOOL.optionalFieldOf("broken", false).forGetter(ItemData::broken),
 			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::shard),
-			Codec.STRING.optionalFieldOf("pending_shard").forGetter(ItemData::pendingShard)
+			Codec.STRING.optionalFieldOf("pending_shard").forGetter(ItemData::pendingShard),
+			Codec.BOOL.optionalFieldOf("looted", false).forGetter(ItemData::looted)
 	).apply(instance, ItemData::new));
 
 	public ItemData(Rarity rarity, int itemLevel, boolean broken, Optional<String> shard) {
-		this(rarity, itemLevel, broken, shard, Optional.empty());
+		this(rarity, itemLevel, broken, shard, Optional.empty(), false);
+	}
+
+	public ItemData withRarity(Rarity newRarity) {
+		return new ItemData(newRarity, itemLevel, broken, shard, pendingShard, looted);
+	}
+
+	public ItemData withItemLevel(int newItemLevel) {
+		return new ItemData(rarity, newItemLevel, broken, shard, pendingShard, looted);
+	}
+
+	public ItemData withBroken(boolean newBroken) {
+		return new ItemData(rarity, itemLevel, newBroken, shard, pendingShard, looted);
+	}
+
+	public ItemData withPendingShard(Optional<String> newPendingShard) {
+		return new ItemData(rarity, itemLevel, broken, shard, newPendingShard, looted);
+	}
+
+	public ItemData withLooted() {
+		return new ItemData(rarity, itemLevel, broken, shard, pendingShard, true);
 	}
 
 	/** The stack's data, or empty when it has none. */

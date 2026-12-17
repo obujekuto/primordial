@@ -30,10 +30,44 @@ public class ShardGameTest {
 		return new SmithingMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
 	}
 
+	/** A looted sword: only looted gear takes shards and scraps. */
 	private static ItemStack sword(GameTestHelper helper, String... modifiers) {
+		ItemStack sword = crafted(helper, modifiers);
+		ItemData.set(sword, ItemData.get(sword).orElseThrow().withLooted());
+		return sword;
+	}
+
+	private static ItemStack crafted(GameTestHelper helper, String... modifiers) {
 		ItemStack sword = TestItems.enchanted(helper, Items.IRON_SWORD, 2, modifiers);
 		ItemModifiers.draw(sword);
 		return sword;
+	}
+
+	@GameTest
+	public void craftedGearTakesNoShardsAndGrindsLikeVanilla(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		SmithingMenu smithing = smithing(helper, player);
+		smithing.getSlot(1).set(crafted(helper, "keen"));
+		smithing.getSlot(2).set(ShardItems.shard(Shard.TIDES, 1));
+		helper.assertTrue(smithing.getSlot(3).getItem().isEmpty(), Component.literal("no shard on crafted gear"));
+
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.GRINDSTONE);
+		GrindstoneMenu grindstone = new GrindstoneMenu(2, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(2, 1, 1))));
+		grindstone.getSlot(0).set(crafted(helper, "keen", "savage"));
+		ItemStack result = grindstone.getSlot(2).getItem();
+		helper.assertTrue(result.is(Items.IRON_SWORD) && ShardItems.ofFragment(result).isEmpty(), Component.literal("vanilla disenchant, got " + result));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void scrappingGivesNoExperience(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		helper.setBlock(new BlockPos(1, 1, 1), Blocks.GRINDSTONE);
+		GrindstoneMenu menu = new GrindstoneMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1))));
+		menu.getSlot(0).set(sword(helper, "keen", "savage", "vampiric", "venomous"));
+		menu.getSlot(2).onTake(player, menu.getSlot(2).getItem());
+		helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB).isEmpty(), Component.literal("no XP orbs"));
+		helper.succeed();
 	}
 
 	@GameTest

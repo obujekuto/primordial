@@ -15,6 +15,7 @@ public record LootConfig(
 		@Range(min = 1, max = 1000) int diamondFromLevel,
 		@Range(min = 1, max = 1000) int netheriteFromLevel,
 		boolean oreNuggets,
+		boolean scrapLootedOnly,
 		@Range(min = 1, max = 1000) int tidesDropLevel,
 		@Range(min = 0, max = 1) double tidesDropChance,
 		@Range(min = 0, max = 64) int tidesScrapFragmentsMin,

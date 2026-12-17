@@ -39,15 +39,23 @@ public final class GearStats {
 	private GearStats() {
 	}
 
-	/** Loot (chests, mob drops) comes out at the level of the mob or place it came from, its stats already written. */
+	/**
+	 * Loot (chests, mob drops) comes out at the level of the mob or place it came from, its stats already written. Gear
+	 * from chests and mob drops is marked looted.
+	 */
 	public static void register() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			Vec3 origin = context.getOptional(LootContextParams.ORIGIN);
+			boolean fromMob = context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob;
+			boolean looted = fromMob || table.unwrapKey().map(key -> key.identifier().getPath().startsWith("chests/")).orElse(false);
 			int level = context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.getAttached(PrimordialData.MOB) != null
 					? mob.getAttached(PrimordialData.MOB).dropLevel()
 					: origin != null ? MobLevels.levelAt(context.getLevel(), BlockPos.containing(origin), context.getRandom()) : 1;
 			for (ItemStack stack : drops) {
 				stamp(stack, level);
+				if (looted && ItemModifiers.type(stack) != null) {
+					ItemData.set(stack, ItemData.get(stack).orElse(ItemData.DEFAULT).withLooted());
+				}
 				apply(stack, null);
 			}
 		});
@@ -72,7 +80,7 @@ public final class GearStats {
 	public static void stamp(ItemStack stack, int level) {
 		ItemData data = ItemData.get(stack).orElse(ItemData.DEFAULT);
 		if (leveled(stack) && data.itemLevel() == 0) {
-			ItemData.set(stack, new ItemData(data.rarity(), Math.max(1, level), data.broken(), data.shard(), data.pendingShard()));
+			ItemData.set(stack, data.withItemLevel(Math.max(1, level)));
 			ItemModifiers.draw(stack);
 		}
 	}
