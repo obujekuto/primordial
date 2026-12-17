@@ -28,6 +28,7 @@ public record LootConfig(
 		@Range(min = 1, max = 64) int resonanceFragmentsPerShard,
 		@Range(min = 1, max = 1000) int echoesDropLevel,
 		@Range(min = 0, max = 1) double echoesDropChance,
+		@Range(min = 0, max = 1) double lowerShardChanceMult,
 		@Range(min = 0, max = 64) int echoesScrapFragmentsMin,
 		@Range(min = 0, max = 64) int echoesScrapFragmentsMax,
 		@Range(min = 1, max = 64) int echoesFragmentsPerShard,
@@ -78,5 +79,17 @@ public record LootConfig(
 			}
 		}
 		return java.util.Optional.empty();
+	}
+
+	/** The shards below the one {@link #shardDrop} gives, each rolled on its own at its base chance × lower_shard_chance_mult. */
+	public java.util.Map<Shard, Double> lowerShardDrops(int level, int maxLevel) {
+		java.util.Map<Shard, Double> drops = new java.util.EnumMap<>(Shard.class);
+		Shard top = shardDrop(level, maxLevel).map(java.util.Map.Entry::getKey).orElse(null);
+		for (Shard shard : Shard.values()) {
+			if (top != null && shard.ordinal() < top.ordinal()) {
+				drops.put(shard, shard(shard).dropChance() * lowerShardChanceMult);
+			}
+		}
+		return drops;
 	}
 }

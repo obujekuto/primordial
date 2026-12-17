@@ -99,7 +99,7 @@ public final class KillRules {
 	}
 
 	/** The player behind a hit: the attacker, or the owner of an attacking tamed pet. */
-	private static ServerPlayer contributor(Entity attacker) {
+	public static ServerPlayer contributor(Entity attacker) {
 		if (attacker instanceof ServerPlayer player) {
 			return player;
 		}

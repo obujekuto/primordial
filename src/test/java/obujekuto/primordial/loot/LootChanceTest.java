@@ -13,6 +13,15 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LootChanceTest {
 	@Test
+	void lowerShardTiersStillDropAtAReducedChance(@TempDir Path dir) throws IOException {
+		LootConfig loot = ConfigLoader.load(dir).loot();
+		assertTrue(loot.lowerShardDrops(20, 80).isEmpty(), "Tides is the top tier");
+		var lower = loot.lowerShardDrops(80, 80);
+		assertEquals(java.util.Set.of(Shard.TIDES, Shard.RESONANCE), lower.keySet());
+		assertEquals(loot.shard(Shard.TIDES).dropChance() * loot.lowerShardChanceMult(), lower.get(Shard.TIDES), 1e-12);
+	}
+
+	@Test
 	void shardTierAndChanceFollowLevel(@TempDir Path dir) throws IOException {
 		LootConfig loot = ConfigLoader.load(dir).loot();
 		assertTrue(loot.shardDrop(9, 80).isEmpty());

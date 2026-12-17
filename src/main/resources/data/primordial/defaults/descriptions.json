@@ -308,6 +308,30 @@
 			"name": "Epic mobs and loot from level",
 			"unit": "level",
 			"notes": "Below this level nothing rolls Epic"
+		},
+		"reward_mult_uncommon": {
+			"name": "Uncommon mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP and drop chances of Uncommon mobs"
+		},
+		"reward_mult_rare": {
+			"name": "Rare mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP and drop chances of Rare mobs"
+		},
+		"reward_mult_epic": {
+			"name": "Epic mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP and drop chances of Epic mobs; Epic mobs also always drop a modified item"
+		},
+		"epic_spawn_warning": {
+			"name": "Warn nearby players when an Epic mob spawns",
+			"unit": "on/off",
+			"notes": "Players within 48 blocks"
+		},
+		"epic_kill_announcement": {
+			"name": "Announce Epic kills in chat",
+			"unit": "on/off"
 		}
 	},
 	"temperature": {
@@ -705,6 +729,11 @@
 			"name": "Shard of Echoes: base drop chance",
 			"unit": "%",
 			"notes": "Doubles from the band's first level to the next shard's"
+		},
+		"lower_shard_chance_mult": {
+			"name": "Lower shard tier drop chance",
+			"unit": "x",
+			"notes": "Past a shard's band, mobs still drop it at its base chance times this"
 		},
 		"echoes_scrap_fragments_min": {
 			"name": "Shard of Echoes: fewest fragments per scrap",

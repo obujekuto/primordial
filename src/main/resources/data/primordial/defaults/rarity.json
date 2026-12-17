@@ -7,5 +7,10 @@
 	"epic_chance_min": 0,
 	"epic_chance_max": 0.02,
 	"rare_from_level": 20,
-	"epic_from_level": 40
+	"epic_from_level": 40,
+	"reward_mult_uncommon": 1.5,
+	"reward_mult_rare": 3,
+	"reward_mult_epic": 6,
+	"epic_spawn_warning": true,
+	"epic_kill_announcement": true
 }

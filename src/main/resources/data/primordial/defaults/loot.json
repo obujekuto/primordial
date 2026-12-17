@@ -24,6 +24,7 @@
 	"resonance_fragments_per_shard": 9,
 	"echoes_drop_level": 60,
 	"echoes_drop_chance": 0.002,
+	"lower_shard_chance_mult": 0.5,
 	"echoes_scrap_fragments_min": 1,
 	"echoes_scrap_fragments_max": 2,
 	"echoes_fragments_per_shard": 9,

@@ -11,7 +11,22 @@ public record RarityConfig(
 		@Range(min = 0, max = 1) double epicChanceMin,
 		@Range(min = 0, max = 1) double epicChanceMax,
 		@Range(min = 1, max = 1000) int rareFromLevel,
-		@Range(min = 1, max = 1000) int epicFromLevel) {
+		@Range(min = 1, max = 1000) int epicFromLevel,
+		@Range(min = 0, max = 100) double rewardMultUncommon,
+		@Range(min = 0, max = 100) double rewardMultRare,
+		@Range(min = 0, max = 100) double rewardMultEpic,
+		boolean epicSpawnWarning,
+		boolean epicKillAnnouncement) {
+	/** How much more kill XP and drop chance a mob of this rarity gives. */
+	public double rewardMult(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON -> 1;
+			case UNCOMMON -> rewardMultUncommon;
+			case RARE -> rewardMultRare;
+			case EPIC -> rewardMultEpic;
+		};
+	}
+
 	/**
 	 * A mob's rarity for its level: each tier's chance rises evenly from the level it unlocks at (1 for Uncommon) to max
 	 * level, times modifier_chance_mult; Epic is checked first, then Rare, then Uncommon. {@code roll} is uniform in [0, 1).
