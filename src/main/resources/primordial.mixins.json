@@ -33,6 +33,7 @@
 		"mob.MobMixin",
 		"mob.NaturalSpawnerMixin",
 		"mob.ProjectileMixin",
+		"mob.SmallFireballMixin",
 		"pet.EntityMixin",
 		"pet.LivingEntityInvoker",
 		"pet.TamableAnimalMixin",

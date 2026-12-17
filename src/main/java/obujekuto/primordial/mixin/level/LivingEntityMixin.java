@@ -49,8 +49,15 @@ public class LivingEntityMixin {
 		if (source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getOwner() instanceof Player shooter && arrow.getWeaponItem() != null) {
 			scaled = GearStats.projectileDamage(scaled, arrow.getWeaponItem(), shooter);
 		}
+		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(scaled, self, source);
 		return ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source);
+	}
+
+	/** Grievous: no healing above half health near a Grievous mob. */
+	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+	private float primordial$grievous(float amount) {
+		return obujekuto.primordial.mob.MobAbilities.grievous(amount, (LivingEntity) (Object) this);
 	}
 
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)

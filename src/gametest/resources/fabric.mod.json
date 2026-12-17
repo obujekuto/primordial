@@ -29,7 +29,8 @@
 			"obujekuto.primordial.ElementsGameTest",
 			"obujekuto.primordial.IronmanGameTest",
 			"obujekuto.primordial.LauncherGameTest",
-			"obujekuto.primordial.LevelGapGameTest"
+			"obujekuto.primordial.LevelGapGameTest",
+			"obujekuto.primordial.MobAbilityGameTest"
 		]
 	},
 	"depends": {

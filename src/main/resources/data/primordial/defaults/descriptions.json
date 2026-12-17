@@ -138,6 +138,21 @@
 			"unit": "%",
 			"notes": "Slower attacks while Freezing"
 		},
+		"stun_seconds": {
+			"name": "Stun duration",
+			"unit": "sec",
+			"notes": "How long a stunned mob stands still"
+		},
+		"player_stun_seconds": {
+			"name": "Player stun duration",
+			"unit": "sec",
+			"notes": "Shorter, since players lose control"
+		},
+		"stun_immunity_seconds": {
+			"name": "Stun immunity",
+			"unit": "sec",
+			"notes": "After a stun, a player cannot be stunned again for this long"
+		},
 		"mob_xp_per_level": {
 			"name": "Mob XP per level",
 			"unit": "%",

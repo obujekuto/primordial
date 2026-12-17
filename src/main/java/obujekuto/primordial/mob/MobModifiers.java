@@ -238,6 +238,7 @@ public final class MobModifiers {
 		}
 		elementParticles(mob);
 		MobBehaviours.tick(mob);
+		MobAbilities.tick(mob);
 	}
 
 	private static void onHit(Mob attacker, LivingEntity victim, float damage) {

@@ -34,6 +34,16 @@ public class MobMixin {
 	@Final
 	protected GoalSelector goalSelector;
 
+	/** A stunned mob's AI stands still: no goals, pathing or attacks. */
+	@Inject(method = "serverAiStep", at = @At("HEAD"), cancellable = true)
+	private void primordial$stunned(CallbackInfo ci) {
+		Mob self = (Mob) (Object) this;
+		if (obujekuto.primordial.mob.Stun.stunned(self)) {
+			obujekuto.primordial.mob.Stun.particles(self);
+			ci.cancel();
+		}
+	}
+
 	/** Rapid: running goals (attack cooldowns among them) sometimes tick twice, so the mob shoots more often. */
 	@Inject(method = "serverAiStep", at = @At("TAIL"))
 	private void primordial$rapid(CallbackInfo ci) {

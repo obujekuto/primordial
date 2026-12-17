@@ -546,5 +546,20 @@
 			"bow",
 			"crossbow"
 		]
+	},
+	"stunning": {
+		"name": "Stunning",
+		"description": "Chance to stun on hit",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "{}% Stun Chance",
+		"weight": 8,
+		"enabled": true,
+		"items": [
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		]
 	}
 }
