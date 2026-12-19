@@ -333,6 +333,11 @@
 			"unit": "°C",
 			"notes": "Within 5 blocks"
 		},
+		"heat_source_max_c": {
+			"name": "Heat sources warm up to",
+			"unit": "°C",
+			"notes": "Outside temperature heat sources stop at; they add nothing where it is already hotter"
+		},
 		"env_water": {
 			"name": "Standing in water",
 			"unit": "°C"

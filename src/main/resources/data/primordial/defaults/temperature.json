@@ -24,6 +24,7 @@
 	"env_altitude": -1,
 	"env_underground_pull": 0.5,
 	"env_heat_source": 30,
+	"heat_source_max_c": 38,
 	"env_water": -5,
 	"env_insulation_heat": 0.2,
 	"water_speed": 3,

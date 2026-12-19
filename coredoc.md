@@ -245,7 +245,7 @@ Temperature is in °C, for both the environment and the player's body. 15 °C is
 | Weather | Rain −2, snow −5, thunderstorm −3 |
 | Altitude | −1 per 8 blocks above Y 100 |
 | Underground | Below Y 40 with no sky, temperature moves halfway toward 15. Caves are shelter from both cold and heat |
-| Heat sources | Campfire, fire, furnace, lava or magma within 5 blocks: up to +30, stronger the closer you are |
+| Heat sources | Campfire, fire, furnace, lava or magma within 5 blocks: up to +30, stronger the closer you are, but only up to 38 °C outside (`heat_source_max_c`). Where it's already hotter, they add nothing |
 | Water | Standing in water −5, and wetness rises |
 
 **Feels like** is the environment after what you wear, and the **body temperature** closes 5% of the gap to it every second:
@@ -260,7 +260,7 @@ above 15 °C:  feels like = environment − shield, at least 15, + 0.2 × warmth
 
 - Each warm point keeps 1 °C of cold out, up to comfortable: full leather (50) keeps a −35 °C winter day comfortable.
 - In heat, warm clothing traps 0.2 °C a point (`env_insulation_heat`). Leather in a summer desert causes heat stroke. Players change clothes for the climate, which is the main reason insulation and armor are separate.
-- **Heat shielding.** Gold and netherite have negative points. Each keeps 1 °C of heat out, down to comfortable, but does nothing against cold. Netherite lets you stand next to lava; in it, you still burn.
+- **Heat shielding.** Gold and netherite have negative points. Each keeps 1 °C of heat out, down to comfortable, but does nothing against cold. Gold and netherite let you stand next to lava; in it, you still burn. Bare, you get Hot next to lava but not heat stroke.
 - Wetness only weakens warmth; a heat shield works wet or dry.
 - The sidebar shows the felt temperature and the body's state, for example "−12°C Freezing".
 
@@ -361,7 +361,7 @@ Wetness decreases through natural drying over time, standing near heat sources, 
 - Heat sources help players recover from cold.
 - Specialized equipment makes otherwise deadly regions survivable.
 
-Where a full set settles and seconds from a comfortable body to that state (default config, standing still, dry, no Insulated or Permeable enchantments; "next to lava" is the full +30 heat source):
+Where a full set settles and seconds from a comfortable body to that state (default config, standing still, dry, no Insulated or Permeable enchantments; "next to lava" is the full heat source, which stops at 38 °C):
 
 | Place | Outside | None | Leather | Chainmail | Copper | Iron | Gold | Diamond | Netherite |
 |---|---:|---|---|---|---|---|---|---|---|
@@ -370,7 +370,7 @@ Where a full set settles and seconds from a comfortable body to that state (defa
 | Jungle, summer day | 32°C | 32°C Hot | 42°C Hot 20s, heat stroke 51s | 32°C Hot | 36°C Hot 35s | 33°C Hot 51s | 15°C Comfortable | 34°C Hot 43s | 15°C Comfortable |
 | Badlands, summer day | 40°C | 40°C Hot 23s | 50°C Hot 13s, heat stroke 25s | 40°C Hot 23s | 44°C Hot 18s, heat stroke 41s | 41°C Hot 21s, heat stroke 58s | 15°C Comfortable | 42°C Hot 20s, heat stroke 50s | 15°C Comfortable |
 | Nether | 30°C | 30°C Warm 22s | 40°C Hot 23s | 30°C Warm 22s | 34°C Hot 48s | 31°C Warm 19s | 15°C Comfortable | 32°C Hot 87s | 15°C Comfortable |
-| Nether, next to lava | 60°C | 60°C Hot 10s, heat stroke 16s | 70°C Hot 8s, heat stroke 12s | 60°C Hot 10s, heat stroke 16s | 64°C Hot 9s, heat stroke 15s | 61°C Hot 9s, heat stroke 16s | 23°C Comfortable | 62°C Hot 9s, heat stroke 15s | 15°C Comfortable |
+| Nether, next to lava | 38°C | 38°C Hot 27s | 48°C Hot 15s, heat stroke 28s | 38°C Hot 27s | 42°C Hot 20s, heat stroke 55s | 39°C Hot 24s | 15°C Comfortable | 40°C Hot 22s, heat stroke 95s | 15°C Comfortable |
 | Snowy plains, winter night | −33°C | −33°C Freezing 15s, freezing damage 45s | 15°C Comfortable | −33°C Freezing 15s, freezing damage 45s | −15°C Freezing 35s | −26°C Freezing 19s | −33°C Freezing 15s, freezing damage 45s | −22°C Freezing 22s | −33°C Freezing 15s, freezing damage 45s |
 | Ice spikes, winter day | −35°C | −35°C Freezing 14s, freezing damage 39s | 15°C Comfortable | −35°C Freezing 14s, freezing damage 39s | −17°C Freezing 30s | −28°C Freezing 17s | −35°C Freezing 14s, freezing damage 39s | −24°C Freezing 20s | −35°C Freezing 14s, freezing damage 39s |
 | Ice spikes, winter night | −40°C | −40°C Freezing 12s, freezing damage 30s | 10°C Comfortable | −40°C Freezing 12s, freezing damage 30s | −22°C Freezing 22s | −33°C Freezing 15s, freezing damage 45s | −40°C Freezing 12s, freezing damage 30s | −29°C Freezing 17s, freezing damage 74s | −40°C Freezing 12s, freezing damage 30s |

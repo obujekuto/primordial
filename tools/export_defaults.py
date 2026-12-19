@@ -98,7 +98,7 @@ TEMPERATURE_FACTORS = {
     "Winter (°C)": "env_winter", "Spring / autumn (°C)": "env_spring_autumn", "Summer (°C)": "env_summer",
     "Night (surface) (°C)": "env_night", "Night in desert (°C)": "env_night_desert", "Rain": "env_rain", "Snowfall": "env_snowfall",
     "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward Comfortable": "env_underground_pull",
-    "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
+    "Heat source, max": "env_heat_source", "Heat sources warm up to (°C)": "heat_source_max_c", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
     "Water speeds temperature change": "water_speed",
     "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
     "Hunger drain": "hunger_drain", "Freezing hit chill": "freezing_hit_chill", "Insulation shortens Freezing": "freezing_insulation",

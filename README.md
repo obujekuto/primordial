@@ -16,7 +16,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - Temperature is in °C. Body temperature follows what you feel: the environment (biome, season, time of day, weather, altitude, caves, water and nearby heat sources) after your clothing and wetness. The sidebar shows the felt temperature and your state.
 - Five states: Freezing, Cold, Comfortable, Warm, Hot. Anything but Comfortable drains hunger faster; Cold and Freezing slow you; Hot slows attacks. A body at −28 °C gets vanilla's Freezing effect and cold damage; at 40 °C heat stroke blinds you and deals damage.
 - Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and badlands.
-- Armor has a climate role: each insulation point keeps 1 °C of cold out. Leather (50) keeps the cold out best; iron and diamond do for short trips. In heat, warm armor traps heat: leather in a summer desert means heat stroke. Gold and netherite shield from heat instead, 1 °C a point: fine in the desert and the Nether, and netherite lets you stand next to lava.
+- Armor has a climate role: each insulation point keeps 1 °C of cold out. Leather (50) keeps the cold out best; iron and diamond do for short trips. In heat, warm armor traps heat: leather in a summer desert means heat stroke. Gold and netherite shield from heat instead, 1 °C a point: fine in the desert, the Nether and next to lava. Heat sources warm the outside only up to 38 °C, so bare skin next to lava is Hot but not heat stroke.
 - Rain, swimming and powder snow make you wet. Wet clothes insulate less, and Drenched clothes make you colder than none. Heat and shelter dry you off.
 - Leather no longer cancels Freezing; insulation decides how long it lasts.
 

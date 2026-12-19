@@ -28,6 +28,7 @@ public record TemperatureConfig(
 		@Range(min = -100, max = 100) double envAltitude,
 		@Range(min = 0, max = 1) double envUndergroundPull,
 		@Range(min = 0, max = 100) double envHeatSource,
+		@Range(min = -100, max = 100) double heatSourceMaxC,
 		@Range(min = -100, max = 100) double envWater,
 		@Range(min = 0, max = 10) double envInsulationHeat,
 		@Range(min = 1, max = 20) double waterSpeed,

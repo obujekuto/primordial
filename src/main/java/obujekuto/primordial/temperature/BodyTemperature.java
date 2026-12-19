@@ -269,7 +269,7 @@ public final class BodyTemperature {
 		if (pos.getY() < 40 && !sky && level.dimension() == Level.OVERWORLD) {
 			temperature += (config.comfortable() - temperature) * config.envUndergroundPull();
 		}
-		temperature += heatSource;
+		temperature = Math.max(temperature, Math.min(temperature + heatSource, config.heatSourceMaxC()));
 		if (player.isInWater()) {
 			temperature += config.envWater();
 		}
@@ -281,8 +281,8 @@ public final class BodyTemperature {
 	}
 
 	/**
-	 * The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance. Chunk sections
-	 * without any heat source block are skipped whole.
+	 * The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance; environment()
+	 * stops it at heat_source_max_c. Chunk sections without any heat source block are skipped whole.
 	 */
 	public static double heatSource(ServerLevel level, BlockPos center, TemperatureConfig config) {
 		double nearestSqr = Double.MAX_VALUE;
