@@ -10,10 +10,11 @@ import java.util.Optional;
  * server default. {@code ironman}: the player opted in to Ironman.
  */
 public record PlayerData(double temperature, double wetness, Optional<Boolean> sidebar, boolean ironman) {
-	public static final PlayerData DEFAULT = new PlayerData(0, 0, Optional.empty(), false);
+	/** New players start at a comfortable 15 °C. */
+	public static final PlayerData DEFAULT = new PlayerData(15, 0, Optional.empty(), false);
 
 	public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.DOUBLE.optionalFieldOf("temperature", 0.0).forGetter(PlayerData::temperature),
+			Codec.DOUBLE.optionalFieldOf("temperature", 15.0).forGetter(PlayerData::temperature),
 			Codec.DOUBLE.optionalFieldOf("wetness", 0.0).forGetter(PlayerData::wetness),
 			Codec.BOOL.optionalFieldOf("sidebar").forGetter(PlayerData::sidebar),
 			Codec.BOOL.optionalFieldOf("ironman", false).forGetter(PlayerData::ironman)

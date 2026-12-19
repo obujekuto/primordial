@@ -94,11 +94,11 @@ def main():
 
 # Temperature sheet: environment factor label -> temperature.json key
 TEMPERATURE_FACTORS = {
-    "Snowy biome": "env_snowy", "Desert / badlands": "env_desert", "Nether": "env_nether", "The End": "env_end",
-    "Winter": "env_winter", "Spring / autumn": "env_spring_autumn", "Summer": "env_summer",
-    "Night (surface)": "env_night", "Night in desert": "env_night_desert", "Rain": "env_rain", "Snowfall": "env_snowfall",
-    "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward 0": "env_underground_pull",
-    "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Insulation heat in hot places": "env_insulation_heat",
+    "Snowy biome (°C)": "env_snowy", "Comfortable (°C)": "comfortable", "Desert / badlands (°C)": "env_desert", "Nether (°C)": "env_nether", "The End (°C)": "env_end",
+    "Winter (°C)": "env_winter", "Spring / autumn (°C)": "env_spring_autumn", "Summer (°C)": "env_summer",
+    "Night (surface) (°C)": "env_night", "Night in desert (°C)": "env_night_desert", "Rain": "env_rain", "Snowfall": "env_snowfall",
+    "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward Comfortable": "env_underground_pull",
+    "Heat source, max": "env_heat_source", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
     "Water speeds temperature change": "water_speed",
     "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
     "Hunger drain": "hunger_drain", "Freezing hit chill": "freezing_hit_chill", "Insulation shortens Freezing": "freezing_insulation",
@@ -107,13 +107,13 @@ TEMPERATURE_FACTORS = {
     "Natural drying": "dry_natural", "Drying by a heat source, max": "dry_heat_source", "Drying per 10 degrees of warmth": "dry_warmth",
 }
 WETNESS_STATES = {"Damp": "damp", "Wet": "wet", "Soaked": "soaked", "Drenched": "drenched"}
-STATE_EFFECT_UNITS = {"water_speed": "×", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
+STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point", "env_underground_pull": "share", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
                       "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
                       "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
                       "dry_warmth": "wetness per second"}
 # Body states: name -> key of the bound where the state starts, counted away from Comfortable
-TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Chilly": "chilly_at", "Warm": "warm_at", "Hot": "hot_at",
-                      "Heat stroke": "heat_stroke_at"}
+TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Warm": "warm_at", "Hot": "hot_at",
+                      "Freezing damage at": "freezing_damage_at", "Heat stroke at": "heat_stroke_at"}
 
 
 def temperature_rows():
@@ -128,13 +128,14 @@ def temperature_rows():
             in_wetness = True
         if not isinstance(row[1], (int, float)):
             continue
-        key = "wet_in_water" if in_wetness and label == "Standing in water" else TEMPERATURE_FACTORS.get(label)
+        # "Comfortable" is both a factor (its temperature) and a body state
+        key = "wet_in_water" if in_wetness and label == "Standing in water" else TEMPERATURE_FACTORS.get(row[0])
         if key:
             note = {"notes": row[2]} if row[2] else {}
-            out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "temperature"), **note}))
+            out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "°C"), **note}))
         elif label in TEMPERATURE_STATES:
-            start = row[1] if label in ("Warm", "Hot", "Heat stroke") else row[2]
-            out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "body temperature"}))
+            start = row[2] if label in ("Freezing", "Cold") else row[1]
+            out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "°C"}))
         elif label in WETNESS_STATES:
             name = WETNESS_STATES[label]
             out.append((f"{name}_at", convert(row[1], None), {"name": f"{label} starts at", "unit": "wetness"}))

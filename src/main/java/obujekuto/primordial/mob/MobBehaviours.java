@@ -80,21 +80,14 @@ public final class MobBehaviours {
 		});
 	}
 
-	/**
-	 * Charged creepers: fuse divided by 1 + value; the blast grows by it too only with {@code charged_breaks_blocks},
-	 * so by default they don't blow bigger holes than vanilla creepers. Stored in the creeper's own save data.
-	 */
+	/** Leaping mobs leap at their target; Charged creepers are vanilla charged creepers, as lightning makes them. */
 	public static void apply(Mob mob, MobData data) {
 		var goals = ((MobAccessor) mob).primordial$goalSelector();
 		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
 			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
 		}
-		double charged = MobModifiers.value(mob, "charged");
-		if (charged > 0 && mob instanceof Creeper creeper) {
-			CreeperAccessor accessor = (CreeperAccessor) creeper;
-			boolean bigger = PrimordialConfig.get().world().chargedBreaksBlocks();
-			accessor.primordial$setExplosionRadius(bigger ? (int) Math.round(3 * (1 + charged)) : 3);
-			accessor.primordial$setMaxSwell((int) Math.round(30 / (1 + charged)));
+		if (MobModifiers.has(mob, "charged") && mob instanceof Creeper creeper) {
+			creeper.getEntityData().set(CreeperAccessor.primordial$poweredData(), true);
 		}
 	}
 

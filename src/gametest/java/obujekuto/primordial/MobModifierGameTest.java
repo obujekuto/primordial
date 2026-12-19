@@ -190,15 +190,21 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
-	public void chargedCreeperHasAFasterVanillaSizedBlast(GameTestHelper helper) {
+	public void chargedCreeperIsAVanillaChargedCreeper(GameTestHelper helper) {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));
 		MobRarity.assign(creeper, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
-		var tag = new net.minecraft.nbt.CompoundTag();
-		var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
-		creeper.saveWithoutId(output);
-		tag = output.buildResult();
-		helper.assertValueEqual(tag.getByteOr("ExplosionRadius", (byte) 0), (byte) 3, Component.literal("vanilla radius"));
-		helper.assertValueEqual(tag.getShortOr("Fuse", (short) 0), (short) 20, Component.literal("fuse"));
+		helper.assertTrue(creeper.isPowered(), Component.literal("charged"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void vanillaEffectModifiersStay(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("oozing", 0), new ModifierRoll("weaving", 0));
+		helper.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.OOZING) && zombie.hasEffect(net.minecraft.world.effect.MobEffects.WEAVING),
+				Component.literal("Oozing and Weaving"));
+		helper.assertTrue(zombie.getEffect(net.minecraft.world.effect.MobEffects.OOZING).isInfiniteDuration(), Component.literal("for good"));
+		MobRarity.assign(zombie, new MobData(Rarity.COMMON, List.of()));
+		helper.assertTrue(!zombie.hasEffect(net.minecraft.world.effect.MobEffects.OOZING), Component.literal("gone with the modifier"));
 		helper.succeed();
 	}
 }

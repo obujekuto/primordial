@@ -25,7 +25,7 @@ TABS = {
 
 ROWS = [
     # Survival
-    ("survival/chilly", "A Chill in the Air", "Feel your body temperature drop to Chilly. Watch the scoreboard", "snowball", "task", "survival/root", False, None),
+    ("survival/chilly", "A Chill in the Air", "Feel your body temperature drop to Cold. Watch the scoreboard", "snowball", "task", "survival/root", False, None),
     ("survival/warm_up", "Warm Hands", "Warm up from Cold next to a campfire, furnace or other heat source", "campfire", "task", "survival/chilly", False, None),
     ("survival/frozen", "Frostbite", "Get the Freezing effect, from cold or from a Frostbitten mob", "powder_snow_bucket", "task", "survival/chilly", False, None),
     ("survival/warm", "Breaking a Sweat", "Feel your body temperature rise to Hot", "blaze_powder", "task", "survival/root", False, None),
@@ -34,8 +34,8 @@ ROWS = [
     ("survival/wet", "Caught in the Rain", "Get Wet. Wet clothes keep you warm only half as well", "water_bucket", "task", "survival/root", False, None),
     ("survival/drenched", "Soaked to the Bone", "Get Drenched. Now your clothes make you colder", "kelp", "task", "survival/wet", False, None),
     ("survival/dry_off", "Drip Dry", "Dry off from Soaked to Dry", "sponge", "task", "survival/drenched", False, None),
-    ("survival/dressed_warm", "Bundled Up", "Reach High insulation (60%). Leather insulates; most metal armor doesn't", "leather_chestplate", "goal", "survival/wet", False, None),
-    ("survival/best_dressed", "Dressed for the End of the World", "Reach Best insulation (80%)", "netherite_chestplate", "challenge", "survival/dressed_warm", False, None),
+    ("survival/dressed_warm", "Bundled Up", "Wear 40 insulation. Leather insulates; most metal armor doesn't", "leather_chestplate", "goal", "survival/wet", False, None),
+    ("survival/best_dressed", "Dressed for the End of the World", "Wear 80 insulation", "netherite_chestplate", "challenge", "survival/dressed_warm", False, None),
     ("survival/season_change", "The Turning Year", "Live through a change of season", "clock", "task", "survival/root", False, None),
     ("survival/first_winter", "Winter Is Here", "Crops stop growing outside in winter. Hope you stocked up", "snow_block", "task", "survival/season_change", False, None),
     ("survival/greenhouse", "Greenhouse", "Harvest a fully grown crop in winter. Crops grow under a roof with light and heat", "wheat", "goal", "survival/first_winter", False, None),

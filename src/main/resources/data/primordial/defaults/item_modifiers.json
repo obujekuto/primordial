@@ -174,7 +174,7 @@
 	"water_repellent": {
 		"name": "Waterproof",
 		"description": "− wetness gain",
-		"min": 0.2,
+		"min": 0.02,
 		"max": 0.2,
 		"unit": "-{}% Wetness",
 		"weight": 10,
@@ -466,21 +466,6 @@
 		"items": [
 			"chestplate",
 			"leggings"
-		]
-	},
-	"breathable": {
-		"name": "Breathable",
-		"description": "− insulation points, so armor stays cool in hot places",
-		"min": 1,
-		"max": 5,
-		"unit": "-{} Insulation",
-		"weight": 10,
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots"
 		]
 	},
 	"nightsight": {

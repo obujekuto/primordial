@@ -138,15 +138,15 @@ public final class Advancements {
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		TemperatureState state = TemperatureState.of(data.temperature(), config);
 		TemperatureState last = LAST_STATE.put(player.getUUID(), state);
-		boolean cold = state.compareTo(TemperatureState.CHILLY) <= 0;
-		boolean extreme = state == TemperatureState.COLD || state == TemperatureState.FREEZING || state.compareTo(TemperatureState.HOT) >= 0;
+		boolean cold = state.compareTo(TemperatureState.COLD) <= 0;
+		boolean extreme = cold || state == TemperatureState.HOT;
 		if (cold) {
 			grant(player, "survival/chilly");
 		}
-		if (state.compareTo(TemperatureState.HOT) >= 0) {
+		if (state == TemperatureState.HOT) {
 			grant(player, "survival/warm");
 		}
-		if (state == TemperatureState.HEAT_STROKE) {
+		if (data.temperature() >= config.heatStrokeAt()) {
 			grant(player, "survival/heat_stroke");
 		}
 		if (player.hasEffect(MobEffects.FREEZING)) {
@@ -175,10 +175,10 @@ public final class Advancements {
 			grant(player, "survival/dry_off");
 		}
 		double insulation = BodyTemperature.effectiveInsulation(player);
-		if (insulation >= 0.6) {
+		if (insulation >= 40) {
 			grant(player, "survival/dressed_warm");
 		}
-		if (insulation >= 0.8) {
+		if (insulation >= 80) {
 			grant(player, "survival/best_dressed");
 		}
 	}

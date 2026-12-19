@@ -15,14 +15,14 @@ import obujekuto.primordial.Primordial;
  */
 public final class ReferenceCheck {
 	/** Item modifiers read in code by id; each needs a config entry and a primordial: enchantment. */
-	private static final Set<String> ITEM_IDS = Set.of("bountiful", "breathable", "crippling", "executing", "fire_protection", "frost_protection", "frostbitten",
+	private static final Set<String> ITEM_IDS = Set.of("bountiful", "crippling", "executing", "fire_protection", "frost_protection", "frostbitten",
 			"insulated", "keen", "magnetic", "nightsight", "parrying", "permeable", "poison_protection", "quick_drying", "resilient", "savage", "smelting",
 			"spiked", "stunning", "vampiric", "velocity", "venomous", "water_repellent", "weakening", "wither_protection", "withering");
 	/** Mob modifiers read in code by id; each needs a config entry. */
 	private static final Set<String> MOB_IDS = Set.of("armored", "blinding", "blinking", "bombardier", "brutal", "charged", "devouring", "elusive",
-			"enraging", "ethereal", "fiery", "fireproof", "frostbitten", "frostproof", "grievous", "hasted", "healer", "hindering", "hulking", "leaping",
-			"poisonproof", "precise", "rallying", "rapid", "regenerating", "sharpshooter", "shielded", "shrouded", "stormcaller", "stunning", "summoner",
-			"sundering", "sunproof", "thorned", "unstoppable", "venomous", "volatile", "volley", "warding", "weakening", "withering", "witherproof");
+			"enraging", "ethereal", "fiery", "fireproof", "frostbitten", "frostproof", "grievous", "hasted", "healer", "hindering", "hulking", "infested", "leaping",
+			"oozing", "poisonproof", "precise", "rallying", "rapid", "regenerating", "sharpshooter", "shielded", "shrouded", "stormcaller", "stunning", "summoner",
+			"sundering", "sunproof", "thorned", "unstoppable", "venomous", "volatile", "volley", "warding", "weakening", "weaving", "wind_charged", "withering", "witherproof");
 
 	private ReferenceCheck() {
 	}

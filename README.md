@@ -7,16 +7,16 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Seasons
 
 - Four seasons of 24 in-game days each, shared by the whole server and shown on the sidebar in the Overworld.
-- Winter: −25 temperature, outdoor crops stop growing, animals don't breed and more mobs spawn at night. Crops under a roof with light and heat nearby still grow.
+- Winter: −10 °C, outdoor crops stop growing, animals don't breed and more mobs spawn at night. Crops under a roof with light and heat nearby still grow.
 - Spring brings fast crops and rain; summer is warm and dry; autumn gives a harvest bonus.
-- Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Winter lays snow and freezes still water; spring melts what players didn't place.
+- Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
 
 ### Temperature, wetness and insulation
 
-- Body temperature follows the environment: biome, season, time of day, weather, altitude, caves, water and nearby heat sources (campfires, furnaces, lava).
-- From comfortable outward: Chilly and Warm drain hunger faster; Cold slows you; Freezing applies vanilla's Freezing effect and cold damage. Hot slows attacks; heat stroke blinds you and deals damage.
-- Every biome has its own temperature: Ice Spikes and Frozen Peaks are colder than Snowy Plains, and jungles, savannas, deserts and badlands get hotter in that order.
-- Armor has a climate role. Leather keeps out the cold best; iron and diamond do for short trips. In heat, warm armor traps heat: leather, iron or diamond in a summer desert means heat stroke. Chainmail, gold and netherite shield from heat instead: fine in the desert, gold and netherite in the Nether, and netherite lets you stand next to lava.
+- Temperature is in °C. Body temperature follows what you feel: the environment (biome, season, time of day, weather, altitude, caves, water and nearby heat sources) after your clothing and wetness. The sidebar shows the felt temperature and your state.
+- Five states: Freezing, Cold, Comfortable, Warm, Hot. Anything but Comfortable drains hunger faster; Cold and Freezing slow you; Hot slows attacks. A body at −28 °C gets vanilla's Freezing effect and cold damage; at 40 °C heat stroke blinds you and deals damage.
+- Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and badlands.
+- Armor has a climate role: each insulation point keeps 1 °C of cold out. Leather (50) keeps the cold out best; iron and diamond do for short trips. In heat, warm armor traps heat: leather in a summer desert means heat stroke. Gold and netherite shield from heat instead, 1 °C a point: fine in the desert and the Nether, and netherite lets you stand next to lava.
 - Rain, swimming and powder snow make you wet. Wet clothes insulate less, and Drenched clothes make you colder than none. Heat and shelter dry you off.
 - Leather no longer cancels Freezing; insulation decides how long it lasts.
 
@@ -31,7 +31,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - Naturally spawned mobs roll a rarity from the danger where they spawn: Common, Uncommon, Rare, Epic or Legendary. Mobs from spawners, eggs, breeding and commands stay Common.
 - Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Its nameplate shows them, for example **Zombie** (Hasted, Regenerating, Vampiric).
 - Rare and stronger mobs have more health and damage, give more XP and never despawn.
-- 43 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier and Stormcaller.
+- 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged.
 
 ### Legendary mobs
 
@@ -43,7 +43,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10. For vanilla enchantments, rank V works like vanilla's best.
-- 39 Primordial enchantments come from the enchanting table, books and loot. They include Long Reach, Swift Strike, Reinforced, Tough, Vital, Fleet, Springy, Insulated, Quick Drying, Water Repellent, Vampiric, Venomous, Keen, Savage, Hasty, Smelting, Magnetic, Spiked, Parrying, Bountiful, Executing, Resilient, Breathable, Permeable, Nightsight, Velocity, Stunning and Fire Protection, which adds to vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- 38 Primordial enchantments come from the enchanting table, books and loot. They include Long Reach, Swift Strike, Reinforced, Tough, Vital, Fleet, Springy, Insulated, Quick Drying, Water Repellent, Vampiric, Venomous, Keen, Savage, Hasty, Smelting, Magnetic, Spiked, Parrying, Bountiful, Executing, Resilient, Permeable, Nightsight, Velocity, Stunning and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't.
 
@@ -93,7 +93,6 @@ These can be turned off in `world.json` or `player.json`:
 - Leaves decay instantly once no log holds them.
 - Leaf litter is less common.
 - Endermen don't pick up blocks, and sweet berry bushes don't hurt players.
-- Charged creepers have a shorter fuse but a vanilla-sized blast.
 - Sleeping doesn't clear the weather.
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.

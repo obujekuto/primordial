@@ -39,9 +39,9 @@ import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.Seasons;
 
 /**
- * Every second each player's wetness rises or dries, and their body temperature moves toward the temperature
- * around them, slowed by the insulation they wear times their wetness multiplier. The body's state slows them or
- * drains hunger.
+ * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
+ * they feel: the environment after their insulation and wetness. The body's state slows them, drains hunger, and at
+ * the extremes freezes them or gives them heat stroke.
  */
 public final class BodyTemperature {
 	public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Primordial.id("heat_source"));
@@ -53,6 +53,10 @@ public final class BodyTemperature {
 	private static final int EFFECT_TICKS = 60;
 	private static final Map<ServerPlayer, Integer> HEAT_STROKE_TICKS = new WeakHashMap<>();
 	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+	/** Insulation points at which a Freezing hit is shortest: twice a full leather set. */
+	private static final double FULL_INSULATION = 100;
+	/** The temperature each player felt at their last tick, for the sidebar. */
+	private static final Map<ServerPlayer, Double> FEELS_LIKE = new WeakHashMap<>();
 
 	private BodyTemperature() {
 	}
@@ -74,7 +78,8 @@ public final class BodyTemperature {
 				return Optional.empty();
 			}
 			TemperatureState state = state(player);
-			return Optional.of(Component.literal(state.label()).withStyle(state.color()));
+			double feelsLike = FEELS_LIKE.getOrDefault(player, player.getAttachedOrCreate(PrimordialData.PLAYER).temperature());
+			return Optional.of(Component.literal(Math.round(feelsLike) + "°C ").append(Component.literal(state.label()).withStyle(state.color())));
 		});
 		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> {
 			double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
@@ -84,7 +89,7 @@ public final class BodyTemperature {
 					: Optional.empty();
 		});
 		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
-				? Optional.of(Component.literal(Math.round(effectiveInsulation(player) * 100) + "%"))
+				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
 				: Optional.empty());
 	}
 
@@ -98,11 +103,12 @@ public final class BodyTemperature {
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		double heat = heatSource(player);
 		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat), 0, 100);
-		double insulation = insulation(player);
-		double warmth = Math.max(0, insulation) * WetnessState.of(wetness, config).insulationMultiplier(config);
-		double target = TemperatureModel.target(environment(player, heat), warmth, Math.max(0, -insulation), config.envInsulationHeat());
-		double body = TemperatureModel.step(data.temperature(), target, warmth,
-				config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
+		int points = insulation(player);
+		double warmth = Math.max(0, points) * WetnessState.of(wetness, config).insulationMultiplier(config);
+		double feelsLike = TemperatureModel.feelsLike(environment(player, heat), warmth, Math.max(0, -points), config.comfortable(),
+				config.envInsulationHeat());
+		FEELS_LIKE.put(player, feelsLike);
+		double body = TemperatureModel.step(data.temperature(), feelsLike, config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
 		}
@@ -110,17 +116,17 @@ public final class BodyTemperature {
 
 		TemperatureState state = TemperatureState.of(body, config);
 		boolean cold = state == TemperatureState.COLD || state == TemperatureState.FREEZING;
-		boolean hot = state == TemperatureState.HOT || state == TemperatureState.HEAT_STROKE;
+		boolean hot = state == TemperatureState.HOT;
 		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, cold ? config.coldSlowness() : 0);
 		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, cold ? config.coldMiningSlowness() : 0);
 		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, hot ? config.hotAttackSlowness() : 0);
 		if (state != TemperatureState.COMFORTABLE) {
 			player.causeFoodExhaustion((float) config.hungerDrain());
 		}
-		if (state == TemperatureState.FREEZING) {
+		if (body <= config.freezingDamageAt()) {
 			player.addEffect(new MobEffectInstance(MobEffects.FREEZING, EFFECT_TICKS));
 		}
-		heatStroke(player, body, state == TemperatureState.HEAT_STROKE, config);
+		heatStroke(player, body, body >= config.heatStrokeAt(), config);
 	}
 
 	/**
@@ -158,15 +164,15 @@ public final class BodyTemperature {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(Math.max(-100, data.temperature() + config.freezingHitChill())));
-		return (int) Math.round(ticks * (1 - config.freezingInsulation() * Math.clamp(effectiveInsulation(player), 0, 1)));
+		return (int) Math.round(ticks * (1 - config.freezingInsulation() * Math.clamp(effectiveInsulation(player) / FULL_INSULATION, 0, 1)));
 	}
 
-	/** Insulation after the wetness multiplier, negative when Drenched; a heat shield is negative and stays dry. */
+	/** Insulation points after the wetness multiplier, negative when Drenched; heat shield points are negative and stay dry. */
 	public static double effectiveInsulation(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
-		double insulation = insulation(player);
-		return insulation < 0 ? insulation : insulation * WetnessState.of(wetness, config).insulationMultiplier(config);
+		int points = insulation(player);
+		return points < 0 ? points : points * WetnessState.of(wetness, config).insulationMultiplier(config);
 	}
 
 	/**
@@ -206,22 +212,22 @@ public final class BodyTemperature {
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
-	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable and Permeable modifiers; negative is a heat shield. */
-	public static double insulation(ServerPlayer player) {
+	/** Worn insulation points, 1 °C each; negative points are a heat shield. */
+	public static int insulation(ServerPlayer player) {
 		int points = 0;
 		for (EquipmentSlot slot : WORN) {
 			points += points(player.getItemBySlot(slot));
 		}
-		return TemperatureModel.insulation(points, PrimordialConfig.get().temperature().insulationK());
+		return points;
 	}
 
-	/** One piece's insulation points: the item's own, plus its Insulated and minus its Breathable modifier. */
+	/** One piece's insulation points: the item's own, plus its Insulated and minus its Permeable modifier. */
 	public static int points(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return 0;
 		}
 		return PrimordialConfig.get().insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0)
-				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable") - ItemEffects.value(stack, "permeable"));
+				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "permeable"));
 	}
 
 	/** The temperature around the player, before what they wear (coredoc section 8). */
@@ -261,7 +267,7 @@ public final class BodyTemperature {
 			temperature += (pos.getY() - 100) / 8.0 * config.envAltitude();
 		}
 		if (pos.getY() < 40 && !sky && level.dimension() == Level.OVERWORLD) {
-			temperature -= temperature * config.envUndergroundPull();
+			temperature += (config.comfortable() - temperature) * config.envUndergroundPull();
 		}
 		temperature += heatSource;
 		if (player.isInWater()) {

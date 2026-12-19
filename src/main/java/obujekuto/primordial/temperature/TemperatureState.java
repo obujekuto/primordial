@@ -2,15 +2,13 @@ package obujekuto.primordial.temperature;
 
 import net.minecraft.ChatFormatting;
 
-/** Body temperature bands, coldest first, with the sidebar color: aqua when cold, gold when hot, dark red in heat stroke. */
+/** Body temperature bands in °C, coldest first, with the sidebar color: aqua when cold, red when hot. */
 public enum TemperatureState {
 	FREEZING("Freezing", ChatFormatting.AQUA),
 	COLD("Cold", ChatFormatting.AQUA),
-	CHILLY("Chilly", ChatFormatting.WHITE),
 	COMFORTABLE("Comfortable", ChatFormatting.WHITE),
 	WARM("Warm", ChatFormatting.WHITE),
-	HOT("Hot", ChatFormatting.GOLD),
-	HEAT_STROKE("Heat stroke", ChatFormatting.RED);
+	HOT("Hot", ChatFormatting.RED);
 
 	private final String label;
 	private final ChatFormatting color;
@@ -34,12 +32,6 @@ public enum TemperatureState {
 		}
 		if (body <= config.coldAt()) {
 			return COLD;
-		}
-		if (body <= config.chillyAt()) {
-			return CHILLY;
-		}
-		if (body >= config.heatStrokeAt()) {
-			return HEAT_STROKE;
 		}
 		if (body >= config.hotAt()) {
 			return HOT;

@@ -54,6 +54,10 @@ public final class MobModifiers {
 					new Stat(Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)),
 			"leaping", List.of(new Stat(Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)));
 
+	/** Modifiers that are a vanilla effect the mob always has. */
+	private static final Map<String, Holder<MobEffect>> INNATE_EFFECTS = Map.of(
+			"infested", MobEffects.INFESTED, "oozing", MobEffects.OOZING, "weaving", MobEffects.WEAVING, "wind_charged", MobEffects.WIND_CHARGED);
+
 	/** On-hit modifiers that apply a vanilla effect for their rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"blinding", MobEffects.BLINDNESS,
@@ -188,6 +192,13 @@ public final class MobModifiers {
 			maxAbsorption.addPermanentModifier(new AttributeModifier(Primordial.id("mob.shielded"), shield, AttributeModifier.Operation.ADD_VALUE));
 		}
 		mob.setAbsorptionAmount((float) shield);
+		INNATE_EFFECTS.forEach((id, effect) -> {
+			if (data.modifiers().stream().anyMatch(roll -> roll.id().equals(id))) {
+				mob.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0, true, false));
+			} else {
+				mob.removeEffect(effect);
+			}
+		});
 		MobBehaviours.apply(mob, data);
 	}
 

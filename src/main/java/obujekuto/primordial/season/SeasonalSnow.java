@@ -3,9 +3,11 @@ package obujekuto.primordial.season;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -13,9 +15,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import obujekuto.primordial.core.data.PrimordialData;
 
 /**
- * Winter's snow and ice melt once it ends: in seasonal biomes around players, a few random columns a tick lose their
- * snow layer or surface ice outside winter, four times as many in rain. Snow comes from vanilla snowfall in the
- * winter biomes. Snow and ice placed by players never melt.
+ * Snow and ice melt where it's too warm to snow: in seasonal biomes around players whose season variant rains, a few
+ * random columns a tick lose their snow layer or surface ice, four times as many in rain. Snow comes from vanilla
+ * snowfall in the variants cold enough for it. Snow and ice placed by players never melt.
  */
 public final class SeasonalSnow {
 	private static final int COLUMNS_PER_PLAYER = 8;
@@ -31,9 +33,6 @@ public final class SeasonalSnow {
 			ServerLevel level = server.overworld();
 			Season season = Seasons.current(level);
 			if (season == null || !server.tickRateManager().runsNormally()) {
-				return;
-			}
-			if (season == Season.WINTER) {
 				return;
 			}
 			RandomSource random = level.getRandom();
@@ -52,7 +51,8 @@ public final class SeasonalSnow {
 
 	/** One column, given the first free block above its surface: its snow layer or surface ice melts. */
 	public static void thaw(ServerLevel level, BlockPos above) {
-		if (!SeasonalBiomes.isSeasonal(level.getBiome(above))) {
+		Holder<Biome> biome = level.getBiome(above);
+		if (!SeasonalBiomes.isSeasonal(biome) || biome.value().coldEnoughToSnow(above, level.getSeaLevel())) {
 			return;
 		}
 		BlockPos surface = above.below();

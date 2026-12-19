@@ -48,7 +48,7 @@ public class TemperatureGameTest {
 		helper.setBlock(new BlockPos(1, 3, 1), Blocks.WATER);
 		player.baseTick();
 		helper.assertTrue(player.isInWater(), Component.literal("in water"));
-		helper.assertValueEqual(BodyTemperature.environment(player) - dry, -40.0, Component.literal("water is −40"));
+		helper.assertValueEqual(BodyTemperature.environment(player) - dry, -5.0, Component.literal("water is −5 °C"));
 		helper.succeed();
 	}
 
@@ -59,7 +59,7 @@ public class TemperatureGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-		helper.assertTrue(Math.abs(BodyTemperature.insulation(player) - 14 / 24.0) < 1e-9, Component.literal("leather is 14 points, 58%"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 50, Component.literal("leather keeps 50 °C of cold out"));
 		helper.succeed();
 	}
 
@@ -70,9 +70,9 @@ public class TemperatureGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-		helper.assertTrue(Math.abs(BodyTemperature.insulation(player) + 14 / 24.0) < 1e-9, Component.literal("netherite is -14 points, a 58% heat shield"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), -50, Component.literal("netherite keeps 50 °C of heat out"));
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
-		helper.assertTrue(Math.abs(BodyTemperature.effectiveInsulation(player) + 14 / 24.0) < 1e-9, Component.literal("a heat shield stays when wet"));
+		helper.assertValueEqual(BodyTemperature.effectiveInsulation(player), -50.0, Component.literal("a heat shield stays when wet"));
 		helper.succeed();
 	}
 
@@ -85,7 +85,7 @@ public class TemperatureGameTest {
 		helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed, Component.literal("Cold is slower"));
 		helper.assertTrue(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature() > -55 || BodyTemperature.environment(player) < -55,
 				Component.literal("body moves toward the environment"));
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(0));
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(15));
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, Component.literal("speed back when comfortable"));
 		helper.succeed();
@@ -140,9 +140,9 @@ public class TemperatureGameTest {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 		helper.assertTrue(player.canFreeze(), Component.literal("leather no longer stops freezing"));
-		setBody(player, -85);
+		setBody(player, -40);
 		BodyTemperature.tick(player);
-		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("Freezing state gives the Freezing effect"));
+		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("below -28 °C the Freezing effect starts"));
 		helper.succeed();
 	}
 
@@ -187,8 +187,8 @@ public class TemperatureGameTest {
 		setBody(player, 0);
 		ItemEffects.freezingHit(player);
 		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), -10.0, Component.literal("chilled by 10"));
-		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), (int) Math.round(140 * (1 - 14 / 24.0)),
-				Component.literal("58% insulation cuts 58% of the 7 seconds"));
+		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), 70,
+				Component.literal("50 insulation cuts half of the 7 seconds"));
 		helper.succeed();
 	}
 }

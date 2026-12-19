@@ -252,8 +252,8 @@ public final class ItemModifiers {
 				.sorted(java.util.Comparator.comparing(e -> e.getKey().getRegisteredName())).toList()) {
 			String id = entry.getKey().unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
 					.map(key -> key.identifier().getPath()).orElse(null);
-			// Insulated and Breathable are part of the Insulation line
-			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) || id.equals("insulated") || id.equals("breathable")
+			// Insulated and Permeable are part of the Insulation line
+			ModifierDefinition modifier = id == null || ATTRIBUTES.containsKey(id) || id.equals("insulated") || id.equals("permeable")
 					? null : PrimordialConfig.get().itemModifiers().get(id);
 			double value = modifier == null ? 0 : ItemEffects.value(stack, id);
 			if (value != 0) {

@@ -1,49 +1,45 @@
 package obujekuto.primordial.temperature;
 
-/** The temperature formulas, free of Minecraft so they can be unit tested. Scale: −100 lethal cold to +100 lethal heat. */
+/** The temperature formulas in °C, free of Minecraft so they can be unit tested. */
 public final class TemperatureModel {
-	/** Share of the gap to the environment the body closes per second with no insulation, before temperature_speed. */
+	/** Share of the gap to the felt temperature the body closes per second, before temperature_speed. */
 	static final double BASE_RATE = 0.05;
-	/** Vanilla base temperatures: plains (comfortable), snowy biomes, deserts. */
-	private static final float PLAINS = 0.8f;
+	/** Vanilla base temperatures: snowy biomes, plains (comfortable), deserts. */
 	private static final float SNOWY = 0.0f;
+	private static final float PLAINS = 0.8f;
 	private static final float DESERT = 2.0f;
 
 	private TemperatureModel() {
 	}
 
 	/**
-	 * A biome's temperature from vanilla's base temperature, linear through plains (0), snowy biomes (env_snowy)
-	 * and deserts (env_desert); colder biomes go up to half again past env_snowy, hotter ones stop at env_desert.
+	 * A biome missing from the biome table, from vanilla's base temperature: linear through snowy biomes (env_snowy),
+	 * plains (comfortable) and deserts (env_desert); colder biomes go up to half again past env_snowy, hotter ones
+	 * stop at env_desert.
 	 */
 	public static double biome(float baseTemperature, TemperatureConfig config) {
+		double comfortable = config.comfortable();
 		if (baseTemperature < PLAINS) {
-			double cold = config.envSnowy() * (PLAINS - baseTemperature) / (PLAINS - SNOWY);
-			return Math.max(cold, config.envSnowy() * 1.5);
+			double cold = comfortable + (config.envSnowy() - comfortable) * (PLAINS - baseTemperature) / (PLAINS - SNOWY);
+			return Math.max(cold, comfortable + (config.envSnowy() - comfortable) * 1.5);
 		}
-		return Math.min(config.envDesert(), config.envDesert() * (baseTemperature - PLAINS) / (DESERT - PLAINS));
+		return Math.min(config.envDesert(), comfortable + (config.envDesert() - comfortable) * (baseTemperature - PLAINS) / (DESERT - PLAINS));
 	}
 
 	/**
-	 * {@code points / (|points| + K)}: more gear always helps, but never reaches 100%. Negative points give a negative
-	 * share, which shields from heat instead of keeping warmth in.
+	 * The temperature the player feels: the environment after what they wear. Each warm point keeps 1 °C of cold out,
+	 * up to comfortable; above comfortable it traps {@code trapped} °C of heat instead. Each heat shield point keeps
+	 * 1 °C of heat out, down to comfortable, and does nothing in the cold. Negative warmth (Drenched) makes it colder.
 	 */
-	public static double insulation(int points, double k) {
-		return points == 0 ? 0 : points / (Math.abs(points) + k);
+	public static double feelsLike(double environment, double warmth, double shield, double comfortable, double trapped) {
+		if (environment < comfortable) {
+			return Math.min(comfortable, environment + warmth);
+		}
+		return Math.max(comfortable, environment - shield) + trapped * warmth;
 	}
 
-	/**
-	 * The temperature the body heads for. In the cold, warmth (insulation after wetness; negative when Drenched) keeps
-	 * that share of the cold out. In heat, a heat shield (negative insulation) keeps its share of the heat out, while
-	 * warmth traps heat: {@code insulationHeat × warmth} on top.
-	 */
-	public static double target(double environment, double warmth, double shield, double insulationHeat) {
-		return environment < 0 ? environment * (1 - warmth) : environment * (1 - shield) + insulationHeat * Math.max(0, warmth);
-	}
-
-	/** One second of the body moving toward the environment. Insulation slows cooling, never heating. */
-	public static double step(double body, double environment, double insulation, double speed) {
-		double next = body + (environment - body) * BASE_RATE * speed * (environment < body ? 1 - insulation : 1);
-		return Math.clamp(next, -100, 100);
+	/** One second of the body moving toward the felt temperature. */
+	public static double step(double body, double feelsLike, double speed) {
+		return Math.clamp(body + (feelsLike - body) * BASE_RATE * speed, -100, 100);
 	}
 }

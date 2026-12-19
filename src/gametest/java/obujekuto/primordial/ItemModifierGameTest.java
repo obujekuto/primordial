@@ -46,19 +46,19 @@ public class ItemModifierGameTest {
 	public void loreShowsEachPiecesInsulation(GameTestHelper helper) {
 		ItemStack leather = new ItemStack(Items.LEATHER_CHESTPLATE);
 		ItemModifiers.draw(leather);
-		helper.assertValueEqual(leather.get(DataComponents.LORE).lines().getFirst().getString(), "+5 Insulation", Component.literal("leather chestplate"));
+		helper.assertValueEqual(leather.get(DataComponents.LORE).lines().getFirst().getString(), "+16 Insulation", Component.literal("leather chestplate"));
 
 		ItemStack warm = TestItems.enchanted(helper, Items.LEATHER_CHESTPLATE, 10, "insulated");
 		ItemModifiers.draw(warm);
 		int insulated = (int) Math.round(obujekuto.primordial.item.ItemEffects.value(warm, "insulated"));
 		helper.assertValueEqual(warm.get(DataComponents.LORE).lines().stream().map(Component::getString).toList(),
-				List.of("+" + (5 + insulated) + " Insulation"), Component.literal("Insulated folds into the line"));
+				List.of("+" + (16 + insulated) + " Insulation"), Component.literal("Insulated folds into the line"));
 
-		ItemStack cool = TestItems.enchanted(helper, Items.IRON_BOOTS, 10, "breathable");
+		ItemStack cool = TestItems.enchanted(helper, Items.IRON_BOOTS, 10, "permeable");
 		ItemModifiers.draw(cool);
-		int points = 1 - (int) Math.round(obujekuto.primordial.item.ItemEffects.value(cool, "breathable"));
+		int points = 1 - (int) Math.round(obujekuto.primordial.item.ItemEffects.value(cool, "permeable"));
 		Component line = cool.get(DataComponents.LORE).lines().getFirst();
-		helper.assertValueEqual(line.getString(), points + " Insulation", Component.literal("Breathable iron boots"));
+		helper.assertValueEqual(line.getString(), points + " Insulation", Component.literal("Permeable iron boots"));
 		helper.assertValueEqual(line.getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.RED), Component.literal("negative in red"));
 
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
@@ -75,7 +75,7 @@ public class ItemModifierGameTest {
 		helper.assertValueEqual(chestplate.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.LIGHT_PURPLE),
 				Component.literal("Epic name color"));
 		List<String> lore = chestplate.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("+2 Insulation"), Component.literal("lore"));
+		helper.assertValueEqual(lore, List.of("+3 Insulation"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));

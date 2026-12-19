@@ -230,11 +230,6 @@
 			"name": "Cold and heat stroke damage",
 			"unit": "×"
 		},
-		"insulation_k": {
-			"name": "Insulation curve K",
-			"unit": "points",
-			"notes": "% = points / (points + K)"
-		},
 		"heat_stroke_delay": {
 			"name": "Heat stroke delay",
 			"unit": "ticks",
@@ -265,79 +260,87 @@
 		},
 		"env_snowy": {
 			"name": "Snowy biome",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "For biomes missing from the Biomes sheet"
+		},
+		"comfortable": {
+			"name": "Comfortable",
+			"unit": "°C",
+			"notes": "Where new players start; underground pulls toward it"
 		},
 		"env_desert": {
 			"name": "Desert / badlands",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "For biomes missing from the Biomes sheet"
 		},
 		"env_nether": {
 			"name": "Nether",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_end": {
 			"name": "The End",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_winter": {
 			"name": "Winter",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "Season offset"
 		},
 		"env_spring_autumn": {
 			"name": "Spring / autumn",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "Season offset"
 		},
 		"env_summer": {
 			"name": "Summer",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "Season offset"
 		},
 		"env_night": {
 			"name": "Night (surface)",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_night_desert": {
 			"name": "Night in desert",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_rain": {
 			"name": "Rain",
-			"unit": "temperature"
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
 		},
 		"env_snowfall": {
 			"name": "Snowfall",
-			"unit": "temperature"
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
 		},
 		"env_thunderstorm": {
 			"name": "Thunderstorm",
-			"unit": "temperature"
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
 		},
 		"env_altitude": {
 			"name": "Per 8 blocks above Y 100",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_underground_pull": {
-			"name": "Underground pull toward 0",
-			"unit": "temperature",
+			"name": "Underground pull toward Comfortable",
+			"unit": "share",
 			"notes": "Below Y 40 with no sky; share of the gap closed"
 		},
 		"env_heat_source": {
 			"name": "Heat source, max",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "Within 5 blocks"
 		},
 		"env_water": {
 			"name": "Standing in water",
-			"unit": "temperature"
+			"unit": "°C"
 		},
 		"env_insulation_heat": {
-			"name": "Insulation heat in hot places",
-			"unit": "temperature",
-			"notes": "x insulation %, only when environment > 0. Negative insulation removes that share of the heat instead. Insulation slows cooling, never heating."
+			"name": "Heat trapped per insulation point",
+			"unit": "°C per point",
+			"notes": "°C per warm point when above Comfortable. Heat shield points keep 1 °C of heat out each, down to Comfortable."
 		},
 		"water_speed": {
 			"name": "Water speeds temperature change",
@@ -357,22 +360,22 @@
 		"hot_attack_slowness": {
 			"name": "Hot: slower attacks",
 			"unit": "share",
-			"notes": "Share of attack speed lost while Hot or in heat stroke"
+			"notes": "Share of attack speed lost while Hot"
 		},
 		"hunger_drain": {
 			"name": "Hunger drain",
 			"unit": "exhaustion per second",
-			"notes": "Extra exhaustion per second while Chilly, Warm or worse (4 = one hunger point)"
+			"notes": "Extra exhaustion per second while not Comfortable (4 = one hunger point)"
 		},
 		"freezing_hit_chill": {
 			"name": "Freezing hit chill",
-			"unit": "temperature",
+			"unit": "°C",
 			"notes": "Body temperature lost to a Freezing hit"
 		},
 		"freezing_insulation": {
 			"name": "Insulation shortens Freezing",
 			"unit": "share",
-			"notes": "Freezing lasts × (1 − this × effective insulation)"
+			"notes": "Freezing lasts × (1 − this × insulation / 50)"
 		},
 		"freezing_slows_warming": {
 			"name": "Freezing slows warming",
@@ -381,27 +384,27 @@
 		},
 		"freezing_at": {
 			"name": "Freezing starts at",
-			"unit": "body temperature"
+			"unit": "°C"
 		},
 		"cold_at": {
 			"name": "Cold starts at",
-			"unit": "body temperature"
-		},
-		"chilly_at": {
-			"name": "Chilly starts at",
-			"unit": "body temperature"
+			"unit": "°C"
 		},
 		"warm_at": {
 			"name": "Warm starts at",
-			"unit": "body temperature"
+			"unit": "°C"
 		},
 		"hot_at": {
 			"name": "Hot starts at",
-			"unit": "body temperature"
+			"unit": "°C"
+		},
+		"freezing_damage_at": {
+			"name": "Freezing damage at starts at",
+			"unit": "°C"
 		},
 		"heat_stroke_at": {
-			"name": "Heat stroke starts at",
-			"unit": "body temperature"
+			"name": "Heat stroke at starts at",
+			"unit": "°C"
 		},
 		"wet_swimming": {
 			"name": "Swimming",
@@ -594,11 +597,6 @@
 		"enderman_griefing": {
 			"name": "Endermen pick up blocks",
 			"unit": "1 = yes"
-		},
-		"charged_breaks_blocks": {
-			"name": "Charged creepers break more blocks",
-			"unit": "1 = yes",
-			"notes": "Off: a charged creeper only has a shorter fuse; its blast is vanilla-sized"
 		},
 		"phantom_spawn_weight": {
 			"name": "Phantom spawn weight",
