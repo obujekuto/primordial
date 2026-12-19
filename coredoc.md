@@ -26,6 +26,8 @@ Primordial is a server-side Fabric mod that adds seasons, a survival temperature
 20. [Optional extras](#20-optional-extras)
 21. [Open questions](#21-open-questions)
 22. [Wolves](#22-wolves)
+23. [Villager quests](#23-villager-quests)
+24. [Food](#24-food)
 
 The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`](modifiers.xlsx).
 
@@ -570,6 +572,9 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `enchanting.json` | Maximum rank and enchantments per item |
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms and other world rules |
+| `quests.json` | Quest Book price, limit, scaling, rarity and rewards |
+| `quest_pool.json` | The tasks each profession gives |
+| `food.json` | Hunger, saturation and Regeneration per food |
 
 **Format: JSON.** Minecraft already ships the Gson library, so there are no extra dependencies, and JSON is easy for both the mod and a web editor to read and write. Each file has a `$schema` line pointing to a JSON Schema generated from the mod's code. Editors such as VS Code then show descriptions, valid ranges and autocomplete as you type.
 
@@ -751,3 +756,161 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Unbreaking, Mending | As in vanilla |
 
 Vanilla wolf armor has no slot for anything else, so the wolf's armor is the whole progression. The armor's name colour shows its rarity like any other item.
+
+---
+
+## 23. Villager quests
+
+Villagers give quests: actions to do in the world, not items to hand over.
+
+- **Quest Books.** Every villager with a profession sells a Quest Book (a green knowledge book) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
+- **Lore** is the task and its tracker, then the reward, for example "Cut down zombies 3/11" and "112 XP, 8 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and plays a level-up chime; nothing is written to chat.
+- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds. Any other villager just opens their trades.
+- **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils), an item frame, armor stand, allay, decorated pot, shelf or chiseled bookshelf deletes it, and so does dying with it. Bundles refuse it.
+- **Three books at most**, active and done together. A villager won't sell a fourth.
+- Using a Quest Book does nothing: it never unlocks recipes.
+
+### Difficulty and rewards
+
+```
+count   = task count × min(2.5, 1 + 0.03 × XP level) × rarity count     (tasks marked fixed skip the level part)
+XP      = the XP of the buyer's next level × rarity reward × task reward
+emeralds = 4 × rarity reward × task reward
+```
+
+| Rarity | Chance | Count | Reward |
+|---|---:|---:|---:|
+| Common | 60% | ×1 | ×1 |
+| Uncommon | 25% | ×1.5 | ×2 |
+| Rare | 12% | ×2 | ×3.5 |
+| Epic | 3% | ×3 | ×6 |
+
+A Common quest is worth a level, an Epic one about six. Rerolling for an Epic by dropping books costs about 130 emeralds on average, more than it pays.
+
+### Tasks
+
+Defaults, from the Quests sheet (`quest_pool.json`). "From" is the XP level a task needs; harder tasks open up as players level.
+
+| Profession | Task | Type | Counts | From | Count | Reward |
+|---|---|---|---|---:|---:|---:|
+| Armorer | Smelt down iron helmets | `smelt` | iron helmet | 0 | 2 | ×1 |
+| Armorer | Smelt down chainmail armor | `smelt` | chainmail helmet, chainmail chestplate, chainmail leggings, chainmail boots | 5 | 2 | ×1.2 |
+| Armorer | Smelt down golden helmets | `smelt` | golden helmet | 10 | 2 | ×1.2 |
+| Armorer | Smelt down iron chestplates | `smelt` | iron chestplate | 15 | 1 | ×1.5 |
+| Armorer | Build an iron golem | `summon` | iron golem | 10 | 1 (fixed) | ×2 |
+| Butcher | Slaughter chickens | `kill` | chicken | 0 | 5 | ×1 |
+| Butcher | Slaughter pigs | `kill` | pig | 0 | 5 | ×1 |
+| Butcher | Slaughter cows | `kill` | cow | 0 | 5 | ×1 |
+| Butcher | Hunt rabbits | `kill` | rabbit | 5 | 3 | ×1.3 |
+| Butcher | Hunt hoglins | `kill` | hoglin | 20 | 3 | ×2 |
+| Cartographer | Map a desert | `map` | desert | 0 | 1 (fixed) | ×1 |
+| Cartographer | Map a jungle | `map` | jungle, sparse jungle, bamboo jungle | 5 | 1 (fixed) | ×1.3 |
+| Cartographer | Map a cherry grove | `map` | cherry grove | 10 | 1 (fixed) | ×1.5 |
+| Cartographer | Map the badlands | `map` | badlands, eroded badlands, wooded badlands | 10 | 1 (fixed) | ×1.5 |
+| Cartographer | Map the ice spikes | `map` | ice spikes | 15 | 1 (fixed) | ×2 |
+| Cartographer | Map a mushroom island | `map` | mushroom fields | 20 | 1 (fixed) | ×2.5 |
+| Cartographer | Map the deep dark | `map` | deep dark | 25 | 1 (fixed) | ×3 |
+| Cleric | Splash zombies with Healing | `splash` | instant health → zombie | 0 | 3 | ×1 |
+| Cleric | Splash spiders with Slowness | `splash` | slowness → spider | 5 | 3 | ×1.2 |
+| Cleric | Splash skeletons with Weakness | `splash` | weakness → skeleton | 10 | 3 | ×1.3 |
+| Cleric | Brew Strength potions | `brew` | strength | 5 | 3 | ×1 |
+| Cleric | Cure a zombie villager | `cure` | zombie villager | 15 | 1 (fixed) | ×3 |
+| Farmer | Harvest wheat | `break` | wheat | 0 | 16 | ×1 |
+| Farmer | Harvest carrots | `break` | carrots | 0 | 16 | ×1 |
+| Farmer | Harvest potatoes | `break` | potatoes | 0 | 16 | ×1 |
+| Farmer | Harvest beetroots | `break` | beetroots | 5 | 16 | ×1 |
+| Farmer | Harvest melons | `break` | melon | 5 | 8 | ×1 |
+| Farmer | Harvest cocoa | `break` | cocoa | 10 | 8 | ×1.2 |
+| Fisherman | Catch cod | `fish` | cod | 0 | 5 | ×1 |
+| Fisherman | Catch salmon | `fish` | salmon | 0 | 5 | ×1 |
+| Fisherman | Catch tropical fish | `fish` | tropical fish | 5 | 3 | ×1.5 |
+| Fisherman | Catch pufferfish | `fish` | pufferfish | 10 | 3 | ×1.5 |
+| Fisherman | Catch an axolotl in a bucket | `bucket` | axolotl bucket | 15 | 1 (fixed) | ×2.5 |
+| Fletcher | Shoot down skeletons | `kill_bow` | skeleton, stray, bogged | 0 | 5 | ×1 |
+| Fletcher | Shoot down zombies | `kill_bow` | zombie, husk, drowned | 0 | 5 | ×1 |
+| Fletcher | Shoot down spiders | `kill_bow` | spider, cave spider | 5 | 5 | ×1.1 |
+| Fletcher | Shoot down creepers | `kill_bow` | creeper | 5 | 3 | ×1.3 |
+| Fletcher | Shoot down phantoms | `kill_bow` | phantom | 15 | 3 | ×2 |
+| Fletcher | Shoot down blazes | `kill_bow` | blaze | 20 | 4 | ×2.5 |
+| Leatherworker | Breed cows | `breed` | cow | 0 | 3 | ×1 |
+| Leatherworker | Breed horses | `breed` | horse, donkey | 5 | 2 | ×1.3 |
+| Leatherworker | Tame a horse | `tame` | horse, donkey, mule | 5 | 1 (fixed) | ×1.5 |
+| Leatherworker | Breed llamas | `breed` | llama | 10 | 2 | ×1.3 |
+| Leatherworker | Breed rabbits | `breed` | rabbit | 10 | 2 | ×1.3 |
+| Librarian | Enchant at an enchanting table | `enchant` | * | 0 | 2 | ×1 |
+| Librarian | Enchant books | `enchant` | book | 0 | 2 | ×1 |
+| Librarian | Enchant at a level 30 offer | `enchant` | * (30+ levels) | 30 | 2 | ×1.5 |
+| Mason | Mine stone | `break` | stone | 0 | 64 | ×1 |
+| Mason | Mine deepslate | `break` | deepslate | 5 | 64 | ×1.2 |
+| Mason | Slay silverfish | `kill` | silverfish | 10 | 5 | ×1.5 |
+| Shepherd | Shear white sheep | `shear` | white | 0 | 5 | ×1 |
+| Shepherd | Breed sheep | `breed` | sheep | 0 | 3 | ×1 |
+| Shepherd | Shear black sheep | `shear` | black | 5 | 2 | ×1.3 |
+| Shepherd | Shear brown sheep | `shear` | brown | 10 | 2 | ×1.5 |
+| Shepherd | Shear a pink sheep | `shear` | pink | 20 | 1 (fixed) | ×2.5 |
+| Toolsmith | Mine coal ore | `break` | coal ore, deepslate coal ore | 0 | 16 | ×1 |
+| Toolsmith | Mine copper ore | `break` | copper ore, deepslate copper ore | 0 | 16 | ×1 |
+| Toolsmith | Mine iron ore | `break` | iron ore, deepslate iron ore | 5 | 12 | ×1.2 |
+| Toolsmith | Mine gold ore | `break` | gold ore, deepslate gold ore, nether gold ore | 10 | 8 | ×1.5 |
+| Toolsmith | Mine redstone ore | `break` | redstone ore, deepslate redstone ore | 10 | 8 | ×1.3 |
+| Toolsmith | Mine lapis ore | `break` | lapis ore, deepslate lapis ore | 15 | 6 | ×1.5 |
+| Toolsmith | Mine diamond ore | `break` | diamond ore, deepslate diamond ore | 20 | 4 | ×2.5 |
+| Toolsmith | Mine emerald ore | `break` | emerald ore, deepslate emerald ore | 25 | 1 (fixed) | ×3 |
+| Weaponsmith | Cut down zombies | `kill_melee` | zombie, husk, drowned, zombie villager | 0 | 8 | ×1 |
+| Weaponsmith | Cut down spiders | `kill_melee` | spider, cave spider | 0 | 6 | ×1 |
+| Weaponsmith | Cut down endermen | `kill_melee` | enderman | 10 | 3 | ×1.5 |
+| Weaponsmith | Cut down blazes | `kill_melee` | blaze | 15 | 4 | ×2 |
+| Weaponsmith | Cut down wither skeletons | `kill_melee` | wither skeleton | 20 | 3 | ×2.5 |
+| Weaponsmith | Cut down piglin brutes | `kill_melee` | piglin brute | 25 | 2 | ×3 |
+
+How each type counts:
+
+| Type | Counts when |
+|---|---|
+| `kill`, `kill_bow`, `kill_melee` | The player kills the mob: any way, with an arrow, or in melee |
+| `splash` | The player's splash potion with the effect reaches the mob |
+| `map` | The player uses an empty map in the biome |
+| `fish` | The player fishes up the item |
+| `smelt` | A furnace smelts the item, credited to the player who takes the output |
+| `break` | The player breaks the block without Silk Touch; crops only count fully grown |
+| `breed`, `tame`, `summon`, `cure` | The player breeds or tames the animal, builds the golem, or cures a zombie villager |
+| `brew` | The player takes a potion with the effect out of a brewing stand |
+| `enchant` | The player enchants the item at a table, at an offer of at least "with" levels |
+| `bucket` | The player catches the mob in a bucket |
+| `shear` | The player shears a sheep of the color |
+
+Silk Touch never counts, so ores and stone can't be placed and mined again. Blocks that drop themselves without Silk Touch (logs, sand, netherrack) are left out of the pool for the same reason.
+
+---
+
+## 24. Food
+
+Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (stews, pie, cake) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
+
+| Food | Vanilla (hunger / saturation) | Primordial | Regeneration (s) | Why |
+|---|---|---|---:|---|
+| Apple | 4 / 2.4 | 4 / 2.4 |  | From leaves; hard to farm |
+| Baked potato | 5 / 6 | 4 / 3 |  | Auto potato farm and smelter; stacks to 64 |
+| Beetroot | 1 / 1.2 | 1 / 1.2 |  | Raw crop |
+| Beetroot soup | 6 / 7.2 | 8 / 10 | 5 | Six beetroots and a bowl; one per slot |
+| Bread | 5 / 6 | 4 / 4 |  | Villager wheat farms; one craft |
+| Cake | 2 / 0.4 | 3 / 3 | 3 | Per slice. Milk, sugar, eggs and wheat; placed as a block |
+| Carrot | 3 / 3.6 | 2 / 1.2 |  | Raw crop; villager farms |
+| Chorus fruit | 4 / 2.4 | 4 / 2.4 |  | End only; teleports you |
+| Cooked beef | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
+| Cooked chicken | 6 / 7.2 | 4 / 3 |  | Chicken cookers run on their own |
+| Cooked cod | 5 / 6 | 5 / 6 |  | Fishing |
+| Cooked mutton | 6 / 9.6 | 6 / 7.2 |  | Breed and cook |
+| Cooked porkchop | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
+| Cooked rabbit | 5 / 6 | 6 / 8 |  | Rabbits are hard to farm |
+| Cooked salmon | 6 / 9.6 | 6 / 8 |  | Fishing |
+| Cookie | 2 / 0.4 | 2 / 1 |  | Cocoa and wheat; eight per craft |
+| Dried kelp | 1 / 0.6 | 1 / 0.6 |  | Fully automatic |
+| Golden carrot | 6 / 14.4 | 5 / 6 |  | Gold farms and carrot farms make it cheap; was the best food |
+| Honey bottle | 6 / 1.2 | 4 / 1.2 |  | Honey farms run on their own |
+| Melon slice | 2 / 1.2 | 1 / 0.6 |  | Fully automatic |
+| Mushroom stew | 6 / 7.2 | 7 / 8 | 3 | Mooshrooms give it for a bowl |
+| Pumpkin pie | 8 / 4.8 | 8 / 8 | 5 | Pumpkin, sugar and egg: three farms |
+| Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; one per slot |
+| Rotten flesh | 4 / 0.8 | 2 / 0.4 |  | Zombie farms drop stacks |
+| Sweet berries | 2 / 0.4 | 1 / 0.4 |  | Auto-harvested |

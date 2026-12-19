@@ -29,11 +29,14 @@ public record PrimordialConfig(
 		EnchantingConfig enchanting,
 		HudConfig hud,
 		WorldConfig world,
+		obujekuto.primordial.quest.QuestConfig quests,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
 		Map<String, Integer> insulation,
 		Map<String, Double> biomes,
 		Map<String, GearStats.Stats> armor,
+		Map<String, obujekuto.primordial.quest.QuestTask> questPool,
+		Map<String, obujekuto.primordial.food.FoodValues> food,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

@@ -1,0 +1,19 @@
+{
+	"price": 4,
+	"books_per_restock": 2,
+	"max_books": 3,
+	"count_per_level": 0.03,
+	"count_max_scale": 2.5,
+	"xp_levels": 1,
+	"emeralds_base": 4,
+	"weight_common": 60,
+	"weight_uncommon": 25,
+	"weight_rare": 12,
+	"weight_epic": 3,
+	"count_uncommon": 1.5,
+	"count_rare": 2,
+	"count_epic": 3,
+	"reward_uncommon": 2,
+	"reward_rare": 3.5,
+	"reward_epic": 6
+}

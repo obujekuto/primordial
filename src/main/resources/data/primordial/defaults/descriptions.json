@@ -641,5 +641,84 @@
 			"unit": "1 = yes",
 			"notes": "Anvil costs stop at 39 levels"
 		}
+	},
+	"quests": {
+		"price": {
+			"name": "Quest Book price",
+			"unit": "emeralds",
+			"notes": "Emeralds a villager asks for a Quest Book"
+		},
+		"books_per_restock": {
+			"name": "Quest Books per restock",
+			"unit": "books",
+			"notes": "How many Quest Books a villager sells before restocking"
+		},
+		"max_books": {
+			"name": "Most Quest Books held",
+			"unit": "books",
+			"notes": "Active and done books a player may carry; villagers won't sell more"
+		},
+		"count_per_level": {
+			"name": "Quest count per XP level",
+			"unit": "share",
+			"notes": "Tasks that scale ask for this much more per XP level of the buyer"
+		},
+		"count_max_scale": {
+			"name": "Quest count scale, max",
+			"unit": "×",
+			"notes": "The most the XP level scales a task's count"
+		},
+		"xp_levels": {
+			"name": "Quest XP reward",
+			"unit": "levels",
+			"notes": "A Common quest pays this many of the buyer's next levels in XP, × the task's reward"
+		},
+		"emeralds_base": {
+			"name": "Quest emerald reward",
+			"unit": "emeralds",
+			"notes": "A Common quest pays this many emeralds, × the task's reward"
+		},
+		"weight_common": {
+			"name": "Common quest weight",
+			"unit": "weight"
+		},
+		"weight_uncommon": {
+			"name": "Uncommon quest weight",
+			"unit": "weight"
+		},
+		"weight_rare": {
+			"name": "Rare quest weight",
+			"unit": "weight"
+		},
+		"weight_epic": {
+			"name": "Epic quest weight",
+			"unit": "weight"
+		},
+		"count_uncommon": {
+			"name": "Uncommon quest count",
+			"unit": "×",
+			"notes": "How many times the task's count"
+		},
+		"count_rare": {
+			"name": "Rare quest count",
+			"unit": "×"
+		},
+		"count_epic": {
+			"name": "Epic quest count",
+			"unit": "×"
+		},
+		"reward_uncommon": {
+			"name": "Uncommon quest reward",
+			"unit": "×",
+			"notes": "How many times the Common reward"
+		},
+		"reward_rare": {
+			"name": "Rare quest reward",
+			"unit": "×"
+		},
+		"reward_epic": {
+			"name": "Epic quest reward",
+			"unit": "×"
+		}
 	}
 }

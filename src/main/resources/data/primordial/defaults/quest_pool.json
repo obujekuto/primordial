@@ -1,0 +1,927 @@
+{
+	"armorer_iron_helmets": {
+		"profession": "armorer",
+		"type": "smelt",
+		"targets": [
+			"minecraft:iron_helmet"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 2,
+		"scales": true,
+		"reward": 1,
+		"text": "Smelt down iron helmets"
+	},
+	"armorer_chainmail": {
+		"profession": "armorer",
+		"type": "smelt",
+		"targets": [
+			"minecraft:chainmail_helmet",
+			"minecraft:chainmail_chestplate",
+			"minecraft:chainmail_leggings",
+			"minecraft:chainmail_boots"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 2,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Smelt down chainmail armor"
+	},
+	"armorer_golden_helmets": {
+		"profession": "armorer",
+		"type": "smelt",
+		"targets": [
+			"minecraft:golden_helmet"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 2,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Smelt down golden helmets"
+	},
+	"armorer_iron_chestplates": {
+		"profession": "armorer",
+		"type": "smelt",
+		"targets": [
+			"minecraft:iron_chestplate"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 1,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Smelt down iron chestplates"
+	},
+	"armorer_iron_golem": {
+		"profession": "armorer",
+		"type": "summon",
+		"targets": [
+			"minecraft:iron_golem"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 1,
+		"scales": false,
+		"reward": 2,
+		"text": "Build an iron golem"
+	},
+	"butcher_chickens": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			"minecraft:chicken"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Slaughter chickens"
+	},
+	"butcher_pigs": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			"minecraft:pig"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Slaughter pigs"
+	},
+	"butcher_cows": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			"minecraft:cow"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Slaughter cows"
+	},
+	"butcher_rabbits": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			"minecraft:rabbit"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 3,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Hunt rabbits"
+	},
+	"butcher_hoglins": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			"minecraft:hoglin"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 3,
+		"scales": true,
+		"reward": 2,
+		"text": "Hunt hoglins"
+	},
+	"cartographer_desert": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:desert"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 1,
+		"scales": false,
+		"reward": 1,
+		"text": "Map a desert"
+	},
+	"cartographer_jungle": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:jungle",
+			"minecraft:sparse_jungle",
+			"minecraft:bamboo_jungle"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 1,
+		"scales": false,
+		"reward": 1.3,
+		"text": "Map a jungle"
+	},
+	"cartographer_cherry_grove": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:cherry_grove"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 1,
+		"scales": false,
+		"reward": 1.5,
+		"text": "Map a cherry grove"
+	},
+	"cartographer_badlands": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:badlands",
+			"minecraft:eroded_badlands",
+			"minecraft:wooded_badlands"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 1,
+		"scales": false,
+		"reward": 1.5,
+		"text": "Map the badlands"
+	},
+	"cartographer_ice_spikes": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:ice_spikes"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 1,
+		"scales": false,
+		"reward": 2,
+		"text": "Map the ice spikes"
+	},
+	"cartographer_mushroom_fields": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:mushroom_fields"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 1,
+		"scales": false,
+		"reward": 2.5,
+		"text": "Map a mushroom island"
+	},
+	"cartographer_deep_dark": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			"minecraft:deep_dark"
+		],
+		"with": "",
+		"min_level": 25,
+		"count": 1,
+		"scales": false,
+		"reward": 3,
+		"text": "Map the deep dark"
+	},
+	"cleric_heal_zombies": {
+		"profession": "cleric",
+		"type": "splash",
+		"targets": [
+			"minecraft:instant_health"
+		],
+		"with": "minecraft:zombie",
+		"min_level": 0,
+		"count": 3,
+		"scales": true,
+		"reward": 1,
+		"text": "Splash zombies with Healing"
+	},
+	"cleric_slow_spiders": {
+		"profession": "cleric",
+		"type": "splash",
+		"targets": [
+			"minecraft:slowness"
+		],
+		"with": "minecraft:spider",
+		"min_level": 5,
+		"count": 3,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Splash spiders with Slowness"
+	},
+	"cleric_weaken_skeletons": {
+		"profession": "cleric",
+		"type": "splash",
+		"targets": [
+			"minecraft:weakness"
+		],
+		"with": "minecraft:skeleton",
+		"min_level": 10,
+		"count": 3,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Splash skeletons with Weakness"
+	},
+	"cleric_brew_strength": {
+		"profession": "cleric",
+		"type": "brew",
+		"targets": [
+			"minecraft:strength"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 3,
+		"scales": true,
+		"reward": 1,
+		"text": "Brew Strength potions"
+	},
+	"cleric_cure": {
+		"profession": "cleric",
+		"type": "cure",
+		"targets": [
+			"minecraft:zombie_villager"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 1,
+		"scales": false,
+		"reward": 3,
+		"text": "Cure a zombie villager"
+	},
+	"farmer_wheat": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:wheat"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Harvest wheat"
+	},
+	"farmer_carrots": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:carrots"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Harvest carrots"
+	},
+	"farmer_potatoes": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:potatoes"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Harvest potatoes"
+	},
+	"farmer_beetroots": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:beetroots"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Harvest beetroots"
+	},
+	"farmer_melons": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:melon"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 8,
+		"scales": true,
+		"reward": 1,
+		"text": "Harvest melons"
+	},
+	"farmer_cocoa": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			"minecraft:cocoa"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 8,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Harvest cocoa"
+	},
+	"fisherman_cod": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			"minecraft:cod"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Catch cod"
+	},
+	"fisherman_salmon": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			"minecraft:salmon"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Catch salmon"
+	},
+	"fisherman_tropical_fish": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			"minecraft:tropical_fish"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 3,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Catch tropical fish"
+	},
+	"fisherman_pufferfish": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			"minecraft:pufferfish"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 3,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Catch pufferfish"
+	},
+	"fisherman_axolotl": {
+		"profession": "fisherman",
+		"type": "bucket",
+		"targets": [
+			"minecraft:axolotl_bucket"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 1,
+		"scales": false,
+		"reward": 2.5,
+		"text": "Catch an axolotl in a bucket"
+	},
+	"fletcher_skeletons": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:skeleton",
+			"minecraft:stray",
+			"minecraft:bogged"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Shoot down skeletons"
+	},
+	"fletcher_zombies": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:zombie",
+			"minecraft:husk",
+			"minecraft:drowned"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Shoot down zombies"
+	},
+	"fletcher_spiders": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:spider",
+			"minecraft:cave_spider"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 5,
+		"scales": true,
+		"reward": 1.1,
+		"text": "Shoot down spiders"
+	},
+	"fletcher_creepers": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:creeper"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 3,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Shoot down creepers"
+	},
+	"fletcher_phantoms": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:phantom"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 3,
+		"scales": true,
+		"reward": 2,
+		"text": "Shoot down phantoms"
+	},
+	"fletcher_blazes": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			"minecraft:blaze"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 4,
+		"scales": true,
+		"reward": 2.5,
+		"text": "Shoot down blazes"
+	},
+	"leatherworker_cows": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			"minecraft:cow"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 3,
+		"scales": true,
+		"reward": 1,
+		"text": "Breed cows"
+	},
+	"leatherworker_horses": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			"minecraft:horse",
+			"minecraft:donkey"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 2,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Breed horses"
+	},
+	"leatherworker_tame_horse": {
+		"profession": "leatherworker",
+		"type": "tame",
+		"targets": [
+			"minecraft:horse",
+			"minecraft:donkey",
+			"minecraft:mule"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 1,
+		"scales": false,
+		"reward": 1.5,
+		"text": "Tame a horse"
+	},
+	"leatherworker_llamas": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			"minecraft:llama"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 2,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Breed llamas"
+	},
+	"leatherworker_rabbits": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			"minecraft:rabbit"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 2,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Breed rabbits"
+	},
+	"librarian_enchant": {
+		"profession": "librarian",
+		"type": "enchant",
+		"targets": [
+			"*"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 2,
+		"scales": true,
+		"reward": 1,
+		"text": "Enchant at an enchanting table"
+	},
+	"librarian_books": {
+		"profession": "librarian",
+		"type": "enchant",
+		"targets": [
+			"minecraft:book"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 2,
+		"scales": true,
+		"reward": 1,
+		"text": "Enchant books"
+	},
+	"librarian_top_offer": {
+		"profession": "librarian",
+		"type": "enchant",
+		"targets": [
+			"*"
+		],
+		"with": "30",
+		"min_level": 30,
+		"count": 2,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Enchant at a level 30 offer"
+	},
+	"mason_stone": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			"minecraft:stone"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 64,
+		"scales": true,
+		"reward": 1,
+		"text": "Mine stone"
+	},
+	"mason_deepslate": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			"minecraft:deepslate"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 64,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Mine deepslate"
+	},
+	"mason_silverfish": {
+		"profession": "mason",
+		"type": "kill",
+		"targets": [
+			"minecraft:silverfish"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 5,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Slay silverfish"
+	},
+	"shepherd_white": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			"white"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 5,
+		"scales": true,
+		"reward": 1,
+		"text": "Shear white sheep"
+	},
+	"shepherd_breed": {
+		"profession": "shepherd",
+		"type": "breed",
+		"targets": [
+			"minecraft:sheep"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 3,
+		"scales": true,
+		"reward": 1,
+		"text": "Breed sheep"
+	},
+	"shepherd_black": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			"black"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 2,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Shear black sheep"
+	},
+	"shepherd_brown": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			"brown"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 2,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Shear brown sheep"
+	},
+	"shepherd_pink": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			"pink"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 1,
+		"scales": false,
+		"reward": 2.5,
+		"text": "Shear a pink sheep"
+	},
+	"toolsmith_coal": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:coal_ore",
+			"minecraft:deepslate_coal_ore"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Mine coal ore"
+	},
+	"toolsmith_copper": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:copper_ore",
+			"minecraft:deepslate_copper_ore"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 16,
+		"scales": true,
+		"reward": 1,
+		"text": "Mine copper ore"
+	},
+	"toolsmith_iron": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:iron_ore",
+			"minecraft:deepslate_iron_ore"
+		],
+		"with": "",
+		"min_level": 5,
+		"count": 12,
+		"scales": true,
+		"reward": 1.2,
+		"text": "Mine iron ore"
+	},
+	"toolsmith_gold": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:gold_ore",
+			"minecraft:deepslate_gold_ore",
+			"minecraft:nether_gold_ore"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 8,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Mine gold ore"
+	},
+	"toolsmith_redstone": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:redstone_ore",
+			"minecraft:deepslate_redstone_ore"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 8,
+		"scales": true,
+		"reward": 1.3,
+		"text": "Mine redstone ore"
+	},
+	"toolsmith_lapis": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:lapis_ore",
+			"minecraft:deepslate_lapis_ore"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 6,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Mine lapis ore"
+	},
+	"toolsmith_diamond": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:diamond_ore",
+			"minecraft:deepslate_diamond_ore"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 4,
+		"scales": true,
+		"reward": 2.5,
+		"text": "Mine diamond ore"
+	},
+	"toolsmith_emerald": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			"minecraft:emerald_ore",
+			"minecraft:deepslate_emerald_ore"
+		],
+		"with": "",
+		"min_level": 25,
+		"count": 1,
+		"scales": false,
+		"reward": 3,
+		"text": "Mine emerald ore"
+	},
+	"weaponsmith_zombies": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:zombie",
+			"minecraft:husk",
+			"minecraft:drowned",
+			"minecraft:zombie_villager"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 8,
+		"scales": true,
+		"reward": 1,
+		"text": "Cut down zombies"
+	},
+	"weaponsmith_spiders": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:spider",
+			"minecraft:cave_spider"
+		],
+		"with": "",
+		"min_level": 0,
+		"count": 6,
+		"scales": true,
+		"reward": 1,
+		"text": "Cut down spiders"
+	},
+	"weaponsmith_endermen": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:enderman"
+		],
+		"with": "",
+		"min_level": 10,
+		"count": 3,
+		"scales": true,
+		"reward": 1.5,
+		"text": "Cut down endermen"
+	},
+	"weaponsmith_blazes": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:blaze"
+		],
+		"with": "",
+		"min_level": 15,
+		"count": 4,
+		"scales": true,
+		"reward": 2,
+		"text": "Cut down blazes"
+	},
+	"weaponsmith_wither_skeletons": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:wither_skeleton"
+		],
+		"with": "",
+		"min_level": 20,
+		"count": 3,
+		"scales": true,
+		"reward": 2.5,
+		"text": "Cut down wither skeletons"
+	},
+	"weaponsmith_piglin_brutes": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			"minecraft:piglin_brute"
+		],
+		"with": "",
+		"min_level": 25,
+		"count": 2,
+		"scales": true,
+		"reward": 3,
+		"text": "Cut down piglin brutes"
+	}
+}

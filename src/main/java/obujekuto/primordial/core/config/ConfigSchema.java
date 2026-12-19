@@ -66,8 +66,50 @@ public final class ConfigSchema {
 		JsonObject armorDefaults = builtInFile(ConfigLoader.ARMOR);
 		armor.add("default", armorDefaults);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ARMOR + ".schema.json"), armor);
+		JsonObject task = type("object");
+		JsonObject taskFields = new JsonObject();
+		taskFields.add("profession", type("string"));
+		JsonObject taskType = type("string");
+		JsonArray taskTypes = new JsonArray();
+		for (obujekuto.primordial.quest.QuestTask.Type value : obujekuto.primordial.quest.QuestTask.Type.values()) {
+			taskTypes.add(value.key());
+		}
+		taskType.add("enum", taskTypes);
+		taskFields.add("type", taskType);
+		JsonObject targets = type("array");
+		targets.add("items", type("string"));
+		targets.addProperty("description", "Ids that count: entity types, items, blocks, biomes, effects or sheep colors, by type");
+		taskFields.add("targets", targets);
+		JsonObject with = type("string");
+		with.addProperty("description", "splash: the mob to hit; enchant: the fewest levels to spend");
+		taskFields.add("with", with);
+		taskFields.add("min_level", type("integer"));
+		taskFields.add("count", type("integer"));
+		taskFields.add("scales", type("boolean"));
+		taskFields.add("reward", type("number"));
+		taskFields.add("text", type("string"));
+		task.add("properties", taskFields);
+		write(dir, ConfigLoader.QUEST_POOL, task);
+		JsonObject food = type("object");
+		JsonObject foodFields = new JsonObject();
+		foodFields.add("nutrition", type("integer"));
+		foodFields.add("saturation", type("number"));
+		foodFields.add("regen_seconds", type("integer"));
+		food.add("properties", foodFields);
+		food.addProperty("additionalProperties", false);
+		write(dir, ConfigLoader.FOOD, food);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
+	}
+
+	/** Writes the schema of an id-keyed file whose entries all look like {@code entry}. */
+	private static void write(Path dir, String file, JsonObject entry) throws IOException {
+		JsonObject schema = type("object");
+		schema.add("properties", new JsonObject());
+		schema.getAsJsonObject("properties").add("$schema", type("string"));
+		schema.add("additionalProperties", entry);
+		schema.add("default", builtInFile(file));
+		ConfigLoader.write(dir.resolve(file + ".schema.json"), schema);
 	}
 
 	static JsonObject section(String file, Class<? extends Record> type, JsonObject descriptions) throws IOException {

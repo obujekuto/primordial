@@ -68,6 +68,7 @@ public class Primordial implements ModInitializer {
 		Elements.register();
 		ItemModifiers.register();
 		VanillaRanks.register();
+		obujekuto.primordial.quest.Quests.register();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 

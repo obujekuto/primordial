@@ -32,6 +32,9 @@ import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.temperature.TemperatureConfig;
+import obujekuto.primordial.food.FoodValues;
+import obujekuto.primordial.quest.QuestConfig;
+import obujekuto.primordial.quest.QuestTask;
 
 /**
  * Loads config/primordial/ in two layers: the built-in defaults, then the server's own files. Bad server values are
@@ -45,6 +48,8 @@ public final class ConfigLoader {
 	public static final String INSULATION = "insulation";
 	public static final String ARMOR = "armor";
 	public static final String BIOMES = "biomes";
+	public static final String QUEST_POOL = "quest_pool";
+	public static final String FOOD = "food";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -69,6 +74,7 @@ public final class ConfigLoader {
 		sections.put("enchanting", EnchantingConfig.class);
 		sections.put("hud", HudConfig.class);
 		sections.put("world", WorldConfig.class);
+		sections.put("quests", QuestConfig.class);
 		return sections;
 	}
 
@@ -136,6 +142,8 @@ public final class ConfigLoader {
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		Map<String, Double> biomes = readBiomes(dir, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
+		Map<String, QuestTask> questPool = readQuestPool(dir, warnings);
+		Map<String, FoodValues> food = readFood(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(systems,
@@ -149,11 +157,14 @@ public final class ConfigLoader {
 				(EnchantingConfig) values.get(EnchantingConfig.class),
 				(HudConfig) values.get(HudConfig.class),
 				(WorldConfig) values.get(WorldConfig.class),
+				(QuestConfig) values.get(QuestConfig.class),
 				itemModifiers,
 				mobModifiers,
 				insulation,
 				biomes,
 				armor,
+				questPool,
+				food,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -265,6 +276,81 @@ public final class ConfigLoader {
 		fields.forEach((id, value) -> armor.put(id, new GearStats.Stats(value.get("armor").getAsDouble(),
 				value.get("toughness").getAsDouble(), value.get("durability").getAsInt())));
 		return Map.copyOf(armor);
+	}
+
+	/** Reads one of the id-keyed object files (quest_pool.json, food.json): the built-in entries, then the server's, field by field. */
+	private static Map<String, JsonObject> readEntries(Path dir, String file, List<String> warnings) throws IOException {
+		Map<String, JsonObject> entries = new LinkedHashMap<>();
+		builtIn(file).entrySet().forEach(entry -> entries.put(entry.getKey(), entry.getValue().getAsJsonObject()));
+		JsonObject server = readServerFile(dir, file, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(file));
+			write(dir.resolve(file + ".json"), server);
+		}
+		for (var entry : server.entrySet()) {
+			if (entry.getKey().equals("$schema")) {
+				continue;
+			}
+			if (!entry.getValue().isJsonObject()) {
+				warnings.add(file + ".json: '" + entry.getKey() + "' must be an object, ignored");
+				continue;
+			}
+			JsonObject merged = entries.containsKey(entry.getKey()) ? entries.get(entry.getKey()).deepCopy() : new JsonObject();
+			entry.getValue().getAsJsonObject().entrySet().forEach(field -> merged.add(field.getKey(), field.getValue()));
+			entries.put(entry.getKey(), merged);
+		}
+		return entries;
+	}
+
+	/**
+	 * quest_pool.json: the tasks each villager profession gives, by task id. The server's file changes fields of a task
+	 * or adds tasks; a task with a missing or bad field is skipped with a warning.
+	 */
+	private static Map<String, QuestTask> readQuestPool(Path dir, List<String> warnings) throws IOException {
+		Map<String, QuestTask> pool = new LinkedHashMap<>();
+		for (var entry : readEntries(dir, QUEST_POOL, warnings).entrySet()) {
+			JsonObject task = entry.getValue();
+			try {
+				String typeName = task.get("type").getAsString();
+				QuestTask.Type type = java.util.Arrays.stream(QuestTask.Type.values()).filter(t -> t.key().equals(typeName)).findFirst()
+						.orElseThrow(() -> new IllegalArgumentException("unknown type '" + typeName + "'"));
+				List<String> targets = new ArrayList<>();
+				task.getAsJsonArray("targets").forEach(target -> targets.add(target.getAsString()));
+				int count = task.get("count").getAsInt();
+				if (targets.isEmpty() || count < 1) {
+					throw new IllegalArgumentException("needs targets and a count from 1");
+				}
+				if (type == QuestTask.Type.ENCHANT && task.has("with") && !task.get("with").getAsString().matches("\\d*")) {
+					throw new IllegalArgumentException("'with' must be the fewest levels to spend");
+				}
+				if (type == QuestTask.Type.SPLASH && (!task.has("with") || task.get("with").getAsString().isEmpty())) {
+					throw new IllegalArgumentException("needs 'with', the mob to hit");
+				}
+				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(targets),
+						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), count,
+						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString()));
+			} catch (RuntimeException e) {
+				warnings.add(QUEST_POOL + ".json: '" + entry.getKey() + "' " + (e.getMessage() == null ? "is missing a field" : e.getMessage()) + ", ignored");
+			}
+		}
+		return Map.copyOf(pool);
+	}
+
+	/** food.json: nutrition, saturation and regen_seconds per food item id; a food with a missing or bad field is skipped with a warning. */
+	private static Map<String, FoodValues> readFood(Path dir, List<String> warnings) throws IOException {
+		Map<String, FoodValues> food = new LinkedHashMap<>();
+		for (var entry : readEntries(dir, FOOD, warnings).entrySet()) {
+			JsonObject values = entry.getValue();
+			if (isWholeNumber(values.get("nutrition")) && values.get("nutrition").getAsInt() >= 0 && values.has("saturation")
+					&& values.get("saturation").getAsDouble() >= 0 && isWholeNumber(values.get("regen_seconds"))) {
+				food.put(entry.getKey(), new FoodValues(values.get("nutrition").getAsInt(), values.get("saturation").getAsDouble(),
+						values.get("regen_seconds").getAsInt()));
+			} else {
+				warnings.add(FOOD + ".json: '" + entry.getKey() + "' needs nutrition, saturation and regen_seconds from 0, ignored");
+			}
+		}
+		return Map.copyOf(food);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */
@@ -413,7 +499,7 @@ public final class ConfigLoader {
 	}
 
 	private static boolean isWholeNumber(JsonElement value) {
-		if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+		if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
 			return false;
 		}
 		double number = value.getAsDouble();

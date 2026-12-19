@@ -41,6 +41,7 @@ public class ItemStackMixin {
 		if (level.isClientSide()) {
 			return;
 		}
+		obujekuto.primordial.quest.Quests.tick(self, entity);
 		if (!primordial$seen || (level.getGameTime() + System.identityHashCode(self)) % 20 == 0) {
 			primordial$seen = true;
 			ItemModifiers.refresh(self);

@@ -11,6 +11,8 @@ Writes src/main/resources/data/primordial/defaults/:
   biomes.json            the Biomes sheet: environment temperature per Overworld biome id
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
+  quest_pool.json        the Quests sheet: the tasks each villager profession gives
+  food.json              the Food sheet: nutrition, saturation and regeneration per food
 """
 import json
 import sys
@@ -34,6 +36,7 @@ FILES = {
     "Enchanting": "enchanting",
     "HUD": "hud",
     "World": "world",
+    "Quests": "quests",
 }
 
 
@@ -90,6 +93,8 @@ def main():
     export_insulation()
     export_biomes()
     export_armor()
+    export_quest_pool()
+    export_food()
 
 
 # Temperature sheet: environment factor label -> temperature.json key
@@ -230,6 +235,50 @@ def export_modifiers(sheet_name, file, field):
             modifiers[key]["from_danger"] = convert(float(row[from_danger] or 0), None)
     write(OUT / f"{file}.json", modifiers)
     print(f"Exported {len(modifiers)} rows of {sheet_name}")
+
+
+def minecraft(name):
+    """Sheet ids without a namespace are vanilla ones."""
+    return name if ":" in name else f"minecraft:{name}"
+
+
+def export_quest_pool():
+    """Quests sheet: one task per row from row 4."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Quests"]
+    tasks = {}
+    for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
+        key, profession, kind, targets, with_, level, count, scales, reward, text = row[:10]
+        if not key:
+            continue
+        if key in tasks:
+            sys.exit(f"Quests row {number}: '{key}' appears twice.")
+        names = [t.strip() for t in str(targets).split("|") if t.strip()]
+        tasks[key] = {
+            "profession": profession,
+            "type": kind,
+            # sheep colors and "*" (any item) aren't ids
+            "targets": names if kind == "shear" else [t if t == "*" else minecraft(t) for t in names],
+            "with": (minecraft(str(with_)) if kind == "splash" else str(convert(with_, None))) if with_ is not None else "",
+            "min_level": int(level or 0),
+            "count": int(count),
+            "scales": scales == "Y",
+            "reward": convert(float(reward), None),
+            "text": text,
+        }
+    write(OUT / "quest_pool.json", tasks)
+    print(f"Exported {len(tasks)} quests")
+
+
+def export_food():
+    """Food sheet: from row 4, the food's id, its vanilla values (for reference), then nutrition, saturation, regeneration seconds."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Food"]
+    food = {}
+    for row in sheet.iter_rows(min_row=4, values_only=True):
+        if not row[0]:
+            continue
+        food[minecraft(row[0])] = {"nutrition": int(row[3]), "saturation": convert(float(row[4]), None), "regen_seconds": int(row[5] or 0)}
+    write(OUT / "food.json", food)
+    print(f"Exported {len(food)} foods")
 
 
 def write(path, data):

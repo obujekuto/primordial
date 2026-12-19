@@ -62,6 +62,17 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 - Villagers and wandering traders sell enchantments up to rank III, or lower where vanilla's top rank is lower. Higher ranks come from strong mobs, the enchanting table, chests and the anvil.
 
+### Villager quests
+
+- Every villager with a profession sells a Quest Book for 4 emeralds. It rolls a task from that profession when you carry it: a fletcher wants skeletons shot down, a cleric wants zombies splashed with Healing, a cartographer wants a jungle mapped, a fisherman wants tropical fish. 69 tasks across the 13 professions, all things to do rather than items to hand in.
+- The book's lore tracks progress. A done book glows; right-click a villager of the same profession to turn it in for XP (a level's worth at Common) and emeralds.
+- Tasks get bigger and harder as your XP level rises, and each rolls Common, Uncommon, Rare or Epic for bigger counts and rewards.
+- At most three books at once. A book is gone the moment it leaves your inventory: dropped, put in a chest or any other slot, or when you die.
+
+### Food
+
+- Effort feeds more. Self-farming food (cooked chicken, golden carrots, melons, honey, baked potatoes) restores less; stews, pumpkin pie and cake restore more and add a few seconds of Regeneration. Rabbit stew is the best food.
+
 ### Wolves
 
 - Wolf armor takes new enchantments that work on the wolf, such as Vital, Reinforced, Tough, Fleet, Savage and Vampiric.
@@ -149,6 +160,8 @@ Each system has its own file in `config/primordial/`:
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules |
+| `quests.json`, `quest_pool.json` | Quest Book price and limit, rarity, rewards, and the tasks each profession gives |
+| `food.json` | Hunger, saturation and Regeneration per food |
 
 A file only needs the values you change; everything else uses the defaults, so updates bring in new defaults without touching your choices:
 

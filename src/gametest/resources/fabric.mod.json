@@ -19,6 +19,7 @@
 			"obujekuto.primordial.PlayerGameTest",
 			"obujekuto.primordial.PrimordialGameTest",
 			"obujekuto.primordial.ProgressionGameTest",
+			"obujekuto.primordial.QuestGameTest",
 			"obujekuto.primordial.SeasonGameTest",
 			"obujekuto.primordial.TemperatureGameTest",
 			"obujekuto.primordial.VanillaRankGameTest",
