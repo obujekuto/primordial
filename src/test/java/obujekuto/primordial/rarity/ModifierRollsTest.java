@@ -80,7 +80,7 @@ class ModifierRollsTest {
 		for (int i = 0; i < 100; i++) {
 			double insulation = ModifierRolls.rollValue(pool.get("insulated"), 1, random);
 			assertEquals(Math.rint(insulation), insulation);
-			assertTrue(insulation >= 4 && insulation <= 7, "danger 1 insulation " + insulation);
+			assertTrue(insulation >= 6 && insulation <= 10, "danger 1 insulation " + insulation);
 		}
 	}
 

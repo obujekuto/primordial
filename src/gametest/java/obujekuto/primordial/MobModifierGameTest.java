@@ -49,11 +49,12 @@ public class MobModifierGameTest {
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor + 6, Component.literal("armor"));
 		helper.assertValueEqual(zombie.getMaxHealth(), 40f, Component.literal("hulking doubles health"));
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.SCALE), 1.5, Component.literal("hulking scale"));
-		helper.assertValueEqual(zombie.getAbsorptionAmount(), 8f, Component.literal("shielded absorption"));
+		helper.assertValueEqual(zombie.getAbsorptionAmount(), 10f, Component.literal("shield is 25% of max health"));
 
 		MobRarity.assign(zombie, new MobData(Rarity.COMMON, List.of()));
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor, Component.literal("armor removed"));
 		helper.assertValueEqual(zombie.getMaxHealth(), 20f, Component.literal("health back"));
+		helper.assertValueEqual(zombie.getAbsorptionAmount(), 0f, Component.literal("shield removed"));
 		helper.succeed();
 	}
 

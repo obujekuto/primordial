@@ -317,7 +317,7 @@ This has diminishing returns: more gear always helps, but 100% is never reached.
 | Gold | −1 / −2 / −2 / −1 | −6 | −38% (heat shield) | The Nether and the desert |
 | Netherite | −3 / −4 / −4 / −3 | −14 | −58% (heat shield) | Stand next to lava |
 
-Turtle Shell gives 2 and Elytra gives 1. The Insulated enchantment adds +1 to +7 points per piece, by rank, so only rank X reaches +7. Leather with four +7 pieces gives 42 points (81%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; heat-shielding pieces, and Breathable ones, show negative points in red. Breathable turns any piece toward a heat shield.
+Turtle Shell gives 2 and Elytra gives 1. The Insulated enchantment adds +1 to +10 points per piece, by rank, so only rank X reaches +10. Leather with four +10 pieces gives 54 points (84%), the only way to reach Best. Each piece's lore shows its total, for example "+5 Insulation"; heat-shielding pieces, and Breathable or Permeable ones, show negative points in red. Breathable and Permeable turn any piece toward a heat shield.
 
 | Insulation | Quality |
 |-----------:|---------|
@@ -707,7 +707,7 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 
 ### Note on Best insulation
 
-Best insulation (80%) needs 40 points. It is reachable only with high-rank Insulated leather (+7 per piece, section 8), which makes Dressed for the End of the World a real veteran challenge.
+Best insulation (80%) needs 40 points. It is reachable only with high-rank Insulated leather (up to +10 per piece, section 8), which makes Dressed for the End of the World a real veteran challenge.
 
 ---
 

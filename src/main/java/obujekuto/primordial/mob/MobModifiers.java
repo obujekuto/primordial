@@ -52,8 +52,7 @@ public final class MobModifiers {
 			"unstoppable", List.of(new Stat(Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, 1)),
 			"hasted", List.of(new Stat(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1),
 					new Stat(Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)),
-			"leaping", List.of(new Stat(Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)),
-			"shielded", List.of(new Stat(Attributes.MAX_ABSORPTION, AttributeModifier.Operation.ADD_VALUE, 1)));
+			"leaping", List.of(new Stat(Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)));
 
 	/** On-hit modifiers that apply a vanilla effect for their rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
@@ -73,7 +72,9 @@ public final class MobModifiers {
 			"withering", ParticleTypes.SQUID_INK, "frostbitten", ParticleTypes.SNOWFLAKE);
 
 	/** Shielded absorption comes back after this long without being hurt. */
-	private static final int SHIELD_REFRESH_TICKS = 200;
+	/** Shielded: a shield of this share of max health, refilling 1 HP a second once the mob is unhit for 5 s. */
+	private static final double SHIELD_SHARE = 0.25;
+	private static final int SHIELD_REFILL_AFTER_TICKS = 100;
 
 	private MobModifiers() {
 	}
@@ -162,7 +163,7 @@ public final class MobModifiers {
 		}
 	}
 
-	/** Sets the modifiers' attributes (replacing earlier ones) and fills Shielded absorption. */
+	/** Sets the modifiers' attributes (replacing earlier ones) and fills the Shielded shield. */
 	public static void apply(Mob mob, MobData data) {
 		for (var entry : ATTRIBUTES.entrySet()) {
 			for (Stat stat : entry.getValue()) {
@@ -180,7 +181,13 @@ public final class MobModifiers {
 				}
 			}
 		}
-		mob.setAbsorptionAmount((float) value(mob, "shielded"));
+		AttributeInstance maxAbsorption = mob.getAttribute(Attributes.MAX_ABSORPTION);
+		maxAbsorption.removeModifier(Primordial.id("mob.shielded"));
+		double shield = data.modifiers().stream().anyMatch(roll -> roll.id().equals("shielded")) ? SHIELD_SHARE * mob.getMaxHealth() : 0;
+		if (shield > 0) {
+			maxAbsorption.addPermanentModifier(new AttributeModifier(Primordial.id("mob.shielded"), shield, AttributeModifier.Operation.ADD_VALUE));
+		}
+		mob.setAbsorptionAmount((float) shield);
 		MobBehaviours.apply(mob, data);
 	}
 
@@ -231,15 +238,14 @@ public final class MobModifiers {
 		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter));
 	}
 
-	/** Once a second: Regenerating heals, Shielded refills out of combat, then the behaviours. */
+	/** Once a second: Regenerating heals, Shielded refills 1 HP out of combat, then the behaviours. */
 	public static void tick(Mob mob) {
 		double regenerating = value(mob, "regenerating");
 		if (regenerating > 0) {
 			mob.heal((float) regenerating);
 		}
-		double shielded = value(mob, "shielded");
-		if (shielded > 0 && mob.getAbsorptionAmount() < shielded && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFRESH_TICKS) {
-			mob.setAbsorptionAmount((float) shielded);
+		if (has(mob, "shielded") && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFILL_AFTER_TICKS) {
+			mob.setAbsorptionAmount((float) Math.min(SHIELD_SHARE * mob.getMaxHealth(), mob.getAbsorptionAmount() + 1));
 		}
 		elementParticles(mob);
 		MobBehaviours.tick(mob);

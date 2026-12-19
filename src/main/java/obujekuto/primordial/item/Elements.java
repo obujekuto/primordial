@@ -38,13 +38,13 @@ import obujekuto.primordial.mob.MobModifiers;
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
  * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
  * element, a share of the physical one; only the strongest counts in full. Physical Protection (vanilla Protection)
- * doesn't count against elements. Armor Protections (vanilla Fire Protection, Poison, Wither and Frost
+ * doesn't count against elements. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
  * frost hits lightly but slows.
  */
 public final class Elements {
 	public enum Element {
-		FIRE("fiery", "fireproof", null, 1, ParticleTypes.FLAME),
+		FIRE("fiery", "fireproof", "fire_protection", 1, ParticleTypes.FLAME),
 		POISON("venomous", "poisonproof", "poison_protection", 1, ParticleTypes.ITEM_SLIME),
 		WITHER("withering", "witherproof", "wither_protection", 1, ParticleTypes.SQUID_INK),
 		FROST("frostbitten", "frostproof", "frost_protection", 0.5, ParticleTypes.SNOWFLAKE);
@@ -204,9 +204,8 @@ public final class Elements {
 		double resistance = MobModifiers.value(victim, element.mobResistance) + (MobModifiers.value(victim, element.source) > 0 ? 0.5 : 0);
 		for (EquipmentSlot slot : ARMOR_SLOTS) {
 			ItemStack piece = victim.getItemBySlot(slot);
-			resistance += element == Element.FIRE
-					? piece.getEnchantments().getLevel(victim.registryAccess().getOrThrow(Enchantments.FIRE_PROTECTION)) * FIRE_PROTECTION_PER_RANK
-					: ItemEffects.value(piece, element.protection);
+			resistance += ItemEffects.value(piece, element.protection) + (element == Element.FIRE
+					? piece.getEnchantments().getLevel(victim.registryAccess().getOrThrow(Enchantments.FIRE_PROTECTION)) * FIRE_PROTECTION_PER_RANK : 0);
 		}
 		return Math.min(resistance, PrimordialConfig.get().combat().resistanceCap());
 	}

@@ -43,7 +43,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10. For vanilla enchantments, rank V works like vanilla's best.
-- 37 Primordial enchantments come from the enchanting table, books and loot. They include Long Reach, Swift Strike, Reinforced, Tough, Vital, Fleet, Springy, Insulated, Quick Drying, Water Repellent, Vampiric, Venomous, Keen, Savage, Hasty, Smelting, Magnetic, Spiked, Parrying, Bountiful, Executing, Resilient, Breathable, Nightsight, Velocity and Stunning. `/primordial enchantment <name>` shows what each one does at every rank.
+- 39 Primordial enchantments come from the enchanting table, books and loot. They include Long Reach, Swift Strike, Reinforced, Tough, Vital, Fleet, Springy, Insulated, Quick Drying, Water Repellent, Vampiric, Venomous, Keen, Savage, Hasty, Smelting, Magnetic, Spiked, Parrying, Bountiful, Executing, Resilient, Breathable, Permeable, Nightsight, Velocity, Stunning and Fire Protection, which adds to vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't.
 
@@ -98,7 +98,7 @@ These can be turned off in `world.json` or `player.json`:
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.
 - Elytra fly like creative mode: double-jump to fly. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds.
-- Dirt paths make you move 5% faster.
+- Dirt paths make you move 10% faster.
 
 ### Recipes and drops
 

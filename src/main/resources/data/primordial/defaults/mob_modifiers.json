@@ -391,7 +391,7 @@
 	"armored": {
 		"name": "Armored",
 		"description": "+ armor",
-		"min": 4,
+		"min": 1,
 		"max": 10,
 		"unit": "armor",
 		"weight": 10,
@@ -545,7 +545,7 @@
 	},
 	"shielded": {
 		"name": "Shielded",
-		"description": "Starts with absorption hearts that refresh out of combat",
+		"description": "Has an additional shield consisting of 25% of the mob's HP and it regenerates at 1 HP per second if not struck for 5 seconds",
 		"min": 4,
 		"max": 10,
 		"unit": "HP",

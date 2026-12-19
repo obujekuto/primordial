@@ -37,6 +37,8 @@
 		"primordial:wither_protection",
 		"primordial:frost_protection",
 		"primordial:velocity",
-		"primordial:stunning"
+		"primordial:stunning",
+		"primordial:permeable",
+		"primordial:fire_protection"
 	]
 }

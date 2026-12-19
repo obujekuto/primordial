@@ -87,11 +87,11 @@ public class ProgressionGameTest {
 		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 		double armor = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
 		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
-		helper.assertTrue(armor == 4 && toughness == 0.5, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
+		helper.assertTrue(armor == 6 && toughness == 0, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
 
 		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
 		obujekuto.primordial.item.GearStats.apply(boots);
-		helper.assertTrue(boots.getMaxDamage() == 182, Component.literal("golden boots durability " + boots.getMaxDamage()));
+		helper.assertTrue(boots.getMaxDamage() == 91, Component.literal("golden boots durability " + boots.getMaxDamage()));
 
 		ItemStack netherite = new ItemStack(Items.NETHERITE_HELMET);
 		obujekuto.primordial.item.GearStats.apply(netherite);
@@ -111,7 +111,7 @@ public class ProgressionGameTest {
 			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
 			helper.runAfterDelay(2, () -> {
 				double gear = total - zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
-				helper.assertTrue(gear == 1 + 5, Component.literal("zombie gear armor " + gear + " (1 + 5)"));
+				helper.assertTrue(gear == 1 + 8, Component.literal("zombie gear armor " + gear + " (1 + 8)"));
 				helper.succeed();
 			});
 		});
@@ -156,7 +156,7 @@ public class ProgressionGameTest {
 		double before = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
 		obujekuto.primordial.player.Travel.tick(player);
 		double after = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-		helper.assertTrue(Math.abs(after / before - 1.05) < 1e-6, Component.literal("path speed " + before + " -> " + after));
+		helper.assertTrue(Math.abs(after / before - 1.1) < 1e-6, Component.literal("path speed " + before + " -> " + after));
 		helper.succeed();
 	}
 }

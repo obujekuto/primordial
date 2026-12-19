@@ -143,7 +143,7 @@
 		"name": "Insulated",
 		"description": "+ insulation points",
 		"min": 1,
-		"max": 7,
+		"max": 10,
 		"unit": "+{} Insulation",
 		"weight": 10,
 		"enabled": true,
@@ -158,8 +158,8 @@
 	"quick_drying": {
 		"name": "Quick-drying",
 		"description": "+ drying speed",
-		"min": 0.15,
-		"max": 0.5,
+		"min": 0.02,
+		"max": 0.2,
 		"unit": "+{}% Drying Speed",
 		"weight": 10,
 		"enabled": true,
@@ -174,8 +174,8 @@
 	"water_repellent": {
 		"name": "Waterproof",
 		"description": "− wetness gain",
-		"min": 0.1,
-		"max": 0.4,
+		"min": 0.2,
+		"max": 0.2,
 		"unit": "-{}% Wetness",
 		"weight": 10,
 		"enabled": true,
@@ -388,7 +388,7 @@
 	"magnetic": {
 		"name": "Magnetic",
 		"description": "Pulls nearby dropped items to you while held or worn",
-		"min": 3,
+		"min": 0.5,
 		"max": 6,
 		"unit": "+{} Pickup Radius",
 		"weight": 5,
@@ -416,8 +416,8 @@
 	"parrying": {
 		"name": "Parrying",
 		"description": "Blocking a melee hit gives the attacker Weakness",
-		"min": 2,
-		"max": 4,
+		"min": 0.25,
+		"max": 2.5,
 		"unit": "{}s Weakness on Block",
 		"weight": 10,
 		"enabled": true,
@@ -559,8 +559,8 @@
 	"stunning": {
 		"name": "Stunning",
 		"description": "Chance to stun on hit",
-		"min": 0.03,
-		"max": 0.3,
+		"min": 0.025,
+		"max": 0.25,
 		"unit": "{}% Stun Chance",
 		"weight": 8,
 		"enabled": true,
@@ -569,6 +569,38 @@
 			"spear",
 			"mace",
 			"trident"
+		]
+	},
+	"permeable": {
+		"name": "Permeable",
+		"description": "− insulation points",
+		"min": 1,
+		"max": 10,
+		"unit": "-{} Insulation",
+		"weight": 10,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		]
+	},
+	"fire_protection": {
+		"name": "Fire Protection",
+		"description": "Less Fire damage and shorter Fire effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Fire Resistance",
+		"weight": 5,
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
 		]
 	}
 }

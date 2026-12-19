@@ -7,7 +7,7 @@
 	"thorned_max_fraction": 0.25,
 	"vampiric_max_per_second": 4,
 	"frost_attack_speed": 0.3,
-	"stun_seconds": 1.5,
+	"stun_seconds": 1,
 	"player_stun_seconds": 0.75,
 	"stun_immunity_seconds": 5,
 	"mob_stun_immunity_seconds": 3,

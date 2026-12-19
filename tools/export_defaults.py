@@ -123,7 +123,7 @@ def temperature_rows():
     out = []
     in_wetness = False
     for row in sheet.iter_rows(values_only=True):
-        label = row[0]
+        label = row[0].removesuffix(" (°C)") if isinstance(row[0], str) else row[0]
         if label == "Wetness per second":
             in_wetness = True
         if not isinstance(row[1], (int, float)):
@@ -165,23 +165,26 @@ def export_insulation():
 
 
 def export_biomes():
-    """Biomes sheet: environment temperature per Overworld biome id."""
+    """Biomes sheet: environment temperature per Overworld biome, by name ("Snowy Plains" is minecraft:snowy_plains)."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Biomes"]
-    temperatures = {row[0]: convert(row[1], None) for row in sheet.iter_rows(values_only=True)
-                    if isinstance(row[0], str) and ":" in row[0] and isinstance(row[1], (int, float))}
+    rows = list(sheet.iter_rows(values_only=True))
+    header = next(i for i, row in enumerate(rows) if row[0] == "Biome")
+    column = next(i for i, title in enumerate(rows[header]) if str(title).startswith("Suggested °C"))
+    temperatures = {"minecraft:" + row[0].lower().replace(" ", "_"): convert(row[column], None) for row in rows[header + 1:]
+                    if isinstance(row[0], str) and isinstance(row[column], (int, float))}
     write(OUT / "biomes.json", temperatures)
     print(f"Exported temperatures for {len(temperatures)} biomes")
 
 
 def export_armor():
-    """ARMOR REBALANCE sheet, the MODDED tables (columns I-L): armor, toughness and durability per piece."""
+    """ARMOR REBALANCE sheet, the PRIMORDIAL tables (columns I-L): armor, toughness and durability per piece of the seven sets."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
     rows = list(sheet.iter_rows(min_col=9, max_col=12, values_only=True))
     pieces = ["helmet", "chestplate", "leggings", "boots"]
     stats = {}
     for i, row in enumerate(rows):
-        if isinstance(row[0], str) and row[0].endswith(" ARMOR MODDED"):
-            material = row[0].removesuffix(" ARMOR MODDED").lower()
+        if isinstance(row[0], str) and row[0].endswith(" ARMOR PRIMORDIAL") and not row[0].startswith("TURTLE"):
+            material = row[0].removesuffix(" ARMOR PRIMORDIAL").lower()
             body = [r for r in rows[i + 1:i + 6] if r[0] is not None][:4]
             for piece, (name, armor, toughness, durability) in zip(pieces, body):
                 if name.lower() != piece:
@@ -206,6 +209,9 @@ def export_modifiers(sheet_name, file, field):
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
         key, name, description, minimum, maximum, unit, weight, on = row[0], row[1], row[3], row[4], row[5], row[6], row[7], row[8]
         if not key or not name:
+            continue
+        if weight is None:
+            print(f"{sheet_name} row {number}: '{key}' has no weight yet, skipped")
             continue
         if key in modifiers:
             sys.exit(f"{sheet_name} row {number}: '{key}' appears twice.")

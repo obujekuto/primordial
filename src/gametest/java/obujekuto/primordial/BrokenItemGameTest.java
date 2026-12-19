@@ -69,7 +69,7 @@ public class BrokenItemGameTest {
 			helper.assertValueEqual((double) zombie.getArmorValue(), base, Component.literal("armor from a Broken chestplate"));
 			zombie.getItemBySlot(EquipmentSlot.CHEST).setDamageValue(0);
 			helper.runAfterDelay(2, () -> {
-				helper.assertValueEqual((double) zombie.getArmorValue(), base + 5, Component.literal("armor after repair"));
+				helper.assertValueEqual((double) zombie.getArmorValue(), base + 8, Component.literal("armor after repair"));
 				helper.succeed();
 			});
 		});

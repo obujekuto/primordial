@@ -206,7 +206,7 @@ public final class BodyTemperature {
 		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
 	}
 
-	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable modifier; negative is a heat shield. */
+	/** Worn insulation as a share, from each piece's points plus its Insulated and minus its Breathable and Permeable modifiers; negative is a heat shield. */
 	public static double insulation(ServerPlayer player) {
 		int points = 0;
 		for (EquipmentSlot slot : WORN) {
@@ -221,7 +221,7 @@ public final class BodyTemperature {
 			return 0;
 		}
 		return PrimordialConfig.get().insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0)
-				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable"));
+				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "breathable") - ItemEffects.value(stack, "permeable"));
 	}
 
 	/** The temperature around the player, before what they wear (coredoc section 8). */
