@@ -27,14 +27,14 @@ import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
- * Legendary mobs: a generated name, a boss bar for players near them, and limits per region of 8×8 chunks so neither
+ * Legendary mobs: a generated name, a boss bar for players near them who can see them, and limits per region of 8×8 chunks so neither
  * they nor other Rare and stronger mobs can be farmed by reloading chunks. A region spawns one Legendary every
  * legendary_cooldown_days (saved with the world), and while it holds region_rare_cap living Rare or stronger mobs, new
  * spawns there roll no higher than Uncommon.
  */
 public final class Legendary {
 	private static final int REGION_SHIFT = 7; // 8 chunks, 128 blocks
-	private static final double BAR_RANGE = 48;
+	private static final double BAR_RANGE = 32;
 	private static final List<String> NAME_START = List.of("Gore", "Grim", "Ash", "Bone", "Blight", "Dread", "Frost", "Gloom", "Hollow",
 			"Iron", "Mire", "Rot", "Rust", "Shade", "Skull", "Storm", "Thorn", "Venom", "Void", "Wrath");
 	private static final List<String> NAME_END = List.of("fang", "maw", "claw", "hide", "bane", "born", "grip", "howl", "jaw", "scar",
@@ -51,7 +51,7 @@ public final class Legendary {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			boolean players = server.getTickCount() % 10 == 0;
+			boolean players = server.getTickCount() % 20 == 0;
 			BARS.entrySet().removeIf(entry -> {
 				Mob mob = entry.getKey();
 				ServerBossEvent bar = entry.getValue();
@@ -73,8 +73,9 @@ public final class Legendary {
 		});
 	}
 
+	/** Within range and in sight, so a Legendary in a cave doesn't show its bar to players on the surface above it. */
 	private static boolean near(ServerPlayer player, Mob mob) {
-		return player.level() == mob.level() && player.isAlive() && player.distanceToSqr(mob) <= BAR_RANGE * BAR_RANGE;
+		return player.level() == mob.level() && player.isAlive() && player.distanceToSqr(mob) <= BAR_RANGE * BAR_RANGE && player.hasLineOfSight(mob);
 	}
 
 	/** Shows the mob's boss bar to players near it while it is loaded. */

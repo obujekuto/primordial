@@ -54,6 +54,8 @@ public final class MobModifiers {
 					new Stat(Attributes.FLYING_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)),
 			"leaping", List.of(new Stat(Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)));
 
+	private static final int LEGENDARY_RING = 12;
+
 	/** Modifiers that are a vanilla effect the mob always has. */
 	private static final Map<String, Holder<MobEffect>> INNATE_EFFECTS = Map.of(
 			"infested", MobEffects.INFESTED, "oozing", MobEffects.OOZING, "weaving", MobEffects.WEAVING, "wind_charged", MobEffects.WIND_CHARGED);
@@ -162,6 +164,30 @@ public final class MobModifiers {
 		if (main != null && !main.equals(INNATE.get(EntityType.getKey(mob.getType()).getPath())) && mob.level() instanceof ServerLevel level) {
 			level.sendParticles(PARTICLES.get(main), mob.getX(), mob.getY(0.6), mob.getZ(), 2, mob.getBbWidth() / 3, mob.getBbHeight() / 4,
 					mob.getBbWidth() / 3, 0.01);
+		}
+	}
+
+	/**
+	 * Once a second, a sign of the mob's rarity that vanilla clients see: Rare a few enchanting glyphs, Epic purple
+	 * sparkles, Legendary a ring of soul fire at its feet. Sent only to players within 32 blocks; none while invisible.
+	 */
+	private static void rarityParticles(Mob mob) {
+		MobData data = mob.getAttached(PrimordialData.MOB);
+		if (data == null || data.rarity().compareTo(Rarity.RARE) < 0 || mob.isInvisible() || !(mob.level() instanceof ServerLevel level)) {
+			return;
+		}
+		double width = mob.getBbWidth();
+		switch (data.rarity()) {
+			case RARE -> level.sendParticles(ParticleTypes.ENCHANT, mob.getX(), mob.getY(0.8), mob.getZ(), 4, width / 2, 0.3, width / 2, 0.5);
+			case EPIC -> level.sendParticles(ParticleTypes.WITCH, mob.getX(), mob.getY(0.6), mob.getZ(), 5, width / 2, mob.getBbHeight() / 4, width / 2, 0);
+			default -> {
+				double radius = width / 2 + 0.6;
+				for (int i = 0; i < LEGENDARY_RING; i++) {
+					double angle = Math.PI * 2 * i / LEGENDARY_RING;
+					level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, mob.getX() + Math.cos(angle) * radius, mob.getY() + 0.1,
+							mob.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+				}
+			}
 		}
 	}
 
@@ -302,6 +328,7 @@ public final class MobModifiers {
 			mob.setAbsorptionAmount((float) Math.min(shielded * mob.getMaxHealth(), mob.getAbsorptionAmount() + 1));
 		}
 		elementParticles(mob);
+		rarityParticles(mob);
 		MobBehaviours.tick(mob);
 		MobAbilities.tick(mob);
 	}
