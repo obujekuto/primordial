@@ -36,7 +36,7 @@ public class MobModifierGameTest {
 	}
 
 	@GameTest
-	public void nameplateListsModifiersInGray(GameTestHelper helper) {
+	public void nameplateListsModifiersInWhite(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
 		helper.assertValueEqual(zombie.getCustomName().getString(), "Hasted Vampiric Zombie", Component.literal("nameplate"));
 		Zombie ranked = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 0.7, 10), new ModifierRoll("ethereal", 10, 3));

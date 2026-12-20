@@ -201,7 +201,7 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * "Fiery X Ethereal III Zombie": each modifier and its rank in gray, then the mob in its rarity color. A Legendary
+	 * "Fiery X Ethereal III Zombie": each modifier and its rank in white, then the mob in its rarity color. A Legendary
 	 * mob shows its own name.
 	 */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
@@ -219,7 +219,7 @@ public final class MobModifiers {
 		}
 		String list = shown.stream().map(roll -> (pool.containsKey(roll.id()) ? pool.get(roll.id()).name() : roll.id())
 				+ (roll.rank() > 0 ? " " + ModifierRolls.roman(roll.rank()) : "")).collect(Collectors.joining(" ", "", " "));
-		return Component.literal(list).withStyle(ChatFormatting.GRAY).append(name);
+		return Component.literal(list).withStyle(ChatFormatting.WHITE).append(name);
 	}
 
 	/** The rolled value of a modifier on the entity, or 0. */
