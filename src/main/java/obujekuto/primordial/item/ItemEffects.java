@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -41,6 +42,7 @@ public final class ItemEffects {
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"crippling", MobEffects.SLOWNESS,
 			"weakening", MobEffects.WEAKNESS);
+	private static final int NIGHTSIGHT_TICKS = 260;
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
 	private static final Map<LivingEntity, Long> LAST_FROZEN = new WeakHashMap<>();
 	/** Vampiric healing per entity in the current second: [second, healed]. */
@@ -219,10 +221,18 @@ public final class ItemEffects {
 		return new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon());
 	}
 
-	/** Nightsight helmets keep Night Vision on, above the length where the screen starts flickering. */
+	/**
+	 * Nightsight helmets give Night Vision where the light is at or below the rank's level, for longer than the 10 s
+	 * where the screen starts flickering, and take it away again in brighter light.
+	 */
 	static void nightsight(ServerPlayer player) {
-		if (value(player.getItemBySlot(EquipmentSlot.HEAD), "nightsight") > 0) {
-			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, true));
+		double light = value(player.getItemBySlot(EquipmentSlot.HEAD), "nightsight");
+		boolean dark = light > 0 && player.level().getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition())) <= light;
+		MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
+		if (dark) {
+			player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHTSIGHT_TICKS, 0, true, false, true));
+		} else if (current != null && current.isAmbient() && !current.isVisible() && current.getDuration() <= NIGHTSIGHT_TICKS) {
+			player.removeEffect(MobEffects.NIGHT_VISION);
 		}
 	}
 

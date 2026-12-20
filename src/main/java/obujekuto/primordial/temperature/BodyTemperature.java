@@ -114,7 +114,7 @@ public final class BodyTemperature {
 		double environment = environment(player, heat);
 		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat, environment), 0, 100);
 		WetnessState wet = WetnessState.of(wetness, config);
-		int points = insulation(player);
+		double points = insulation(player);
 		double insulation = points < 0 ? points : points * wet.insulationMultiplier(config);
 		double feelsLike = TemperatureModel.feelsLike(environment, insulation, wet.chill(config), config);
 		ENVIRONMENT.put(player, environment);
@@ -201,7 +201,7 @@ public final class BodyTemperature {
 	public static double effectiveInsulation(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
-		int points = insulation(player);
+		double points = insulation(player);
 		return points < 0 ? points : points * WetnessState.of(wetness, config).insulationMultiplier(config);
 	}
 
@@ -246,8 +246,8 @@ public final class BodyTemperature {
 	}
 
 	/** Worn insulation points, 1 °C each; negative points are a heat shield. */
-	public static int insulation(ServerPlayer player) {
-		int points = 0;
+	public static double insulation(ServerPlayer player) {
+		double points = 0;
 		for (EquipmentSlot slot : WORN) {
 			points += points(player.getItemBySlot(slot));
 		}
@@ -255,12 +255,12 @@ public final class BodyTemperature {
 	}
 
 	/** One piece's insulation points: the item's own, plus its Insulated and minus its Permeable modifier. */
-	public static int points(ItemStack stack) {
+	public static double points(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return 0;
 		}
 		return PrimordialConfig.get().insulation().getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), 0)
-				+ (int) Math.round(ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "permeable"));
+				+ ItemEffects.value(stack, "insulated") - ItemEffects.value(stack, "permeable");
 	}
 
 	/** The temperature around the player, before what they wear (coredoc section 8). */

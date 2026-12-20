@@ -77,7 +77,7 @@ public class TemperatureGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 40, Component.literal("leather keeps 40 °C of cold out"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 40.0, Component.literal("leather keeps 40 °C of cold out"));
 		helper.succeed();
 	}
 
@@ -88,10 +88,10 @@ public class TemperatureGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 12, Component.literal("netherite is 3 a piece"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 12.0, Component.literal("netherite is 3 a piece"));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 6, Component.literal("chainmail and gold add nothing"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 6.0, Component.literal("chainmail and gold add nothing"));
 		helper.succeed();
 	}
 

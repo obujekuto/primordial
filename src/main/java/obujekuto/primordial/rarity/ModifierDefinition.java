@@ -16,7 +16,10 @@ public record ModifierDefinition(String id, String name, String description, dou
 		return min == max ? 1 : maxRank;
 	}
 
-	/** The value at a rank: min at rank 1 rising evenly to max at the top rank, whole numbers when the range is whole. */
+	/**
+	 * The value at a rank: min at rank 1 moving evenly to max at the top rank, whole numbers when the range is whole.
+	 * Min may be above max, for modifiers that get stronger as the number goes down (a shorter cooldown).
+	 */
 	public double value(int rank, int maxRank) {
 		int ranks = ranks(maxRank);
 		double value = ranks == 1 ? max : min + (max - min) * (rank - 1) / (ranks - 1);

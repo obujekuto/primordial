@@ -58,7 +58,6 @@
 		"primordial:surefooted",
 		"primordial:keen",
 		"primordial:savage",
-		"primordial:hasty",
 		"primordial:smelting",
 		"primordial:magnetic",
 		"primordial:spiked",
@@ -73,6 +72,21 @@
 		"primordial:velocity",
 		"primordial:stunning",
 		"primordial:permeable",
-		"primordial:fire_protection"
+		"primordial:fire_protection",
+		"primordial:hearty",
+		"primordial:rallying",
+		"primordial:cushioned",
+		"primordial:reflective",
+		"primordial:sturdy",
+		"primordial:marking",
+		"primordial:reaping",
+		"primordial:reeling",
+		"primordial:harvesting",
+		"primordial:felling",
+		"primordial:veining",
+		"primordial:sifting",
+		"primordial:nimble",
+		"primordial:prospecting",
+		"primordial:tilling"
 	]
 }

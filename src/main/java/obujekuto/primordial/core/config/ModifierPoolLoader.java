@@ -58,10 +58,6 @@ final class ModifierPoolLoader {
 					merged.add(field.getKey(), field.getValue());
 				}
 			}
-			if (merged.get("min").getAsDouble() > merged.get("max").getAsDouble()) {
-				warnings.add(file + ".json: '" + id + "' has min above max; using the built-in values");
-				continue;
-			}
 			pool.add(id, merged);
 		}
 

@@ -74,7 +74,6 @@ public final class ItemModifiers {
 			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
-			Map.entry("hasty", new AttributeEffect(Attributes.BLOCK_BREAK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
 	/** Vanilla enchantments that keep their own top level: two break above it (crossbows stop charging, fish stop biting), curses stay fixed. */
@@ -242,9 +241,10 @@ public final class ItemModifiers {
 			return;
 		}
 		List<Component> lore = new ArrayList<>();
-		int insulation = obujekuto.primordial.temperature.BodyTemperature.points(stack);
+		double insulation = Math.round(obujekuto.primordial.temperature.BodyTemperature.points(stack) * 10) / 10.0;
 		if (insulation != 0) {
-			lore.add(Component.literal((insulation > 0 ? "+" : "") + insulation + " Insulation")
+			String points = insulation == Math.rint(insulation) ? String.valueOf((long) insulation) : String.valueOf(insulation);
+			lore.add(Component.literal((insulation > 0 ? "+" : "") + points + " Insulation")
 					.withStyle(style -> style.withColor(insulation > 0 ? ChatFormatting.BLUE : ChatFormatting.RED).withItalic(false)));
 		}
 		// alphabetical, like #minecraft:tooltip_order lists them, so lore lines match the enchantment lines above

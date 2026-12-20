@@ -27,7 +27,7 @@ NON_TREASURE = RESOURCES / "data/minecraft/tags/enchantment/non_treasure.json"
 TOOLTIP_ORDER = RESOURCES / "data/minecraft/tags/enchantment/tooltip_order.json"
 JAR = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path.home() / ".gradle/caches/fabric-loom/26.4/minecraft-merged.jar"
 REPLACED_VANILLA = ["minecraft:fire_protection"]
-RETIRED = ["breathable"]
+RETIRED = ["breathable", "hasty"]
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
 
