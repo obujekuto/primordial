@@ -17,6 +17,6 @@ public class BredAnimalsTriggerMixin {
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void primordial$quest(ServerPlayer player, Animal parent, Animal partner, AgeableMob child, CallbackInfo ci) {
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(parent.getType()).toString();
-		Quests.progress(player, QuestTask.Type.BREED, task -> task.targets().contains(id), 1);
+		Quests.progress(player, QuestTask.Type.BREED, task -> task.has(id), 1);
 	}
 }

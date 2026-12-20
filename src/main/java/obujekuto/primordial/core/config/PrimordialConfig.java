@@ -30,6 +30,7 @@ public record PrimordialConfig(
 		HudConfig hud,
 		WorldConfig world,
 		obujekuto.primordial.quest.QuestConfig quests,
+		obujekuto.primordial.patrol.PatrolsConfig patrols,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
 		Map<String, Integer> insulation,
@@ -37,6 +38,8 @@ public record PrimordialConfig(
 		Map<String, GearStats.Stats> armor,
 		Map<String, obujekuto.primordial.quest.QuestTask> questPool,
 		Map<String, obujekuto.primordial.food.FoodValues> food,
+		Map<String, obujekuto.primordial.temperature.HeatSource> heatSources,
+		Map<String, obujekuto.primordial.patrol.PatrolMember> patrolMembers,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

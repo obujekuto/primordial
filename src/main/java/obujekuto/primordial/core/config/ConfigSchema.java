@@ -76,12 +76,21 @@ public final class ConfigSchema {
 		}
 		taskType.add("enum", taskTypes);
 		taskFields.add("type", taskType);
+		JsonObject choice = type("array");
+		choice.add("items", type("string"));
 		JsonObject targets = type("array");
-		targets.add("items", type("string"));
-		targets.addProperty("description", "Ids that count: entity types, items, blocks, biomes, effects or sheep colors, by type");
+		targets.add("items", choice);
+		targets.addProperty("description", "Choices of ids that count (entity types, items, #tags, blocks, biomes, structures, effects, sheep colors or Y levels, by type);"
+				+ " the ids of one choice count as one target");
 		taskFields.add("targets", targets);
+		JsonObject picks = type("integer");
+		picks.addProperty("minimum", 0);
+		picks.addProperty("description", "How many choices one Quest Book asks for, picked when it's made; 0 = any target counts");
+		taskFields.add("picks", picks);
 		JsonObject with = type("string");
-		with.addProperty("description", "splash: the mob to hit; enchant: the fewest levels to spend");
+		with.addProperty("description", "A condition: splash: the mob to hit; enchant: the fewest levels; kill_bow_distance: the fewest blocks;"
+				+ " kill: captain, untamed, killer, rare, epic or legendary; break/fish: winter or raining; endure: cold or hot;"
+				+ " destroy: natural; swim_distance: an effect");
 		taskFields.add("with", with);
 		taskFields.add("min_level", type("integer"));
 		taskFields.add("count", type("integer"));
@@ -98,6 +107,24 @@ public final class ConfigSchema {
 		food.add("properties", foodFields);
 		food.addProperty("additionalProperties", false);
 		write(dir, ConfigLoader.FOOD, food);
+		JsonObject heat = type("object");
+		JsonObject heatFields = new JsonObject();
+		heatFields.add("warmth", type("number"));
+		heatFields.add("reach", type("integer"));
+		heat.add("properties", heatFields);
+		heat.addProperty("additionalProperties", false);
+		heat.addProperty("description", "°C this lit block adds next to it, fading to nothing at its reach in blocks");
+		write(dir, ConfigLoader.HEAT_SOURCES, heat);
+		JsonObject member = type("object");
+		JsonObject memberFields = new JsonObject();
+		memberFields.add("weight", type("integer"));
+		memberFields.add("max", type("integer"));
+		memberFields.add("from_danger", type("number"));
+		memberFields.add("from_size", type("integer"));
+		member.add("properties", memberFields);
+		member.addProperty("additionalProperties", false);
+		member.addProperty("description", "Draw weight, most per patrol (0 = no cap), lowest danger (0 to 1) and patrol size this mob joins at");
+		write(dir, ConfigLoader.PATROL_MEMBERS, member);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
 	}

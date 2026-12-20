@@ -38,14 +38,15 @@ public class QuestGameTest {
 		return villager;
 	}
 
-	/** A weaponsmith book holding its zombie task, rolled at the player's level. */
+	/** A weaponsmith book holding its common task with zombies picked, rolled at the player's level. */
 	private static ItemStack zombieBook(ServerPlayer player) {
 		ItemStack book = Quests.blank("weaponsmith");
 		player.getInventory().setItem(0, book);
 		do {
 			QuestData.set(book, QuestData.get(book).orElseThrow().withTask(Optional.empty()));
 			Quests.roll(book, player);
-		} while (!QuestData.get(book).orElseThrow().task().orElseThrow().equals("weaponsmith_zombies"));
+		} while (!QuestData.get(book).orElseThrow().task().orElseThrow().equals("weaponsmith_common")
+				|| !QuestData.get(book).orElseThrow().picked().equals(java.util.List.of(0)));
 		return book;
 	}
 
@@ -74,7 +75,7 @@ public class QuestGameTest {
 		player.setExperienceLevels(10);
 		ItemStack book = zombieBook(player);
 		QuestData quest = QuestData.get(book).orElseThrow();
-		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_zombies");
+		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_common");
 		int expected = (int) Math.ceil(task.count() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
 		helper.assertValueEqual(quest.count(), expected, Component.literal("count scales with level and rarity"));
 		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Cut down zombies 0/" + expected),

@@ -16,6 +16,6 @@ public class SummonedEntityTriggerMixin {
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void primordial$quest(ServerPlayer player, Entity entity, CallbackInfo ci) {
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-		Quests.progress(player, QuestTask.Type.SUMMON, task -> task.targets().contains(id), 1);
+		Quests.progress(player, QuestTask.Type.SUMMON, task -> task.has(id), 1);
 	}
 }

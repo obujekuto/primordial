@@ -40,7 +40,7 @@ public class AbstractFurnaceBlockEntityMixin implements SmeltedItems {
 
 	@Inject(method = "awardUsedRecipesAndPopExperience", at = @At("HEAD"))
 	private void primordial$creditSmelted(ServerPlayer player, CallbackInfo ci) {
-		primordial$smelted.forEach((id, count) -> Quests.progress(player, QuestTask.Type.SMELT, task -> task.targets().contains(id), count));
+		primordial$smelted.forEach((id, count) -> Quests.progress(player, QuestTask.Type.SMELT, task -> task.has(id), count));
 		primordial$smelted.clear();
 	}
 }

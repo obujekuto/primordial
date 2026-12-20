@@ -1,12 +1,29 @@
 package obujekuto.primordial.quest;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -41,7 +58,13 @@ import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.mob.KillerBunny;
 import obujekuto.primordial.rarity.Rarity;
+import obujekuto.primordial.season.Season;
+import obujekuto.primordial.season.SeasonalBiomes;
+import obujekuto.primordial.season.Seasons;
 
 /**
  * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a knowledge book that does
@@ -50,6 +73,25 @@ import obujekuto.primordial.rarity.Rarity;
  * emeralds. A book that leaves its owner's inventory, or whose owner dies, is gone.
  */
 public final class Quests {
+	/** Profession of the special tasks any villager may give. */
+	private static final String SPECIAL = "any";
+	/** Chance a book holds a special task instead of its profession's. */
+	private static final double SPECIAL_CHANCE = 0.02;
+	/** Task types whose lore names its target in the plural when the count is above 1. */
+	private static final Set<QuestTask.Type> PLURAL = EnumSet.of(QuestTask.Type.KILL, QuestTask.Type.KILL_BOW,
+			QuestTask.Type.KILL_MELEE, QuestTask.Type.BREED, QuestTask.Type.BUCKET, QuestTask.Type.SMELT, QuestTask.Type.ENCHANT, QuestTask.Type.FISH);
+	/** Structures whose id doesn't read as their name. */
+	private static final Map<String, String> STRUCTURE_NAMES = Map.ofEntries(
+			Map.entry("village_plains", "plains village"), Map.entry("village_desert", "desert village"),
+			Map.entry("village_savanna", "savanna village"), Map.entry("village_snowy", "snowy village"),
+			Map.entry("village_taiga", "taiga village"), Map.entry("desert_pyramid", "desert temple"),
+			Map.entry("jungle_pyramid", "jungle temple"), Map.entry("swamp_hut", "witch hut"),
+			Map.entry("monument", "ocean monument"), Map.entry("mansion", "woodland mansion"),
+			Map.entry("fortress", "nether fortress"), Map.entry("ocean_ruin_cold", "ocean ruin"),
+			Map.entry("mineshaft_mesa", "mineshaft"), Map.entry("end_city", "End city"));
+	/** Where each player was a second ago, for distance quests. */
+	private static final Map<ServerPlayer, Vec3> LAST_POSITION = new WeakHashMap<>();
+
 	private Quests() {
 	}
 
@@ -60,8 +102,8 @@ public final class Quests {
 				return InteractionResult.FAIL;
 			}
 			if (stack.is(Items.MAP) && player instanceof ServerPlayer serverPlayer) {
-				String biome = level.getBiome(player.blockPosition()).getRegisteredName();
-				progress(serverPlayer, QuestTask.Type.MAP, task -> task.targets().contains(biome), 1);
+				String biome = SeasonalBiomes.base((ServerLevel) level, level.getBiome(player.blockPosition())).getRegisteredName();
+				progress(serverPlayer, QuestTask.Type.MAP, task -> task.has(biome), 1);
 			}
 			return InteractionResult.PASS;
 		});
@@ -106,20 +148,91 @@ public final class Quests {
 				return;
 			}
 			if (source.getEntity() instanceof ServerPlayer player) {
-				String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
 				boolean arrow = source.getDirectEntity() instanceof AbstractArrow;
 				boolean melee = source.getDirectEntity() == player;
-				progress(player, null, task -> task.targets().contains(id) && (task.type() == QuestTask.Type.KILL
-						|| task.type() == QuestTask.Type.KILL_BOW && arrow || task.type() == QuestTask.Type.KILL_MELEE && melee), 1);
+				double distance = player.distanceTo(entity);
+				progress(player, null, task -> task.has(entity) && killedWith(task.with(), entity) && switch (task.type()) {
+					case KILL -> true;
+					case KILL_BOW -> arrow;
+					case KILL_MELEE -> melee;
+					case KILL_BOW_DISTANCE -> arrow && distance >= Integer.parseInt(task.with());
+					default -> false;
+				}, 1);
+			}
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if ((server.getTickCount() + player.getUUID().hashCode()) % 20 == 0) {
+					everySecond(player);
+				}
 			}
 		});
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer serverPlayer && grown(state) && EnchantmentHelper.getItemEnchantmentLevel(
 					level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), player.getMainHandItem()) == 0) {
-				String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-				progress(serverPlayer, QuestTask.Type.BREAK, task -> task.targets().contains(id), 1);
+				boolean winter = Seasons.current(level) == Season.WINTER;
+				progress(serverPlayer, QuestTask.Type.BREAK, task -> task.has(state) && (!task.with().equals("winter") || winter), 1);
 			}
 		});
+	}
+
+	/** Whether a kill meets a kill task's condition; conditions that aren't about the mob (a bow distance) pass. */
+	private static boolean killedWith(String with, Entity entity) {
+		MobData data = entity.getAttached(PrimordialData.MOB);
+		return switch (with) {
+			case "captain" -> entity instanceof Raider raider && (raider.isCaptain() || raider.isPatrolLeader());
+			case "untamed" -> !(entity instanceof TamableAnimal animal && animal.isTame());
+			case "killer" -> KillerBunny.is(entity);
+			case "rare", "epic", "legendary" -> data != null && data.rarity().compareTo(Rarity.valueOf(with.toUpperCase(Locale.ROOT))) >= 0;
+			default -> true;
+		};
+	}
+
+	/**
+	 * Once a second: structures entered for visit quests, Y levels reached, and the blocks swum, ridden or travelled
+	 * since the last second (a jump past 50 blocks is a teleport and doesn't count).
+	 */
+	private static void everySecond(ServerPlayer player) {
+		Vec3 last = LAST_POSITION.put(player, player.position());
+		if (player.isSpectator() || books(player).isEmpty()) {
+			return;
+		}
+		ServerLevel level = player.level();
+		BlockPos pos = player.blockPosition();
+		for (ItemStack book : books(player)) {
+			QuestData data = QuestData.get(book).orElseThrow();
+			QuestTask task = task(data);
+			if (task == null || data.done() || task.type() != QuestTask.Type.VISIT) {
+				continue;
+			}
+			StructureStart start = level.structureManager().getStructureWithPieceAt(pos, structure -> task.has(structure.getRegisteredName()));
+			if (start != null && !data.seen().contains(start.getChunkPos().pack())) {
+				List<Long> seen = new ArrayList<>(data.seen());
+				seen.add(start.getChunkPos().pack());
+				QuestData.set(book, data.withSeen(seen));
+				progress(player, book, 1);
+			}
+		}
+		progress(player, QuestTask.Type.REACH_Y, task -> task.targets().stream().mapToInt(Integer::parseInt)
+				.anyMatch(y -> y < level.getSeaLevel() ? pos.getY() <= y : pos.getY() >= y), 1);
+		double moved = last == null || last.distanceTo(player.position()) > 50 ? 0 : last.distanceTo(player.position());
+		if (moved < 1) {
+			return;
+		}
+		int blocks = (int) Math.round(moved);
+		Entity vehicle = player.getVehicle();
+		if (vehicle != null) {
+			progress(player, QuestTask.Type.RIDE_DISTANCE, task -> task.has(vehicle), blocks);
+			return;
+		}
+		if (player.isFallFlying() || player.getAbilities().flying) {
+			return;
+		}
+		if (player.isInWater()) {
+			progress(player, QuestTask.Type.SWIM_DISTANCE, task -> task.with().isEmpty() || BuiltInRegistries.MOB_EFFECT
+					.get(Identifier.parse(task.with())).map(player::hasEffect).orElse(false), blocks);
+		}
+		progress(player, QuestTask.Type.TRAVEL_DISTANCE, task -> true, blocks);
 	}
 
 	/** A block without an age, or one at its last age: a crop only counts fully grown. */
@@ -140,7 +253,7 @@ public final class Quests {
 	/** A fresh Quest Book of a profession, before it rolls its task. */
 	public static ItemStack blank(String profession) {
 		ItemStack stack = new ItemStack(Items.KNOWLEDGE_BOOK);
-		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, 0, 0, 0, 0));
+		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, 0, 0, 0, 0, List.of(), List.of()));
 		stack.remove(DataComponents.RECIPES);
 		draw(stack);
 		return stack;
@@ -178,18 +291,21 @@ public final class Quests {
 		return books(player).size() < PrimordialConfig.get().quests().maxBooks();
 	}
 
-	/** Gives a fresh book its task, from the profession's tasks the player's XP level reaches, and its rarity. */
+	/**
+	 * Gives a fresh book its task, from the profession's tasks the player's XP level reaches, its rarity and its
+	 * picked targets. One book in 50 is a special task instead (profession "any"): always Epic, its count as listed.
+	 */
 	public static void roll(ItemStack stack, ServerPlayer player) {
 		QuestData blank = QuestData.get(stack).orElseThrow();
 		QuestConfig config = PrimordialConfig.get().quests();
 		int level = player.experienceLevel;
-		List<String> tasks = PrimordialConfig.get().questPool().entrySet().stream()
-				.filter(entry -> entry.getValue().profession().equals(blank.profession()) && entry.getValue().minLevel() <= level)
-				.map(java.util.Map.Entry::getKey).sorted().toList();
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		List<String> specials = tasksFor(SPECIAL, level);
+		boolean special = !specials.isEmpty() && random.nextDouble() < SPECIAL_CHANCE;
+		List<String> tasks = special ? specials : tasksFor(blank.profession(), level);
 		if (tasks.isEmpty()) {
 			return;
 		}
-		ThreadLocalRandom random = ThreadLocalRandom.current();
 		String id = tasks.get(random.nextInt(tasks.size()));
 		QuestTask task = PrimordialConfig.get().questPool().get(id);
 		List<Rarity> rarities = List.of(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
@@ -202,12 +318,40 @@ public final class Quests {
 				break;
 			}
 		}
-		double scale = task.scales() ? Math.min(config.countMaxScale(), 1 + level * config.countPerLevel()) : 1;
-		int count = (int) Math.ceil(task.count() * scale * config.count(rarity));
+		if (special) {
+			rarity = Rarity.EPIC;
+		}
+		double scale = task.scales() && !special ? Math.min(config.countMaxScale(), 1 + level * config.countPerLevel()) : 1;
+		int count = special ? task.count() : (int) Math.ceil(task.count() * scale * config.count(rarity));
 		int xp = (int) Math.round(config.xpLevels() * player.getXpNeededForNextLevel() * config.reward(rarity) * task.reward());
 		int emeralds = Math.max(1, (int) Math.round(config.emeraldsBase() * config.reward(rarity) * task.reward()));
-		QuestData.set(stack, new QuestData(blank.profession(), Optional.of(id), rarity, count, 0, xp, emeralds));
+		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
+		Collections.shuffle(indexes, random);
+		List<Integer> picked = List.copyOf(indexes.subList(0, task.picks()));
+		// a visit quest doesn't count the structure the book was bought in, such as its own village
+		List<Long> seen = new ArrayList<>();
+		if (task.type() == QuestTask.Type.VISIT) {
+			QuestTask narrowed = task.narrow(picked);
+			StructureStart here = player.level().structureManager().getStructureWithPieceAt(player.blockPosition(),
+					structure -> narrowed.has(structure.getRegisteredName()));
+			if (here != null) {
+				seen.add(here.getChunkPos().pack());
+			}
+		}
+		QuestData.set(stack, new QuestData(blank.profession(), Optional.of(id), rarity, count, 0, xp, emeralds, picked, List.copyOf(seen)));
 		draw(stack);
+	}
+
+	/** Task ids of a profession that an XP level reaches, sorted. */
+	private static List<String> tasksFor(String profession, int level) {
+		return PrimordialConfig.get().questPool().entrySet().stream()
+				.filter(entry -> entry.getValue().profession().equals(profession) && entry.getValue().minLevel() <= level)
+				.map(Map.Entry::getKey).sorted().toList();
+	}
+
+	/** The book's task with only its picked targets, or null before it rolls or when the task was removed from the pool. */
+	private static QuestTask task(QuestData data) {
+		return data.task().map(PrimordialConfig.get().questPool()::get).map(task -> task.narrow(data.picked())).orElse(null);
 	}
 
 	/**
@@ -217,16 +361,22 @@ public final class Quests {
 	public static void progress(ServerPlayer player, QuestTask.Type type, Predicate<QuestTask> matches, int amount) {
 		for (ItemStack book : books(player)) {
 			QuestData data = QuestData.get(book).orElseThrow();
-			QuestTask task = data.task().map(PrimordialConfig.get().questPool()::get).orElse(null);
+			QuestTask task = task(data);
 			if (task == null || data.done() || type != null && task.type() != type || !matches.test(task)) {
 				continue;
 			}
-			QuestData updated = data.withProgress(Math.min(data.count(), data.progress() + amount));
-			QuestData.set(book, updated);
-			draw(book);
-			if (updated.done()) {
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
-			}
+			progress(player, book, amount);
+		}
+	}
+
+	/** Counts {@code amount} toward one book; at its count it turns done. */
+	private static void progress(ServerPlayer player, ItemStack book, int amount) {
+		QuestData data = QuestData.get(book).orElseThrow();
+		QuestData updated = data.withProgress(Math.min(data.count(), data.progress() + amount));
+		QuestData.set(book, updated);
+		draw(book);
+		if (updated.done()) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
 		}
 	}
 
@@ -246,20 +396,51 @@ public final class Quests {
 		QuestData data = QuestData.get(stack).orElseThrow();
 		String profession = Character.toUpperCase(data.profession().charAt(0)) + data.profession().substring(1);
 		Component name = Component.literal(profession + " Quest");
-		QuestTask task = data.task().map(PrimordialConfig.get().questPool()::get).orElse(null);
+		QuestTask task = task(data);
 		if (task == null) {
 			stack.set(DataComponents.ITEM_NAME, name);
 			return;
 		}
+		String text = QuestText.fill(task.text(), name(task), data.count() > 1 && PLURAL.contains(task.type()));
 		stack.set(DataComponents.ITEM_NAME, data.rarity() == Rarity.COMMON ? name : name.copy().withStyle(data.rarity().color()));
 		stack.set(DataComponents.LORE, new ItemLore(List.of(
-				Component.literal(task.text() + " " + data.progress() + "/" + data.count())
+				Component.literal(text + " " + data.progress() + "/" + data.count())
 						.withStyle(style -> style.withColor(data.done() ? ChatFormatting.GREEN : ChatFormatting.GRAY).withItalic(false)),
 				Component.literal(data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds"))
 						.withStyle(style -> style.withColor(ChatFormatting.DARK_GREEN).withItalic(false)))));
 		if (data.done()) {
 			stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		}
+	}
+
+	/** English name of the task's first target, from the game's own names where it has one. */
+	private static String name(QuestTask task) {
+		String id = task.choices().getFirst().getFirst();
+		if (id.equals("*")) {
+			return "anything";
+		}
+		if (id.startsWith("#") || !id.contains(":")) {
+			return words(id.substring(id.lastIndexOf(':') + 1).replace("#", ""));
+		}
+		Identifier key = Identifier.parse(id);
+		String path = key.getPath();
+		Component name = switch (task.type()) {
+			case KILL, KILL_BOW, KILL_MELEE, KILL_BOW_DISTANCE, BREED, TAME, FEED, RIDE_DISTANCE, DESTROY, SUMMON, CURE -> BuiltInRegistries.ENTITY_TYPE
+					.getOptional(key).map(EntityType::getDescription).orElse(null);
+			case BUCKET -> BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath(key.getNamespace(), path.replace("_bucket", "")))
+					.map(EntityType::getDescription).orElse(null);
+			case BREAK, PLACE, BRUSH, ACTIVATE, OPEN, HIT_TARGET -> BuiltInRegistries.BLOCK.getOptional(key).map(Block::getName).orElse(null);
+			case MAP -> Component.translatable("biome." + key.getNamespace() + "." + path);
+			case VISIT -> Component.literal(STRUCTURE_NAMES.getOrDefault(path, words(path)));
+			case BREW, SPLASH -> Component.literal(words(path));
+			default -> BuiltInRegistries.ITEM.getOptional(key).map(item -> new ItemStack(item).getHoverName()).orElse(null);
+		};
+		String text = name == null ? "" : name.getString();
+		return text.isEmpty() || text.contains(".") ? words(path) : text;
+	}
+
+	private static String words(String path) {
+		return path.replace('_', ' ');
 	}
 
 	/** Called for every stack ticking in a player's inventory: a fresh book rolls its task. */

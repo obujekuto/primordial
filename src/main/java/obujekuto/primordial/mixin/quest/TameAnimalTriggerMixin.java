@@ -16,6 +16,6 @@ public class TameAnimalTriggerMixin {
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void primordial$quest(ServerPlayer player, Animal animal, CallbackInfo ci) {
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()).toString();
-		Quests.progress(player, QuestTask.Type.TAME, task -> task.targets().contains(id), 1);
+		Quests.progress(player, QuestTask.Type.TAME, task -> task.has(id), 1);
 	}
 }

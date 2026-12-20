@@ -17,6 +17,6 @@ public class CuredZombieVillagerTriggerMixin {
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void primordial$quest(ServerPlayer player, Zombie zombie, Villager villager, CallbackInfo ci) {
 		String id = BuiltInRegistries.ENTITY_TYPE.getKey(zombie.getType()).toString();
-		Quests.progress(player, QuestTask.Type.CURE, task -> task.targets().contains(id), 1);
+		Quests.progress(player, QuestTask.Type.CURE, task -> task.has(id), 1);
 	}
 }

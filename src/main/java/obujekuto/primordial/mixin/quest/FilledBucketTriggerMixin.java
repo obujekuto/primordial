@@ -16,6 +16,6 @@ public class FilledBucketTriggerMixin {
 	@Inject(method = "trigger", at = @At("HEAD"))
 	private void primordial$quest(ServerPlayer player, ItemStack item, CallbackInfo ci) {
 		String id = BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
-		Quests.progress(player, QuestTask.Type.BUCKET, task -> task.targets().contains(id), 1);
+		Quests.progress(player, QuestTask.Type.BUCKET, task -> task.has(id), 1);
 	}
 }

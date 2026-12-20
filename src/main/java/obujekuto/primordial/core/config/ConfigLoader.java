@@ -35,6 +35,9 @@ import obujekuto.primordial.temperature.TemperatureConfig;
 import obujekuto.primordial.food.FoodValues;
 import obujekuto.primordial.quest.QuestConfig;
 import obujekuto.primordial.quest.QuestTask;
+import obujekuto.primordial.patrol.PatrolMember;
+import obujekuto.primordial.patrol.PatrolsConfig;
+import obujekuto.primordial.temperature.HeatSource;
 
 /**
  * Loads config/primordial/ in two layers: the built-in defaults, then the server's own files. Bad server values are
@@ -50,6 +53,8 @@ public final class ConfigLoader {
 	public static final String BIOMES = "biomes";
 	public static final String QUEST_POOL = "quest_pool";
 	public static final String FOOD = "food";
+	public static final String HEAT_SOURCES = "heat_sources";
+	public static final String PATROL_MEMBERS = "patrol_members";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -75,6 +80,7 @@ public final class ConfigLoader {
 		sections.put("hud", HudConfig.class);
 		sections.put("world", WorldConfig.class);
 		sections.put("quests", QuestConfig.class);
+		sections.put("patrols", PatrolsConfig.class);
 		return sections;
 	}
 
@@ -144,6 +150,8 @@ public final class ConfigLoader {
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		Map<String, QuestTask> questPool = readQuestPool(dir, warnings);
 		Map<String, FoodValues> food = readFood(dir, warnings);
+		Map<String, HeatSource> heatSources = readHeatSources(dir, warnings);
+		Map<String, PatrolMember> patrolMembers = readPatrolMembers(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(systems,
@@ -158,6 +166,7 @@ public final class ConfigLoader {
 				(HudConfig) values.get(HudConfig.class),
 				(WorldConfig) values.get(WorldConfig.class),
 				(QuestConfig) values.get(QuestConfig.class),
+				(PatrolsConfig) values.get(PatrolsConfig.class),
 				itemModifiers,
 				mobModifiers,
 				insulation,
@@ -165,6 +174,8 @@ public final class ConfigLoader {
 				armor,
 				questPool,
 				food,
+				heatSources,
+				patrolMembers,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -315,11 +326,30 @@ public final class ConfigLoader {
 				String typeName = task.get("type").getAsString();
 				QuestTask.Type type = java.util.Arrays.stream(QuestTask.Type.values()).filter(t -> t.key().equals(typeName)).findFirst()
 						.orElseThrow(() -> new IllegalArgumentException("unknown type '" + typeName + "'"));
-				List<String> targets = new ArrayList<>();
-				task.getAsJsonArray("targets").forEach(target -> targets.add(target.getAsString()));
+				// a choice is a list of ids, or one string with ids joined by +
+				List<List<String>> choices = new ArrayList<>();
+				task.getAsJsonArray("targets").forEach(choice -> {
+					List<String> ids = new ArrayList<>();
+					if (choice.isJsonArray()) {
+						choice.getAsJsonArray().forEach(id -> ids.add(id.getAsString()));
+					} else {
+						ids.addAll(List.of(choice.getAsString().split("\\+")));
+					}
+					choices.add(List.copyOf(ids));
+				});
 				int count = task.get("count").getAsInt();
-				if (targets.isEmpty() || count < 1) {
+				int picks = task.has("picks") ? task.get("picks").getAsInt() : 0;
+				if (choices.isEmpty() || choices.stream().anyMatch(List::isEmpty) || count < 1) {
 					throw new IllegalArgumentException("needs targets and a count from 1");
+				}
+				if (picks < 0 || picks > choices.size()) {
+					throw new IllegalArgumentException("'picks' must be from 0 to the number of choices");
+				}
+				if (type == QuestTask.Type.KILL_BOW_DISTANCE && !task.get("with").getAsString().matches("\\d+")) {
+					throw new IllegalArgumentException("'with' must be the shortest distance in blocks");
+				}
+				if (type == QuestTask.Type.REACH_Y && !choices.stream().flatMap(List::stream).allMatch(y -> y.matches("-?\\d+"))) {
+					throw new IllegalArgumentException("targets must be Y levels");
 				}
 				if (type == QuestTask.Type.ENCHANT && task.has("with") && !task.get("with").getAsString().matches("\\d*")) {
 					throw new IllegalArgumentException("'with' must be the fewest levels to spend");
@@ -327,7 +357,7 @@ public final class ConfigLoader {
 				if (type == QuestTask.Type.SPLASH && (!task.has("with") || task.get("with").getAsString().isEmpty())) {
 					throw new IllegalArgumentException("needs 'with', the mob to hit");
 				}
-				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(targets),
+				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(choices), picks,
 						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), count,
 						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString()));
 			} catch (RuntimeException e) {
@@ -351,6 +381,37 @@ public final class ConfigLoader {
 			}
 		}
 		return Map.copyOf(food);
+	}
+
+	/** heat_sources.json: warmth (°C) and reach (blocks) per block id; an entry with a missing or bad field is skipped with a warning. */
+	private static Map<String, HeatSource> readHeatSources(Path dir, List<String> warnings) throws IOException {
+		Map<String, HeatSource> sources = new LinkedHashMap<>();
+		for (var entry : readEntries(dir, HEAT_SOURCES, warnings).entrySet()) {
+			JsonObject values = entry.getValue();
+			if (values.has("warmth") && values.get("warmth").getAsDouble() >= 0 && isWholeNumber(values.get("reach")) && values.get("reach").getAsInt() >= 1) {
+				sources.put(entry.getKey(), new HeatSource(values.get("warmth").getAsDouble(), values.get("reach").getAsInt()));
+			} else {
+				warnings.add(HEAT_SOURCES + ".json: '" + entry.getKey() + "' needs warmth from 0 and reach from 1, ignored");
+			}
+		}
+		return Map.copyOf(sources);
+	}
+
+	/** patrol_members.json: weight, max, from_danger and from_size per mob id; an entry with a missing or bad field is skipped with a warning. */
+	private static Map<String, PatrolMember> readPatrolMembers(Path dir, List<String> warnings) throws IOException {
+		Map<String, PatrolMember> members = new LinkedHashMap<>();
+		for (var entry : readEntries(dir, PATROL_MEMBERS, warnings).entrySet()) {
+			JsonObject values = entry.getValue();
+			if (isWholeNumber(values.get("weight")) && values.get("weight").getAsInt() >= 0 && isWholeNumber(values.get("max"))
+					&& values.get("max").getAsInt() >= 0 && values.has("from_danger") && values.get("from_danger").getAsDouble() >= 0
+					&& values.get("from_danger").getAsDouble() <= 1 && isWholeNumber(values.get("from_size"))) {
+				members.put(entry.getKey(), new PatrolMember(values.get("weight").getAsInt(), values.get("max").getAsInt(),
+						values.get("from_danger").getAsDouble(), values.get("from_size").getAsInt()));
+			} else {
+				warnings.add(PATROL_MEMBERS + ".json: '" + entry.getKey() + "' needs weight and max from 0, from_danger from 0 to 1 and from_size, ignored");
+			}
+		}
+		return Map.copyOf(members);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

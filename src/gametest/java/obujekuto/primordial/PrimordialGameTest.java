@@ -9,6 +9,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 
 public class PrimordialGameTest {
+	/** Loads every mixin target now, so a mixin on a class the other tests never touch still fails the build. */
+	@GameTest
+	public void everyMixinApplies(GameTestHelper helper) {
+		org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+		helper.succeed();
+	}
+
 	@GameTest
 	public void rootCommandPrintsVersion(GameTestHelper helper) {
 		List<String> messages = run(helper, "primordial");
