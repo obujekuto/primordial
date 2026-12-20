@@ -107,9 +107,10 @@ public class MobMixin {
 		}
 	}
 
-	/** Sunproof undead don't burn in daylight. */
+	/** Sunproof undead at X (or rolled before ranks) don't catch fire in daylight; lower ranks burn for less. */
 	@ModifyReturnValue(method = "isSunBurnTick", at = @At("RETURN"))
 	private boolean primordial$sunproof(boolean original) {
-		return original && !MobModifiers.has((Mob) (Object) this, "sunproof");
+		Mob self = (Mob) (Object) this;
+		return original && !(MobModifiers.has(self, "sunproof") && (MobModifiers.rank(self, "sunproof") == 0 || MobModifiers.value(self, "sunproof") >= 1));
 	}
 }

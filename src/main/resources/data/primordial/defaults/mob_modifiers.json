@@ -5,7 +5,6 @@
 		"min": 0.06,
 		"max": 0.6,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -37,6 +36,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"rapid": {
@@ -45,7 +45,6 @@
 		"min": 0.04,
 		"max": 0.4,
 		"unit": "% faster",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"skeleton",
@@ -58,6 +57,7 @@
 			"ghast",
 			"illusioner"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"sharpshooter": {
@@ -66,7 +66,6 @@
 		"min": 0.05,
 		"max": 0.5,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"drowned",
@@ -78,6 +77,7 @@
 			"blaze",
 			"illusioner"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"blinding": {
@@ -86,7 +86,6 @@
 		"min": 0.5,
 		"max": 5,
 		"unit": "seconds",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -118,6 +117,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.25
 	},
 	"fiery": {
@@ -126,7 +126,6 @@
 		"min": 0.07,
 		"max": 0.7,
 		"unit": "% of hit",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -166,6 +165,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"frostbitten": {
@@ -174,7 +174,6 @@
 		"min": 0.07,
 		"max": 0.7,
 		"unit": "% of hit",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -216,6 +215,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"vampiric": {
@@ -224,7 +224,6 @@
 		"min": 0.05,
 		"max": 0.5,
 		"unit": "% of damage",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -269,6 +268,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.5
 	},
 	"venomous": {
@@ -277,7 +277,6 @@
 		"min": 0.07,
 		"max": 0.7,
 		"unit": "% of hit",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -308,6 +307,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"weakening": {
@@ -316,7 +316,6 @@
 		"min": 1,
 		"max": 10,
 		"unit": "seconds",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -348,6 +347,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"withering": {
@@ -356,7 +356,6 @@
 		"min": 0.07,
 		"max": 0.7,
 		"unit": "% of hit",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -400,6 +399,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0
 	},
 	"armored": {
@@ -408,7 +408,6 @@
 		"min": 1,
 		"max": 10,
 		"unit": "armor",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -456,6 +455,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"hulking": {
@@ -464,7 +464,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% health",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -506,6 +505,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"regenerating": {
@@ -514,7 +514,6 @@
 		"min": 0.15,
 		"max": 1.5,
 		"unit": "HP/sec",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -561,6 +560,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"shielded": {
@@ -569,7 +569,6 @@
 		"min": 0.025,
 		"max": 0.25,
 		"unit": "% of max health",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -617,6 +616,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"sunproof": {
@@ -625,7 +625,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% less sun burning",
-		"weight": 15,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -636,6 +635,7 @@
 			"bogged",
 			"phantom"
 		],
+		"weight": 15,
 		"from_danger": 0
 	},
 	"thorned": {
@@ -644,7 +644,6 @@
 		"min": 0.03,
 		"max": 0.3,
 		"unit": "% of damage",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -692,6 +691,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"unstoppable": {
@@ -700,7 +700,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -735,6 +734,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.5
 	},
 	"blinking": {
@@ -743,7 +743,6 @@
 		"min": 15,
 		"max": 6,
 		"unit": "sec cooldown",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -772,6 +771,7 @@
 			"goat",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.5
 	},
 	"hasted": {
@@ -780,7 +780,6 @@
 		"min": 0.04,
 		"max": 0.4,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -823,6 +822,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"leaping": {
@@ -831,7 +831,6 @@
 		"min": 0.06,
 		"max": 0.6,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -860,6 +859,7 @@
 			"goat",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"charged": {
@@ -868,11 +868,11 @@
 		"min": 0.3,
 		"max": 3,
 		"unit": "extra blast power",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"creeper"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"shrouded": {
@@ -881,7 +881,6 @@
 		"min": 0.5,
 		"max": 5,
 		"unit": "seconds",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -925,6 +924,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.5
 	},
 	"summoner": {
@@ -933,7 +933,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% chance",
-		"weight": 3,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -948,6 +947,7 @@
 			"zombified_piglin",
 			"illusioner"
 		],
+		"weight": 3,
 		"from_danger": 0.75
 	},
 	"volatile": {
@@ -956,7 +956,6 @@
 		"min": 0.3,
 		"max": 3,
 		"unit": "power",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -998,6 +997,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.5
 	},
 	"fireproof": {
@@ -1006,7 +1006,6 @@
 		"min": 0.075,
 		"max": 0.75,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1054,6 +1053,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"poisonproof": {
@@ -1062,7 +1062,6 @@
 		"min": 0.075,
 		"max": 0.75,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1110,6 +1109,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"witherproof": {
@@ -1118,7 +1118,6 @@
 		"min": 0.075,
 		"max": 0.75,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1166,6 +1165,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"frostproof": {
@@ -1174,7 +1174,6 @@
 		"min": 0.075,
 		"max": 0.75,
 		"unit": "%",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1222,6 +1221,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"stunning": {
@@ -1230,7 +1230,6 @@
 		"min": 0.025,
 		"max": 0.25,
 		"unit": "% chance",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1262,6 +1261,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0.25
 	},
 	"hindering": {
@@ -1270,7 +1270,6 @@
 		"min": 0.8,
 		"max": 8,
 		"unit": "block radius",
-		"weight": 8,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1318,6 +1317,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 8,
 		"from_danger": 0.25
 	},
 	"rallying": {
@@ -1326,7 +1326,6 @@
 		"min": 0.8,
 		"max": 8,
 		"unit": "block radius",
-		"weight": 6,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1374,6 +1373,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 6,
 		"from_danger": 0.5
 	},
 	"grievous": {
@@ -1382,7 +1382,6 @@
 		"min": 1,
 		"max": 10,
 		"unit": "block radius",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1430,6 +1429,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.5
 	},
 	"warding": {
@@ -1438,7 +1438,6 @@
 		"min": 0.4,
 		"max": 4,
 		"unit": "sec",
-		"weight": 4,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1486,6 +1485,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 4,
 		"from_danger": 0.5
 	},
 	"enraging": {
@@ -1494,7 +1494,6 @@
 		"min": 0.5,
 		"max": 5,
 		"unit": "sec",
-		"weight": 8,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1526,6 +1525,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 8,
 		"from_danger": 0.25
 	},
 	"precise": {
@@ -1534,7 +1534,6 @@
 		"min": 0.03,
 		"max": 0.3,
 		"unit": "% chance",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1566,6 +1565,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"elusive": {
@@ -1574,7 +1574,6 @@
 		"min": 0.025,
 		"max": 0.25,
 		"unit": "% chance",
-		"weight": 8,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1622,6 +1621,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 8,
 		"from_danger": 0.25
 	},
 	"ethereal": {
@@ -1630,7 +1630,6 @@
 		"min": 12,
 		"max": 3,
 		"unit": "blocks",
-		"weight": 4,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1678,6 +1677,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 4,
 		"from_danger": 0.5
 	},
 	"sundering": {
@@ -1686,7 +1686,6 @@
 		"min": 1,
 		"max": 10,
 		"unit": "durability per hit",
-		"weight": 8,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1718,6 +1717,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 8,
 		"from_danger": 0
 	},
 	"devouring": {
@@ -1726,7 +1726,6 @@
 		"min": 0.01,
 		"max": 0.1,
 		"unit": "% damage per soul",
-		"weight": 5,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1774,6 +1773,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 5,
 		"from_danger": 0.5
 	},
 	"healer": {
@@ -1782,7 +1782,6 @@
 		"min": 0.03,
 		"max": 0.3,
 		"unit": "% of max health",
-		"weight": 6,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1830,6 +1829,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 6,
 		"from_danger": 0.25
 	},
 	"volley": {
@@ -1838,7 +1838,6 @@
 		"min": 0.4,
 		"max": 4,
 		"unit": "extra arrows",
-		"weight": 8,
 		"enabled": true,
 		"mobs": [
 			"skeleton",
@@ -1848,6 +1847,7 @@
 			"piglin",
 			"illusioner"
 		],
+		"weight": 8,
 		"from_danger": 0.25
 	},
 	"bombardier": {
@@ -1856,7 +1856,6 @@
 		"min": 0.6,
 		"max": 6,
 		"unit": "per minute",
-		"weight": 6,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1888,6 +1887,7 @@
 			"warden",
 			"killer_bunny"
 		],
+		"weight": 6,
 		"from_danger": 0.5
 	},
 	"stormcaller": {
@@ -1896,7 +1896,6 @@
 		"min": 0.3,
 		"max": 3,
 		"unit": "bolts",
-		"weight": 3,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1925,6 +1924,7 @@
 			"goat",
 			"killer_bunny"
 		],
+		"weight": 3,
 		"from_danger": 0.75
 	},
 	"infested": {
@@ -1933,7 +1933,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% of vanilla",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -1974,6 +1973,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"oozing": {
@@ -1982,7 +1982,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% of vanilla",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -2023,6 +2022,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"weaving": {
@@ -2031,7 +2031,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% of vanilla",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -2074,6 +2073,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	},
 	"wind_charged": {
@@ -2082,7 +2082,6 @@
 		"min": 0.1,
 		"max": 1,
 		"unit": "% of vanilla",
-		"weight": 10,
 		"enabled": true,
 		"mobs": [
 			"zombie",
@@ -2124,6 +2123,7 @@
 			"illusioner",
 			"killer_bunny"
 		],
+		"weight": 10,
 		"from_danger": 0
 	}
 }

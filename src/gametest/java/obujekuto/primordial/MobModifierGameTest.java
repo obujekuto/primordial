@@ -38,13 +38,15 @@ public class MobModifierGameTest {
 	@GameTest
 	public void nameplateListsModifiersInGray(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
-		helper.assertValueEqual(zombie.getCustomName().getString(), "Zombie (Hasted, Vampiric)", Component.literal("nameplate"));
+		helper.assertValueEqual(zombie.getCustomName().getString(), "Hasted Vampiric Zombie", Component.literal("nameplate"));
+		Zombie ranked = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 0.7, 10), new ModifierRoll("ethereal", 10, 3));
+		helper.assertValueEqual(ranked.getCustomName().getString(), "Fiery X Ethereal III Zombie", Component.literal("ranks in the name"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void attributesApplyAndReplace(GameTestHelper helper) {
-		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("armored", 6), new ModifierRoll("hulking", 1), new ModifierRoll("shielded", 8));
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("armored", 6), new ModifierRoll("hulking", 1), new ModifierRoll("shielded", 0.25, 10));
 		double baseArmor = zombie.getAttribute(Attributes.ARMOR).getBaseValue();
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor + 6, Component.literal("armor"));
 		helper.assertValueEqual(zombie.getMaxHealth(), 40f, Component.literal("hulking doubles health"));
@@ -192,8 +194,11 @@ public class MobModifierGameTest {
 	@GameTest
 	public void chargedCreeperIsAVanillaChargedCreeper(GameTestHelper helper) {
 		Creeper creeper = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));
-		MobRarity.assign(creeper, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 0.5))));
-		helper.assertTrue(creeper.isPowered(), Component.literal("charged"));
+		MobRarity.assign(creeper, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 3, 10))));
+		helper.assertTrue(creeper.isPowered(), Component.literal("Charged X"));
+		Creeper weaker = helper.spawn(EntityTypes.CREEPER, new BlockPos(3, 2, 1));
+		MobRarity.assign(weaker, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 1.5, 5))));
+		helper.assertFalse(weaker.isPowered(), Component.literal("Charged V adds blast power instead"));
 		helper.succeed();
 	}
 

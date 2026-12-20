@@ -8,15 +8,19 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
-/** Rolling modifiers from a pool, shared by items and mobs. */
+/** Rolling mob modifiers from a pool, with ranks from the area's danger. */
 public final class ModifierRolls {
+	/** Mob modifiers have ranks I–X. */
+	public static final int RANKS = 10;
+	private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+
 	private ModifierRolls() {
 	}
 
 	/**
 	 * Rolls modifiers for an item type or mob: as many as the rarity allows (fewer when the type has fewer compatible
 	 * modifiers), never the same one twice, picked by weight. {@code danger} (0 to 1) decides which modifiers can
-	 * roll and where in each range values land.
+	 * roll and their ranks.
 	 */
 	public static List<ModifierRoll> roll(Collection<ModifierDefinition> pool, String rollsOn, Rarity rarity, double danger, RandomGenerator random) {
 		return roll(pool, rollsOn, rarity.rollCount(random), danger, random);
@@ -54,15 +58,31 @@ public final class ModifierRolls {
 			index++;
 		}
 		ModifierDefinition modifier = candidates.get(index);
-		return Optional.of(new ModifierRoll(modifier.id(), rollValue(modifier, danger, random)));
+		return Optional.of(ranked(modifier, danger, random));
 	}
 
-	/** min + (max − min) × random(0.5 × danger, 0.5 + 0.5 × danger); whole numbers when the range is whole. */
-	public static double rollValue(ModifierDefinition modifier, double danger, RandomGenerator random) {
-		double fraction = 0.5 * Math.clamp(danger, 0, 1) + random.nextDouble() * 0.5;
-		double value = modifier.min() + (modifier.max() - modifier.min()) * fraction;
-		boolean whole = modifier.min() == Math.rint(modifier.min()) && modifier.max() == Math.rint(modifier.max());
-		return whole ? Math.round(value) : Math.round(value * 100) / 100.0;
+	/** The modifier at a rank rolled for the danger, with that rank's value. */
+	public static ModifierRoll ranked(ModifierDefinition modifier, double danger, RandomGenerator random) {
+		int rank = rollRank(modifier, danger, random);
+		return new ModifierRoll(modifier.id(), modifier.value(rank, RANKS), rank);
+	}
+
+	/**
+	 * About 1 + 9 × danger, give or take 1, between I and X; never below the rank the modifier's From danger gives,
+	 * so a modifier that waits for danger starts strong.
+	 */
+	public static int rollRank(ModifierDefinition modifier, double danger, RandomGenerator random) {
+		int lowest = rankAt(modifier.fromDanger());
+		return Math.clamp(rankAt(danger) + random.nextInt(-1, 2), lowest, RANKS);
+	}
+
+	private static int rankAt(double danger) {
+		return (int) Math.round(1 + (RANKS - 1) * Math.clamp(danger, 0, 1));
+	}
+
+	/** A rank in Roman numerals, I to X. */
+	public static String roman(int rank) {
+		return ROMAN[Math.clamp(rank, 1, RANKS) - 1];
 	}
 
 	/**
