@@ -1,0 +1,9 @@
+{
+	"values": [
+		"primordial:protection",
+		"primordial:blast_protection",
+		"primordial:fire_protection",
+		"primordial:projectile_protection",
+		"#minecraft:exclusive_set/armor"
+	]
+}

@@ -51,7 +51,7 @@ public class ElementsGameTest {
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		pig.setHealth(10);
 		ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
-		chestplate.enchant(enchantment(helper, Identifier.withDefaultNamespace("protection")), 4);
+		chestplate.enchant(enchantment(helper, Primordial.id("protection")), 4);
 		pig.setItemSlot(EquipmentSlot.CHEST, chestplate);
 		var level = helper.getLevel();
 		var wither = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
@@ -71,7 +71,7 @@ public class ElementsGameTest {
 	public void fullSetsReachTheCap(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
-		var protection = enchantment(helper, Identifier.withDefaultNamespace("protection"));
+		var protection = enchantment(helper, Primordial.id("protection"));
 		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
 			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
 			piece.enchant(protection, 10);
@@ -80,7 +80,7 @@ public class ElementsGameTest {
 		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().cactus()), 20f,
 				Component.literal("four pieces of Physical Protection X: 20 points, the 80% cap"));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
-		boots.enchant(enchantment(helper, Identifier.withDefaultNamespace("feather_falling")), 10);
+		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
 		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 15f,
 				Component.literal("Feather Falling X boots: 60%"));
@@ -96,7 +96,7 @@ public class ElementsGameTest {
 		helper.assertValueEqual(Elements.resistance(player, Elements.Element.POISON), 0.2, Component.literal("Poison Protection X"));
 		for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.CHEST)) {
 			ItemStack piece = player.getItemBySlot(slot).isEmpty() ? new ItemStack(Items.IRON_BOOTS) : player.getItemBySlot(slot);
-			piece.enchant(enchantment(helper, Identifier.withDefaultNamespace("fire_protection")), 10);
+			piece.enchant(enchantment(helper, Primordial.id("fire_protection")), 10);
 			player.setItemSlot(slot, piece);
 		}
 		helper.assertValueEqual(Elements.resistance(player, Elements.Element.FIRE), 0.8, Component.literal("four Fire Protection X pieces hit the cap"));

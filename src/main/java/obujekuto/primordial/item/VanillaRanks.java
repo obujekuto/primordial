@@ -10,6 +10,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import obujekuto.primordial.Primordial;
 import net.minecraft.util.RandomSource;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.mixin.enchanting.DataComponentMapBuilderAccessor;
@@ -33,7 +39,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.AddValue;
@@ -45,32 +50,77 @@ import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
 
 /**
- * Vanilla enchantments ranked I–X by the Vanilla enchants sheet (vanilla_enchants.json): every value an enchantment's
- * effects compute from its level is replaced by one that follows the sheet's Rank I to Rank X, scaled the way vanilla's
- * own top level relates to the sheet's value at that level. Multishot, Flame, Infinity, Channeling, Silk Touch's
- * drops and the extra levels of Fortune, Looting and Luck of the Sea are handled in code; Quick Charge and Silk Touch's
- * block XP follow tables.
+ * Primordial's copies of vanilla enchantments (primordial:sharpness, ...), ranked I–X by the Vanilla enchants sheet
+ * (vanilla_enchants.json): every value a copy's effects compute from its level is replaced by one that follows the
+ * sheet's Rank I to Rank X, scaled the way vanilla's own top level relates to the sheet's value at that level.
+ * Multishot, Flame, Infinity, Channeling, Silk Touch's drops and the extra levels of Fortune, Looting and Luck of the Sea
+ * are handled in code; Quick Charge and Silk Touch's block XP follow tables. Vanilla's own enchantments stay as they
+ * are: items that have them get the copies instead ({@link #convert}), and vanilla code that asks for a vanilla
+ * enchantment's level (loot tables' Fortune and Looting, Silk Touch checks) gets the copy's rank.
  */
 public final class VanillaRanks {
+	public static final ResourceKey<Enchantment> PROTECTION = copy("protection");
+	public static final ResourceKey<Enchantment> BLAST_PROTECTION = copy("blast_protection");
+	public static final ResourceKey<Enchantment> PROJECTILE_PROTECTION = copy("projectile_protection");
+	public static final ResourceKey<Enchantment> FEATHER_FALLING = copy("feather_falling");
+	public static final ResourceKey<Enchantment> THORNS = copy("thorns");
+	public static final ResourceKey<Enchantment> RESPIRATION = copy("respiration");
+	public static final ResourceKey<Enchantment> AQUA_AFFINITY = copy("aqua_affinity");
+	public static final ResourceKey<Enchantment> DEPTH_STRIDER = copy("depth_strider");
+	public static final ResourceKey<Enchantment> FROST_WALKER = copy("frost_walker");
+	public static final ResourceKey<Enchantment> SOUL_SPEED = copy("soul_speed");
+	public static final ResourceKey<Enchantment> SWIFT_SNEAK = copy("swift_sneak");
+	public static final ResourceKey<Enchantment> SHARPNESS = copy("sharpness");
+	public static final ResourceKey<Enchantment> SMITE = copy("smite");
+	public static final ResourceKey<Enchantment> BANE_OF_ARTHROPODS = copy("bane_of_arthropods");
+	public static final ResourceKey<Enchantment> KNOCKBACK = copy("knockback");
+	public static final ResourceKey<Enchantment> FIRE_ASPECT = copy("fire_aspect");
+	public static final ResourceKey<Enchantment> LOOTING = copy("looting");
+	public static final ResourceKey<Enchantment> SWEEPING_EDGE = copy("sweeping_edge");
+	public static final ResourceKey<Enchantment> LUNGE = copy("lunge");
+	public static final ResourceKey<Enchantment> DENSITY = copy("density");
+	public static final ResourceKey<Enchantment> BREACH = copy("breach");
+	public static final ResourceKey<Enchantment> WIND_BURST = copy("wind_burst");
+	public static final ResourceKey<Enchantment> IMPALING = copy("impaling");
+	public static final ResourceKey<Enchantment> LOYALTY = copy("loyalty");
+	public static final ResourceKey<Enchantment> RIPTIDE = copy("riptide");
+	public static final ResourceKey<Enchantment> CHANNELING = copy("channeling");
+	public static final ResourceKey<Enchantment> POWER = copy("power");
+	public static final ResourceKey<Enchantment> PUNCH = copy("punch");
+	public static final ResourceKey<Enchantment> FLAME = copy("flame");
+	public static final ResourceKey<Enchantment> INFINITY = copy("infinity");
+	public static final ResourceKey<Enchantment> MULTISHOT = copy("multishot");
+	public static final ResourceKey<Enchantment> QUICK_CHARGE = copy("quick_charge");
+	public static final ResourceKey<Enchantment> PIERCING = copy("piercing");
+	public static final ResourceKey<Enchantment> EFFICIENCY = copy("efficiency");
+	public static final ResourceKey<Enchantment> FORTUNE = copy("fortune");
+	public static final ResourceKey<Enchantment> SILK_TOUCH = copy("silk_touch");
+	public static final ResourceKey<Enchantment> LUCK_OF_THE_SEA = copy("luck_of_the_sea");
+	public static final ResourceKey<Enchantment> LURE = copy("lure");
+	public static final ResourceKey<Enchantment> UNBREAKING = copy("unbreaking");
+	public static final ResourceKey<Enchantment> MENDING = copy("mending");
+	/** Primordial's own Fire Protection, which vanilla Fire Protection becomes. */
+	public static final ResourceKey<Enchantment> FIRE_PROTECTION = copy("fire_protection");
+
 	/**
 	 * What each vanilla enchantment does at its own top level, in the sheet's unit: Sharpness V is +3 damage. Every
 	 * value of the enchantment is scaled by the sheet's value over this one, so its other effects (Bane's slowness,
 	 * Lunge's hunger cost) grow along.
 	 */
 	private static final Map<ResourceKey<Enchantment>, Double> VANILLA_TOP_VALUE = Map.ofEntries(
-			Map.entry(Enchantments.PROTECTION, 0.16), Map.entry(Enchantments.BLAST_PROTECTION, 0.32),
-			Map.entry(Enchantments.PROJECTILE_PROTECTION, 0.32), Map.entry(Enchantments.FEATHER_FALLING, 0.48),
-			Map.entry(Enchantments.THORNS, 0.45), Map.entry(Enchantments.RESPIRATION, 45.0), Map.entry(Enchantments.DEPTH_STRIDER, 1.0),
-			Map.entry(Enchantments.FROST_WALKER, 4.0), Map.entry(Enchantments.SOUL_SPEED, 0.4), Map.entry(Enchantments.SWIFT_SNEAK, 0.45),
-			Map.entry(Enchantments.SHARPNESS, 3.0), Map.entry(Enchantments.SMITE, 12.5), Map.entry(Enchantments.BANE_OF_ARTHROPODS, 12.5),
-			Map.entry(Enchantments.KNOCKBACK, 2.0), Map.entry(Enchantments.FIRE_ASPECT, 8.0), Map.entry(Enchantments.LOOTING, 3.0),
-			Map.entry(Enchantments.SWEEPING_EDGE, 0.75), Map.entry(Enchantments.LUNGE, 3.0), Map.entry(Enchantments.DENSITY, 2.5),
-			Map.entry(Enchantments.BREACH, 0.6), Map.entry(Enchantments.WIND_BURST, 16.0), Map.entry(Enchantments.IMPALING, 12.5),
-			Map.entry(Enchantments.LOYALTY, 3.0), Map.entry(Enchantments.RIPTIDE, 3.0), Map.entry(Enchantments.POWER, 1.5),
-			Map.entry(Enchantments.PUNCH, 2.0), Map.entry(Enchantments.PIERCING, 4.0), Map.entry(Enchantments.EFFICIENCY, 26.0),
-			Map.entry(Enchantments.LUCK_OF_THE_SEA, 3.0), Map.entry(Enchantments.LURE, 15.0), Map.entry(Enchantments.MENDING, 2.0));
+			Map.entry(PROTECTION, 0.16), Map.entry(BLAST_PROTECTION, 0.32),
+			Map.entry(PROJECTILE_PROTECTION, 0.32), Map.entry(FEATHER_FALLING, 0.48),
+			Map.entry(THORNS, 0.45), Map.entry(RESPIRATION, 45.0), Map.entry(DEPTH_STRIDER, 1.0),
+			Map.entry(FROST_WALKER, 4.0), Map.entry(SOUL_SPEED, 0.4), Map.entry(SWIFT_SNEAK, 0.45),
+			Map.entry(SHARPNESS, 3.0), Map.entry(SMITE, 12.5), Map.entry(BANE_OF_ARTHROPODS, 12.5),
+			Map.entry(KNOCKBACK, 2.0), Map.entry(FIRE_ASPECT, 8.0), Map.entry(LOOTING, 3.0),
+			Map.entry(SWEEPING_EDGE, 0.75), Map.entry(LUNGE, 3.0), Map.entry(DENSITY, 2.5),
+			Map.entry(BREACH, 0.6), Map.entry(WIND_BURST, 16.0), Map.entry(IMPALING, 12.5),
+			Map.entry(LOYALTY, 3.0), Map.entry(RIPTIDE, 3.0), Map.entry(POWER, 1.5),
+			Map.entry(PUNCH, 2.0), Map.entry(PIERCING, 4.0), Map.entry(EFFICIENCY, 26.0),
+			Map.entry(LUCK_OF_THE_SEA, 3.0), Map.entry(LURE, 15.0), Map.entry(MENDING, 2.0));
 	/** Enchantments whose rank is a level plus a chance of one more: 0.3 Fortune per rank, so Fortune V is II and a 50% chance of III. */
-	private static final Set<ResourceKey<Enchantment>> FRACTIONAL = Set.of(Enchantments.FORTUNE, Enchantments.LOOTING, Enchantments.LUCK_OF_THE_SEA);
+	private static final Set<ResourceKey<Enchantment>> FRACTIONAL = Set.of(FORTUNE, LOOTING, LUCK_OF_THE_SEA);
 	/** Multishot: at most two extra arrows, in a cluster this many degrees wide, each dealing this share of the damage. */
 	private static final int MULTISHOT_MAX_EXTRA = 2;
 	private static final float MULTISHOT_SPREAD = 1.5f;
@@ -81,7 +131,7 @@ public final class VanillaRanks {
 	 * Quick Charge's change to the 1.25 s crossbow charge by rank: vanilla's steps up to III, then smaller ones down to
 	 * 0.2 s at X. Vanilla's own step at V would load instantly, and past V never.
 	 */
-	static final List<Float> QUICK_CHARGE = List.of(-0.25f, -0.5f, -0.75f, -0.8f, -0.85f, -0.9f, -0.94f, -0.98f, -1.02f, -1.05f);
+	static final List<Float> QUICK_CHARGE_STEPS = List.of(-0.25f, -0.5f, -0.75f, -0.8f, -0.85f, -0.9f, -0.94f, -0.98f, -1.02f, -1.05f);
 	/** Share of a block's XP kept by Silk Touch by rank: none up to V, all at X. */
 	private static final List<Float> SILK_TOUCH_XP = List.of(0f, 0f, 0f, 0f, 0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f);
 	/** Silk Touch below this rank works by chance, a fifth per rank. */
@@ -95,22 +145,22 @@ public final class VanillaRanks {
 			int vanillaTop) {
 		int maxRank = PrimordialConfig.get().enchanting().maxRank();
 		float step = (float) ((ranks.max() - ranks.min()) / Math.max(1, maxRank - 1));
-		if (key.equals(Enchantments.AQUA_AFFINITY)) {
+		if (key.equals(AQUA_AFFINITY)) {
 			// underwater mining runs at 0.2 × (1 + amount) of the land speed, so the amount is 5 × the sheet's share − 1
 			accessor.primordial$effects(EnchantmentEffectComponents.ATTRIBUTES).clear();
-			builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Identifier.withDefaultNamespace("enchantment.aqua_affinity"),
+			builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Primordial.id("enchantment.aqua_affinity"),
 					Attributes.SUBMERGED_MINING_SPEED, LevelBasedValue.perLevel((float) (ranks.min() * 5 - 1), step * 5), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		} else if (key.equals(Enchantments.UNBREAKING)) {
+		} else if (key.equals(UNBREAKING)) {
 			// one chance for armor and tools alike
 			rescale(accessor, value -> LevelBasedValue.perLevel((float) ranks.min(), step), true);
-		} else if (key.equals(Enchantments.MULTISHOT)) {
+		} else if (key.equals(MULTISHOT)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.PROJECTILE_COUNT).clear();
 			accessor.primordial$effects(EnchantmentEffectComponents.PROJECTILE_SPREAD).clear();
 			builder.withEffect(EnchantmentEffectComponents.PROJECTILE_SPREAD, new AddValue(LevelBasedValue.constant(MULTISHOT_SPREAD)));
-		} else if (key.equals(Enchantments.SILK_TOUCH)) {
+		} else if (key.equals(SILK_TOUCH)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.BLOCK_EXPERIENCE).clear();
 			builder.withEffect(EnchantmentEffectComponents.BLOCK_EXPERIENCE, new MultiplyValue(LevelBasedValue.lookup(SILK_TOUCH_XP, LevelBasedValue.constant(1))));
-		} else if (key.equals(Enchantments.CHANNELING)) {
+		} else if (key.equals(CHANNELING)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.POST_ATTACK).clear();
 			accessor.primordial$effects(EnchantmentEffectComponents.HIT_BLOCK).clear();
 		} else if (VANILLA_TOP_VALUE.containsKey(key)) {
@@ -183,9 +233,147 @@ public final class VanillaRanks {
 		return config.vanillaEnchants().get(key.identifier().getPath()).value(rank, config.enchanting().maxRank());
 	}
 
-	/** Fortune, Looting and Luck of the Sea: the rank's value as a level, its fraction a chance of the next one. Others keep their level. */
+	private static ResourceKey<Enchantment> copy(String id) {
+		return ResourceKey.create(Registries.ENCHANTMENT, Primordial.id(id));
+	}
+
+	/** The Primordial enchantment that replaces a vanilla one, or empty for those Primordial leaves alone (curses). */
+	public static Optional<ResourceKey<Enchantment>> copyOf(ResourceKey<Enchantment> vanilla) {
+		if (!vanilla.identifier().getNamespace().equals("minecraft")) {
+			return Optional.empty();
+		}
+		String id = vanilla.identifier().getPath();
+		return id.equals("fire_protection") || PrimordialConfig.get().vanillaEnchants().containsKey(id) ? Optional.of(copy(id)) : Optional.empty();
+	}
+
+	/**
+	 * The rank of a vanilla enchantment's copy among the enchantments, or 0: vanilla code asking for the vanilla one
+	 * (Fortune and Looting in loot tables, Silk Touch checks) gets the copy's.
+	 */
+	public static int copyRank(Holder<Enchantment> vanilla, ItemEnchantments enchantments) {
+		ResourceKey<Enchantment> copy = vanilla.unwrapKey().flatMap(VanillaRanks::copyOf).orElse(null);
+		if (copy == null) {
+			return 0;
+		}
+		for (var entry : enchantments.entrySet()) {
+			if (entry.getKey().is(copy)) {
+				return entry.getIntValue();
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Swaps the vanilla enchantments on a stack, or stored in a book, for Primordial's: each at the rank whose value is
+	 * closest to what the vanilla level does (one-level enchantments at V), vanilla Fire Protection for Primordial's.
+	 * True when anything changed.
+	 */
+	public static boolean convert(ItemStack stack, HolderGetter.Provider registries) {
+		boolean changed = false;
+		for (DataComponentType<ItemEnchantments> type : List.of(DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS)) {
+			ItemEnchantments enchantments = stack.get(type);
+			if (enchantments == null || enchantments.keySet().stream().noneMatch(e -> e.unwrapKey().flatMap(VanillaRanks::copyOf).isPresent())) {
+				continue;
+			}
+			var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+			ItemEnchantments.Mutable converted = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+			for (var entry : enchantments.entrySet()) {
+				Holder<Enchantment> vanilla = entry.getKey();
+				var copy = vanilla.unwrapKey().flatMap(VanillaRanks::copyOf).flatMap(lookup::get);
+				if (copy.isPresent()) {
+					converted.upgrade(copy.get(), convertedRank(vanilla, entry.getIntValue()));
+				} else {
+					converted.upgrade(vanilla, entry.getIntValue());
+				}
+			}
+			stack.set(type, converted.toImmutable());
+			changed = true;
+		}
+		return changed;
+	}
+
+	/** The copy's rank whose value is closest to what the vanilla enchantment does at {@code level}. */
+	static int convertedRank(Holder<Enchantment> vanilla, int level) {
+		String id = vanilla.unwrapKey().orElseThrow().identifier().getPath();
+		int top = vanilla.value().getMaxLevel();
+		if (top == 1) {
+			return 5;
+		}
+		if (id.equals("quick_charge")) {
+			return Math.clamp(level, 1, QUICK_CHARGE_STEPS.size());
+		}
+		var config = PrimordialConfig.get();
+		int maxRank = config.enchanting().maxRank();
+		ModifierDefinition ranks = id.equals("fire_protection") ? config.itemModifiers().get(id) : config.vanillaEnchants().get(id);
+		double target = switch (id) {
+			case "fortune" -> level;
+			// the chance a tool keeps its durability
+			case "unbreaking" -> 1 - 1.0 / (level + 1);
+			// 2 protection points, 8% less fire damage, per level
+			case "fire_protection" -> 0.08 * level;
+			default -> {
+				double topValue = VANILLA_TOP_VALUE.getOrDefault(copy(id), (double) top);
+				yield firstLevelBased(vanilla.value().effects())
+						.map(value -> topValue * value.calculate(level) / value.calculate(top))
+						.orElse(topValue * level / top);
+			}
+		};
+		int best = 1;
+		for (int rank = 2; rank <= ranks.ranks(maxRank); rank++) {
+			if (Math.abs(ranks.value(rank, maxRank) - target) < Math.abs(ranks.value(best, maxRank) - target)) {
+				best = rank;
+			}
+		}
+		return best;
+	}
+
+	/** The first value in an enchantment's effects that changes with its level. */
+	private static Optional<LevelBasedValue> firstLevelBased(Object value) {
+		if (value instanceof LevelBasedValue levelBased) {
+			return levelBased instanceof LevelBasedValue.Constant ? Optional.empty() : Optional.of(levelBased);
+		}
+		if (value instanceof net.minecraft.core.component.DataComponentMap map) {
+			for (var component : map) {
+				var found = firstLevelBased(component.value());
+				if (found.isPresent()) {
+					return found;
+				}
+			}
+			return Optional.empty();
+		}
+		if (value instanceof List<?> list) {
+			return list.stream().map(VanillaRanks::firstLevelBased).flatMap(Optional::stream).findFirst();
+		}
+		if (value instanceof Optional<?> optional) {
+			return optional.flatMap(VanillaRanks::firstLevelBased);
+		}
+		if (value instanceof Holder.Direct<?> direct) {
+			return firstLevelBased(direct.value());
+		}
+		if (!(value instanceof Record record)) {
+			return Optional.empty();
+		}
+		try {
+			for (RecordComponent component : record.getClass().getRecordComponents()) {
+				Method accessor = component.getAccessor();
+				accessor.setAccessible(true);
+				var found = firstLevelBased(accessor.invoke(record));
+				if (found.isPresent()) {
+					return found;
+				}
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Can't read the enchantment effect " + record, e);
+		}
+		return Optional.empty();
+	}
+
+	/**
+	 * Fortune, Looting and Luck of the Sea: the rank's value as a level, its fraction a chance of the next one. Others
+	 * keep their level. {@code enchantment} may be the vanilla one whose copy's rank was asked for.
+	 */
 	public static int rolledLevel(Holder<Enchantment> enchantment, int level, RandomSource random) {
-		var key = enchantment.unwrapKey().orElse(null);
+		var key = enchantment.unwrapKey().map(vanilla -> copyOf(vanilla).orElse(vanilla)).orElse(null);
 		if (level <= 0 || key == null || !FRACTIONAL.contains(key)) {
 			return level;
 		}
@@ -196,18 +384,18 @@ public final class VanillaRanks {
 
 	/** Luck of the Sea: the rank's luck as a level and a chance of one more. */
 	public static int fishingLuck(int luck, ItemStack rod, RandomSource random) {
-		int rank = rank(rod, Enchantments.LUCK_OF_THE_SEA);
-		return rank == 0 ? luck : luck - (int) value(Enchantments.LUCK_OF_THE_SEA, rank)
-				+ rolledLevel(rod.getEnchantments().keySet().stream().filter(e -> e.is(Enchantments.LUCK_OF_THE_SEA)).findFirst().orElseThrow(), rank, random);
+		int rank = rank(rod, LUCK_OF_THE_SEA);
+		return rank == 0 ? luck : luck - (int) value(LUCK_OF_THE_SEA, rank)
+				+ rolledLevel(rod.getEnchantments().keySet().stream().filter(e -> e.is(LUCK_OF_THE_SEA)).findFirst().orElseThrow(), rank, random);
 	}
 
 	/** Multishot's extra arrows: one per full 100%, the rest a chance of one more, at most two. */
 	public static int multishotExtra(ItemStack weapon, RandomSource random) {
-		int multishot = rank(weapon, Enchantments.MULTISHOT);
+		int multishot = rank(weapon, MULTISHOT);
 		if (multishot == 0) {
 			return 0;
 		}
-		double value = value(Enchantments.MULTISHOT, multishot);
+		double value = value(MULTISHOT, multishot);
 		int extra = (int) Math.floor(value) + (random.nextDouble() < value - Math.floor(value) ? 1 : 0);
 		return Math.min(MULTISHOT_MAX_EXTRA, extra);
 	}
@@ -219,6 +407,9 @@ public final class VanillaRanks {
 	}
 
 	public static void register() {
+		// chests, fishing, mob gear, vaults and every other loot get Primordial's enchantments in place of vanilla's
+		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) ->
+				drops.forEach(stack -> convert(stack, context.getLevel().registryAccess())));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (source.getDirectEntity() instanceof ThrownTrident trident && !source.is(Elements.ELEMENT) && victim.level() instanceof ServerLevel level
 					&& level.canSeeSky(victim.blockPosition())) {
@@ -227,7 +418,7 @@ public final class VanillaRanks {
 		});
 	}
 
-	/** The rank of a vanilla enchantment on the item, or 0. */
+	/** The rank of a Primordial enchantment on the item, or 0. */
 	private static int rank(ItemStack stack, ResourceKey<Enchantment> key) {
 		if (stack == null) {
 			return 0;
@@ -242,8 +433,8 @@ public final class VanillaRanks {
 
 	/** Flame: a burning arrow sets its target alight for the rank's seconds. */
 	public static float flameSeconds(AbstractArrow arrow, float seconds) {
-		int flame = rank(arrow.getWeaponItem(), Enchantments.FLAME);
-		return flame > 0 ? (float) value(Enchantments.FLAME, flame) : seconds;
+		int flame = rank(arrow.getWeaponItem(), FLAME);
+		return flame > 0 ? (float) value(FLAME, flame) : seconds;
 	}
 
 	/**
@@ -252,11 +443,11 @@ public final class VanillaRanks {
 	 * count before enchantments.
 	 */
 	public static int ammoUse(ItemStack weapon, ItemStack ammo, int count, int used) {
-		int infinity = rank(weapon, Enchantments.INFINITY);
+		int infinity = rank(weapon, INFINITY);
 		if (infinity == 0) {
 			return used;
 		}
-		double chance = value(Enchantments.INFINITY, infinity);
+		double chance = value(INFINITY, infinity);
 		double roll = ThreadLocalRandom.current().nextDouble();
 		if (ammo.is(Items.ARROW)) {
 			return roll < chance ? used : count;
@@ -266,12 +457,12 @@ public final class VanillaRanks {
 
 	/** Silk Touch below V works by chance, a fifth per rank; when it doesn't, blocks drop as if broken without it. */
 	public static ItemStack silkTouchTool(ItemStack tool) {
-		int silk = rank(tool, Enchantments.SILK_TOUCH);
+		int silk = rank(tool, SILK_TOUCH);
 		if (silk == 0 || silk >= SILK_TOUCH_SURE || ThreadLocalRandom.current().nextDouble() < silk / (double) SILK_TOUCH_SURE) {
 			return tool;
 		}
 		ItemStack without = tool.copy();
-		net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(without, enchantments -> enchantments.removeIf(e -> e.is(Enchantments.SILK_TOUCH)));
+		net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(without, enchantments -> enchantments.removeIf(e -> e.is(SILK_TOUCH)));
 		return without;
 	}
 
@@ -287,11 +478,11 @@ public final class VanillaRanks {
 	 * rest is the chance in rain.
 	 */
 	private static void channel(ServerLevel level, ThrownTrident trident, BlockPos pos) {
-		int channeling = rank(trident.getWeaponItem(), Enchantments.CHANNELING);
+		int channeling = rank(trident.getWeaponItem(), CHANNELING);
 		if (channeling == 0) {
 			return;
 		}
-		double value = value(Enchantments.CHANNELING, channeling);
+		double value = value(CHANNELING, channeling);
 		double chance = level.isThundering() ? value : level.isRainingAt(pos) ? value - 1 : 0;
 		if (ThreadLocalRandom.current().nextDouble() >= chance) {
 			return;

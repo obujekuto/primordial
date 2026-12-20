@@ -53,7 +53,9 @@ public final class PrimordialCommand {
 						.executes(PrimordialCommand::config))
 				.then(Commands.literal("enchantment").then(Commands.argument("enchantment", StringArgument.word())
 						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
-							PrimordialConfig.get().itemModifiers().keySet().stream().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
+							var config = PrimordialConfig.get();
+							java.util.stream.Stream.concat(config.itemModifiers().keySet().stream(), config.vanillaEnchants().keySet().stream()).distinct().sorted()
+									.filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
 							return builder.buildFuture();
 						}))
 						.executes(PrimordialCommand::modifier)))
@@ -70,7 +72,8 @@ public final class PrimordialCommand {
 	/** What a modifier does, and its value at each rank. */
 	private static int modifier(CommandContext<CommandSourceStack> context) {
 		var config = PrimordialConfig.get();
-		ModifierDefinition modifier = config.itemModifiers().get(StringArgument.getString(context, "enchantment"));
+		String id = StringArgument.getString(context, "enchantment");
+		ModifierDefinition modifier = config.itemModifiers().getOrDefault(id, config.vanillaEnchants().get(id));
 		if (modifier == null) {
 			context.getSource().sendFailure(Component.literal("No such enchantment"));
 			return 0;

@@ -47,14 +47,15 @@ import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Item modifiers are enchantments in the primordial namespace (tools/generate_enchantments.py writes them), with
- * ranks as levels. This fits them and vanilla's enchantments to the config at startup, decides which items take them,
+ * ranks as levels, as are Primordial's copies of vanilla's enchantments (see {@link VanillaRanks}). This fits them to
+ * the config at startup, decides which items take them,
  * adds random ones for loot, and draws an item's rarity, which follows the sum of its enchantment ranks.
  */
 public final class ItemModifiers {
 	private static final List<String> TYPES = ModifierDefinition.ITEM_TYPES;
 	private static final Set<String> WEAPONS = Set.of("sword", "axe", "spear", "mace", "trident", "bow", "crossbow");
 	/** Enchantments that make an element a weapon's main damage type. */
-	private static final Set<String> ELEMENT_ENCHANTMENTS = Set.of("minecraft:fire_aspect", "minecraft:flame",
+	private static final Set<String> ELEMENT_ENCHANTMENTS = Set.of("primordial:fire_aspect", "primordial:flame",
 			"primordial:venomous", "primordial:withering", "primordial:frostbitten");
 	private static final List<TagKey<Item>> TYPE_TAGS = TYPES.stream()
 			.map(type -> TagKey.create(Registries.ITEM, Primordial.id("modifier_types/" + type))).toList();
@@ -76,10 +77,7 @@ public final class ItemModifiers {
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
-	/** Vanilla enchantments that keep their own top level: curses. */
-	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
-
-	/** Each vanilla enchantment's own top rank, from before Primordial raised it. */
+	/** Each vanilla enchantment copy's vanilla top rank. */
 	private static final Map<ResourceKey<Enchantment>, Integer> VANILLA_TOP = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private ItemModifiers() {
@@ -91,25 +89,30 @@ public final class ItemModifiers {
 		return enchantment.unwrapKey().map(key -> Math.min(top, VANILLA_TOP.getOrDefault(key, top))).orElse(top);
 	}
 
+	/**
+	 * Fits Primordial's enchantments to the config at startup: item modifiers and the copies of vanilla enchantments
+	 * (top rank, weight, slots, ranked effects). Vanilla's own enchantments are left as they are.
+	 */
 	public static void register() {
 		obujekuto.primordial.core.config.ReferenceCheck.register(List.copyOf(ELEMENT_ENCHANTMENTS));
 		EnchantmentEvents.MODIFY.register((key, builder, source) -> {
+			if (!key.identifier().getNamespace().equals(Primordial.MOD_ID)) {
+				return;
+			}
 			EnchantmentBuilderAccessor accessor = (EnchantmentBuilderAccessor) builder;
 			Enchantment.EnchantmentDefinition old = accessor.primordial$definition();
 			var config = PrimordialConfig.get();
 			int maxRank = config.enchanting().maxRank();
-			ModifierDefinition modifier = key.identifier().getNamespace().equals(Primordial.MOD_ID)
-					? config.itemModifiers().get(key.identifier().getPath()) : null;
-			ModifierDefinition vanilla = key.identifier().getNamespace().equals("minecraft")
-					? config.vanillaEnchants().get(key.identifier().getPath()) : null;
+			ModifierDefinition modifier = config.itemModifiers().get(key.identifier().getPath());
+			ModifierDefinition vanilla = config.vanillaEnchants().get(key.identifier().getPath());
+			if (modifier == null && vanilla == null) {
+				return;
+			}
 			if (modifier == null) {
 				VANILLA_TOP.put(key, old.maxLevel());
 			}
-			if (modifier == null && KEEP_TOP_LEVEL.contains(key)) {
-				return;
-			}
 			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
-			int weight = modifier != null ? Math.max(1, modifier.weight()) : vanilla != null && vanilla.weight() > 0 ? vanilla.weight() : old.weight();
+			int weight = modifier != null ? Math.max(1, modifier.weight()) : vanilla.weight() > 0 ? vanilla.weight() : old.weight();
 			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
 			// One-level vanilla enchantments get costs that rise with rank, so enchanting tables offer their low ranks.
 			boolean singleLevel = modifier == null && old.maxLevel() == 1;
@@ -120,8 +123,8 @@ public final class ItemModifiers {
 			if (vanilla != null) {
 				VanillaRanks.rankEffects(key, builder, accessor, vanilla, old.maxLevel());
 			}
-			if (key.equals(Enchantments.QUICK_CHARGE)) {
-				builder.withSpecialEffect(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, new AddValue(LevelBasedValue.lookup(VanillaRanks.QUICK_CHARGE, LevelBasedValue.constant(VanillaRanks.QUICK_CHARGE.getLast()))));
+			if (key.equals(VanillaRanks.QUICK_CHARGE)) {
+				builder.withSpecialEffect(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, new AddValue(LevelBasedValue.lookup(VanillaRanks.QUICK_CHARGE_STEPS, LevelBasedValue.constant(VanillaRanks.QUICK_CHARGE_STEPS.getLast()))));
 			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
@@ -130,21 +133,20 @@ public final class ItemModifiers {
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(List.of(Items.WOLF_ARMOR),
 				(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10))));
 		// Primordial enchantments support every modifiable item, and the config decides which types each one takes;
-		// the Vanilla enchants sheet decides it for vanilla's on the item types it knows.
+		// the Vanilla enchants sheet decides it for the copies of vanilla's on the item types it knows.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
 			ResourceKey<Enchantment> key = enchantment.unwrapKey().orElse(null);
 			String type = type(stack);
-			if (key == null || stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK)) {
+			if (key == null || !key.identifier().getNamespace().equals(Primordial.MOD_ID) || stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK)) {
 				return TriState.DEFAULT;
 			}
 			var config = PrimordialConfig.get();
-			if (key.identifier().getNamespace().equals(Primordial.MOD_ID)) {
-				ModifierDefinition modifier = config.itemModifiers().get(key.identifier().getPath());
-				return modifier != null && modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type)
-						? TriState.DEFAULT : TriState.FALSE;
+			ModifierDefinition modifier = config.itemModifiers().get(key.identifier().getPath());
+			if (modifier != null) {
+				return modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type) ? TriState.DEFAULT : TriState.FALSE;
 			}
 			ModifierDefinition vanilla = config.vanillaEnchants().get(key.identifier().getPath());
-			if (vanilla == null || type == null || !key.identifier().getNamespace().equals("minecraft")) {
+			if (vanilla == null || type == null) {
 				return TriState.DEFAULT;
 			}
 			return vanilla.enabled() && vanilla.rollsOn().contains(type) ? TriState.TRUE : TriState.FALSE;
@@ -339,7 +341,7 @@ public final class ItemModifiers {
 		Holder<Enchantment> enchantment = candidates.get(index);
 		int top = enchantment.value().getMaxLevel();
 		// Feather Falling X alone reaches the resistance cap, so its high ranks roll twice and keep the lower
-		int rolled = enchantment.is(Enchantments.FEATHER_FALLING) ? Math.min(rank.applyAsInt(top), rank.applyAsInt(top)) : rank.applyAsInt(top);
+		int rolled = enchantment.is(VanillaRanks.FEATHER_FALLING) ? Math.min(rank.applyAsInt(top), rank.applyAsInt(top)) : rank.applyAsInt(top);
 		stack.enchant(enchantment, Math.clamp(rolled, 1, top));
 		return true;
 	}

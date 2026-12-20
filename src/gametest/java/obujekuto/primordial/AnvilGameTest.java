@@ -14,8 +14,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import obujekuto.primordial.item.VanillaRanks;
 
 public class AnvilGameTest {
 	private static AnvilMenu anvil(GameTestHelper helper, ItemStack left, ItemStack right) {
@@ -44,7 +44,7 @@ public class AnvilGameTest {
 
 	@GameTest
 	public void costsStopBelowTooExpensive(GameTestHelper helper) {
-		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(VanillaRanks.SHARPNESS);
 		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
 		sword.set(DataComponents.REPAIR_COST, 100);
 		AnvilMenu menu = anvil(helper, sword, EnchantmentHelper.createBook(new EnchantmentInstance(sharpness, 5)));

@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.item.v1.EnchantingContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.Registries;
 import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.item.VanillaRanks;
 
 public class ItemModifierGameTest {
 	@GameTest
@@ -111,10 +112,10 @@ public class ItemModifierGameTest {
 		helper.assertValueEqual(keen.value().getMaxLevel(), 10, Component.literal("Keen ranks"));
 		helper.assertValueEqual(TestItems.enchantment(helper, "nightsight").value().getMaxLevel(), 10, Component.literal("Nightsight ranks"));
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.SHARPNESS).value().getMaxLevel(), 10, Component.literal("Sharpness ranks"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.QUICK_CHARGE).value().getMaxLevel(), 10, Component.literal("Quick Charge ranks to X"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.SHARPNESS).value().getMaxLevel(), 10, Component.literal("Sharpness ranks"));
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.QUICK_CHARGE).value().getMaxLevel(), 10, Component.literal("Quick Charge ranks to X"));
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
 		helper.assertTrue(new ItemStack(Items.IRON_SWORD).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a sword"));
 		helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a pickaxe"));
 		helper.succeed();

@@ -12,7 +12,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
+import obujekuto.primordial.item.VanillaRanks;
 
 public class LauncherGameTest {
 	private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
@@ -21,15 +21,15 @@ public class LauncherGameTest {
 
 	@GameTest
 	public void powerAndPiercingFitBothLaunchers(GameTestHelper helper) {
-		helper.assertTrue(enchantment(helper, Enchantments.POWER).value().canEnchant(new ItemStack(Items.CROSSBOW)), Component.literal("Power on crossbows"));
-		helper.assertTrue(enchantment(helper, Enchantments.PIERCING).value().canEnchant(new ItemStack(Items.BOW)), Component.literal("Piercing on bows"));
+		helper.assertTrue(enchantment(helper, VanillaRanks.POWER).value().canEnchant(new ItemStack(Items.CROSSBOW)), Component.literal("Power on crossbows"));
+		helper.assertTrue(enchantment(helper, VanillaRanks.PIERCING).value().canEnchant(new ItemStack(Items.BOW)), Component.literal("Piercing on bows"));
 		helper.succeed();
 	}
 
 	@GameTest
 	public void quickChargeTopRankStillLoads(GameTestHelper helper) {
 		ItemStack crossbow = new ItemStack(Items.CROSSBOW);
-		crossbow.enchant(enchantment(helper, Enchantments.QUICK_CHARGE), 10);
+		crossbow.enchant(enchantment(helper, VanillaRanks.QUICK_CHARGE), 10);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), 4, Component.literal("Quick Charge X charge ticks"));
 		helper.succeed();

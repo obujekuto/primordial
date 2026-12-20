@@ -8,7 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import obujekuto.primordial.loot.Trades;
@@ -27,6 +26,7 @@ import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.rarity.Rarity;
+import obujekuto.primordial.item.VanillaRanks;
 
 public class LootGameTest {
 	private static Zombie zombie(GameTestHelper helper) {
@@ -126,7 +126,7 @@ public class LootGameTest {
 
 	@GameTest
 	public void tradedBooksStopAtTradeRank(GameTestHelper helper) {
-		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(VanillaRanks.SHARPNESS);
 		MerchantOffer vanilla = Trades.cap(bookOffer(sharpness, 10));
 		helper.assertValueEqual(EnchantmentHelper.getEnchantmentsForCrafting(vanilla.getResult()).getLevel(sharpness), PrimordialConfig.get().enchanting().tradeRank(), Component.literal("Sharpness"));
 		Holder<Enchantment> reinforced = TestItems.enchantment(helper, "reinforced");

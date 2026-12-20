@@ -171,7 +171,7 @@ public class MobModifierGameTest {
 		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 2, 1));
 		// let both land first, so the blast happens where the pig stands
 		helper.runAfterDelay(10, () -> {
-			zombie.kill(helper.getLevel());
+			zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel())), 1000);
 			helper.assertTrue(pig.getHealth() == pig.getMaxHealth(), Component.literal("the blast waits for its fuse"));
 			helper.runAfterDelay(25, () -> {
 				helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), Component.literal("pig hurt by the blast"));
@@ -213,7 +213,7 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 60)
 	public void onDeathModifiersNeedAPlayerKill(GameTestHelper helper) {
 		var level = helper.getLevel();
 		Zombie burnt = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("oozing", 1, 10));

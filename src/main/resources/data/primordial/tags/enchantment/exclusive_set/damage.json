@@ -1,0 +1,11 @@
+{
+	"values": [
+		"primordial:sharpness",
+		"primordial:smite",
+		"primordial:bane_of_arthropods",
+		"primordial:impaling",
+		"primordial:density",
+		"primordial:breach",
+		"#minecraft:exclusive_set/damage"
+	]
+}

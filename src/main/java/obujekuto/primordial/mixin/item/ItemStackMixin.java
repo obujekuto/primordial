@@ -32,8 +32,9 @@ public class ItemStackMixin {
 	}
 
 	/**
-	 * Gear and enchanted books get their rarity, lore and attributes redrawn when a stack first shows up in an
-	 * inventory and then once a second; enchanting and anvils make new stacks, commands change them in place.
+	 * Gear and enchanted books get vanilla enchantments swapped for Primordial's, and their rarity, lore and attributes
+	 * redrawn, when a stack first shows up in an inventory and then once a second; enchanting and anvils make new
+	 * stacks, commands change them in place.
 	 */
 	@Inject(method = "inventoryTick", at = @At("HEAD"))
 	private void primordial$redraw(Level level, Entity entity, EquipmentSlot slot, CallbackInfo ci) {
@@ -44,6 +45,7 @@ public class ItemStackMixin {
 		obujekuto.primordial.quest.Quests.tick(self, entity);
 		if (!primordial$seen || (level.getGameTime() + System.identityHashCode(self)) % 20 == 0) {
 			primordial$seen = true;
+			obujekuto.primordial.item.VanillaRanks.convert(self, level.registryAccess());
 			ItemModifiers.refresh(self);
 			obujekuto.primordial.loot.DiamondNuggets.refresh(self);
 			GearStats.apply(self);

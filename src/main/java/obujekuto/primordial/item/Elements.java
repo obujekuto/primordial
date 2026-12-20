@@ -28,7 +28,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantments;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.mob.CombatConfig;
@@ -70,8 +69,6 @@ public final class Elements {
 
 	/** Damage types of element hits. */
 	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
-	/** Fire Protection counts like the sheet's other Protections at rank X: 2% resistance per rank. */
-	private static final double FIRE_PROTECTION_PER_RANK = 0.02;
 	/** Worn armor, and a wolf's armor in the body slot. */
 	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY};
 
@@ -204,8 +201,7 @@ public final class Elements {
 		double resistance = MobModifiers.value(victim, element.mobResistance) + (MobModifiers.value(victim, element.source) > 0 ? 0.5 : 0);
 		for (EquipmentSlot slot : ARMOR_SLOTS) {
 			ItemStack piece = victim.getItemBySlot(slot);
-			resistance += ItemEffects.value(piece, element.protection) + (element == Element.FIRE
-					? piece.getEnchantments().getLevel(victim.registryAccess().getOrThrow(Enchantments.FIRE_PROTECTION)) * FIRE_PROTECTION_PER_RANK : 0);
+			resistance += ItemEffects.value(piece, element.protection);
 		}
 		return Math.min(resistance, PrimordialConfig.get().combat().resistanceCap());
 	}
@@ -216,7 +212,7 @@ public final class Elements {
 			var enchantments = weapon.getEnchantments();
 			int best = 0;
 			for (var entry : enchantments.entrySet()) {
-				if (entry.getKey().is(Enchantments.FIRE_ASPECT) || entry.getKey().is(Enchantments.FLAME)) {
+				if (entry.getKey().is(VanillaRanks.FIRE_ASPECT) || entry.getKey().is(VanillaRanks.FLAME)) {
 					best = Math.max(best, entry.getIntValue());
 				}
 			}

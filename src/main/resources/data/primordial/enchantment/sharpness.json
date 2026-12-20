@@ -1,7 +1,7 @@
 {
 	"anvil_cost": 1,
 	"description": {
-		"translate": "enchantment.minecraft.power"
+		"translate": "enchantment.minecraft.sharpness"
 	},
 	"effects": {
 		"minecraft:damage": [
@@ -13,29 +13,24 @@
 						"base": 1.0,
 						"per_level_above_first": 0.5
 					}
-				},
-				"requirements": {
-					"type": "minecraft:entity_properties",
-					"entity": "direct_attacker",
-					"predicate": {
-						"minecraft:entity_type": "#minecraft:arrows"
-					}
 				}
 			}
 		]
 	},
+	"exclusive_set": "#primordial:exclusive_set/damage",
 	"max_cost": {
-		"base": 16,
-		"per_level_above_first": 10
+		"base": 21,
+		"per_level_above_first": 11
 	},
 	"max_level": 5,
 	"min_cost": {
 		"base": 1,
-		"per_level_above_first": 10
+		"per_level_above_first": 11
 	},
+	"primary_items": "#minecraft:enchantable/melee_weapon",
 	"slots": [
 		"mainhand"
 	],
-	"supported_items": "#primordial:launchers",
+	"supported_items": "#minecraft:enchantable/sharp_weapon",
 	"weight": 10
 }
