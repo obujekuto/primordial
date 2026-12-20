@@ -18,12 +18,6 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
   Ghast, can lock a fight. Bosses don't roll modifiers today because they aren't natural spawns, so this only matters
   if that changes.
 
-### Fire Protection
-
-- Vanilla Fire Protection is gone from enchanting tables, loot, trades, the random pool and trial chamber equipment.
-  One place is left: the experimental Villager Trade Rebalance pack lists it in a desert librarian trade tag that a
-  mod can't override without replacing the whole tag. Only matters if that experiment is turned on.
-
 ### Sheet housekeeping
 
 - Aleksi's original quest drafts are on the Quest drafts sheet for reference. Delete it when no longer needed.
@@ -38,10 +32,12 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
   fatigue), Reeling, Harvesting, Felling and Veining (off while sneaking, durability per block), Sifting, Nimble,
   Prospecting, Tilling.
 - **Vanilla enchants** follow the Vanilla enchants sheet (`vanilla_enchants.json`, exported with the others): Rank I/X,
-  enabled, and which items each goes on. Multishot is a chance (+20% per rank, at most 2 extra arrows, 1.5° cluster,
+  enabled, and which items each goes on. Each one is a `primordial:` copy; the vanilla enchantments themselves are
+  untouched. Tables, anvils, loot, fishing, trades, mob gear and vault loot hand out the copies, and a vanilla
+  enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Multishot is a chance (+20% per rank, at most 2 extra arrows, 1.5° cluster,
   50% damage, no hit cooldown). Quick Charge and Silk Touch keep their tables. Wolf armor gets no vanilla enchants
   (no x's on the sheet).
-- **Fire Protection replaces vanilla's** (see Open for the one leftover).
+- **Fire Protection replaces vanilla's:** vanilla Fire Protection converts to Primordial's wherever it turns up.
 - **Mob modifier ranks I–X** from danger, numerals in the nameplate on one line, Shielded as a share of max health,
   Sunproof, Charged, Summoner and the vanilla-effect modifiers by rank. Blinking and Ethereal may have Rank I above
   Rank X.
@@ -63,3 +59,10 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
 - **Bugs:** Freezing hit length scales by the full leather set's insulation (and a full set stops it); heat stroke
   damage grows over 42–50 °C.
 - **Warding** description says Resistance II.
+- **Playtest round 1:** nine Diamond Nuggets craft a diamond; on-death mob modifiers (Oozing, Infested, Volatile...)
+  only go off when a player, their arrow or their pet killed the mob; Magnetic is chestplate-only; the sidebar Wetness
+  word turns a darker blue the wetter you are; nameplate modifier words in white; the Legendary boss bar needs line of
+  sight within 32 blocks, and Rare/Epic/Legendary mobs give off enchant/witch/soul-fire particles; new body states
+  Freezing (≤ −20 °C) and Overheating (≥ 42 °C) name the damage zones, so Frigid and Hot are warnings;
+  `/primordial time rate <multiplier>` and `/primordial inspect` (held item's enchantments, or the looked-at mob's
+  modifiers, rarity and danger).
