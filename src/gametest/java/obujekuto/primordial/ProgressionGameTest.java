@@ -51,6 +51,17 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void nineDiamondNuggetsCraftADiamond(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var nuggets = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.Collections.nCopies(9, DiamondNuggets.nugget(1)));
+		ItemStack result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, nuggets, level).orElseThrow().value().assemble(nuggets);
+		helper.assertTrue(result.is(Items.DIAMOND) && result.getCount() == 1, Component.literal("nine nuggets give " + result));
+		var stars = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.Collections.nCopies(9, new ItemStack(Items.FIREWORK_STAR)));
+		helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, stars, level).isEmpty(), Component.literal("plain firework stars craft nothing"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void chainmailFromIronNuggets(GameTestHelper helper) {
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Primordial.id("chainmail_chestplate"));
 		helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), Component.literal("chainmail chestplate recipe"));

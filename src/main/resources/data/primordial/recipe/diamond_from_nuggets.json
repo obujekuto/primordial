@@ -1,0 +1,54 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		},
+		{
+			"fabric:type": "fabric:custom_data",
+			"base": "minecraft:firework_star",
+			"nbt": "{primordial:{shard:\"diamond_nugget\"}}"
+		}
+	],
+	"result": {
+		"id": "minecraft:diamond"
+	}
+}
