@@ -22,7 +22,7 @@ public class FoodPropertiesMixin {
 			original.call(food, vanilla);
 			return;
 		}
-		original.call(food, Foods.of(stack.getItem(), vanilla));
+		original.call(food, obujekuto.primordial.item.ItemEffects.hearty(Foods.of(stack.getItem(), vanilla), (Player) user));
 		Foods.regen((Player) user, stack.getItem());
 	}
 }

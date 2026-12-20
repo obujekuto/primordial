@@ -29,6 +29,11 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.food.FoodProperties;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.temperature.BodyTemperature;
 import net.minecraft.resources.Identifier;
@@ -41,8 +46,16 @@ public final class ItemEffects {
 	/** On-hit modifiers that apply a vanilla effect for the rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"crippling", MobEffects.SLOWNESS,
-			"weakening", MobEffects.WEAKNESS);
+			"weakening", MobEffects.WEAKNESS,
+			"marking", MobEffects.GLOWING);
 	private static final int NIGHTSIGHT_TICKS = 260;
+	/** Rallying starts below this share of max health, then waits out the cooldown. */
+	private static final double RALLYING_BELOW = 0.3;
+	private static final int RALLYING_COOLDOWN_TICKS = 60 * 20;
+	/** Game time each entity last rallied. */
+	private static final Map<UUID, Long> LAST_RALLY = new HashMap<>();
+	/** Hunger points a Reaping kill restores. */
+	private static final int REAPING_FOOD = 2;
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
 	private static final Map<LivingEntity, Long> LAST_FROZEN = new WeakHashMap<>();
 	/** Vampiric healing per entity in the current second: [second, healed]. */
@@ -52,7 +65,10 @@ public final class ItemEffects {
 	}
 
 	public static void register() {
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VAMPIRIC_HEALED.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			VAMPIRIC_HEALED.clear();
+			LAST_RALLY.clear();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 1200 == 0) {
 				long second = server.overworld().getGameTime() / 20;
@@ -65,9 +81,19 @@ public final class ItemEffects {
 				server.getPlayerList().getPlayers().forEach(ItemEffects::nightsight);
 			}
 		});
+		ServerLivingEntityEvents.AFTER_DEATH.register(ItemEffects::reaping);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
+			if (damageTaken > 0) {
+				rallying(victim);
+			}
 			if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(Elements.ELEMENT)) {
 				return;
+			}
+			if (blocked && source.getDirectEntity() instanceof AbstractArrow arrow && attacker != victim && victim.level() instanceof ServerLevel level) {
+				ItemStack shield = victim.getItemBlockingWith();
+				if (shield != null && level.getRandom().nextDouble() < value(shield, "reflective")) {
+					reflect(level, victim, arrow, attacker);
+				}
 			}
 			if (blocked && source.getDirectEntity() == attacker && victim.level() instanceof ServerLevel level) {
 				ItemStack shield = victim.getItemBlockingWith();
@@ -117,6 +143,73 @@ public final class ItemEffects {
 			healed[1] += amount;
 			attacker.heal((float) amount);
 		}
+	}
+
+	/** Rallying chestplates: Regeneration II for the rank's seconds when health drops below 30%, then a cooldown. */
+	private static void rallying(LivingEntity victim) {
+		double seconds = value(victim.getItemBySlot(EquipmentSlot.CHEST), "rallying");
+		long now = victim.level().getGameTime();
+		if (seconds <= 0 || victim.getHealth() >= victim.getMaxHealth() * RALLYING_BELOW
+				|| now - LAST_RALLY.getOrDefault(victim.getUUID(), Long.MIN_VALUE / 2) < RALLYING_COOLDOWN_TICKS) {
+			return;
+		}
+		LAST_RALLY.put(victim.getUUID(), now);
+		victim.addEffect(new MobEffectInstance(MobEffects.REGENERATION, (int) Math.round(seconds * 20), 1));
+	}
+
+	/** Reflective shields send a blocked arrow back at its shooter: a new arrow that can't be picked up, the old one gone. */
+	private static void reflect(ServerLevel level, LivingEntity victim, AbstractArrow arrow, LivingEntity shooter) {
+		Arrow back = new Arrow(level, victim, new ItemStack(Items.ARROW), null);
+		back.pickup = AbstractArrow.Pickup.DISALLOWED;
+		Vec3 to = shooter.getEyePosition().subtract(back.position());
+		back.shoot(to.x, to.y + to.horizontalDistance() * 0.1, to.z, (float) Math.max(1.6, arrow.getDeltaMovement().length()), 1);
+		level.addFreshEntity(back);
+		arrow.discard();
+	}
+
+	/**
+	 * Reaping: a kill may restore hunger, by chance at the weapon's rank, less where area fatigue cuts kill XP.
+	 */
+	private static void reaping(LivingEntity victim, DamageSource source) {
+		ItemStack weapon = source.getWeaponItem();
+		if (!(source.getEntity() instanceof Player player) || weapon == null) {
+			return;
+		}
+		double chance = value(weapon, "reaping") * obujekuto.primordial.loot.KillRules.fatigueMultiplier(victim);
+		if (chance > 0 && player.getRandom().nextDouble() < chance) {
+			player.getFoodData().eat(REAPING_FOOD, 0);
+		}
+	}
+
+	/** Hearty helmets: food gives more saturation. */
+	public static FoodProperties hearty(FoodProperties food, Player player) {
+		double hearty = value(player.getItemBySlot(EquipmentSlot.HEAD), "hearty");
+		return hearty > 0 ? new FoodProperties(food.nutrition(), (float) (food.saturation() * (1 + hearty)), food.canAlwaysEat()) : food;
+	}
+
+	/** Cushioned elytra: less damage from flying into walls. */
+	public static float cushioned(float amount, LivingEntity victim, DamageSource source) {
+		return source.is(DamageTypes.FLY_INTO_WALL) ? (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "cushioned"))) : amount;
+	}
+
+	/** Sturdy shields are disabled for less time by axes and maces. */
+	public static float sturdy(float seconds, ItemStack shield) {
+		return (float) (seconds * (1 - value(shield, "sturdy")));
+	}
+
+	/** Reeling rods pull hooked mobs harder. */
+	public static Vec3 reeling(Vec3 pull, Entity owner) {
+		if (!(owner instanceof Player player)) {
+			return pull;
+		}
+		ItemStack rod = player.getMainHandItem().is(Items.FISHING_ROD) ? player.getMainHandItem() : player.getOffhandItem();
+		return pull.scale(1 + value(rod, "reeling"));
+	}
+
+	/** Nimble bows draw faster: the time held counts for more. */
+	public static int nimble(int ticksHeld, ItemStack bow) {
+		double nimble = value(bow, "nimble");
+		return nimble > 0 ? (int) Math.round(ticksHeld / (1 - nimble)) : ticksHeld;
 	}
 
 	/** Keen: a fully charged melee hit may crit without jumping. */

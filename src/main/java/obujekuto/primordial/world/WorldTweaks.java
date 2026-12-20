@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,26 +70,7 @@ public final class WorldTweaks {
 					|| !PrimordialConfig.get().world().rightClickHarvest()) {
 				return InteractionResult.PASS;
 			}
-			BlockPos pos = hit.getBlockPos();
-			BlockState state = level.getBlockState(pos);
-			BlockState replanted;
-			if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
-				replanted = crop.getStateForAge(0);
-			} else if (state.getBlock() instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE) {
-				replanted = state.setValue(NetherWartBlock.AGE, 0);
-			} else if (state.getBlock() instanceof CocoaBlock && state.getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE) {
-				replanted = state.setValue(CocoaBlock.AGE, 0);
-			} else {
-				return InteractionResult.PASS;
-			}
-			ServerLevel server = (ServerLevel) level;
-			List<ItemStack> drops = Block.getDrops(state, server, pos, null, player, player.getMainHandItem());
-			Item seed = state.getBlock().asItem();
-			drops.stream().filter(stack -> stack.is(seed)).findFirst().ifPresent(stack -> stack.shrink(1));
-			drops.forEach(stack -> Block.popResource(level, pos, stack));
-			level.setBlockAndUpdate(pos, replanted);
-			level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1, 1);
-			return InteractionResult.SUCCESS;
+			return harvest((ServerLevel) level, hit.getBlockPos(), player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -99,5 +81,33 @@ public final class WorldTweaks {
 				level.addFreshEntity(elytra);
 			}
 		});
+	}
+
+	/** A ripe crop, nether wart or cocoa as freshly planted, or null when it isn't ripe. */
+	public static BlockState replanted(BlockState state) {
+		if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
+			return crop.getStateForAge(0);
+		} else if (state.getBlock() instanceof NetherWartBlock && state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE) {
+			return state.setValue(NetherWartBlock.AGE, 0);
+		} else if (state.getBlock() instanceof CocoaBlock && state.getValue(CocoaBlock.AGE) == CocoaBlock.MAX_AGE) {
+			return state.setValue(CocoaBlock.AGE, 0);
+		}
+		return null;
+	}
+
+	/** Harvests a ripe crop and plants it again, one seed fewer in the drops. False when it isn't ripe. */
+	public static boolean harvest(ServerLevel level, BlockPos pos, Player player) {
+		BlockState state = level.getBlockState(pos);
+		BlockState replanted = replanted(state);
+		if (replanted == null) {
+			return false;
+		}
+		List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, player.getMainHandItem());
+		Item seed = state.getBlock().asItem();
+		drops.stream().filter(stack -> stack.is(seed)).findFirst().ifPresent(stack -> stack.shrink(1));
+		drops.forEach(stack -> Block.popResource(level, pos, stack));
+		level.setBlockAndUpdate(pos, replanted);
+		level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1, 1);
+		return true;
 	}
 }
