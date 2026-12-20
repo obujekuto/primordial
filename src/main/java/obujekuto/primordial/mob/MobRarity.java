@@ -60,7 +60,7 @@ public final class MobRarity {
 	}
 
 	public static boolean rolls(Mob mob) {
-		return mob instanceof Enemy || mob.typeHolder().is(ROLLS_RARITY);
+		return mob instanceof Enemy || mob.typeHolder().is(ROLLS_RARITY) || KillerBunny.is(mob);
 	}
 
 	/** Stores the data and applies its health, modifiers and nameplate; a Legendary gets a name. Safe to call again on the same mob. */
@@ -69,7 +69,8 @@ public final class MobRarity {
 			data = data.withName(Legendary.name(mob.getRandom()));
 		}
 		MobData old = mob.getAttached(PrimordialData.MOB);
-		boolean ours = !mob.hasCustomName() || old != null && mob.getCustomName().equals(MobModifiers.nameplate(mob, old));
+		boolean ours = !mob.hasCustomName() || old != null && mob.getCustomName().equals(MobModifiers.nameplate(mob, old))
+				|| KillerBunny.is(mob) && mob.getCustomName().equals(KillerBunny.NAME);
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (maxHealth != null) {

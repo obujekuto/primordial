@@ -120,7 +120,7 @@ public final class MobModifiers {
 	public static MobData roll(Mob mob, double danger, Rarity rarity) {
 		var config = PrimordialConfig.get();
 		String path = EntityType.getKey(mob.getType()).getPath();
-		String type = SAME_POOL.getOrDefault(path, path);
+		String type = KillerBunny.is(mob) ? KillerBunny.MODIFIER_POOL : SAME_POOL.getOrDefault(path, path);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
@@ -204,7 +204,8 @@ public final class MobModifiers {
 
 	/** "Zombie (Hasted, Vampiric)": rarity color, modifier list in gray. A Legendary mob shows its own name. */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
-		MutableComponent name = data.name().map(Component::literal).orElseGet(() -> mob.getType().getDescription().copy())
+		MutableComponent name = data.name().map(Component::literal)
+				.orElseGet(() -> (KillerBunny.is(mob) ? KillerBunny.NAME : mob.getType().getDescription()).copy())
 				.withStyle(data.rarity().color());
 		if (data.modifiers().isEmpty()) {
 			return name;

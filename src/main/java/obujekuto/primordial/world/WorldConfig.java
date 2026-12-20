@@ -16,5 +16,7 @@ public record WorldConfig(
 		@Range(min = 1, max = 1440) double dayMinutes,
 		@Range(min = 1, max = 1440) double nightMinutes,
 		boolean anvilFreeRepairs,
-		boolean anvilNeverTooExpensive) {
+		boolean anvilNeverTooExpensive,
+		@Range(min = 0, max = 1) double killerBunnyChance,
+		@Range(min = 0, max = 1) double killerBunnyMinDanger) {
 }
