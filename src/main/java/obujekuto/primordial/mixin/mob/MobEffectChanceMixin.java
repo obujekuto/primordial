@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Infested, Oozing, Weaving and Windcharged mob modifiers trigger their effect by chance at their rank. */
+/**
+ * Infested, Oozing, Weaving and Windcharged mob modifiers trigger their effect by chance at their rank; the on-death ones
+ * only when a player killed the mob.
+ */
 @Mixin(MobEffectInstance.class)
 public class MobEffectChanceMixin {
 	@Shadow
@@ -24,14 +27,14 @@ public class MobEffectChanceMixin {
 
 	@Inject(method = "onMobHurt", at = @At("HEAD"), cancellable = true)
 	private void primordial$hurtChance(ServerLevel level, LivingEntity mob, DamageSource source, float damage, CallbackInfo ci) {
-		if (!MobModifiers.innateEffectTriggers(mob, effect)) {
+		if (!MobModifiers.innateEffectTriggers(mob, effect, false)) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "onMobRemoved", at = @At("HEAD"), cancellable = true)
 	private void primordial$deathChance(ServerLevel level, LivingEntity mob, Entity.RemovalReason reason, CallbackInfo ci) {
-		if (!MobModifiers.innateEffectTriggers(mob, effect)) {
+		if (!MobModifiers.innateEffectTriggers(mob, effect, true)) {
 			ci.cancel();
 		}
 	}

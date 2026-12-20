@@ -212,4 +212,22 @@ public class MobModifierGameTest {
 		helper.assertTrue(!zombie.hasEffect(net.minecraft.world.effect.MobEffects.OOZING), Component.literal("gone with the modifier"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void onDeathModifiersNeedAPlayerKill(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Zombie burnt = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("oozing", 1, 10));
+		burnt.hurtServer(level, level.damageSources().onFire(), 1000);
+		Zombie slain = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("oozing", 1, 10));
+		slain.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 2, 5.5)));
+		slain.hurtServer(level, level.damageSources().playerAttack(net.fabricmc.fabric.api.entity.FakePlayer.get(level)), 1000);
+		// the effect goes off when the body is removed, a second after death
+		helper.runAfterDelay(30, () -> {
+			helper.assertTrue(level.getEntitiesOfClass(net.minecraft.world.entity.monster.cubemob.Slime.class, burnt.getBoundingBox().inflate(1.5)).isEmpty(),
+					Component.literal("no slimes after burning to death"));
+			helper.assertFalse(level.getEntitiesOfClass(net.minecraft.world.entity.monster.cubemob.Slime.class, slain.getBoundingBox().inflate(1.5)).isEmpty(),
+					Component.literal("slimes after a player kill"));
+			helper.succeed();
+		});
+	}
 }

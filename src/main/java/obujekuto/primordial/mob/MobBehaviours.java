@@ -58,7 +58,7 @@ public final class MobBehaviours {
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			double power = MobModifiers.value(entity, "volatile");
-			if (power > 0 && entity.level() instanceof ServerLevel level) {
+			if (power > 0 && MobModifiers.killedByPlayer(entity) && entity.level() instanceof ServerLevel level) {
 				level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.CREEPER_PRIMED, entity.getSoundSource(), 1, 0.8f);
 				FUSES.add(new Fuse(level, entity, entity.position(), (float) power, level.getGameTime() + VOLATILE_FUSE));
 			}

@@ -237,20 +237,32 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * Infested, Oozing, Weaving and Windcharged work by chance, their rank's share of the time (always at X).
-	 * A mob with the effect from elsewhere, or rolled before ranks, always triggers it.
+	 * Infested, Oozing, Weaving and Windcharged work by chance, their rank's share of the time (always at X). Those that
+	 * go off on death ({@code onDeath}) only do when a player killed the mob. A mob with the effect from elsewhere, or
+	 * rolled before ranks, always triggers it.
 	 */
-	public static boolean innateEffectTriggers(LivingEntity entity, Holder<MobEffect> effect) {
+	public static boolean innateEffectTriggers(LivingEntity entity, Holder<MobEffect> effect, boolean onDeath) {
 		MobData data = entity.getAttached(PrimordialData.MOB);
 		if (data == null) {
 			return true;
 		}
 		for (ModifierRoll roll : data.modifiers()) {
-			if (effect.equals(INNATE_EFFECTS.get(roll.id())) && roll.rank() > 0) {
-				return entity.getRandom().nextDouble() < roll.value();
+			if (effect.equals(INNATE_EFFECTS.get(roll.id()))) {
+				if (onDeath && !killedByPlayer(entity)) {
+					return false;
+				}
+				return roll.rank() == 0 || entity.getRandom().nextDouble() < roll.value();
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a player killed the entity, as vanilla counts it for drops and XP: the player, their projectile or their
+	 * wolf hit it within the last 5 seconds. Sunlight, falls, lava and other mobs on their own don't count.
+	 */
+	public static boolean killedByPlayer(LivingEntity entity) {
+		return entity.getLastHurtByPlayer() != null;
 	}
 
 	/** Sunproof mobs take less burning damage by their rank, and at X don't catch fire in daylight at all. */
