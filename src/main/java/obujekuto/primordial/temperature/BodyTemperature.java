@@ -89,10 +89,13 @@ public final class BodyTemperature {
 		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
 				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
 				: Optional.empty());
-		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> PrimordialConfig.get().systems().temperature()
-				? Optional.of(Component.literal(WetnessState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).wetness(),
-						PrimordialConfig.get().temperature()).label()))
-				: Optional.empty());
+		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> {
+			if (!PrimordialConfig.get().systems().temperature()) {
+				return Optional.empty();
+			}
+			WetnessState wet = WetnessState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).wetness(), PrimordialConfig.get().temperature());
+			return Optional.of(Component.literal(wet.label()).withColor(wet.color()));
+		});
 		Sidebar.addLine("warmth", Component.literal("Warmth"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
 				return Optional.empty();
