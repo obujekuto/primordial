@@ -363,7 +363,7 @@
 	},
 	"magnetic": {
 		"name": "Magnetic",
-		"description": "Pulls nearby dropped items to you while held or worn",
+		"description": "Pulls nearby dropped items to you while worn",
 		"min": 0.5,
 		"max": 5,
 		"unit": "+{} Pickup Radius",

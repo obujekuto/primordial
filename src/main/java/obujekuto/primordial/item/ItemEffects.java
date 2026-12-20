@@ -238,12 +238,9 @@ public final class ItemEffects {
 		return result;
 	}
 
-	/** Magnetic: items within the radius of any held or worn Magnetic item drift to the player. */
+	/** Magnetic: items within the radius of a worn Magnetic chestplate drift to the player. */
 	static void pullItems(ServerPlayer player) {
-		double radius = 0;
-		for (EquipmentSlot slot : EquipmentSlot.values()) {
-			radius = Math.max(radius, value(player.getItemBySlot(slot), "magnetic"));
-		}
+		double radius = value(player.getItemBySlot(EquipmentSlot.CHEST), "magnetic");
 		if (radius <= 0) {
 			return;
 		}

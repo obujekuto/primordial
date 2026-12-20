@@ -103,7 +103,8 @@ public class ItemEffectGameTest {
 
 	@GameTest(maxTicks = 60)
 	public void magneticPullsItemsWithinItsRadius(GameTestHelper helper) {
-		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "magnetic"));
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "magnetic"));
 		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
 		ItemEntity item = new ItemEntity(helper.getLevel(), player.getX() + 4, player.getY(), player.getZ(), new ItemStack(Items.COBBLESTONE));
 		helper.getLevel().addFreshEntity(item);
