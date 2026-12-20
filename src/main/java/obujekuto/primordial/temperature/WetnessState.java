@@ -1,15 +1,15 @@
 package obujekuto.primordial.temperature;
 
 /**
- * Wetness bands, driest first, with the sidebar color: white when Dry, a darker blue the wetter. Each multiplies
- * insulation and changes the felt temperature (a chill).
+ * Wetness bands, driest first, with the sidebar color: white when Dry, a darker blue the wetter, Drenched still light
+ * enough to read on the sidebar's dark background. Each multiplies insulation and changes the felt temperature (a chill).
  */
 public enum WetnessState {
 	DRY("Dry", 0xFFFFFF),
-	DAMP("Damp", 0xAADDFF),
-	WET("Wet", 0x66AAFF),
-	SOAKED("Soaked", 0x3377EE),
-	DRENCHED("Drenched", 0x1F4FCC);
+	DAMP("Damp", 0xBFE0FF),
+	WET("Wet", 0x8FBFFF),
+	SOAKED("Soaked", 0x6FA2FF),
+	DRENCHED("Drenched", 0x4F86FF);
 
 	private final String label;
 	private final int color;

@@ -72,7 +72,7 @@ Primordial is a slower, more deliberate way to play Minecraft. Seasons and tempe
 
 ## 2. Rarity
 
-Items and mobs share five rarity tiers. The first four reuse Minecraft's own rarity names and colors; Legendary is gold.
+Items and mobs share five rarity tiers. The first four reuse Minecraft's own rarity names and colors; Legendary is our own orange.
 
 | Rarity    | Color        | Mob modifiers | Item: sum of enchantment ranks |
 |-----------|--------------|--------------:|-------------------------------:|
@@ -80,7 +80,7 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 | Uncommon  | Yellow       | 1–2           | 1–9                            |
 | Rare      | Aqua         | 3–4           | 10–19                          |
 | Epic      | Light purple | exactly 5     | 20–34                          |
-| Legendary | Gold         | 6             | 35 or more                     |
+| Legendary | Orange       | 6             | 35 or more                     |
 
 - A mob's rarity is rolled once when it spawns and stored on it (section 5). An element only counts when it fills a modifier slot.
 - An item's rarity follows the **sum of its enchantment ranks**, vanilla and Primordial alike, curses excluded: Sharpness V and Unbreaking III make 8, Uncommon. Enchanted books follow the same rule, so a book's name colour shows how good it is. The thresholds are configurable (`rarity.item_rare_from` and so on).
@@ -115,7 +115,8 @@ A modified mob shows its name and modifiers on one line, using the mob's normal 
 
 > **Zombie** (Hasted, Regenerating, Vampiric)
 
-- "Zombie" uses the mob's rarity color; the modifier list is gray.
+- "Zombie" uses the mob's rarity color; the modifier list is white.
+- Uncommon and rarer mobs give off big dust particles in their rarity color, seen from 32 blocks: a faint mote for Uncommon, an aura for Rare, a denser one for Epic, and for Legendary an orange ring at its feet with rising sparks.
 - The modifier names shown must match the modifiers actually applied.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
 - Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.

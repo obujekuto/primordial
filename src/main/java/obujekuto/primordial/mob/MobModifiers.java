@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -55,6 +56,7 @@ public final class MobModifiers {
 			"leaping", List.of(new Stat(Attributes.JUMP_STRENGTH, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 1)));
 
 	private static final int LEGENDARY_RING = 12;
+	private static final int LEGENDARY_SPARKS = 3;
 
 	/** Modifiers that are a vanilla effect the mob always has. */
 	private static final Map<String, Holder<MobEffect>> INNATE_EFFECTS = Map.of(
@@ -168,24 +170,35 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * Once a second, a sign of the mob's rarity that vanilla clients see: Rare a few enchanting glyphs, Epic purple
-	 * sparkles, Legendary a ring of soul fire at its feet. Sent only to players within 32 blocks; none while invisible.
+	 * Once a second, an aura of big dust in the mob's rarity color that reads from a distance: Uncommon a single mote,
+	 * Rare a cyan aura, Epic a denser magenta one, Legendary an orange ring at its feet and sparks rising through it.
+	 * Sent only to players within 32 blocks; none while invisible.
 	 */
 	private static void rarityParticles(Mob mob) {
 		MobData data = mob.getAttached(PrimordialData.MOB);
-		if (data == null || data.rarity().compareTo(Rarity.RARE) < 0 || mob.isInvisible() || !(mob.level() instanceof ServerLevel level)) {
+		if (data == null || data.rarity() == Rarity.COMMON || mob.isInvisible() || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
 		double width = mob.getBbWidth();
+		double height = mob.getBbHeight();
+		int rgb = data.rarity().rgb();
 		switch (data.rarity()) {
-			case RARE -> level.sendParticles(ParticleTypes.ENCHANT, mob.getX(), mob.getY(0.8), mob.getZ(), 4, width / 2, 0.3, width / 2, 0.5);
-			case EPIC -> level.sendParticles(ParticleTypes.WITCH, mob.getX(), mob.getY(0.6), mob.getZ(), 5, width / 2, mob.getBbHeight() / 4, width / 2, 0);
+			case UNCOMMON -> level.sendParticles(new DustParticleOptions(rgb, 1), mob.getX(), mob.getY(0.5), mob.getZ(), 1, width / 2, height / 3, width / 2, 0);
+			case RARE -> level.sendParticles(new DustParticleOptions(rgb, 1.5f), mob.getX(), mob.getY(0.5), mob.getZ(), 4, width / 2 + 0.2, height / 3, width / 2 + 0.2, 0);
+			case EPIC -> level.sendParticles(new DustParticleOptions(rgb, 1.75f), mob.getX(), mob.getY(0.5), mob.getZ(), 8, width / 2 + 0.3, height / 3, width / 2 + 0.3, 0);
 			default -> {
+				DustParticleOptions ring = new DustParticleOptions(rgb, 2);
 				double radius = width / 2 + 0.6;
 				for (int i = 0; i < LEGENDARY_RING; i++) {
 					double angle = Math.PI * 2 * i / LEGENDARY_RING;
-					level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, mob.getX() + Math.cos(angle) * radius, mob.getY() + 0.1,
-							mob.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+					level.sendParticles(ring, mob.getX() + Math.cos(angle) * radius, mob.getY() + 0.1, mob.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+				}
+				// count 0 sends one particle drifting along (0, 1, 0); spread over the mob's height they read as rising sparks
+				DustParticleOptions spark = new DustParticleOptions(rgb, 1);
+				for (int i = 0; i < LEGENDARY_SPARKS; i++) {
+					double angle = mob.getRandom().nextDouble() * Math.PI * 2;
+					level.sendParticles(spark, mob.getX() + Math.cos(angle) * radius * 0.7, mob.getY() + mob.getRandom().nextDouble() * height,
+							mob.getZ() + Math.sin(angle) * radius * 0.7, 0, 0, 1, 0, 1);
 				}
 			}
 		}

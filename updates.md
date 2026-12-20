@@ -62,7 +62,7 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
 - **Playtest round 1:** nine Diamond Nuggets craft a diamond; on-death mob modifiers (Oozing, Infested, Volatile...)
   only go off when a player, their arrow or their pet killed the mob; Magnetic is chestplate-only; the sidebar Wetness
   word turns a darker blue the wetter you are; nameplate modifier words in white; the Legendary boss bar needs line of
-  sight within 32 blocks, and Rare/Epic/Legendary mobs give off enchant/witch/soul-fire particles; new body states
+  sight within 32 blocks, and mobs give off big dust particles in their rarity color (Rare cyan aura, Epic denser magenta, Legendary orange ring with rising sparks); new body states
   Freezing (≤ −20 °C) and Overheating (≥ 42 °C) name the damage zones, so Frigid and Hot are warnings;
   `/primordial time rate <multiplier>` and `/primordial inspect` (held item's enchantments, or the looked-at mob's
   modifiers, rarity and danger).
