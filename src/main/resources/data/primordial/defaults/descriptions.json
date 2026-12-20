@@ -275,7 +275,8 @@
 		},
 		"env_nether": {
 			"name": "Nether",
-			"unit": "°C"
+			"unit": "°C",
+			"notes": "Nether biomes missing from the Biomes sheet (the Biomes sheet has one per Nether biome)"
 		},
 		"env_end": {
 			"name": "The End",
@@ -321,22 +322,18 @@
 		},
 		"env_altitude": {
 			"name": "Per 8 blocks above Y 100",
-			"unit": "°C"
+			"unit": "°C",
+			"notes": "About −1 °C per 30 blocks: Jagged Peaks at Y 250 on a winter night is −50 °C, where full leather keeps you safe"
 		},
 		"env_underground_pull": {
 			"name": "Underground pull toward Comfortable",
 			"unit": "share",
 			"notes": "Below Y 40 with no sky; share of the gap closed"
 		},
-		"env_heat_source": {
-			"name": "Heat source, max",
-			"unit": "°C",
-			"notes": "Within 5 blocks"
-		},
 		"heat_source_max_c": {
 			"name": "Heat sources warm up to",
 			"unit": "°C",
-			"notes": "Outside temperature heat sources stop at; they add nothing where it is already hotter"
+			"notes": "Heat sources never warm the air past this (the top of Comfortable), so a fire can't make you Warm or Hot"
 		},
 		"env_water": {
 			"name": "Standing in water",
@@ -345,7 +342,7 @@
 		"env_insulation_heat": {
 			"name": "Heat trapped per insulation point",
 			"unit": "°C per point",
-			"notes": "°C per warm point when above Comfortable. Heat shield points keep 1 °C of heat out each, down to Comfortable."
+			"notes": "Heat each insulation point traps at 40 °C and hotter; nothing at 25 °C, rising in between. Negative points (Permeable) keep 1 °C of heat out each, down to Comfortable."
 		},
 		"water_speed": {
 			"name": "Water speeds temperature change",
@@ -355,12 +352,12 @@
 		"cold_slowness": {
 			"name": "Cold: slower movement",
 			"unit": "share",
-			"notes": "Share of speed lost while Cold or Freezing"
+			"notes": "Share of speed lost while Freezing (Cold costs only hunger)"
 		},
 		"cold_mining_slowness": {
 			"name": "Cold: slower mining",
 			"unit": "share",
-			"notes": "Share of mining speed lost while Cold or Freezing"
+			"notes": "Share of mining speed lost while Freezing (Cold costs only hunger)"
 		},
 		"hot_attack_slowness": {
 			"name": "Hot: slower attacks",
@@ -369,8 +366,8 @@
 		},
 		"hunger_drain": {
 			"name": "Hunger drain",
-			"unit": "exhaustion per second",
-			"notes": "Extra exhaustion per second while not Comfortable (4 = one hunger point)"
+			"unit": "share of hunger use",
+			"notes": "Extra hunger while Cold or Warm (+10% of normal hunger use); twice this while Frigid or Hot (+20%)"
 		},
 		"freezing_hit_chill": {
 			"name": "Freezing hit chill",
@@ -387,8 +384,13 @@
 			"unit": "share",
 			"notes": "Share of warming lost while the Freezing effect is on"
 		},
+		"env_shelter_pull": {
+			"name": "Shelter pull toward Comfortable",
+			"unit": "share",
+			"notes": "With blocks above your head, at or above Y 40 (below that the underground pull applies). Warms in the cold, cools in the heat. NEW, needs code"
+		},
 		"freezing_at": {
-			"name": "Freezing starts at",
+			"name": "Frigid starts at",
 			"unit": "°C"
 		},
 		"cold_at": {
@@ -431,17 +433,17 @@
 		"dry_natural": {
 			"name": "Natural drying",
 			"unit": "wetness per second",
-			"notes": "Lost per second when nothing is wetting you"
+			"notes": "Lost per second when nothing is wetting you: Drenched to Dry in about 20 minutes in the cold"
 		},
 		"dry_heat_source": {
 			"name": "Drying by a heat source, max",
 			"unit": "wetness per second",
-			"notes": "Extra, within 5 blocks, stronger the closer"
+			"notes": "Extra at the strongest heat source (soul campfire), scaled by each source's warmth: about 2 minutes at a soul campfire, 2.5 at a campfire, 5 at a furnace"
 		},
 		"dry_warmth": {
 			"name": "Drying per 10 degrees of warmth",
 			"unit": "wetness per second",
-			"notes": "Extra, when the environment is above 0"
+			"notes": "Extra per 10 °C above 0: about 15 minutes in temperate biomes, 10 in warm ones"
 		},
 		"damp_at": {
 			"name": "Damp starts at",
@@ -451,6 +453,10 @@
 			"name": "Insulation while Damp",
 			"unit": "multiplier"
 		},
+		"damp_chill": {
+			"name": "Temperature change while Damp",
+			"unit": "°C"
+		},
 		"wet_at": {
 			"name": "Wet starts at",
 			"unit": "wetness"
@@ -458,6 +464,10 @@
 		"wet_insulation": {
 			"name": "Insulation while Wet",
 			"unit": "multiplier"
+		},
+		"wet_chill": {
+			"name": "Temperature change while Wet",
+			"unit": "°C"
 		},
 		"soaked_at": {
 			"name": "Soaked starts at",
@@ -467,6 +477,10 @@
 			"name": "Insulation while Soaked",
 			"unit": "multiplier"
 		},
+		"soaked_chill": {
+			"name": "Temperature change while Soaked",
+			"unit": "°C"
+		},
 		"drenched_at": {
 			"name": "Drenched starts at",
 			"unit": "wetness"
@@ -474,6 +488,10 @@
 		"drenched_insulation": {
 			"name": "Insulation while Drenched",
 			"unit": "multiplier"
+		},
+		"drenched_chill": {
+			"name": "Temperature change while Drenched",
+			"unit": "°C"
 		}
 	},
 	"seasons": {
@@ -640,6 +658,16 @@
 			"name": "Anvil never too expensive",
 			"unit": "1 = yes",
 			"notes": "Anvil costs stop at 39 levels"
+		},
+		"killer_bunny_chance": {
+			"name": "Killer Bunny spawn chance",
+			"unit": "%",
+			"notes": "Chance a rabbit spawning naturally is The Killer Bunny instead. Never in settled chunks"
+		},
+		"killer_bunny_min_danger": {
+			"name": "Killer Bunny from danger",
+			"unit": "%",
+			"notes": "Only where danger is at least this, so never near spawn or bases"
 		}
 	},
 	"quests": {
@@ -719,6 +747,38 @@
 		"reward_epic": {
 			"name": "Epic quest reward",
 			"unit": "×"
+		}
+	},
+	"patrols": {
+		"max_spellcasters": {
+			"name": "Spellcasters per patrol",
+			"unit": "mobs",
+			"notes": "Evokers and Illusioners together"
+		},
+		"max_ravagers": {
+			"name": "Ravagers per patrol",
+			"unit": "mobs",
+			"notes": "Never more than one"
+		},
+		"max_heavy": {
+			"name": "Heavy members per patrol",
+			"unit": "mobs",
+			"notes": "Evokers, Illusioners and Ravagers together"
+		},
+		"evoker_totem_chance": {
+			"name": "Evoker Totem of Undying drop",
+			"unit": "share",
+			"notes": "Vanilla 100%. Patrol Evokers only, so patrols don't flood totems; raid Evokers stay vanilla"
+		},
+		"ravager_rider": {
+			"name": "Ravager rider",
+			"unit": "1 = yes",
+			"notes": "A Pillager or Vindicator from the same patrol rides the Ravager, as in raids. The rider counts toward the size"
+		},
+		"roll_rarity": {
+			"name": "Members roll rarity",
+			"unit": "1 = yes",
+			"notes": "Patrols are natural spawns, so members roll Uncommon/Rare/Epic like other mobs. The region cap of Rare and stronger mobs still applies"
 		}
 	}
 }

@@ -1,0 +1,38 @@
+{
+	"minecraft:soul_campfire": {
+		"warmth": 20,
+		"reach": 6
+	},
+	"minecraft:campfire": {
+		"warmth": 16,
+		"reach": 5
+	},
+	"minecraft:soul_fire": {
+		"warmth": 14,
+		"reach": 4
+	},
+	"minecraft:fire": {
+		"warmth": 12,
+		"reach": 4
+	},
+	"minecraft:lava": {
+		"warmth": 11,
+		"reach": 4
+	},
+	"minecraft:blast_furnace": {
+		"warmth": 8,
+		"reach": 3
+	},
+	"minecraft:furnace": {
+		"warmth": 6,
+		"reach": 3
+	},
+	"minecraft:smoker": {
+		"warmth": 6,
+		"reach": 3
+	},
+	"minecraft:magma_block": {
+		"warmth": 4,
+		"reach": 2
+	}
+}

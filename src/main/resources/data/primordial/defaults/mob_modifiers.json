@@ -34,7 +34,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -54,7 +55,8 @@
 			"pillager",
 			"evoker",
 			"blaze",
-			"ghast"
+			"ghast",
+			"illusioner"
 		],
 		"from_danger": 0
 	},
@@ -73,7 +75,8 @@
 			"bogged",
 			"breeze",
 			"pillager",
-			"blaze"
+			"blaze",
+			"illusioner"
 		],
 		"from_danger": 0
 	},
@@ -112,7 +115,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -158,7 +162,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -206,7 +212,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -257,7 +265,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -295,7 +305,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -334,7 +345,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -384,7 +396,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -438,7 +452,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -486,7 +502,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -539,7 +557,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -593,7 +613,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -666,7 +688,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -707,7 +731,9 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -743,7 +769,8 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -792,7 +819,9 @@
 			"goat",
 			"elder_guardian",
 			"warden",
-			"wither"
+			"wither",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -828,7 +857,8 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -891,7 +921,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -913,7 +945,8 @@
 			"silverfish",
 			"pillager",
 			"piglin_brute",
-			"zombified_piglin"
+			"zombified_piglin",
+			"illusioner"
 		],
 		"from_danger": 0.75
 	},
@@ -961,7 +994,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1015,7 +1050,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1069,7 +1106,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1123,7 +1162,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1177,7 +1218,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1216,7 +1259,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1270,7 +1314,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1324,7 +1370,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1378,13 +1426,15 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
 	"warding": {
 		"name": "Warding",
-		"description": "Every 15 s gives nearby mobs Resistance V",
+		"description": "Every 15 s gives nearby mobs Resistance II",
 		"min": 2,
 		"max": 4,
 		"unit": "sec",
@@ -1432,7 +1482,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1471,7 +1523,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1510,7 +1563,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -1564,7 +1618,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1618,7 +1674,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1657,7 +1715,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -1711,7 +1770,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1765,7 +1826,9 @@
 			"elder_guardian",
 			"warden",
 			"wither",
-			"ender_dragon"
+			"ender_dragon",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0.25
 	},
@@ -1782,7 +1845,8 @@
 			"stray",
 			"bogged",
 			"pillager",
-			"piglin"
+			"piglin",
+			"illusioner"
 		],
 		"from_danger": 0.25
 	},
@@ -1821,7 +1885,8 @@
 			"iron_golem",
 			"polar_bear",
 			"goat",
-			"warden"
+			"warden",
+			"killer_bunny"
 		],
 		"from_danger": 0.5
 	},
@@ -1857,7 +1922,8 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"killer_bunny"
 		],
 		"from_danger": 0.75
 	},
@@ -1904,7 +1970,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -1951,7 +2019,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -2000,7 +2070,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	},
@@ -2048,7 +2120,9 @@
 			"wolf",
 			"iron_golem",
 			"polar_bear",
-			"goat"
+			"goat",
+			"illusioner",
+			"killer_bunny"
 		],
 		"from_danger": 0
 	}

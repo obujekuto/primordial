@@ -8,10 +8,14 @@ Writes src/main/resources/data/primordial/defaults/:
   item_modifiers.json    every row of the Item modifiers sheet
   (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
-  biomes.json            the Biomes sheet: environment temperature per Overworld biome id
+  biomes.json            the Biomes sheet: environment temperature per Overworld and Nether biome id
+  heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
+  patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
-  mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider)
-  quest_pool.json        the Quests sheet: the tasks each villager profession gives
+  mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
+                         except killer_bunny (a rabbit of the evil variant)
+  quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
+                         each a list of ids
   food.json              the Food sheet: nutrition, saturation and regeneration per food
 """
 import json
@@ -71,6 +75,8 @@ def main():
         rows[key] = (FILES[system], value, description, number)
     for key, value, description in temperature_rows():
         rows[key] = ("temperature", value, description, "Temperature")
+    for key, value, description in patrol_rows():
+        rows[key] = ("patrols", value, description, "Patrols")
 
     files = {}
     descriptions = {}
@@ -92,6 +98,8 @@ def main():
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
     export_insulation()
     export_biomes()
+    export_heat_sources()
+    export_patrol_members()
     export_armor()
     export_quest_pool()
     export_food()
@@ -103,7 +111,7 @@ TEMPERATURE_FACTORS = {
     "Winter (°C)": "env_winter", "Spring / autumn (°C)": "env_spring_autumn", "Summer (°C)": "env_summer",
     "Night (surface) (°C)": "env_night", "Night in desert (°C)": "env_night_desert", "Rain": "env_rain", "Snowfall": "env_snowfall",
     "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward Comfortable": "env_underground_pull",
-    "Heat source, max": "env_heat_source", "Heat sources warm up to (°C)": "heat_source_max_c", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
+    "Shelter pull toward Comfortable": "env_shelter_pull", "Heat sources warm up to (°C)": "heat_source_max_c", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
     "Water speeds temperature change": "water_speed",
     "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
     "Hunger drain": "hunger_drain", "Freezing hit chill": "freezing_hit_chill", "Insulation shortens Freezing": "freezing_insulation",
@@ -112,12 +120,12 @@ TEMPERATURE_FACTORS = {
     "Natural drying": "dry_natural", "Drying by a heat source, max": "dry_heat_source", "Drying per 10 degrees of warmth": "dry_warmth",
 }
 WETNESS_STATES = {"Damp": "damp", "Wet": "wet", "Soaked": "soaked", "Drenched": "drenched"}
-STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point", "env_underground_pull": "share", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "exhaustion per second",
+STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point", "env_underground_pull": "share", "env_shelter_pull": "share", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "share of hunger use",
                       "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
                       "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
                       "dry_warmth": "wetness per second"}
 # Body states: name -> key of the bound where the state starts, counted away from Comfortable
-TEMPERATURE_STATES = {"Freezing": "freezing_at", "Cold": "cold_at", "Warm": "warm_at", "Hot": "hot_at",
+TEMPERATURE_STATES = {"Frigid": "freezing_at", "Cold": "cold_at", "Warm": "warm_at", "Hot": "hot_at",
                       "Freezing damage at": "freezing_damage_at", "Heat stroke at": "heat_stroke_at"}
 
 
@@ -139,16 +147,64 @@ def temperature_rows():
             note = {"notes": row[2]} if row[2] else {}
             out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "°C"), **note}))
         elif label in TEMPERATURE_STATES:
-            start = row[2] if label in ("Freezing", "Cold") else row[1]
+            start = row[2] if label in ("Frigid", "Cold") else row[1]
             out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "°C"}))
         elif label in WETNESS_STATES:
             name = WETNESS_STATES[label]
             out.append((f"{name}_at", convert(row[1], None), {"name": f"{label} starts at", "unit": "wetness"}))
             out.append((f"{name}_insulation", convert(row[3], None), {"name": f"Insulation while {label}", "unit": "multiplier"}))
-    expected = len(TEMPERATURE_FACTORS) + 1 + len(TEMPERATURE_STATES) + 2 * len(WETNESS_STATES)
+            out.append((f"{name}_chill", convert(row[4], None), {"name": f"Temperature change while {label}", "unit": "°C"}))
+    expected = len(TEMPERATURE_FACTORS) + 1 + len(TEMPERATURE_STATES) + 3 * len(WETNESS_STATES)
     if len(out) != expected:
         sys.exit(f"Temperature sheet: expected {expected} values, found {len(out)}.")
     return out
+
+
+def export_heat_sources():
+    """Temperature sheet, Heat sources table (columns F-H under a "Block" header): warmth and reach per block id."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Temperature"]
+    rows = list(sheet.iter_rows(min_col=6, max_col=8, values_only=True))
+    header = next(i for i, row in enumerate(rows) if row[0] == "Block")
+    sources = {}
+    for block, warmth, reach in rows[header + 1:]:
+        if not block:
+            break
+        sources[minecraft(block)] = {"warmth": convert(warmth, None), "reach": convert(reach, None)}
+    write(OUT / "heat_sources.json", sources)
+    print(f"Exported {len(sources)} heat sources")
+
+
+# Patrols sheet rules: config key -> unit (the sheet's "vanilla" size and the Pillager captain aren't settings)
+PATROL_UNITS = {"max_spellcasters": "mobs", "max_ravagers": "mobs", "max_heavy": "mobs", "evoker_totem_chance": "share",
+                "ravager_rider": "1 = yes", "roll_rarity": "1 = yes"}
+
+
+def patrol_rows():
+    """Patrols sheet, Rules table: setting, value, unit, config key, notes."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Patrols"]
+    out = []
+    for setting, value, unit, key, notes, *_ in sheet.iter_rows(min_row=6, values_only=True):
+        if key in PATROL_UNITS:
+            note = {"notes": notes} if notes else {}
+            out.append((key, convert(value, PATROL_UNITS[key]), {"name": setting, "unit": PATROL_UNITS[key], **note}))
+    if len(out) != len(PATROL_UNITS):
+        sys.exit(f"Patrols sheet: expected {len(PATROL_UNITS)} rules, found {len(out)}.")
+    return out
+
+
+def export_patrol_members():
+    """Patrols sheet, "Who joins" table: weight, max per patrol (blank = no cap), lowest danger and patrol size per mob."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Patrols"]
+    rows = list(sheet.iter_rows(max_col=5, values_only=True))
+    header = next(i for i, row in enumerate(rows) if row[0] == "Mob" and row[1] == "Weight")
+    members = {}
+    for mob, weight, most, danger, size in rows[header + 1:]:
+        if not mob:
+            break
+        members[minecraft(mob)] = {"weight": int(weight), "max": int(most or 0), "from_danger": convert(float(danger or 0), None),
+                                   "from_size": int(size or 1)}
+    write(OUT / "patrol_members.json", members)
+    print(f"Exported {len(members)} patrol members")
 
 
 def export_insulation():
@@ -242,22 +298,30 @@ def minecraft(name):
     return name if ":" in name else f"minecraft:{name}"
 
 
+def quest_target(kind, name):
+    """One quest target id: sheep colors, fishing categories, "*", #tags and Y levels stay as written; other ids are vanilla."""
+    if kind == "shear" or kind == "reach_y" or name == "*" or name.startswith("#") or (kind == "fish" and name in ("junk", "treasure")):
+        return name
+    return minecraft(name)
+
+
 def export_quest_pool():
-    """Quests sheet: one task per row from row 4."""
+    """Quests sheet: one task per row from row 4. Targets: | separates choices, + joins ids into one choice.
+    Picks (column K): how many choices one book asks for; 0 = any target counts."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Quests"]
     tasks = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
-        key, profession, kind, targets, with_, level, count, scales, reward, text = row[:10]
+        key, profession, kind, targets, with_, level, count, scales, reward, text, picks = row[:11]
         if not key:
             continue
         if key in tasks:
             sys.exit(f"Quests row {number}: '{key}' appears twice.")
-        names = [t.strip() for t in str(targets).split("|") if t.strip()]
+        choices = [[quest_target(kind, t.strip()) for t in choice.split("+") if t.strip()] for choice in str(targets).split("|") if choice.strip()]
         tasks[key] = {
             "profession": profession,
             "type": kind,
-            # sheep colors and "*" (any item) aren't ids
-            "targets": names if kind == "shear" else [t if t == "*" else minecraft(t) for t in names],
+            "targets": choices,
+            "picks": int(picks or 0),
             "with": (minecraft(str(with_)) if kind == "splash" else str(convert(with_, None))) if with_ is not None else "",
             "min_level": int(level or 0),
             "count": int(count),

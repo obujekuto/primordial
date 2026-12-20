@@ -12,5 +12,7 @@
 	"day_minutes": 10,
 	"night_minutes": 10,
 	"anvil_free_repairs": true,
-	"anvil_never_too_expensive": true
+	"anvil_never_too_expensive": true,
+	"killer_bunny_chance": 0.01,
+	"killer_bunny_min_danger": 0.25
 }
