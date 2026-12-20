@@ -84,7 +84,7 @@ public final class Seasons {
 			return 1;
 		}
 		SeasonsConfig config = PrimordialConfig.get().seasons();
-		if (!level.canSeeSky(pos) && BodyTemperature.heatSource(level, pos, PrimordialConfig.get().temperature()) > 0) {
+		if (!level.canSeeSky(pos) && BodyTemperature.heatSource(level, pos) > 0) {
 			return config.springCropGrowth();
 		}
 		return switch (season) {

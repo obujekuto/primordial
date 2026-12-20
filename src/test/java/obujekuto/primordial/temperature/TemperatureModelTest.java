@@ -1,6 +1,7 @@
 package obujekuto.primordial.temperature;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -16,19 +17,45 @@ class TemperatureModelTest {
 		assertEquals(-40, TemperatureModel.biome(0.0f, config), 1e-6, "snowy plains");
 		assertEquals(-67.5, TemperatureModel.biome(-0.7f, config), 1e-6, "frozen peaks stop at half again past snowy");
 		assertEquals(35, TemperatureModel.biome(2.0f, config), 1e-6, "desert");
-		assertEquals(15 - 55 * 0.3 / 0.8, TemperatureModel.biome(0.5f, config), 1e-6, "the End's 0.5");
 	}
 
 	@Test
-	void insulationAndBodyChange() {
-		assertEquals(-20, TemperatureModel.feelsLike(-30, 10, 0, 15, 0.2), 1e-9, "each warm point keeps 1 °C of cold out");
-		assertEquals(15, TemperatureModel.feelsLike(-30, 60, 0, 15, 0.2), 1e-9, "but never past comfortable");
-		assertEquals(-30, TemperatureModel.feelsLike(-30, 0, 50, 15, 0.2), 1e-9, "a heat shield doesn't help in the cold");
-		assertEquals(-37.5, TemperatureModel.feelsLike(-30, -7.5, 0, 15, 0.2), 1e-9, "drenched clothes make it colder");
-		assertEquals(25, TemperatureModel.feelsLike(40, 0, 15, 15, 0.2), 1e-9, "each shield point keeps 1 °C of heat out");
-		assertEquals(15, TemperatureModel.feelsLike(40, 0, 50, 15, 0.2), 1e-9, "but never below comfortable");
-		assertEquals(50, TemperatureModel.feelsLike(40, 50, 0, 15, 0.2), 1e-9, "warm clothes trap 0.2 °C of heat a point");
+	void insulationInTheCold(@TempDir Path dir) throws IOException {
+		TemperatureConfig config = ConfigLoader.load(dir).temperature();
+		assertEquals(-20, TemperatureModel.feelsLike(-30, 10, 0, config), 1e-9, "each point keeps 1 °C of cold out");
+		assertEquals(15, TemperatureModel.feelsLike(-30, 60, 0, config), 1e-9, "but never past comfortable");
+		assertEquals(-30, TemperatureModel.feelsLike(-30, -5, 0, config), 1e-9, "negative points don't make the cold worse");
+		assertEquals(-28, TemperatureModel.feelsLike(-30, 10, -8, config), 1e-9, "drenched chill comes on top");
+	}
+
+	@Test
+	void heatTrapRisesWithTheHeat(@TempDir Path dir) throws IOException {
+		TemperatureConfig config = ConfigLoader.load(dir).temperature();
+		assertEquals(25, TemperatureModel.feelsLike(25, 40, 0, config), 1e-9, "nothing trapped at warm_at");
+		assertEquals(32.5 + 40 * 0.4 * 0.5, TemperatureModel.feelsLike(32.5, 40, 0, config), 1e-9, "half way to 40 °C traps half");
+		assertEquals(40 + 40 * 0.4, TemperatureModel.feelsLike(40, 40, 0, config), 1e-9, "full trap from 40 °C");
+		assertEquals(45 + 40 * 0.4, TemperatureModel.feelsLike(45, 40, 0, config), 1e-9, "and no more past it");
+		assertEquals(30, TemperatureModel.feelsLike(40, -10, 0, config), 1e-9, "Permeable keeps heat out");
+		assertEquals(15, TemperatureModel.feelsLike(20, -10, 0, config), 1e-9, "down to comfortable");
+		assertEquals(32, TemperatureModel.feelsLike(40, 0, -8, config), 1e-9, "getting drenched cools you");
 		assertEquals(14, TemperatureModel.step(15, -5, 1), 1e-9, "5% of the gap per second");
+	}
+
+	@Test
+	void dryingTimesFromDrenched(@TempDir Path dir) throws IOException {
+		TemperatureConfig config = ConfigLoader.load(dir).temperature();
+		double toDry = 100 - config.dampAt();
+		assertMinutes(20, 2, toDry / TemperatureModel.drying(0, 0, 20, config), "cold, no fire");
+		assertMinutes(15, 2, toDry / TemperatureModel.drying(10, 0, 20, config), "temperate, no fire");
+		assertMinutes(10, 2, toDry / TemperatureModel.drying(35, 0, 20, config), "warm, no fire");
+		assertMinutes(2, 0.5, toDry / TemperatureModel.drying(0, 20, 20, config), "soul campfire");
+		assertMinutes(2.5, 0.5, toDry / TemperatureModel.drying(0, 16, 20, config), "campfire");
+		assertMinutes(5.5, 1, toDry / TemperatureModel.drying(0, 6, 20, config), "furnace");
+	}
+
+	private static void assertMinutes(double expected, double tolerance, double seconds, String what) {
+		double minutes = seconds / 60;
+		assertTrue(Math.abs(minutes - expected) <= tolerance, what + ": " + minutes + " min");
 	}
 
 	@Test
@@ -36,9 +63,9 @@ class TemperatureModelTest {
 		TemperatureConfig config = ConfigLoader.load(dir).temperature();
 		assertEquals(TemperatureState.COMFORTABLE, TemperatureState.of(15, config));
 		assertEquals(TemperatureState.COLD, TemperatureState.of(0, config));
-		assertEquals(TemperatureState.FREEZING, TemperatureState.of(-20, config));
+		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-10, config));
 		assertEquals(TemperatureState.WARM, TemperatureState.of(28, config));
-		assertEquals(TemperatureState.HOT, TemperatureState.of(35, config));
+		assertEquals(TemperatureState.HOT, TemperatureState.of(37, config));
 	}
 
 	@Test
@@ -50,6 +77,7 @@ class TemperatureModelTest {
 		assertEquals(WetnessState.SOAKED, WetnessState.of(60, config));
 		assertEquals(WetnessState.DRENCHED, WetnessState.of(100, config));
 		assertEquals(0.5, WetnessState.WET.insulationMultiplier(config));
-		assertEquals(0.8, WetnessState.DAMP.insulationMultiplier(config), 1e-9);
+		assertEquals(0, WetnessState.DRENCHED.insulationMultiplier(config));
+		assertEquals(-8, WetnessState.DRENCHED.chill(config));
 	}
 }

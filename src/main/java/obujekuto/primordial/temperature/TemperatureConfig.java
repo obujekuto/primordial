@@ -27,7 +27,7 @@ public record TemperatureConfig(
 		@Range(min = -100, max = 100) double envThunderstorm,
 		@Range(min = -100, max = 100) double envAltitude,
 		@Range(min = 0, max = 1) double envUndergroundPull,
-		@Range(min = 0, max = 100) double envHeatSource,
+		@Range(min = 0, max = 1) double envShelterPull,
 		@Range(min = -100, max = 100) double heatSourceMaxC,
 		@Range(min = -100, max = 100) double envWater,
 		@Range(min = 0, max = 10) double envInsulationHeat,
@@ -53,11 +53,15 @@ public record TemperatureConfig(
 		@Range(min = -100, max = 100) double freezingDamageAt,
 		@Range(min = -100, max = 100) double heatStrokeAt,
 		@Range(min = 0, max = 100) double dampAt,
-		@Range(min = -1, max = 1) double dampInsulation,
+		@Range(min = 0, max = 1) double dampInsulation,
+		@Range(min = -100, max = 0) double dampChill,
 		@Range(min = 0, max = 100) double wetAt,
-		@Range(min = -1, max = 1) double wetInsulation,
+		@Range(min = 0, max = 1) double wetInsulation,
+		@Range(min = -100, max = 0) double wetChill,
 		@Range(min = 0, max = 100) double soakedAt,
-		@Range(min = -1, max = 1) double soakedInsulation,
+		@Range(min = 0, max = 1) double soakedInsulation,
+		@Range(min = -100, max = 0) double soakedChill,
 		@Range(min = 0, max = 100) double drenchedAt,
-		@Range(min = -1, max = 1) double drenchedInsulation) {
+		@Range(min = 0, max = 1) double drenchedInsulation,
+		@Range(min = -100, max = 0) double drenchedChill) {
 }

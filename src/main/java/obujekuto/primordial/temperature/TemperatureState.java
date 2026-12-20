@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 
 /** Body temperature bands in °C, coldest first, with the sidebar color: aqua when cold, red when hot. */
 public enum TemperatureState {
-	FREEZING("Freezing", ChatFormatting.AQUA),
+	FRIGID("Frigid", ChatFormatting.AQUA),
 	COLD("Cold", ChatFormatting.AQUA),
 	COMFORTABLE("Comfortable", ChatFormatting.WHITE),
 	WARM("Warm", ChatFormatting.WHITE),
@@ -28,7 +28,7 @@ public enum TemperatureState {
 
 	public static TemperatureState of(double body, TemperatureConfig config) {
 		if (body <= config.freezingAt()) {
-			return FREEZING;
+			return FRIGID;
 		}
 		if (body <= config.coldAt()) {
 			return COLD;

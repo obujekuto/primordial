@@ -235,6 +235,9 @@ public final class ItemEffects {
 			return;
 		}
 		LAST_FROZEN.put(victim, now);
-		victim.addEffect(new MobEffectInstance(MobEffects.FREEZING, BodyTemperature.freezingHit(victim, config.freezingHitSeconds() * 20)));
+		int ticks = BodyTemperature.freezingHit(victim, config.freezingHitSeconds() * 20);
+		if (ticks > 0) {
+			victim.addEffect(new MobEffectInstance(MobEffects.FREEZING, ticks));
+		}
 	}
 }

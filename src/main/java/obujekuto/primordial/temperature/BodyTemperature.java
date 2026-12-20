@@ -2,6 +2,8 @@ package obujekuto.primordial.temperature;
 
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
@@ -9,12 +11,10 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import obujekuto.primordial.Primordial;
@@ -35,28 +36,37 @@ import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.item.ItemEffects;
+import obujekuto.primordial.quest.QuestTask;
+import obujekuto.primordial.quest.Quests;
 import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.Seasons;
 
 /**
  * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
- * they feel: the environment after their insulation and wetness. The body's state slows them, drains hunger, and at
- * the extremes freezes them or gives them heat stroke.
+ * they feel: the environment after their insulation and wetness. The body's state slows them when Frigid or Hot,
+ * makes them hungrier away from Comfortable, and at the extremes freezes them or gives them heat stroke.
  */
 public final class BodyTemperature {
-	public static final TagKey<Block> HEAT_SOURCES = TagKey.create(Registries.BLOCK, Primordial.id("heat_source"));
-	private static final int HEAT_RANGE = 5;
 	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
 	private static final Identifier COLD_MINING = Primordial.id("cold_mining");
 	private static final Identifier HOT_ATTACK = Primordial.id("hot_attack");
+	/** Endure quests count seconds the body stays Comfortable while the outside is at most this cold, or at least this hot. */
+	private static final double ENDURE_COLD = -10;
+	private static final double ENDURE_HOT = 32;
 	/** Effects from the body's state last a little past the next second's refresh. */
 	private static final int EFFECT_TICKS = 60;
 	private static final Map<ServerPlayer, Integer> HEAT_STROKE_TICKS = new WeakHashMap<>();
 	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-	/** Insulation points at which a Freezing hit is shortest: twice a full leather set. */
-	private static final double FULL_INSULATION = 100;
-	/** The temperature each player felt at their last tick, for the sidebar. */
-	private static final Map<ServerPlayer, Double> FEELS_LIKE = new WeakHashMap<>();
+	/** Heat stroke damage reaches heat_stroke_max at this body temperature. */
+	private static final double HEAT_STROKE_FULL_AT = 50;
+	/** Pieces of the leather set: its insulation is where a Freezing hit is shortest. */
+	private static final List<String> LEATHER = List.of("minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings",
+			"minecraft:leather_boots");
+	/** The outside temperature each player had at their last tick, for the sidebar. */
+	private static final Map<ServerPlayer, Double> ENVIRONMENT = new WeakHashMap<>();
+	/** heat_sources.json by block, rebuilt when the config is reloaded. Lava cauldrons warm like lava. */
+	private static Map<Block, HeatSource> heatBlocks = Map.of();
+	private static Map<String, HeatSource> heatBlocksFrom;
 
 	private BodyTemperature() {
 	}
@@ -73,24 +83,23 @@ public final class BodyTemperature {
 				}
 			}
 		});
-		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
+		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> PrimordialConfig.get().systems().temperature()
+				? Optional.of(Component.literal(Math.round(ENVIRONMENT.computeIfAbsent(player, BodyTemperature::environment)) + "°C"))
+				: Optional.empty());
+		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
+				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
+				: Optional.empty());
+		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> PrimordialConfig.get().systems().temperature()
+				? Optional.of(Component.literal(WetnessState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).wetness(),
+						PrimordialConfig.get().temperature()).label()))
+				: Optional.empty());
+		Sidebar.addLine("warmth", Component.literal("Warmth"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
 				return Optional.empty();
 			}
 			TemperatureState state = state(player);
-			double feelsLike = FEELS_LIKE.getOrDefault(player, player.getAttachedOrCreate(PrimordialData.PLAYER).temperature());
-			return Optional.of(Component.literal(Math.round(feelsLike) + "°C ").append(Component.literal(state.label()).withStyle(state.color())));
+			return Optional.of(Component.literal(state.label()).withStyle(state.color()));
 		});
-		Sidebar.addLine("wetness", Component.literal("Wetness"), player -> {
-			double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
-			WetnessState state = WetnessState.of(wetness, PrimordialConfig.get().temperature());
-			return PrimordialConfig.get().systems().temperature() && state != WetnessState.DRY
-					? Optional.of(Component.literal(state.label() + " " + Math.round(wetness) + "%"))
-					: Optional.empty();
-		});
-		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
-				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
-				: Optional.empty());
 	}
 
 	public static TemperatureState state(ServerPlayer player) {
@@ -102,12 +111,13 @@ public final class BodyTemperature {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		double heat = heatSource(player);
-		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat), 0, 100);
+		double environment = environment(player, heat);
+		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat, environment), 0, 100);
+		WetnessState wet = WetnessState.of(wetness, config);
 		int points = insulation(player);
-		double warmth = Math.max(0, points) * WetnessState.of(wetness, config).insulationMultiplier(config);
-		double feelsLike = TemperatureModel.feelsLike(environment(player, heat), warmth, Math.max(0, -points), config.comfortable(),
-				config.envInsulationHeat());
-		FEELS_LIKE.put(player, feelsLike);
+		double insulation = points < 0 ? points : points * wet.insulationMultiplier(config);
+		double feelsLike = TemperatureModel.feelsLike(environment, insulation, wet.chill(config), config);
+		ENVIRONMENT.put(player, environment);
 		double body = TemperatureModel.step(data.temperature(), feelsLike, config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
@@ -115,13 +125,15 @@ public final class BodyTemperature {
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
-		boolean cold = state == TemperatureState.COLD || state == TemperatureState.FREEZING;
-		boolean hot = state == TemperatureState.HOT;
-		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, cold ? config.coldSlowness() : 0);
-		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, cold ? config.coldMiningSlowness() : 0);
-		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, hot ? config.hotAttackSlowness() : 0);
-		if (state != TemperatureState.COMFORTABLE) {
-			player.causeFoodExhaustion((float) config.hungerDrain());
+		boolean frigid = state == TemperatureState.FRIGID;
+		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, frigid ? config.coldSlowness() : 0);
+		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, frigid ? config.coldMiningSlowness() : 0);
+		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, state == TemperatureState.HOT ? config.hotAttackSlowness() : 0);
+		if (state == TemperatureState.COMFORTABLE) {
+			String extreme = environment <= ENDURE_COLD ? "cold" : environment >= ENDURE_HOT ? "hot" : null;
+			if (extreme != null) {
+				Quests.progress(player, QuestTask.Type.ENDURE, task -> task.with().equals(extreme), 1);
+			}
 		}
 		if (body <= config.freezingDamageAt()) {
 			player.addEffect(new MobEffectInstance(MobEffects.FREEZING, EFFECT_TICKS));
@@ -130,8 +142,24 @@ public final class BodyTemperature {
 	}
 
 	/**
+	 * Hunger: the player's own exhaustion grows by hunger_drain while Cold or Warm, twice that while Frigid or Hot.
+	 * Called for every bit of exhaustion a player causes.
+	 */
+	public static float scaleExhaustion(ServerPlayer player, float exhaustion) {
+		if (!PrimordialConfig.get().systems().temperature() || player.isCreative() || player.isSpectator()) {
+			return exhaustion;
+		}
+		int away = switch (state(player)) {
+			case COMFORTABLE -> 0;
+			case COLD, WARM -> 1;
+			case FRIGID, HOT -> 2;
+		};
+		return (float) (exhaustion * (1 + away * PrimordialConfig.get().temperature().hungerDrain()));
+	}
+
+	/**
 	 * Heat stroke: Blindness at once, then after heat_stroke_delay ticks damage every heat_stroke_interval, from
-	 * heat_stroke_min growing with the body's heat, never above heat_stroke_max. Fire and lava hurt instead.
+	 * heat_stroke_min at heat_stroke_at growing to heat_stroke_max at 50 °C. Fire and lava hurt instead.
 	 */
 	private static void heatStroke(ServerPlayer player, double body, boolean active, TemperatureConfig config) {
 		if (!active) {
@@ -144,9 +172,9 @@ public final class BodyTemperature {
 		if (past < 0 || past % config.heatStrokeInterval() >= 20 || player.isOnFire() || player.isInLava()) {
 			return;
 		}
-		double heat = (body - config.heatStrokeAt()) / Math.max(1, 100 - config.heatStrokeAt());
+		double heat = Math.clamp((body - config.heatStrokeAt()) / Math.max(1, HEAT_STROKE_FULL_AT - config.heatStrokeAt()), 0, 1);
 		double damage = (config.heatStrokeMin() + (config.heatStrokeMax() - config.heatStrokeMin()) * heat) * config.temperatureDamage();
-		player.hurtServer(player.level(), player.damageSources().dryOut(), (float) Math.min(damage, config.heatStrokeMax()));
+		player.hurtServer(player.level(), player.damageSources().dryOut(), (float) damage);
 	}
 
 	/** Freeze damage to players follows the preset's temperature damage. */
@@ -156,7 +184,7 @@ public final class BodyTemperature {
 				: amount;
 	}
 
-	/** A Freezing hit on a player chills the body and lasts less the better they're insulated. */
+	/** A Freezing hit on a player chills the body and lasts less the better they're insulated: shortest at a full leather set's insulation. */
 	public static int freezingHit(LivingEntity victim, int ticks) {
 		if (!(victim instanceof ServerPlayer player) || !PrimordialConfig.get().systems().temperature()) {
 			return ticks;
@@ -164,10 +192,12 @@ public final class BodyTemperature {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(Math.max(-100, data.temperature() + config.freezingHitChill())));
-		return (int) Math.round(ticks * (1 - config.freezingInsulation() * Math.clamp(effectiveInsulation(player) / FULL_INSULATION, 0, 1)));
+		double leather = LEATHER.stream().mapToInt(id -> PrimordialConfig.get().insulation().getOrDefault(id, 0)).sum();
+		double share = leather > 0 ? Math.clamp(effectiveInsulation(player) / leather, 0, 1) : 0;
+		return (int) Math.round(ticks * (1 - config.freezingInsulation() * share));
 	}
 
-	/** Insulation points after the wetness multiplier, negative when Drenched; heat shield points are negative and stay dry. */
+	/** Insulation points after the wetness multiplier; negative points (Permeable) are a heat shield and stay as they are. */
 	public static double effectiveInsulation(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
@@ -183,8 +213,12 @@ public final class BodyTemperature {
 		return wetnessChange(player, heatSource(player));
 	}
 
-	/** {@link #wetnessChange(ServerPlayer)} with the heat source warmth already worked out. */
 	private static double wetnessChange(ServerPlayer player, double heatSource) {
+		return wetnessChange(player, heatSource, environment(player, heatSource));
+	}
+
+	/** {@link #wetnessChange(ServerPlayer)} with the heat source warmth and the environment already worked out. */
+	private static double wetnessChange(ServerPlayer player, double heatSource, double environment) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		ServerLevel level = player.level();
 		double gain = 0;
@@ -207,9 +241,8 @@ public final class BodyTemperature {
 		if (gain > 0) {
 			return gain * config.wetnessGain() * repellent;
 		}
-		double heat = config.envHeatSource() > 0 ? heatSource / config.envHeatSource() : 0;
-		double warmth = Math.max(0, environment(player, heatSource)) / 10;
-		return -(config.dryNatural() + config.dryHeatSource() * heat + config.dryWarmth() * warmth) * drying;
+		double strongest = heatBlocks().values().stream().mapToDouble(HeatSource::warmth).max().orElse(0);
+		return -TemperatureModel.drying(environment, heatSource, strongest, config) * drying;
 	}
 
 	/** Worn insulation points, 1 °C each; negative points are a heat shield. */
@@ -247,10 +280,11 @@ public final class BodyTemperature {
 		boolean sky = level.canSeeSky(pos);
 		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;
 
-		double temperature = level.dimension() == Level.NETHER ? config.envNether()
-				: level.dimension() == Level.END ? config.envEnd()
-				: base.unwrapKey().map(key -> PrimordialConfig.get().biomes().get(key.identifier().toString())).orElse(null) instanceof Double listed
-						? listed : TemperatureModel.biome(baseTemperature, config);
+		Double listed = base.unwrapKey().map(key -> PrimordialConfig.get().biomes().get(key.identifier().toString())).orElse(null);
+		double temperature = level.dimension() == Level.END ? config.envEnd()
+				: listed != null ? listed
+				: level.dimension() == Level.NETHER ? config.envNether()
+				: TemperatureModel.biome(baseTemperature, config);
 		temperature += Seasons.temperature(level);
 		if (sky && level.dimensionType().hasSkyLight() && level.isDarkOutside()) {
 			temperature += dryHot ? config.envNightDesert() : config.envNight();
@@ -266,8 +300,8 @@ public final class BodyTemperature {
 		if (pos.getY() > 100) {
 			temperature += (pos.getY() - 100) / 8.0 * config.envAltitude();
 		}
-		if (pos.getY() < 40 && !sky && level.dimension() == Level.OVERWORLD) {
-			temperature += (config.comfortable() - temperature) * config.envUndergroundPull();
+		if (!sky && level.dimension() == Level.OVERWORLD) {
+			temperature += (config.comfortable() - temperature) * (pos.getY() < 40 ? config.envUndergroundPull() : config.envShelterPull());
 		}
 		temperature = Math.max(temperature, Math.min(temperature + heatSource, config.heatSourceMaxC()));
 		if (player.isInWater()) {
@@ -277,19 +311,22 @@ public final class BodyTemperature {
 	}
 
 	public static double heatSource(ServerPlayer player) {
-		return heatSource(player.level(), player.blockPosition(), PrimordialConfig.get().temperature());
+		return heatSource(player.level(), player.blockPosition());
 	}
 
 	/**
-	 * The nearest lit heat source within 5 blocks warms by up to env_heat_source, less with distance; environment()
-	 * stops it at heat_source_max_c. Chunk sections without any heat source block are skipped whole.
+	 * The warmest lit heat source nearby (heat_sources.json): each warms by its full warmth next to it, fading to
+	 * nothing at its reach; environment() stops it at heat_source_max_c. Chunk sections without any heat source block
+	 * are skipped whole.
 	 */
-	public static double heatSource(ServerLevel level, BlockPos center, TemperatureConfig config) {
-		double nearestSqr = Double.MAX_VALUE;
+	public static double heatSource(ServerLevel level, BlockPos center) {
+		Map<Block, HeatSource> sources = heatBlocks();
+		int range = sources.values().stream().mapToInt(HeatSource::reach).max().orElse(0);
+		double warmest = 0;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int minX = center.getX() - HEAT_RANGE, maxX = center.getX() + HEAT_RANGE;
-		int minY = Math.max(level.getMinY(), center.getY() - HEAT_RANGE), maxY = Math.min(level.getMaxY(), center.getY() + HEAT_RANGE);
-		int minZ = center.getZ() - HEAT_RANGE, maxZ = center.getZ() + HEAT_RANGE;
+		int minX = center.getX() - range, maxX = center.getX() + range;
+		int minY = Math.max(level.getMinY(), center.getY() - range), maxY = Math.min(level.getMaxY(), center.getY() + range);
+		int minZ = center.getZ() - range, maxZ = center.getZ() + range;
 		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
 			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
 				LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
@@ -298,15 +335,17 @@ public final class BodyTemperature {
 				}
 				for (int sy = minY >> 4; sy <= maxY >> 4; sy++) {
 					LevelChunkSection section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
-					if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(HEAT_SOURCES))) {
+					if (section.hasOnlyAir() || !section.maybeHas(state -> sources.containsKey(state.getBlock()))) {
 						continue;
 					}
 					for (int x = Math.max(minX, cx << 4); x <= Math.min(maxX, (cx << 4) + 15); x++) {
 						for (int y = Math.max(minY, sy << 4); y <= Math.min(maxY, (sy << 4) + 15); y++) {
 							for (int z = Math.max(minZ, cz << 4); z <= Math.min(maxZ, (cz << 4) + 15); z++) {
 								BlockState state = section.getBlockState(x & 15, y & 15, z & 15);
-								if (state.is(HEAT_SOURCES) && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
-									nearestSqr = Math.min(nearestSqr, pos.set(x, y, z).distSqr(center));
+								HeatSource source = sources.get(state.getBlock());
+								if (source != null && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
+									double distance = Math.sqrt(pos.set(x, y, z).distSqr(center));
+									warmest = Math.max(warmest, source.warmth() * (1 - Math.max(0, distance - 1) / source.reach()));
 								}
 							}
 						}
@@ -314,8 +353,21 @@ public final class BodyTemperature {
 				}
 			}
 		}
-		double nearest = Math.sqrt(nearestSqr);
-		return nearest > HEAT_RANGE + 1 ? 0 : config.envHeatSource() * (1 - Math.max(0, nearest - 1) / HEAT_RANGE);
+		return warmest;
+	}
+
+	private static Map<Block, HeatSource> heatBlocks() {
+		Map<String, HeatSource> configured = PrimordialConfig.get().heatSources();
+		if (configured != heatBlocksFrom) {
+			Map<Block, HeatSource> blocks = new HashMap<>();
+			configured.forEach((id, source) -> BuiltInRegistries.BLOCK.getOptional(Identifier.parse(id)).ifPresent(block -> blocks.put(block, source)));
+			if (blocks.containsKey(Blocks.LAVA)) {
+				blocks.putIfAbsent(Blocks.LAVA_CAULDRON, blocks.get(Blocks.LAVA));
+			}
+			heatBlocks = Map.copyOf(blocks);
+			heatBlocksFrom = configured;
+		}
+		return heatBlocks;
 	}
 
 	private static void slow(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,

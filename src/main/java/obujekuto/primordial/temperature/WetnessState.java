@@ -1,6 +1,6 @@
 package obujekuto.primordial.temperature;
 
-/** Wetness bands, driest first. Each multiplies insulation; Drenched turns it negative. */
+/** Wetness bands, driest first. Each multiplies insulation and changes the felt temperature (a chill). */
 public enum WetnessState {
 	DRY("Dry"),
 	DAMP("Damp"),
@@ -38,6 +38,17 @@ public enum WetnessState {
 			case WET -> config.wetInsulation();
 			case SOAKED -> config.soakedInsulation();
 			case DRENCHED -> config.drenchedInsulation();
+		};
+	}
+
+	/** °C the wetness adds to the felt temperature: 0 when Dry, colder the wetter. */
+	public double chill(TemperatureConfig config) {
+		return switch (this) {
+			case DRY -> 0;
+			case DAMP -> config.dampChill();
+			case WET -> config.wetChill();
+			case SOAKED -> config.soakedChill();
+			case DRENCHED -> config.drenchedChill();
 		};
 	}
 }

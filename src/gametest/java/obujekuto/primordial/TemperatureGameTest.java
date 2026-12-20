@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
@@ -33,12 +34,27 @@ public class TemperatureGameTest {
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
 		double warm = BodyTemperature.environment(player);
 		double near = BodyTemperature.heatSource(player);
-		helper.assertTrue(near > 25, Component.literal("a campfire next to you is nearly +30"));
-		helper.assertValueEqual(warm, Math.min(cold + BodyTemperature.heatSource(player), 38), Component.literal("but warms only up to 38 °C"));
+		helper.assertValueEqual(near, 16.0, Component.literal("a campfire next to you is +16"));
+		helper.assertValueEqual(warm, Math.max(cold, Math.min(cold + near, 25)), Component.literal("but warms only up to 25 °C"));
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.AIR);
 		helper.setBlock(new BlockPos(5, 2, 1), Blocks.CAMPFIRE);
 		double far = BodyTemperature.heatSource(player);
 		helper.assertTrue(far > 0 && far < near, Component.literal("weaker further away, got " + far));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void soulCampfireIsWarmest(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+		double campfire = BodyTemperature.heatSource(player);
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.SOUL_CAMPFIRE);
+		double soul = BodyTemperature.heatSource(player);
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+		double furnace = BodyTemperature.heatSource(player);
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.FURNACE);
+		helper.assertTrue(soul > campfire && campfire > furnace, Component.literal(soul + " > " + campfire + " > " + furnace));
+		helper.assertValueEqual(BodyTemperature.heatSource(player), 0.0, Component.literal("an unlit furnace gives nothing"));
 		helper.succeed();
 	}
 
@@ -55,26 +71,27 @@ public class TemperatureGameTest {
 	}
 
 	@GameTest
-	public void leatherInsulatesAndHeatsInWarmth(GameTestHelper helper) {
+	public void leatherInsulates(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
 		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 50, Component.literal("leather keeps 50 °C of cold out"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 40, Component.literal("leather keeps 40 °C of cold out"));
 		helper.succeed();
 	}
 
 	@GameTest
-	public void netheriteShieldsFromHeat(GameTestHelper helper) {
+	public void plateInsulatesLittle(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
 		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), -50, Component.literal("netherite keeps 50 °C of heat out"));
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
-		helper.assertValueEqual(BodyTemperature.effectiveInsulation(player), -50.0, Component.literal("a heat shield stays when wet"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 12, Component.literal("netherite is 3 a piece"));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 6, Component.literal("chainmail and gold add nothing"));
 		helper.succeed();
 	}
 
@@ -107,7 +124,7 @@ public class TemperatureGameTest {
 		double drying = BodyTemperature.wetnessChange(player);
 		helper.assertTrue(drying < 0, Component.literal("dries out of water"));
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
-		helper.assertTrue(BodyTemperature.wetnessChange(player) < drying - 2, Component.literal("dries faster by a fire"));
+		helper.assertTrue(BodyTemperature.wetnessChange(player) < drying - 0.5, Component.literal("dries faster by a fire"));
 		helper.succeed();
 	}
 
@@ -129,7 +146,7 @@ public class TemperatureGameTest {
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(30));
 		helper.assertTrue(Math.abs(BodyTemperature.effectiveInsulation(player) - dry * 0.5) < 1e-9, Component.literal("Wet halves insulation"));
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
-		helper.assertTrue(BodyTemperature.effectiveInsulation(player) < 0, Component.literal("Drenched is negative"));
+		helper.assertValueEqual(BodyTemperature.effectiveInsulation(player), 0.0, Component.literal("Drenched leaves nothing"));
 		helper.succeed();
 	}
 
@@ -144,7 +161,7 @@ public class TemperatureGameTest {
 		helper.assertTrue(player.canFreeze(), Component.literal("leather no longer stops freezing"));
 		setBody(player, -40);
 		BodyTemperature.tick(player);
-		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("below -28 °C the Freezing effect starts"));
+		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("from -20 °C the Freezing effect starts"));
 		helper.succeed();
 	}
 
@@ -182,15 +199,25 @@ public class TemperatureGameTest {
 	@GameTest
 	public void freezingHitChillsAndInsulationShortensIt(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
-		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
-		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
-		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 		setBody(player, 0);
 		ItemEffects.freezingHit(player);
 		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), -10.0, Component.literal("chilled by 10"));
-		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), 70,
-				Component.literal("50 insulation cuts half of the 7 seconds"));
+		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), 98,
+				Component.literal("12 of leather's 40 cuts 30% of the 7 seconds"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hungerGrowsAwayFromComfortable(GameTestHelper helper) {
+		// mock players are always creative, and creative players take no extra hunger
+		ServerPlayer player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel());
+		setBody(player, 15);
+		helper.assertValueEqual(BodyTemperature.scaleExhaustion(player, 1), 1f, Component.literal("Comfortable"));
+		setBody(player, 0);
+		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.1f) < 1e-6, Component.literal("Cold +10%"));
+		setBody(player, 40);
+		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.2f) < 1e-6, Component.literal("Hot +20%"));
 		helper.succeed();
 	}
 }
