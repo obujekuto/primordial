@@ -82,8 +82,8 @@ public class ElementsGameTest {
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Identifier.withDefaultNamespace("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 20f,
-				Component.literal("Feather Falling X boots alone reach the cap"));
+		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 15f,
+				Component.literal("Feather Falling X boots: 60%"));
 		helper.succeed();
 	}
 

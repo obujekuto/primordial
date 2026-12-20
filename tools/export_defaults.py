@@ -12,6 +12,7 @@ Writes src/main/resources/data/primordial/defaults/:
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
+  vanilla_enchants.json  the Vanilla enchants sheet: Rank I/Rank X and the item types per vanilla enchantment
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
                          except killer_bunny (a rabbit of the evil variant)
   quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
@@ -96,6 +97,7 @@ def main():
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
     export_modifiers("Item modifiers", "item_modifiers", "items")
     export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
+    export_modifiers("Vanilla enchants", "vanilla_enchants", "items", weighted=False)
     export_insulation()
     export_biomes()
     export_heat_sources()
@@ -259,9 +261,10 @@ def export_armor():
     print(f"Exported armor for {len(stats)} items")
 
 
-def export_modifiers(sheet_name, file, field):
+def export_modifiers(sheet_name, file, field, weighted=True):
     """A modifier sheet: one row per modifier from row 4, header on row 3. Item type or mob columns start at M (12), or
-    right after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at."""
+    right after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at. Vanilla enchants have no
+    weight: their H column is the vanilla top rank, for comparison."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
     from_danger = header.index("From danger") if "From danger" in header else None
@@ -272,7 +275,7 @@ def export_modifiers(sheet_name, file, field):
         key, name, description, minimum, maximum, unit, weight, on = row[0], row[1], row[3], row[4], row[5], row[6], row[7], row[8]
         if not key or not name:
             continue
-        if weight is None:
+        if weighted and weight is None:
             print(f"{sheet_name} row {number}: '{key}' has no weight yet, skipped")
             continue
         if key in modifiers:
@@ -283,10 +286,11 @@ def export_modifiers(sheet_name, file, field):
             "min": convert(float(minimum or 0), None),
             "max": convert(float(maximum or 0), None),
             "unit": unit or "",
-            "weight": int(weight),
             "enabled": on == "Y",
             field: [types[column] for column in types if row[column]],
         }
+        if weighted:
+            modifiers[key]["weight"] = int(weight)
         if from_danger is not None:
             modifiers[key]["from_danger"] = convert(float(row[from_danger] or 0), None)
     write(OUT / f"{file}.json", modifiers)

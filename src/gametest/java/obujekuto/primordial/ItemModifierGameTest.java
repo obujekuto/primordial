@@ -83,7 +83,7 @@ public class ItemModifierGameTest {
 			double plain = zombie.getAttributeValue(Attributes.ARMOR);
 			zombie.setItemSlot(EquipmentSlot.CHEST, chestplate);
 			helper.runAfterDelay(2, () -> {
-				helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), plain + 3, Component.literal("Reinforced +3"));
+				helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), plain + 2, Component.literal("Reinforced X: +2"));
 				chestplate.setDamageValue(chestplate.getMaxDamage());
 				helper.runAfterDelay(2, () -> {
 					helper.assertTrue(zombie.getAttributeValue(Attributes.ARMOR) < plain, Component.literal("Broken chestplate gives nothing"));
@@ -101,19 +101,20 @@ public class ItemModifierGameTest {
 		double base = zombie.getAttributeValue(Attributes.ARMOR);
 		zombie.setItemSlot(EquipmentSlot.HEAD, helmet);
 		zombie.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.succeedWhen(() -> helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), base + 2 + 2 + 3 + 1, Component.literal("iron helmet and boots plus Reinforced X and I")));
+		helper.succeedWhen(() -> helper.assertTrue(Math.abs(zombie.getAttributeValue(Attributes.ARMOR) - (base + 2 + 2 + 2 + 0.2)) < 0.001,
+				Component.literal("iron helmet and boots plus Reinforced X and I")));
 	}
 
 	@GameTest
 	public void ranksAndItemTypesComeFromTheConfig(GameTestHelper helper) {
 		var keen = TestItems.enchantment(helper, "keen");
 		helper.assertValueEqual(keen.value().getMaxLevel(), 10, Component.literal("Keen ranks"));
-		helper.assertValueEqual(TestItems.enchantment(helper, "nightsight").value().getMaxLevel(), 1, Component.literal("Nightsight ranks"));
+		helper.assertValueEqual(TestItems.enchantment(helper, "nightsight").value().getMaxLevel(), 10, Component.literal("Nightsight ranks"));
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.SHARPNESS).value().getMaxLevel(), 10, Component.literal("Sharpness ranks"));
 		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.QUICK_CHARGE).value().getMaxLevel(), 10, Component.literal("Quick Charge ranks to X"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 3, Component.literal("Lure keeps its top"));
-		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 3, Component.literal("Lure keeps its top"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.LURE).value().getMaxLevel(), 10, Component.literal("Lure ranks to X"));
 		helper.assertTrue(new ItemStack(Items.IRON_SWORD).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a sword"));
 		helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(keen, EnchantingContext.ACCEPTABLE), Component.literal("Keen on a pickaxe"));
 		helper.succeed();

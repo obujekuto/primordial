@@ -76,9 +76,8 @@ public final class ItemModifiers {
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
 
-	/** Vanilla enchantments that keep their own top level: two break above it (crossbows stop charging, fish stop biting), curses stay fixed. */
-	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.LURE,
-			Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
+	/** Vanilla enchantments that keep their own top level: curses. */
+	private static final Set<ResourceKey<Enchantment>> KEEP_TOP_LEVEL = Set.of(Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE);
 
 	/** Each vanilla enchantment's own top rank, from before Primordial raised it. */
 	private static final Map<ResourceKey<Enchantment>, Integer> VANILLA_TOP = new java.util.concurrent.ConcurrentHashMap<>();
@@ -101,6 +100,8 @@ public final class ItemModifiers {
 			int maxRank = config.enchanting().maxRank();
 			ModifierDefinition modifier = key.identifier().getNamespace().equals(Primordial.MOD_ID)
 					? config.itemModifiers().get(key.identifier().getPath()) : null;
+			ModifierDefinition vanilla = key.identifier().getNamespace().equals("minecraft")
+					? config.vanillaEnchants().get(key.identifier().getPath()) : null;
 			if (modifier == null) {
 				VANILLA_TOP.put(key, old.maxLevel());
 			}
@@ -108,7 +109,7 @@ public final class ItemModifiers {
 				return;
 			}
 			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
-			int weight = modifier == null ? old.weight() : Math.max(1, modifier.weight());
+			int weight = modifier != null ? Math.max(1, modifier.weight()) : vanilla != null && vanilla.weight() > 0 ? vanilla.weight() : old.weight();
 			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
 			// One-level vanilla enchantments get costs that rise with rank, so enchanting tables offer their low ranks.
 			boolean singleLevel = modifier == null && old.maxLevel() == 1;
@@ -116,8 +117,8 @@ public final class ItemModifiers {
 			Enchantment.Cost maxCost = singleLevel ? new Enchantment.Cost(old.maxCost().base(), 10) : old.maxCost();
 			accessor.primordial$setDefinition(new Enchantment.EnchantmentDefinition(old.supportedItems(), old.primaryItems(), weight, ranks,
 					minCost, maxCost, old.anvilCost(), slots));
-			if (singleLevel) {
-				VanillaRanks.rankEffects(key, builder, accessor);
+			if (vanilla != null) {
+				VanillaRanks.rankEffects(key, builder, accessor, vanilla, old.maxLevel());
 			}
 			if (key.equals(Enchantments.QUICK_CHARGE)) {
 				builder.withSpecialEffect(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, new AddValue(LevelBasedValue.lookup(VanillaRanks.QUICK_CHARGE, LevelBasedValue.constant(VanillaRanks.QUICK_CHARGE.getLast()))));
@@ -128,16 +129,25 @@ public final class ItemModifiers {
 		// wolf armor takes enchantments from the enchanting table, like the armor it is
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(List.of(Items.WOLF_ARMOR),
 				(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10))));
-		// Primordial enchantments support every modifiable item; the config decides which types each one takes.
+		// Primordial enchantments support every modifiable item, and the config decides which types each one takes;
+		// the Vanilla enchants sheet decides it for vanilla's on the item types it knows.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
-			String id = enchantment.unwrapKey().filter(key -> key.identifier().getNamespace().equals(Primordial.MOD_ID))
-					.map(key -> key.identifier().getPath()).orElse(null);
-			if (id == null || stack.is(Items.BOOK)) {
+			ResourceKey<Enchantment> key = enchantment.unwrapKey().orElse(null);
+			String type = type(stack);
+			if (key == null || stack.is(Items.BOOK) || stack.is(Items.ENCHANTED_BOOK)) {
 				return TriState.DEFAULT;
 			}
-			ModifierDefinition modifier = PrimordialConfig.get().itemModifiers().get(id);
-			return modifier != null && modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type(stack))
-					? TriState.DEFAULT : TriState.FALSE;
+			var config = PrimordialConfig.get();
+			if (key.identifier().getNamespace().equals(Primordial.MOD_ID)) {
+				ModifierDefinition modifier = config.itemModifiers().get(key.identifier().getPath());
+				return modifier != null && modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type)
+						? TriState.DEFAULT : TriState.FALSE;
+			}
+			ModifierDefinition vanilla = config.vanillaEnchants().get(key.identifier().getPath());
+			if (vanilla == null || type == null || !key.identifier().getNamespace().equals("minecraft")) {
+				return TriState.DEFAULT;
+			}
+			return vanilla.enabled() && vanilla.rollsOn().contains(type) ? TriState.TRUE : TriState.FALSE;
 		});
 	}
 

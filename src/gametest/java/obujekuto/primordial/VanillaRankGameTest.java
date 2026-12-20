@@ -40,11 +40,46 @@ public class VanillaRankGameTest {
 				Component.literal("Silk Touch V keeps no XP"));
 		helper.assertValueEqual(EnchantmentHelper.processBlockExperience(level, enchanted(helper, Items.IRON_PICKAXE, Enchantments.SILK_TOUCH, 10), 10), 10,
 				Component.literal("Silk Touch X keeps all XP"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void multishotIsAChance(GameTestHelper helper) {
+		var random = helper.getLevel().getRandom();
 		ItemStack crossbow = enchanted(helper, Items.CROSSBOW, Enchantments.MULTISHOT, 5);
-		helper.assertValueEqual(EnchantmentHelper.processProjectileCount(level, crossbow, helper.makeMockServerPlayerInLevel(), 1), 3,
-				Component.literal("Multishot V fires 3"));
-		helper.assertValueEqual(EnchantmentHelper.processProjectileCount(level, enchanted(helper, Items.CROSSBOW, Enchantments.MULTISHOT, 10),
-				helper.makeMockServerPlayerInLevel(), 1), 6, Component.literal("Multishot X fires 6"));
+		helper.assertValueEqual(EnchantmentHelper.processProjectileCount(helper.getLevel(), crossbow, helper.makeMockServerPlayerInLevel(), 1), 1,
+				Component.literal("no fixed extra arrows"));
+		helper.assertValueEqual(EnchantmentHelper.processProjectileSpread(helper.getLevel(), crossbow, helper.makeMockServerPlayerInLevel(), 0), 1.5f,
+				Component.literal("a tight cluster"));
+		ItemStack three = enchanted(helper, Items.CROSSBOW, Enchantments.MULTISHOT, 3);
+		ItemStack ten = enchanted(helper, Items.CROSSBOW, Enchantments.MULTISHOT, 10);
+		int extra = 0;
+		for (int i = 0; i < 1000; i++) {
+			helper.assertValueEqual(VanillaRanks.multishotExtra(crossbow, random), 1, Component.literal("Multishot V: one extra arrow"));
+			helper.assertValueEqual(VanillaRanks.multishotExtra(ten, random), 2, Component.literal("Multishot X: two extra arrows"));
+			extra += VanillaRanks.multishotExtra(three, random);
+		}
+		helper.assertTrue(extra > 500 && extra < 700, Component.literal("Multishot III: one extra arrow 60% of the time, was " + extra));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void ranksFollowTheSheet(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(1, 2, 1));
+		var source = level.damageSources().generic();
+		helper.assertValueEqual(EnchantmentHelper.modifyDamage(level, enchanted(helper, Items.IRON_SWORD, Enchantments.SHARPNESS, 10), pig, source, 0), 4f,
+				Component.literal("Sharpness X: +4"));
+		helper.assertTrue(Math.abs(EnchantmentHelper.modifyDamage(level, enchanted(helper, Items.IRON_SWORD, Enchantments.SHARPNESS, 1), pig, source, 0) - 0.4f) < 0.001,
+				Component.literal("Sharpness I: +0.4"));
+		var fortune = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+		int total = 0;
+		for (int i = 0; i < 1000; i++) {
+			int rolled = VanillaRanks.rolledLevel(fortune, 5, level.getRandom());
+			helper.assertTrue(rolled == 1 || rolled == 2, Component.literal("Fortune V is 1.5 levels"));
+			total += rolled;
+		}
+		helper.assertTrue(total > 1400 && total < 1600, Component.literal("Fortune V averages 1.5, was " + total / 1000.0));
 		helper.succeed();
 	}
 

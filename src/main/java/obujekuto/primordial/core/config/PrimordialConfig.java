@@ -33,6 +33,7 @@ public record PrimordialConfig(
 		obujekuto.primordial.patrol.PatrolsConfig patrols,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, ModifierDefinition> mobModifiers,
+		Map<String, ModifierDefinition> vanillaEnchants,
 		Map<String, Integer> insulation,
 		Map<String, Double> biomes,
 		Map<String, GearStats.Stats> armor,

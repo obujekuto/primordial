@@ -48,6 +48,7 @@ public final class ConfigLoader {
 	public static final String MAIN_FILE = "primordial";
 	public static final String ITEM_MODIFIERS = "item_modifiers";
 	public static final String MOB_MODIFIERS = "mob_modifiers";
+	public static final String VANILLA_ENCHANTS = "vanilla_enchants";
 	public static final String INSULATION = "insulation";
 	public static final String ARMOR = "armor";
 	public static final String BIOMES = "biomes";
@@ -145,6 +146,7 @@ public final class ConfigLoader {
 		}
 		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
+		Map<String, ModifierDefinition> vanillaEnchants = ModifierPoolLoader.load(dir, VANILLA_ENCHANTS, "items", warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		Map<String, Double> biomes = readBiomes(dir, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
@@ -169,6 +171,7 @@ public final class ConfigLoader {
 				(PatrolsConfig) values.get(PatrolsConfig.class),
 				itemModifiers,
 				mobModifiers,
+				vanillaEnchants,
 				insulation,
 				biomes,
 				armor,

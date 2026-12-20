@@ -18,7 +18,7 @@ import java.util.Set;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
- * Loads a modifier pool file (item_modifiers.json, mob_modifiers.json): the built-in rows exported from
+ * Loads a modifier pool file (item_modifiers.json, mob_modifiers.json, vanilla_enchants.json, which has no weights): the built-in rows exported from
  * modifiers.xlsx, then the server's file, which may change any field of an existing modifier. A bad field is
  * skipped with a warning. {@code rollsOnField} names the list of item types or mobs a modifier rolls on.
  */
@@ -68,7 +68,7 @@ final class ModifierPoolLoader {
 			row.getAsJsonArray(rollsOnField).forEach(item -> items.add(item.getAsString()));
 			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
 					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
-					row.get("weight").getAsInt(), row.get("enabled").getAsBoolean(), List.copyOf(items),
+					row.has("weight") ? row.get("weight").getAsInt() : 0, row.get("enabled").getAsBoolean(), List.copyOf(items),
 					row.has("from_danger") ? row.get("from_danger").getAsDouble() : 0));
 		}
 		return modifiers;

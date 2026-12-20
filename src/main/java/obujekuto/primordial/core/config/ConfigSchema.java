@@ -127,6 +127,7 @@ public final class ConfigSchema {
 		write(dir, ConfigLoader.PATROL_MEMBERS, member);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
+		ConfigLoader.write(dir.resolve(ConfigLoader.VANILLA_ENCHANTS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.VANILLA_ENCHANTS, "items"));
 	}
 
 	/** Writes the schema of an id-keyed file whose entries all look like {@code entry}. */

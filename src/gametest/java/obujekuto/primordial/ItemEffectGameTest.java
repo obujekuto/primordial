@@ -130,7 +130,7 @@ public class ItemEffectGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "resilient"));
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON, 100));
 		player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SPEED, 100));
-		helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 60, Component.literal("Poison 40% shorter at rank X"));
+		helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 75, Component.literal("Poison 25% shorter at rank X"));
 		helper.assertValueEqual(player.getEffect(MobEffects.SPEED).getDuration(), 100, Component.literal("Speed untouched"));
 		helper.succeed();
 	}

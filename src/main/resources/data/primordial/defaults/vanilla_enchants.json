@@ -1,0 +1,504 @@
+{
+	"protection": {
+		"name": "Protection",
+		"description": "Less damage from most sources",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "-{}% Damage",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"blast_protection": {
+		"name": "Blast Protection",
+		"description": "Less explosion damage and knockback",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "-{}% Explosion Damage",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"projectile_protection": {
+		"name": "Projectile Protection",
+		"description": "Less projectile damage",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "-{}% Projectile Damage",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		]
+	},
+	"feather_falling": {
+		"name": "Feather Falling",
+		"description": "Less fall damage",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "-{}% Fall Damage",
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"thorns": {
+		"name": "Thorns",
+		"description": "Chance to hurt attackers",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "{}% Thorns Chance",
+		"enabled": true,
+		"items": [
+			"chestplate"
+		]
+	},
+	"respiration": {
+		"name": "Respiration",
+		"description": "Longer breath underwater",
+		"min": 5,
+		"max": 50,
+		"unit": "+{}s Breath",
+		"enabled": true,
+		"items": [
+			"helmet"
+		]
+	},
+	"aqua_affinity": {
+		"name": "Aqua Affinity",
+		"description": "Faster mining underwater",
+		"min": 0.36,
+		"max": 1.8,
+		"unit": "{}% Underwater Mining",
+		"enabled": true,
+		"items": [
+			"helmet"
+		]
+	},
+	"depth_strider": {
+		"name": "Depth Strider",
+		"description": "Less slowdown in water",
+		"min": 0.1,
+		"max": 1,
+		"unit": "-{}% Water Slowdown",
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"frost_walker": {
+		"name": "Frost Walker",
+		"description": "Walking freezes water",
+		"min": 1.5,
+		"max": 6,
+		"unit": "{} Freeze Radius",
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"soul_speed": {
+		"name": "Soul Speed",
+		"description": "Faster on soul sand and soul soil",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Soul Speed",
+		"enabled": true,
+		"items": [
+			"boots"
+		]
+	},
+	"swift_sneak": {
+		"name": "Swift Sneak",
+		"description": "Faster sneaking",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "+{}% Sneak Speed",
+		"enabled": true,
+		"items": [
+			"leggings"
+		]
+	},
+	"sharpness": {
+		"name": "Sharpness",
+		"description": "More melee damage",
+		"min": 0.4,
+		"max": 4,
+		"unit": "+{} Damage",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear"
+		]
+	},
+	"smite": {
+		"name": "Smite",
+		"description": "More damage to undead",
+		"min": 1.5,
+		"max": 15,
+		"unit": "+{} Damage to Undead",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace"
+		]
+	},
+	"bane_of_arthropods": {
+		"name": "Bane of Arthropods",
+		"description": "More damage to arthropods, slows them",
+		"min": 1.5,
+		"max": 15,
+		"unit": "+{} Damage to Arthropods",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace"
+		]
+	},
+	"knockback": {
+		"name": "Knockback",
+		"description": "Knocks targets further",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{} Knockback",
+		"enabled": true,
+		"items": [
+			"sword",
+			"spear"
+		]
+	},
+	"fire_aspect": {
+		"name": "Fire Aspect",
+		"description": "Sets targets on fire and adds Fire damage",
+		"min": 0.8,
+		"max": 8,
+		"unit": "{}s Burning",
+		"enabled": true,
+		"items": [
+			"sword",
+			"spear",
+			"mace"
+		]
+	},
+	"looting": {
+		"name": "Looting",
+		"description": "More mob drops",
+		"min": 0.3,
+		"max": 3,
+		"unit": "+{} Looting",
+		"enabled": true,
+		"items": [
+			"sword",
+			"spear"
+		]
+	},
+	"sweeping_edge": {
+		"name": "Sweeping Edge",
+		"description": "Stronger sweep attacks",
+		"min": 0.08,
+		"max": 0.8,
+		"unit": "{}% Sweep Damage",
+		"enabled": true,
+		"items": [
+			"sword"
+		]
+	},
+	"lunge": {
+		"name": "Lunge",
+		"description": "Spear charge lunges further",
+		"min": 0.3,
+		"max": 3,
+		"unit": "+{} Lunge",
+		"enabled": true,
+		"items": [
+			"spear"
+		]
+	},
+	"density": {
+		"name": "Density",
+		"description": "More smash damage per block fallen",
+		"min": 0.3,
+		"max": 3,
+		"unit": "+{} Damage per Block",
+		"enabled": true,
+		"items": [
+			"mace"
+		]
+	},
+	"breach": {
+		"name": "Breach",
+		"description": "Ignores some armor",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "{}% Armor Ignored",
+		"enabled": true,
+		"items": [
+			"mace"
+		]
+	},
+	"wind_burst": {
+		"name": "Wind Burst",
+		"description": "Smash attacks launch you up",
+		"min": 1.6,
+		"max": 16,
+		"unit": "{} Blocks Launch",
+		"enabled": true,
+		"items": [
+			"mace"
+		]
+	},
+	"impaling": {
+		"name": "Impaling",
+		"description": "More damage to wet or aquatic mobs",
+		"min": 1.5,
+		"max": 15,
+		"unit": "+{} Damage",
+		"enabled": true,
+		"items": [
+			"trident"
+		]
+	},
+	"loyalty": {
+		"name": "Loyalty",
+		"description": "Thrown trident returns",
+		"min": 0.3,
+		"max": 3,
+		"unit": "{} Return Speed",
+		"enabled": true,
+		"items": [
+			"trident"
+		]
+	},
+	"riptide": {
+		"name": "Riptide",
+		"description": "Throwing in water or rain launches you",
+		"min": 0.3,
+		"max": 3,
+		"unit": "{} Riptide",
+		"enabled": true,
+		"items": [
+			"trident"
+		]
+	},
+	"channeling": {
+		"name": "Channeling",
+		"description": "Hits call lightning",
+		"min": 0.2,
+		"max": 2,
+		"unit": "Lightning",
+		"enabled": true,
+		"items": [
+			"trident"
+		]
+	},
+	"power": {
+		"name": "Power",
+		"description": "More arrow damage",
+		"min": 0.15,
+		"max": 1.5,
+		"unit": "+{}% Arrow Damage",
+		"enabled": true,
+		"items": [
+			"bow"
+		]
+	},
+	"punch": {
+		"name": "Punch",
+		"description": "More arrow knockback",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{} Arrow Knockback",
+		"enabled": true,
+		"items": [
+			"bow"
+		]
+	},
+	"flame": {
+		"name": "Flame",
+		"description": "Arrows set targets on fire",
+		"min": 1,
+		"max": 10,
+		"unit": "{}s Burning",
+		"enabled": true,
+		"items": [
+			"bow"
+		]
+	},
+	"infinity": {
+		"name": "Infinity",
+		"description": "Arrows are not used up",
+		"min": 0.2,
+		"max": 2,
+		"unit": "Infinity",
+		"enabled": true,
+		"items": [
+			"bow"
+		]
+	},
+	"multishot": {
+		"name": "Multishot",
+		"description": "Chance of extra arrows: 100% is one extra arrow, the rest is a chance of one more",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{}% Multishot",
+		"enabled": true,
+		"items": [
+			"crossbow"
+		]
+	},
+	"quick_charge": {
+		"name": "Quick Charge",
+		"description": "Faster crossbow loading",
+		"min": 0.25,
+		"max": 1.05,
+		"unit": "-{}s Charge Time",
+		"enabled": true,
+		"items": [
+			"crossbow"
+		]
+	},
+	"piercing": {
+		"name": "Piercing",
+		"description": "Arrows pass through targets",
+		"min": 1,
+		"max": 10,
+		"unit": "Pierces {}",
+		"enabled": true,
+		"items": [
+			"crossbow"
+		]
+	},
+	"efficiency": {
+		"name": "Efficiency",
+		"description": "Faster mining",
+		"min": 2.6,
+		"max": 26,
+		"unit": "+{} Mining Speed",
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"fortune": {
+		"name": "Fortune",
+		"description": "More ore and crop drops",
+		"min": 0.3,
+		"max": 3,
+		"unit": "+{} Fortune",
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"silk_touch": {
+		"name": "Silk Touch",
+		"description": "Blocks drop themselves",
+		"min": 0.2,
+		"max": 1,
+		"unit": "Silk Touch",
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		]
+	},
+	"luck_of_the_sea": {
+		"name": "Luck of the Sea",
+		"description": "Better fishing loot",
+		"min": 0.3,
+		"max": 3,
+		"unit": "+{} Luck",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		]
+	},
+	"lure": {
+		"name": "Lure",
+		"description": "Fish bite sooner",
+		"min": 1.5,
+		"max": 15,
+		"unit": "-{}s Wait",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		]
+	},
+	"unbreaking": {
+		"name": "Unbreaking",
+		"description": "Chance not to use durability",
+		"min": 0.09,
+		"max": 0.9,
+		"unit": "{}% Durability Saved",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra",
+			"shield",
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
+		]
+	},
+	"mending": {
+		"name": "Mending",
+		"description": "XP repairs the item",
+		"min": 0.4,
+		"max": 4,
+		"unit": "{} Durability per XP",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra",
+			"shield",
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"pickaxe",
+			"shovel",
+			"hoe",
+			"fishing_rod"
+		]
+	}
+}

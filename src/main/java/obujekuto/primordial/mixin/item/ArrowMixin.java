@@ -3,6 +3,8 @@ package obujekuto.primordial.mixin.item;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.entity.LivingEntity;
 import obujekuto.primordial.item.VanillaRanks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,6 +35,14 @@ public class ArrowMixin {
 			baseDamage /= faster;
 		}
 		return (float) (velocity * faster);
+	}
+
+	/** Multishot's extra arrows hit through the hurt cooldown the first arrow left. */
+	@Inject(method = "onHitEntity", at = @At("HEAD"))
+	private void primordial$multishotThroughCooldown(EntityHitResult hit, CallbackInfo ci) {
+		if (((AbstractArrow) (Object) this).entityTags().contains(VanillaRanks.MULTISHOT_TAG) && hit.getEntity() instanceof LivingEntity target) {
+			target.setInvulnerableTime(0);
+		}
 	}
 
 	@ModifyArg(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;igniteForSeconds(F)V"))

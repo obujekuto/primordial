@@ -8,8 +8,8 @@
 			{
 				"amount": {
 					"type": "minecraft:linear",
-					"base": 0.025,
-					"per_level_above_first": 0.025
+					"base": 0.15,
+					"per_level_above_first": 0.15
 				},
 				"attribute": "minecraft:explosion_knockback_resistance",
 				"id": "minecraft:enchantment.blast_protection",
@@ -22,8 +22,8 @@
 					"type": "minecraft:add",
 					"value": {
 						"type": "minecraft:linear",
-						"base": 0.5,
-						"per_level_above_first": 0.5
+						"base": 2.0,
+						"per_level_above_first": 2.0
 					}
 				},
 				"requirements": {

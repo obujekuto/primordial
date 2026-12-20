@@ -26,9 +26,9 @@ public class WolfGameTest {
 		helper.assertTrue(armor.canBeEnchantedWith(TestItems.enchantment(helper, "savage"), EnchantingContext.ACCEPTABLE), Component.literal("Savage"));
 		helper.assertFalse(armor.canBeEnchantedWith(TestItems.enchantment(helper, "keen"), EnchantingContext.ACCEPTABLE), Component.literal("no Keen"));
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.THORNS), EnchantingContext.ACCEPTABLE), Component.literal("Thorns"));
-		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.UNBREAKING), EnchantingContext.ACCEPTABLE), Component.literal("Unbreaking"));
-		helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.MENDING), EnchantingContext.ACCEPTABLE), Component.literal("Mending"));
+		// the Vanilla enchants sheet puts none of vanilla's on wolf armor
+		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.THORNS), EnchantingContext.ACCEPTABLE), Component.literal("no Thorns"));
+		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(Enchantments.UNBREAKING), EnchantingContext.ACCEPTABLE), Component.literal("no Unbreaking"));
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
 		helper.succeed();
 	}
