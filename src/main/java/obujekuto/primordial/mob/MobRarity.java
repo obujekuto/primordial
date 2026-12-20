@@ -85,11 +85,11 @@ public final class MobRarity {
 		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
 			mob.setPersistenceRequired();
 		}
-		if (data.rarity() == Rarity.LEGENDARY) {
-			Legendary.track(mob);
-		}
 		if (ours) {
 			mob.setCustomName(MobModifiers.nameplate(mob, data));
+		}
+		if (data.rarity() == Rarity.LEGENDARY) {
+			Legendary.track(mob);
 		}
 	}
 
