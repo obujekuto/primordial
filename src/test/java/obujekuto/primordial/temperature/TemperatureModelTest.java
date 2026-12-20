@@ -66,6 +66,10 @@ class TemperatureModelTest {
 		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-10, config));
 		assertEquals(TemperatureState.WARM, TemperatureState.of(28, config));
 		assertEquals(TemperatureState.HOT, TemperatureState.of(37, config));
+		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-19.9, config));
+		assertEquals(TemperatureState.FREEZING, TemperatureState.of(-20, config), "freeze damage starts at -20");
+		assertEquals(TemperatureState.HOT, TemperatureState.of(41.9, config));
+		assertEquals(TemperatureState.OVERHEATING, TemperatureState.of(42, config), "heat stroke starts at 42");
 	}
 
 	@Test

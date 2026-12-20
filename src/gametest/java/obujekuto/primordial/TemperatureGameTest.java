@@ -165,6 +165,32 @@ public class TemperatureGameTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void freezingAndOverheatingNameTheDamageZones(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		setBody(player, -15);
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FRIGID, Component.literal("-15 °C"));
+		helper.assertFalse(player.hasEffect(MobEffects.FREEZING), Component.literal("no freezing while only Frigid"));
+		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("cold_speed")) != null,
+				Component.literal("Frigid slows"));
+		setBody(player, -40);
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FREEZING, Component.literal("-40 °C"));
+		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("Freezing freezes"));
+		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("cold_speed")) != null,
+				Component.literal("Freezing still slows"));
+		setBody(player, 40);
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.HOT, Component.literal("40 °C"));
+		helper.assertFalse(player.hasEffect(MobEffects.BLINDNESS), Component.literal("no heat stroke while only Hot"));
+		setBody(player, 60);
+		BodyTemperature.tick(player);
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.OVERHEATING, Component.literal("60 °C"));
+		helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), Component.literal("Overheating starts heat stroke"));
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 100)
 	public void heatStrokeBlindsThenHurtsButNotWhileBurning(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));

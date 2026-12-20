@@ -352,22 +352,22 @@
 		"cold_slowness": {
 			"name": "Cold: slower movement",
 			"unit": "share",
-			"notes": "Share of speed lost while Freezing (Cold costs only hunger)"
+			"notes": "Share of speed lost while Frigid or Freezing (Cold costs only hunger)"
 		},
 		"cold_mining_slowness": {
 			"name": "Cold: slower mining",
 			"unit": "share",
-			"notes": "Share of mining speed lost while Freezing (Cold costs only hunger)"
+			"notes": "Share of mining speed lost while Frigid or Freezing (Cold costs only hunger)"
 		},
 		"hot_attack_slowness": {
 			"name": "Hot: slower attacks",
 			"unit": "share",
-			"notes": "Share of attack speed lost while Hot"
+			"notes": "Share of attack speed lost while Hot or Overheating"
 		},
 		"hunger_drain": {
 			"name": "Hunger drain",
 			"unit": "share of hunger use",
-			"notes": "Extra hunger while Cold or Warm (+10% of normal hunger use); twice this while Frigid or Hot (+20%)"
+			"notes": "Extra hunger while Cold or Warm (+10% of normal hunger use); twice this while Frigid, Freezing, Hot or Overheating (+20%)"
 		},
 		"freezing_hit_chill": {
 			"name": "Freezing hit chill",
@@ -389,6 +389,10 @@
 			"unit": "share",
 			"notes": "With blocks above your head, at or above Y 40 (below that the underground pull applies). Warms in the cold, cools in the heat. NEW, needs code"
 		},
+		"freezing_damage_at": {
+			"name": "Freezing starts at",
+			"unit": "°C"
+		},
 		"freezing_at": {
 			"name": "Frigid starts at",
 			"unit": "°C"
@@ -405,12 +409,8 @@
 			"name": "Hot starts at",
 			"unit": "°C"
 		},
-		"freezing_damage_at": {
-			"name": "Freezing damage at starts at",
-			"unit": "°C"
-		},
 		"heat_stroke_at": {
-			"name": "Heat stroke at starts at",
+			"name": "Overheating starts at",
 			"unit": "°C"
 		},
 		"wet_swimming": {

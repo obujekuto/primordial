@@ -126,9 +126,11 @@ STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point
                       "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
                       "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
                       "dry_warmth": "wetness per second"}
-# Body states: name -> key of the bound where the state starts, counted away from Comfortable
-TEMPERATURE_STATES = {"Frigid": "freezing_at", "Cold": "cold_at", "Warm": "warm_at", "Hot": "hot_at",
-                      "Freezing damage at": "freezing_damage_at", "Heat stroke at": "heat_stroke_at"}
+# Body states: name -> key of the bound where the state starts, counted away from Comfortable. Freezing starts where
+# freeze damage does, Overheating where heat stroke does.
+TEMPERATURE_STATES = {"Freezing": "freezing_damage_at", "Frigid": "freezing_at", "Cold": "cold_at", "Warm": "warm_at", "Hot": "hot_at",
+                      "Overheating": "heat_stroke_at"}
+COLD_STATES = ("Freezing", "Frigid", "Cold")
 
 
 def temperature_rows():
@@ -149,7 +151,7 @@ def temperature_rows():
             note = {"notes": row[2]} if row[2] else {}
             out.append((key, convert(row[1], None), {"name": label, "unit": STATE_EFFECT_UNITS.get(key, "°C"), **note}))
         elif label in TEMPERATURE_STATES:
-            start = row[2] if label in ("Frigid", "Cold") else row[1]
+            start = row[2] if label in COLD_STATES else row[1]
             out.append((TEMPERATURE_STATES[label], convert(start, None), {"name": f"{label} starts at", "unit": "°C"}))
         elif label in WETNESS_STATES:
             name = WETNESS_STATES[label]

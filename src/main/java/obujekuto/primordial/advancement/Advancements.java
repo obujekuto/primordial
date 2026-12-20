@@ -139,11 +139,11 @@ public final class Advancements {
 		TemperatureState state = TemperatureState.of(data.temperature(), config);
 		TemperatureState last = LAST_STATE.put(player.getUUID(), state);
 		boolean cold = state.compareTo(TemperatureState.COLD) <= 0;
-		boolean extreme = cold || state == TemperatureState.HOT;
+		boolean extreme = cold || state.hot();
 		if (cold) {
 			grant(player, "survival/chilly");
 		}
-		if (state == TemperatureState.HOT) {
+		if (state.hot()) {
 			grant(player, "survival/warm");
 		}
 		if (data.temperature() >= config.heatStrokeAt()) {

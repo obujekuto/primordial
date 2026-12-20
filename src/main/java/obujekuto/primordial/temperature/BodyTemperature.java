@@ -44,7 +44,7 @@ import obujekuto.primordial.season.Seasons;
 /**
  * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
  * they feel: the environment after their insulation and wetness. The body's state slows them when Frigid or Hot,
- * makes them hungrier away from Comfortable, and at the extremes freezes them or gives them heat stroke.
+ * makes them hungrier away from Comfortable, freezes them when Freezing and gives them heat stroke when Overheating.
  */
 public final class BodyTemperature {
 	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
@@ -101,7 +101,7 @@ public final class BodyTemperature {
 				return Optional.empty();
 			}
 			TemperatureState state = state(player);
-			return Optional.of(Component.literal(state.label()).withStyle(state.color()));
+			return Optional.of(Component.literal(state.label()).withColor(state.color()));
 		});
 	}
 
@@ -128,24 +128,23 @@ public final class BodyTemperature {
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
-		boolean frigid = state == TemperatureState.FRIGID;
-		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, frigid ? config.coldSlowness() : 0);
-		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, frigid ? config.coldMiningSlowness() : 0);
-		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, state == TemperatureState.HOT ? config.hotAttackSlowness() : 0);
+		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, state.frigid() ? config.coldSlowness() : 0);
+		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, state.frigid() ? config.coldMiningSlowness() : 0);
+		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, state.hot() ? config.hotAttackSlowness() : 0);
 		if (state == TemperatureState.COMFORTABLE) {
 			String extreme = environment <= ENDURE_COLD ? "cold" : environment >= ENDURE_HOT ? "hot" : null;
 			if (extreme != null) {
 				Quests.progress(player, QuestTask.Type.ENDURE, task -> task.with().equals(extreme), 1);
 			}
 		}
-		if (body <= config.freezingDamageAt()) {
+		if (state == TemperatureState.FREEZING) {
 			player.addEffect(new MobEffectInstance(MobEffects.FREEZING, EFFECT_TICKS));
 		}
-		heatStroke(player, body, body >= config.heatStrokeAt(), config);
+		heatStroke(player, body, state == TemperatureState.OVERHEATING, config);
 	}
 
 	/**
-	 * Hunger: the player's own exhaustion grows by hunger_drain while Cold or Warm, twice that while Frigid or Hot.
+	 * Hunger: the player's own exhaustion grows by hunger_drain while Cold or Warm, twice that while Frigid, Hot or worse.
 	 * Called for every bit of exhaustion a player causes.
 	 */
 	public static float scaleExhaustion(ServerPlayer player, float exhaustion) {
@@ -155,7 +154,7 @@ public final class BodyTemperature {
 		int away = switch (state(player)) {
 			case COMFORTABLE -> 0;
 			case COLD, WARM -> 1;
-			case FRIGID, HOT -> 2;
+			case FREEZING, FRIGID, HOT, OVERHEATING -> 2;
 		};
 		return (float) (exhaustion * (1 + away * PrimordialConfig.get().temperature().hungerDrain()));
 	}
