@@ -22,8 +22,36 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
 
 ### Item modifiers
 
-- **Fleet** (+ movement speed): the note says "Boots only", but it also has x's on Pickaxe, Shovel, Hoe, Fishing Rod
-  and Wolf Armor. **Decide** which is right. Earlier rule: movement speed only on boots.
+Balance pass, 2026-12-20. Values are at rank X. Changed cells in the sheet are orange with a "was ..." comment. New rows
+are green with On? = N until approved.
+
+**Changed**
+- **Reinforced** max +3 → +2 armor. Rank X on four pieces gave +12 armor on top of Protection X.
+- **Vital** max +4 → +2 HP. Five pieces gave +20 HP, double vanilla health.
+- **Insulated** max +10 → +4, **Permeable** max −10 → −4. +10 a piece let netherite (12) pass leather (40); now
+  netherite tops out at 28, so leather stays the warm armor. Permeable never takes a piece below 0.
+- **Resilient** max 40% → 25%, so chest plus legs reach 50% shorter debuffs instead of 80%.
+- **Stunning** max 25% → 15% stun chance.
+- **Hasty** set to N: it is vanilla Efficiency.
+- **Steadfast** off Fishing Rod. **Fleet** is now Boots and Wolf Armor only (answers the earlier Decide).
+
+**New (proposed, On? = N)**
+- Hearty (helmet): more food saturation, helps with cold and heat hunger drain.
+- Second Wind (chestplate): Regeneration II below 30% health, 60 s cooldown.
+- Cushioned (elytra): less wall collision damage.
+- Reflective and Sturdy (shield): send blocked projectiles back; shorter axe disable.
+- Marking (bow, crossbow, trident): Glowing on hit.
+- Reaping (melee): kills restore hunger, under area fatigue.
+- Hooked (fishing rod): stronger pull on mobs.
+- Harvester (hoe), Treefeller (axe), Veining (pickaxe), Sifting (shovel): tool utilities. Treefeller and Veining are
+  off while sneaking and use durability per block.
+
+**Decide**
+- Fire Protection has the same name as the vanilla enchantment. If it replaces vanilla Fire Protection, the vanilla one
+  should be removed from tables and loot; otherwise rename it.
+- Which of the new ones to turn on.
+
+Also fixed earlier in the sheet: blank template rows didn't count the Wolf Armor column.
 
 ### Sheet housekeeping
 
