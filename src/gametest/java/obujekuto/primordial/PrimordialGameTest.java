@@ -46,6 +46,31 @@ public class PrimordialGameTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void timeRateMultipliesTheClock(GameTestHelper helper) {
+		List<String> set = run(helper, "primordial time rate 0.5");
+		helper.assertTrue(set.equals(List.of("Time rate ×0.5")), Component.literal("/primordial time rate output: " + set));
+		helper.assertValueEqual(obujekuto.primordial.season.Seasons.rateMultiplier(), 0.5f, Component.literal("multiplier"));
+		run(helper, "primordial time rate 1");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void inspectShowsEnchantmentsAndMobModifiers(GameTestHelper helper) {
+		var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+		var registry = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+		sword.enchant(registry.getOrThrow(obujekuto.primordial.item.VanillaRanks.SHARPNESS), 10);
+		var item = obujekuto.primordial.core.command.InspectCommand.item(sword).stream().map(Component::getString).toList();
+		helper.assertTrue(item.size() == 1 && item.getFirst().startsWith("Sharpness X  +4 Damage"), Component.literal("held item: " + item));
+
+		var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		obujekuto.primordial.mob.MobRarity.assign(zombie, new obujekuto.primordial.core.data.MobData(obujekuto.primordial.rarity.Rarity.RARE,
+				List.of(new obujekuto.primordial.rarity.ModifierRoll("fiery", 2, 5))));
+		var mob = obujekuto.primordial.core.command.InspectCommand.mob(zombie).stream().map(Component::getString).toList();
+		helper.assertTrue(mob.size() == 3 && mob.get(1).startsWith("Rare · Danger ") && mob.get(2).startsWith("Fiery V  200% of hit"), Component.literal("mob: " + mob));
+		helper.succeed();
+	}
+
 	/** Runs a command as the server console and returns the chat lines it sent back. */
 	static List<String> run(GameTestHelper helper, String command) {
 		List<String> messages = new ArrayList<>();

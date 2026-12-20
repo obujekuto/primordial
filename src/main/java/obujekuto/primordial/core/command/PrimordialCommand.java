@@ -66,6 +66,20 @@ public final class PrimordialCommand {
 				}))
 				.then(obujekuto.primordial.player.Ironman.command())
 				.then(give())
+				.then(InspectCommand.build())
+				.then(Commands.literal("time").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("rate")
+								.executes(c -> {
+									float rate = obujekuto.primordial.season.Seasons.rateMultiplier();
+									c.getSource().sendSuccess(() -> Component.literal("Time rate ×" + rate), false);
+									return 1;
+								})
+								.then(Commands.argument("multiplier", net.minecraft.commands.arguments.FloatArgument.floatArg(0.01f, 100f)).executes(c -> {
+									float rate = net.minecraft.commands.arguments.FloatArgument.getFloat(c, "multiplier");
+									obujekuto.primordial.season.Seasons.setRateMultiplier(c.getSource().getServer(), rate);
+									c.getSource().sendSuccess(() -> Component.literal("Time rate ×" + rate), true);
+									return 1;
+								}))))
 				.then(DebugCommand.build()));
 	}
 

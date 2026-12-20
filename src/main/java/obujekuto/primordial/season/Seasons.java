@@ -28,12 +28,17 @@ import obujekuto.primordial.temperature.BodyTemperature;
  */
 public final class Seasons {
 	private static float clockRate = Float.NaN;
+	/** Set by /primordial time rate; resets when the server stops. */
+	private static float rateMultiplier = 1;
 
 	private Seasons() {
 	}
 
 	public static void register() {
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> clockRate = Float.NaN);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			clockRate = Float.NaN;
+			rateMultiplier = 1;
+		});
 		Sidebar.addLine("season", Component.literal("Season"), player -> {
 			if (!PrimordialConfig.get().systems().seasons() || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 				return Optional.empty();
@@ -103,6 +108,16 @@ public final class Seasons {
 		return server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).getOrThrow(WorldClocks.OVERWORLD);
 	}
 
+	public static float rateMultiplier() {
+		return rateMultiplier;
+	}
+
+	/** Speeds up or slows down the day/night clock on top of the configured day length and season. */
+	public static void setRateMultiplier(MinecraftServer server, float multiplier) {
+		rateMultiplier = multiplier;
+		updateDayLength(server);
+	}
+
 	private static void updateDayLength(MinecraftServer server) {
 		Season season = current(server.overworld());
 		boolean daytime = server.overworld().getOverworldClockTime() % 24000 < 12000;
@@ -112,6 +127,7 @@ public final class Seasons {
 		if (season != null && PrimordialConfig.get().seasons().seasonalDayLength()) {
 			rate *= season.clockRate(daytime);
 		}
+		rate *= rateMultiplier;
 		if (rate != clockRate) {
 			server.clockManager().setRate(overworldClock(server), rate);
 			clockRate = rate;
