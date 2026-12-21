@@ -45,10 +45,6 @@ public final class MobRarity {
 				ElementModels.match(mob, level);
 			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.getAttached(PrimordialData.MOB).rarity() == Rarity.LEGENDARY) {
 				Legendary.track(mob);
-			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.hasCustomName()
-					&& mob.getCustomName().getString().startsWith("Level ")) {
-				// mobs saved before levels were removed
-				mob.setCustomName(MobModifiers.nameplate(mob, mob.getAttached(PrimordialData.MOB)));
 			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {

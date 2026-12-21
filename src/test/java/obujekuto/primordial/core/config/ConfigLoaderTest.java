@@ -26,6 +26,7 @@ class ConfigLoaderTest {
 
 		assertEquals(10, config.danger().settleHours());
 		assertEquals(0.5, config.player().ironmanHealthMult());
+		assertEquals(0.5, config.seasons().springAutumnClearWeather());
 		assertTrue(config.systems().temperature());
 		assertTrue(config.warnings().isEmpty(), config.warnings().toString());
 		assertTrue(config.overrides().isEmpty());
@@ -33,16 +34,6 @@ class ConfigLoaderTest {
 		assertEquals("{\n  \"$schema\": \"./schema/danger.schema.json\"\n}\n", Files.readString(dir.resolve("danger.json")));
 		assertTrue(Files.exists(dir.resolve("schema/danger.schema.json")));
 		assertTrue(Files.exists(dir.resolve("schema/primordial.schema.json")));
-	}
-
-	@Test
-	void oldPresetIsIgnoredWithAWarning() throws IOException {
-		write("primordial", "{\"preset\": \"hardcore\"}");
-
-		PrimordialConfig config = ConfigLoader.read(dir);
-
-		assertEquals(10, config.danger().settleHours());
-		assertEquals(1, config.warnings().size(), config.warnings().toString());
 	}
 
 	@Test

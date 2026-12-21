@@ -21,8 +21,7 @@ public record ItemData(Rarity rarity, boolean broken, Optional<String> marker) {
 	public static final Codec<ItemData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Rarity.CODEC.optionalFieldOf("rarity", Rarity.COMMON).forGetter(ItemData::rarity),
 			Codec.BOOL.optionalFieldOf("broken", false).forGetter(ItemData::broken),
-			// "shard" is the key the marker was saved under before
-			Codec.STRING.optionalFieldOf("shard").forGetter(ItemData::marker)
+			Codec.STRING.optionalFieldOf("marker").forGetter(ItemData::marker)
 	).apply(instance, ItemData::new));
 
 	public ItemData withRarity(Rarity newRarity) {

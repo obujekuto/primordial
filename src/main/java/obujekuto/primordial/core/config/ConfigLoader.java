@@ -105,9 +105,6 @@ public final class ConfigLoader {
 					+ " Keep a backup from before installing; removing the mod later is not supported.");
 		}
 		migrate(main, warnings);
-		if (main.has("preset") && !main.get("preset").equals(new com.google.gson.JsonPrimitive("standard"))) {
-			warnings.add(MAIN_FILE + ".json: 'preset' is no longer used; the Casual and Hardcore presets were removed, so the defaults apply");
-		}
 		Systems systems = readSystems(main, warnings);
 
 		Map<Class<? extends Record>, Record> values = new LinkedHashMap<>();
@@ -441,9 +438,6 @@ public final class ConfigLoader {
 			warnings.add(MAIN_FILE + ".json: 'systems' must be an object; all systems on");
 		} else if (value != null) {
 			for (var entry : value.getAsJsonObject().entrySet()) {
-				if (entry.getKey().equals("levels")) {
-					continue; // removed with levels and zones
-				}
 				if (!systems.has(entry.getKey())) {
 					warnings.add(MAIN_FILE + ".json: unknown system '" + entry.getKey() + "', ignored");
 				} else if (!isBoolean(entry.getValue())) {
