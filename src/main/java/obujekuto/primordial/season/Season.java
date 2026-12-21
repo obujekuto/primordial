@@ -37,6 +37,11 @@ public enum Season {
 		};
 	}
 
+	/** Spring and autumn shorten vanilla's clear spells between rains; summer and winter keep vanilla weather. */
+	public double clearWeather(SeasonsConfig config) {
+		return this == SPRING || this == AUTUMN ? config.springAutumnClearWeather() : 1;
+	}
+
 	/**
 	 * Clock speed for seasonal day length: summer days and winter nights run at 3/4 speed, the other half of the
 	 * day at 3/2, so a day still takes 24000 ticks and the moon keeps its phase.

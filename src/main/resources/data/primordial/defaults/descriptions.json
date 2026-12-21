@@ -524,6 +524,11 @@
 			"unit": "%",
 			"notes": "Chance of a second monster with each night spawn"
 		},
+		"spring_autumn_clear_weather": {
+			"name": "Clear weather in spring and autumn",
+			"unit": "×",
+			"notes": "Shorter clear spells between rains. Summer and winter keep vanilla weather"
+		},
 		"seasonal_day_length": {
 			"name": "Seasonal day length",
 			"unit": "1 = on",

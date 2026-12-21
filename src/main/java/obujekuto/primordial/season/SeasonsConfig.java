@@ -9,5 +9,6 @@ public record SeasonsConfig(
 		@Range(min = 0, max = 1) double autumnHarvestBonus,
 		@Range(min = 0, max = 1) double springTwinChance,
 		@Range(min = 0, max = 1) double winterNightSpawns,
+		@Range(min = 0.1, max = 1) double springAutumnClearWeather,
 		boolean seasonalDayLength) {
 }
