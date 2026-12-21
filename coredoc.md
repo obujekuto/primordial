@@ -97,7 +97,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 - Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Quick-drying, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 
-**Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's.
+**Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Protection, Blast Protection, Thorns, Unbreaking and Mending (section 22).
 
 ### Elements
 
@@ -115,6 +115,7 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 Mobs can spawn with random modifiers according to their rarity: 47 by default (Mob modifiers sheet, `mob_modifiers.json`). Each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight), and some only roll where danger is high enough (`from_danger`).
 
 - **Ranks.** Each modifier rolls a rank from I to X with the danger where the mob spawned: about 1 + 9 × danger, give or take one. Its value rises from Rank I to Rank X on the sheet. Blinking and Ethereal get stronger as their number falls.
+- **Ethereal** doesn't roll on flying or hovering mobs (Phantom, Breeze, Vex, Blaze, Ghast, Wither, Ender Dragon), which would be nearly unkillable with it. Grievous and Hindering may roll on bosses; bosses don't roll modifiers today because they aren't natural spawns.
 - **On-death modifiers** (Oozing, Infested, Volatile and the like) only go off when a player, their arrow or their pet killed the mob, so mob farms can't trigger them.
 
 ### Nameplates
@@ -491,7 +492,7 @@ Seasons are the main source of immersion and long-term planning.
 - Four seasons of at least 20 in-game days each. Default: **24 days**, three full moon cycles, so a season always changes on the same moon phase. A year is 96 days, at most 32 hours of play, and less in practice because players sleep through most nights. Season length is configurable, with a minimum of 20.
 - A 24-day winter is about 8 hours of play without outdoor crops, so greenhouses and food storage are essential, not optional.
 - The season is shared by the whole server and shown on the scoreboard.
-- Weather frequency doesn't change by season: vanilla's rain and thunder cycle runs all year, and the season only decides whether it rains or snows.
+- **Weather.** Spring and autumn rain more often: each clear spell between rains is drawn as in vanilla and then multiplied by `spring_autumn_clear_weather` (0.5), so it rains about 1.7 times as often. Summer and winter keep vanilla's cycle. The season also decides whether it rains or snows.
 
 ### What changes
 
@@ -500,7 +501,7 @@ Seasons are the main source of immersion and long-term planning.
 | Temperature | 0 | +10 | 0 | −10 |
 | Crops outdoors | ×1.5 growth | Normal | Normal, +50% harvest | Do not grow |
 | Animals | Breed, 25% twins | Breed | Breed | Do not breed |
-| Precipitation | Rain, snow in taigas | Rain | Rain, snow in taigas | Snow in every seasonal biome |
+| Precipitation | More often; rain, snow in taigas | Rain | More often; rain, snow in taigas | Snow in every seasonal biome |
 | Mobs | Normal | Normal | Normal | Half of night spawns bring a second monster |
 
 - **Winter is the heart of it.** Crops stop growing outside, nights are cold, and more mobs spawn. Players who stocked food, fuel and warm clothes in autumn are fine; players who did not must improvise. This is the "deliberate" loop: plan, prepare, endure.
@@ -541,7 +542,7 @@ An optional resource pack could add more later (custom sounds, seasonal textures
 
 Death works as in vanilla: items and some XP drop where you fell.
 
-**Ironman** is a player's own opt-in (`/primordial ironman`, run twice to confirm, only at level 1 or below). An Ironman has half max health; on death all their items are destroyed (armor and offhand included, whatever keepInventory says) and all their XP is lost, none of it dropped, and their name shows dark red so others can tell. The server hears when one falls. Only an operator can turn it off.
+**Ironman** is a player's own opt-in, only at level 1 or below: `/primordial ironman` explains it, and `/primordial ironman confirm` within 30 seconds turns it on. An Ironman has half max health; on death all their items are destroyed (armor and offhand included, whatever keepInventory says) and all their XP is lost, none of it dropped, and their name shows dark red so others can tell. The server hears when one falls, and how long that life lasted once it passes an hour (play time, so it survives relogs and restarts). Only an operator can turn it off.
 
 ### XP and enchanting
 
@@ -610,7 +611,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `biomes.json` | Temperature per Overworld and Nether biome |
 | `heat_sources.json` | Warmth and reach per heat source block |
 | `armor.json` | Armor, toughness and durability per armor piece |
-| `seasons.json` | Season length, crops, breeding and spawns per season, seasonal day length |
+| `seasons.json` | Season length, crops, breeding, spawns and rain per season, seasonal day length |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
@@ -797,8 +798,15 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Savage | Stronger bite |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
+| Protection | Less damage, even from damage that goes through wolf armor (not the void or `/kill`) |
+| Blast Protection | Less explosion knockback |
+| Thorns | Hurts attackers |
+| Unbreaking | The armor lasts longer, tool-style |
+| Mending | Repairs with XP while a player holds it, not on the wolf |
+| Curse of Binding | Can't be sheared off in survival |
+| Curse of Vanishing | Gone when the owner dies holding it |
 
-These are the wolf armor x's on the Item modifiers sheet. The Vanilla enchants sheet has none for wolf armor, so vanilla enchantments (Protection, Thorns, Unbreaking, Mending) don't go on it. The armor's name colour shows its rarity like any other item.
+The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the wolf armor x's on the Vanilla enchants sheet. Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
 
 ---
 

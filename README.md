@@ -8,7 +8,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 - Four seasons of 24 in-game days each, shared by the whole server and shown on the sidebar in the Overworld.
 - Winter: −10 °C, outdoor crops stop growing, animals don't breed and more monsters spawn at night. Crops under a roof with light and heat nearby still grow.
-- Spring grows crops faster and sometimes gives twins when animals breed; summer is +10 °C; autumn gives a harvest bonus.
+- Spring grows crops faster and sometimes gives twins when animals breed; summer is +10 °C; autumn gives a harvest bonus. Spring and autumn rain more often.
 - Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
 
 ### Temperature, wetness and insulation
@@ -80,7 +80,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Wolves
 
-- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric and the four element protections.
+- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric, the four element protections, and vanilla's Protection, Blast Protection, Thorns, Unbreaking, Mending and both curses.
 
 ### Broken items
 
@@ -88,7 +88,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Ironman
 
-- `/primordial ironman` (run twice to confirm, at level 1 or below) halves your max health. When you die, all your items are destroyed and all your XP is lost. Your name shows dark red. Only an operator can turn it off.
+- `/primordial ironman` (at level 1 or below, then `/primordial ironman confirm` within 30 seconds) halves your max health. When you die, all your items are destroyed and all your XP is lost, and the server hears how long you lasted once it's over an hour. Your name shows dark red. Only an operator can turn it off.
 
 ### Ores and Diamond Nuggets
 
@@ -192,7 +192,8 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 | `/primordial hud` | Everyone | Show or hide the sidebar |
 | `/primordial enchantment <name>` | Everyone | What a Primordial enchantment does, and its value at each rank |
 | `/primordial inspect` | Everyone | The held item's enchantments, or the looked-at mob's rarity, danger and modifiers |
-| `/primordial ironman` | Everyone | Become an Ironman. Run it twice to confirm |
+| `/primordial ironman` | Everyone | Explains Ironman |
+| `/primordial ironman confirm` | Everyone | Become an Ironman |
 | `/primordial ironman off <player>` | Operators | Turn Ironman off for a player |
 | `/primordial give <players> diamond_nugget [count]` | Operators | Give Diamond Nuggets, which `/give` can't make |
 | `/primordial reload` | Operators | Reload config |

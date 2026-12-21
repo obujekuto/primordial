@@ -9,33 +9,23 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
 
 ## Open
 
-### Mob modifiers
-
-- **Ethereal** (only takes damage from attackers within range, 12 blocks at I down to 3 at X) rolls on Ghast, Phantom, Blaze, Breeze, Shulker,
-  Guardian, Elder Guardian, Wither and Ender Dragon. Most of these fly or keep their distance, so they become close to
-  unkillable. Proposal: remove those x's.
-- **Grievous** (no healing above half health nearby) on the Warden, Wither and Dragon, and **Hindering** on the
-  Ghast, can lock a fight. Bosses don't roll modifiers today because they aren't natural spawns, so this only matters
-  if that changes.
-
-### Found in the 2026-12-21 review
-
-- **Decide: Ironman chat messages.** Becoming an Ironman and dying as one are announced to everyone in chat
-  ("X fell as an Ironman"). That's plaintext feedback, which Aleksi ruled out elsewhere. Keep, or show it another way
-  (a sound, the dark red name going back to white)?
-- **Decide: wolf armor and vanilla enchantments.** The Vanilla enchants sheet has no wolf armor x's, so wolf armor can't
-  take Protection, Thorns, Unbreaking or Mending. Intended?
-- **Decide: seasonal weather.** Rain and thunder run on vanilla's cycle all year; seasons only switch rain to snow.
-  The old design had a rainy spring and dry summer. Add it, or leave weather alone?
-
-### Sheet housekeeping
-
-- Aleksi's original quest drafts are on the Quest drafts sheet for reference. Delete it when no longer needed.
+Nothing open.
 
 ---
 
-## Done (branch `sheet-updates`)
+## Done
 
+- **Round of 2026-12-21 decisions:**
+  - Wolf armor takes vanilla's Protection, Blast Protection, Thorns, Unbreaking and Mending (wolf armor x's on the
+    Vanilla enchants sheet) and both curses.
+  - Ironman: `/primordial ironman` explains it and `/primordial ironman confirm` within 30 seconds turns it on; no
+    "is now an Ironman" broadcast. "X fell as an Ironman" adds "after 3h 12m" once that life passed an hour of play.
+  - Ethereal no longer rolls on Phantom, Breeze, Vex, Blaze, Ghast, Wither and Ender Dragon. Grievous and Hindering
+    stay on the bosses.
+  - Spring and autumn rain more often (`spring_autumn_clear_weather` 0.5: clear spells half as long); summer and
+    winter keep vanilla weather.
+  - Best Dressed at 50 insulation, confirmed.
+  - Quest drafts sheet deleted; old-world compatibility code removed (playtest worlds start fresh).
 - **Item modifier ranks I–X** from the sheet, Hasty removed, the four renames, Nightsight by light level, fractional
   insulation (lore with one decimal), the new rolls-on x's.
 - **New enchantments:** Hearty, Rallying, Cushioned, Reflective, Sturdy, Marking, Reaping (counts toward area
@@ -45,8 +35,7 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
   enabled, and which items each goes on. Each one is a `primordial:` copy; the vanilla enchantments themselves are
   untouched. Tables, anvils, loot, fishing, trades, mob gear and vault loot hand out the copies, and a vanilla
   enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Multishot is a chance (+20% per rank, at most 2 extra arrows, 1.5° cluster,
-  50% damage, no hit cooldown). Quick Charge and Silk Touch keep their tables. Wolf armor gets no vanilla enchants
-  (no x's on the sheet).
+  50% damage, no hit cooldown). Quick Charge and Silk Touch keep their tables.
 - **Fire Protection replaces vanilla's:** vanilla Fire Protection converts to Primordial's wherever it turns up.
 - **Mob modifier ranks I–X** from danger, numerals in the nameplate on one line, Shielded as a share of max health,
   Sunproof, Charged, Summoner and the vanilla-effect modifiers by rank. Blinking and Ethereal may have Rank I above
