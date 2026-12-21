@@ -110,9 +110,9 @@
 			"notes": "Only the strongest damage type on a weapon hits in full"
 		},
 		"physical_main_chance": {
-			"name": "Loot weapons with physical main damage",
+			"name": "Physical main damage",
 			"unit": "%",
-			"notes": "The rest get a main element at a high rank"
+			"notes": "Share of naturally spawned mobs and loot weapons whose main damage is physical. The rest get a main element: one the mob's kind takes, or a high-rank one on the weapon"
 		},
 		"resistance_cap": {
 			"name": "Resistance cap",

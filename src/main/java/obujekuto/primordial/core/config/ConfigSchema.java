@@ -22,6 +22,12 @@ public final class ConfigSchema {
 
 	public static void write(Path dir) throws IOException {
 		Files.createDirectories(dir);
+		// schemas of files an older version had (levels, zone_names) would otherwise linger and show in the config editor
+		try (var old = Files.newDirectoryStream(dir, "*.schema.json")) {
+			for (Path file : old) {
+				Files.delete(file);
+			}
+		}
 		JsonObject descriptions = descriptions();
 		for (var section : ConfigLoader.SECTIONS.entrySet()) {
 			String file = section.getKey();

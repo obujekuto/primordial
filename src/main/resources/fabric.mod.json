@@ -3,7 +3,7 @@
 	"id": "primordial",
 	"version": "${version}",
 	"name": "Primordial",
-	"description": "Seasons, temperature, regional mob levels, rarity and loot. Server-side; works with vanilla clients.",
+	"description": "Seasons, body temperature, a wild that settles as you live in it, rare mobs and enchantments up to rank X. Server-side; works with vanilla clients.",
 	"authors": [
 		"obujekuto"
 	],
@@ -18,9 +18,6 @@
 	"entrypoints": {
 		"main": [
 			"obujekuto.primordial.Primordial"
-		],
-		"fabric-datagen": [
-			"obujekuto.primordial.PrimordialDataGenerator"
 		]
 	},
 	"mixins": [

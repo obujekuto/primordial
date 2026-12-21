@@ -7,6 +7,6 @@ import org.junit.jupiter.api.Test;
 class PrimordialTest {
 	@Test
 	void idUsesModNamespace() {
-		assertEquals("primordial:zone", Primordial.id("zone").toString());
+		assertEquals("primordial:frost", Primordial.id("frost").toString());
 	}
 }

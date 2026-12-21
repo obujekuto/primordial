@@ -7,18 +7,19 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Seasons
 
 - Four seasons of 24 in-game days each, shared by the whole server and shown on the sidebar in the Overworld.
-- Winter: −10 °C, outdoor crops stop growing, animals don't breed and more mobs spawn at night. Crops under a roof with light and heat nearby still grow.
-- Spring brings fast crops and rain; summer is warm and dry; autumn gives a harvest bonus.
+- Winter: −10 °C, outdoor crops stop growing, animals don't breed and more monsters spawn at night. Crops under a roof with light and heat nearby still grow.
+- Spring grows crops faster and sometimes gives twins when animals breed; summer is +10 °C; autumn gives a harvest bonus.
 - Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
 
 ### Temperature, wetness and insulation
 
-- Temperature is in °C. Body temperature follows what you feel: the environment (biome, season, time of day, weather, altitude, caves, water and nearby heat sources) after your clothing and wetness. The sidebar shows the felt temperature and your state.
-- Five states: Freezing, Cold, Comfortable, Warm, Hot. Anything but Comfortable drains hunger faster; Cold and Freezing slow you; Hot slows attacks. A body at −28 °C gets vanilla's Freezing effect and cold damage; at 40 °C heat stroke blinds you and deals damage.
-- Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and badlands.
-- Armor has a climate role: each insulation point keeps 1 °C of cold out. Leather (50) keeps the cold out best; iron and diamond do for short trips. In heat, warm armor traps heat: leather in a summer desert means heat stroke. Gold and netherite shield from heat instead, 1 °C a point: fine in the desert, the Nether and next to lava. Heat sources warm the outside only up to 38 °C, so bare skin next to lava is Hot but not heat stroke.
-- Rain, swimming and powder snow make you wet. Wet clothes insulate less, and Drenched clothes make you colder than none. Heat and shelter dry you off.
-- Leather no longer cancels Freezing; insulation decides how long it lasts.
+- Temperature is in °C. Your body follows what you feel: the outside temperature (biome, season, time of day, weather, altitude, shelter, water and nearby heat sources) after your clothing and wetness.
+- Seven body states: Freezing, Frigid, Cold, Comfortable, Warm, Hot and Overheating. Away from Comfortable you get hungrier; Frigid and colder slow you, Hot and hotter slow your attacks. At −20 °C you get vanilla's Freezing effect and its cold damage; at 42 °C heat stroke blinds you and then hurts.
+- Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and 40 °C in the Basalt Deltas. The End is 0 °C.
+- Armor has a climate role: each insulation point keeps 1 °C of cold out, and in the heat it traps warmth. Leather (40 points) is needed in the coldest places and gives heat stroke in the hottest; diamond and netherite (12) and iron and copper (8) give a little warmth; chainmail and gold (0) are best in the heat. No armor is best everywhere.
+- Roofs and caves pull the temperature toward comfortable. Campfires, furnaces, fire and lava warm you, but never past 25 °C; the soul campfire is the strongest.
+- Rain, swimming and powder snow make you wet. Wet clothes insulate less, Drenched ones not at all, and being wet chills you. Heat and shelter dry you off: about 20 minutes in the cold, 2 next to a soul campfire.
+- Leather no longer cancels Freezing; insulation decides how long a Freezing hit lasts.
 
 ### Danger
 
@@ -29,23 +30,27 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Mob rarity
 
 - Naturally spawned mobs roll a rarity from the danger where they spawn: Common, Uncommon, Rare, Epic or Legendary. Mobs from spawners, eggs, breeding and commands stay Common.
-- Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Its nameplate shows them, for example **Zombie** (Hasted, Regenerating, Vampiric).
+- Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Each modifier has a rank from I to X that rises with the danger. The nameplate shows them, for example Fiery X Ethereal III **Zombie**, and Uncommon and rarer mobs give off particles in their rarity colour.
 - Rare and stronger mobs have more health and damage, give more XP and never despawn.
-- 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged.
+- 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged. On-death modifiers only go off when a player or their pet made the kill.
+- Hits can carry fire, frost, poison or wither damage on top of the physical hit, from mobs and from weapons. Fire, Frost, Poison and Wither Protection cut it.
+- Pillager patrols can bring every kind of illager, up to one Ravager (with a rider) and one Evoker or Illusioner. Patrol Evokers drop their Totem 25% of the time.
+- In dangerous places a wild rabbit may turn out to be the Killer Bunny.
 
 ### Legendary mobs
 
-- Six modifiers, six times the health, a boss bar for players within 48 blocks, and a generated name such as **Gorefang, the Hollow Maw**.
+- Six modifiers, six times the health, a boss bar for players within 32 blocks who can see it, and a generated name such as **Gorefang, the Hollow Maw**.
 - They spawn only in the most dangerous chunks, at most one per 8×8-chunk region every 3 in-game days.
 - A region holds at most 4 living Rare or stronger mobs.
 - A Legendary always drops a book with at least one enchantment at rank X.
 
 ### Enchantments
 
-- Every enchantment goes up to rank X, and an item holds up to 10. For vanilla enchantments, rank V works like vanilla's best.
-- 38 Primordial enchantments come from the enchanting table, books and loot. They include Long Reach, Swift Strike, Reinforced, Tough, Vital, Fleet, Springy, Insulated, Quick Drying, Water Repellent, Vampiric, Venomous, Keen, Savage, Hasty, Smelting, Magnetic, Spiked, Parrying, Bountiful, Executing, Resilient, Permeable, Nightsight, Velocity, Stunning and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- Every enchantment goes up to rank X, and an item holds up to 10.
+- 52 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Quick-drying, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
-- Item lore shows what each Primordial enchantment does that the tooltip doesn't.
+- Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
 
 ### Loot
 
@@ -64,7 +69,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Villager quests
 
-- Every villager with a profession sells a Quest Book for 4 emeralds. It rolls a task from that profession when you carry it: a fletcher wants skeletons shot down, a cleric wants zombies splashed with Healing, a cartographer wants a jungle mapped, a fisherman wants tropical fish. 69 tasks across the 13 professions, all things to do rather than items to hand in.
+- Every villager with a profession sells a Quest Book for 4 emeralds. It rolls a task from that profession when you carry it: a fletcher wants skeletons shot down, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, a fisherman wants tropical fish. 109 tasks across the 13 professions, plus a few rare special ones (the Warden, the Wither, a Legendary mob), all things to do rather than items to hand in.
 - The book's lore tracks progress. A done book glows; right-click a villager of the same profession to turn it in for XP (a level's worth at Common) and emeralds.
 - Tasks get bigger and harder as your XP level rises, and each rolls Common, Uncommon, Rare or Epic for bigger counts and rewards.
 - At most three books at once. A book is gone the moment it leaves your inventory: dropped, put in a chest or any other slot, or when you die.
@@ -75,7 +80,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Wolves
 
-- Wolf armor takes new enchantments that work on the wolf, such as Vital, Reinforced, Tough, Fleet, Savage and Vampiric.
+- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric and the four element protections.
 
 ### Broken items
 
@@ -131,7 +136,7 @@ These can be turned off in `world.json` or `player.json`:
 
 ### Sidebar
 
-- The scoreboard sidebar shows your temperature, wetness, insulation and, in the Overworld, the season and day. Each player sees only their own values.
+- The scoreboard sidebar shows the outside temperature, your insulation, wetness and body state (Warmth) and, in the Overworld, the season and day. Each player sees only their own values.
 
 ## Install
 
@@ -149,17 +154,19 @@ Each system has its own file in `config/primordial/`:
 | `primordial.json` | Which systems are on: danger, temperature, seasons, loot |
 | `danger.json` | How fast chunks settle, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
 | `rarity.json` | Rarity chances for mobs, item rarity by rank sum, XP multipliers |
-| `mob_modifiers.json` | Each mob modifier's values, weight and the mobs it rolls on |
+| `mob_modifiers.json` | Each mob modifier's values, weight, lowest danger and the mobs it rolls on. Values go from `min` at rank I to `max` at rank X |
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |
+| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, on or off, and the items each goes on |
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
-| `temperature.json`, `insulation.json`, `biomes.json` | Temperature, wetness, Freezing, heat stroke, insulation points per item, temperature per biome |
+| `temperature.json`, `insulation.json`, `biomes.json`, `heat_sources.json` | Temperature, body states, wetness, Freezing, heat stroke, insulation points per item, temperature per biome, warmth and reach per heat source |
 | `armor.json` | Armor, toughness and durability per armor piece |
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules, the Killer Bunny |
+| `patrols.json`, `patrol_members.json` | Patrol caps, the Evoker's Totem chance, and which illagers join patrols |
 | `quests.json`, `quest_pool.json` | Quest Book price and limit, rarity, rewards, and the tasks each profession gives |
 | `food.json` | Hunger, saturation and Regeneration per food |
 
@@ -171,12 +178,12 @@ A file only needs the values you change; everything else uses the defaults, so u
 
 Each file links to a JSON Schema in `config/primordial/schema/`, so editors such as VS Code show descriptions, ranges and autocomplete. A bad value logs a warning naming the file and key, and the default is used instead.
 
-- `/primordial reload` applies changes without a restart. Its reply names the changes that need one: `enchanting.max_rank` and each item modifier's `weight`, `ranks` and `rolls_on`.
+- `/primordial reload` applies changes without a restart. Its reply names the changes that need one: `enchanting.max_rank`, each item modifier's `weight`, `ranks` and `rolls_on`, and each vanilla enchantment copy's `weight`, `min` and `max`.
 - `/primordial config` shows every value you've changed.
 
 ### Config editor
 
-Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a browser. It works offline. Change values and **Export zip**; unzip it into `config/primordial/`. **Load folder** (or drag the folder onto the page) opens an existing config. Changed values are highlighted, with the default and a reset button next to them.
+Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a browser. It works offline. Change values and **Export zip**; unzip it into `config/primordial/`. **Load folder** (or drag the folder onto the page) opens an existing config. Changed values are highlighted, with the default and a reset button next to them. Every file has a tab except `quest_pool.json`, which is edited by hand.
 
 ## Commands
 
@@ -184,11 +191,13 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 |---|---|---|
 | `/primordial hud` | Everyone | Show or hide the sidebar |
 | `/primordial enchantment <name>` | Everyone | What a Primordial enchantment does, and its value at each rank |
+| `/primordial inspect` | Everyone | The held item's enchantments, or the looked-at mob's rarity, danger and modifiers |
 | `/primordial ironman` | Everyone | Become an Ironman. Run it twice to confirm |
 | `/primordial ironman off <player>` | Operators | Turn Ironman off for a player |
 | `/primordial give <players> diamond_nugget [count]` | Operators | Give Diamond Nuggets, which `/give` can't make |
 | `/primordial reload` | Operators | Reload config |
 | `/primordial config` | Operators | Show changed values |
+| `/primordial time rate [multiplier]` | Operators | Show or set how fast in-game time runs, for testing seasons |
 | `/primordial debug ...` | Admins (level 3) | Inspect and set seasons, temperature, chunks, items and mobs |
 
 Commands use vanilla permission levels; there are no permission nodes.
@@ -211,7 +220,7 @@ Back up the world before installing.
 ## Building from source
 
 - `./gradlew build` builds the jar into `build/libs/` and runs the unit and game tests.
-- Balance values live in `modifiers.xlsx`. `python tools/export_defaults.py` exports them to the built-in config in `src/main/resources/data/primordial/defaults/`; then run `python tools/config-editor/bundle.py` so the editor's schemas match.
+- Balance values live in `modifiers.xlsx`. `python tools/export_defaults.py` exports them to the built-in config in `src/main/resources/data/primordial/defaults/`; then `./gradlew build` (the game tests write the schemas) and `python tools/config-editor/bundle.py` so the editor's schemas match.
 - `python tools/generate_enchantments.py` writes an enchantment for each item modifier; run it after adding or renaming one.
 - `python tools/generate_advancements.py` and `python tools/generate_season_biomes.py` write the advancement and seasonal biome data files.
 - [`coredoc.md`](coredoc.md) is the full design document.

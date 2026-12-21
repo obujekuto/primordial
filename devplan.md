@@ -2,6 +2,8 @@
 
 How to build what [coredoc.md](coredoc.md) describes. Each milestone is small enough to be one coding task (one branch, one pull request) and ends with something testable on a vanilla client.
 
+**Status (2026-12-21):** M0–M21 are built. The redesign below then removed levels, zones and shards, and later rounds built the rest of today's game: enchantments ranked I–X with `primordial:` copies of vanilla's, elements, the one-stat climate model, villager quests, patrols, food and the Killer Bunny. Milestones M3–M6, M12 and M19 describe the old level system and are kept as history. Changes agreed on the sheet but not built yet go in [updates.md](updates.md).
+
 ## Ground rules
 
 - **Target:** Minecraft 26.4, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Java 25, Gradle 9.8 (as in the repo today).
@@ -31,21 +33,20 @@ obujekuto.primordial
 ├── Primordial.java              entrypoint: loads config, registers every system in order
 ├── core/                        shared plumbing
 │   ├── config/                  JSON loading, defaults and overrides, validation, schema export
-│   ├── data/                    attachment types (player, mob, chunk) and item component helpers
-│   ├── command/                 /primordial root command, reload, config, debug
-│   ├── text/                    colors, rarity styling, number formatting
-│   └── util/                    math, random, spatial hashing
+│   ├── data/                    attachment types (player, mob, chunk, item)
+│   └── command/                 /primordial root command, reload, config, inspect, debug
 ├── player/                      Ironman, elytra flight, path speed
-├── rarity/                      rarity tiers and roll tables shared by items and mobs
-├── item/                        item modifiers, rarity from rank sum, lore, Broken items, durability
-├── mob/                         danger, mob rarity, mob modifiers, nameplates, on-hit behaviours
-│   └── behaviour/               one class per custom mob modifier (Blinking, Summoner, ...)
-├── loot/                        enchanted books and gear from Rare and stronger mobs, chest loot, area fatigue
+├── rarity/                      rarity tiers, modifier definitions and roll tables shared by items and mobs
+├── item/                        Primordial enchantments, vanilla copies (VanillaRanks), elements, lore, Broken items, armor stats
+├── mob/                         danger, mob rarity, mob modifiers and abilities, nameplates, Legendary mobs, stuns, Killer Bunny
+├── loot/                        enchanted books and gear, area fatigue, kill rules, Diamond Nuggets, trades
 ├── enchanting/                  top rank and enchantments per item
-├── temperature/                 environment temperature, body temperature, insulation, wetness
-│   └── effect/                  Freezing integration, heat stroke, single damage controller
-├── season/                      calendar, crop and breeding rules, greenhouses
-│   └── world/                   seasonal biome swapping, snow placement and melting
+├── temperature/                 environment temperature, body temperature and states, insulation, wetness, heat sources
+├── season/                      calendar, crop and breeding rules, seasonal biome swapping, melting
+├── quest/                       Quest Books, task types and progress
+├── patrol/                      pillager patrol composition
+├── food/                        food values
+├── world/                       world rules (harvesting, doors, leaves, phantoms, day length)
 ├── hud/                         per-player sidebar
 ├── advancement/                 criteria granted from code
 └── mixin/                       mixins only, in sub-packages named after the system they serve
@@ -66,7 +67,7 @@ src/main/resources/
     └── recipe/                  chainmail and Diamond Nugget recipes
 ```
 
-Data that is generated (biome variants, advancements, tags) comes from Fabric's data generator, so it is never edited by hand.
+Generated data comes from Python scripts in `tools/`: `export_defaults.py` (defaults from the sheet), `generate_enchantments.py`, `generate_advancements.py` and `generate_season_biomes.py`. Their output is never edited by hand.
 
 ## Milestones
 
@@ -251,7 +252,7 @@ After M0–M22 the game dropped levels. What changed, in order:
 4. **Wolves.** Wolf armor takes enchantments that work on the wolf.
 5. **Legendary mobs.** A boss bar, a generated name, a guaranteed drop, and per-region limits so reloading chunks can't farm them.
 
-## Biggest risks, in order
+## Biggest risks, in order (from the original plan)
 
 1. **Seasonal biome variants (M17).** Most moving parts and the most vanilla code that reads biomes. Spike early, even before M16 is finished.
 2. **Zone computation (M4).** Surface height for ungenerated chunks and keeping it fast.
@@ -259,7 +260,7 @@ After M0–M22 the game dropped levels. What changed, in order:
 4. **Enchanting and anvil screens (M7).** The vanilla client draws costs itself.
 5. **XP bar above level 30 (M6).** The vanilla client assumes the vanilla curve.
 
-Spikes for 1, 3, 4 and 5 are each about half a day and should happen before their milestones are planned in detail.
+All five were dealt with; 2, 3 and 5 went away with the redesign.
 
 ## How the coding work runs
 

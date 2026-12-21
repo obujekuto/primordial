@@ -18,6 +18,16 @@ Items marked **Decide** need Aleksi's answer first. Everything else is agreed.
   Ghast, can lock a fight. Bosses don't roll modifiers today because they aren't natural spawns, so this only matters
   if that changes.
 
+### Found in the 2026-12-21 review
+
+- **Decide: Ironman chat messages.** Becoming an Ironman and dying as one are announced to everyone in chat
+  ("X fell as an Ironman"). That's plaintext feedback, which Aleksi ruled out elsewhere. Keep, or show it another way
+  (a sound, the dark red name going back to white)?
+- **Decide: wolf armor and vanilla enchantments.** The Vanilla enchants sheet has no wolf armor x's, so wolf armor can't
+  take Protection, Thorns, Unbreaking or Mending. Intended?
+- **Decide: seasonal weather.** Rain and thunder run on vanilla's cycle all year; seasons only switch rain to snow.
+  The old design had a rainy spring and dry summer. Add it, or leave weather alone?
+
 ### Sheet housekeeping
 
 - Aleksi's original quest drafts are on the Quest drafts sheet for reference. Delete it when no longer needed.

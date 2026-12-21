@@ -179,7 +179,7 @@ public final class BodyTemperature {
 		player.hurtServer(player.level(), player.damageSources().dryOut(), (float) damage);
 	}
 
-	/** Freeze damage to players follows the preset's temperature damage. */
+	/** Freeze damage to players is scaled by temperature_damage. */
 	public static float scaleColdDamage(float amount, LivingEntity victim, DamageSource source) {
 		return victim instanceof ServerPlayer && source.is(DamageTypes.FREEZE)
 				? (float) (amount * PrimordialConfig.get().temperature().temperatureDamage())

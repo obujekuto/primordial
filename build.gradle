@@ -12,9 +12,6 @@ repositories {
 }
 
 fabricApi {
-	configureDataGeneration {
-		modId = "primordial"
-	}
 	configureTests {
 		createSourceSet = true
 		modId = "primordial-gametest"

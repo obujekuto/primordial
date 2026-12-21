@@ -5,7 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Allowed range of a numeric config value, inclusive. Values outside it fall back to the preset value. */
+/** Allowed range of a numeric config value, inclusive. Values outside it fall back to the default. */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.RECORD_COMPONENT)
 public @interface Range {

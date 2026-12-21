@@ -32,7 +32,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.ModifierRolls;
 
-/** The /primordial root command. Later milestones add their subcommands here. */
+/** The /primordial root command and its subcommands. */
 public final class PrimordialCommand {
 	private PrimordialCommand() {
 	}
@@ -157,6 +157,13 @@ public final class PrimordialCommand {
 				int maxRank = config.enchanting().maxRank();
 				if (old == null || old.weight() != modifier.weight() || old.ranks(maxRank) != modifier.ranks(maxRank) || !old.rollsOn().equals(modifier.rollsOn())) {
 					restart.add("item_modifiers." + id);
+				}
+			});
+			// the copies of vanilla enchantments get their weight and ranked effects at start-up
+			config.vanillaEnchants().forEach((id, copy) -> {
+				ModifierDefinition old = before.vanillaEnchants().get(id);
+				if (old == null || old.weight() != copy.weight() || old.min() != copy.min() || old.max() != copy.max()) {
+					restart.add("vanilla_enchants." + id);
 				}
 			});
 		}
