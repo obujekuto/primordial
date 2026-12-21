@@ -19,11 +19,13 @@ public class IronmanGameTest {
 		helper.assertTrue(player.getExperienceReward(helper.getLevel(), null) > 0, Component.literal("a normal player drops XP"));
 		var commands = helper.getLevel().getServer().getCommands();
 		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
-		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman confirm");
 		helper.assertFalse(player.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("refused above level 1"));
 		player.setExperienceLevels(1);
 		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
 		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman");
+		helper.assertFalse(player.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("asking twice doesn't confirm"));
+		commands.performPrefixedCommand(player.createCommandSourceStack(), "primordial ironman confirm");
 		player.setExperienceLevels(20);
 		helper.assertTrue(player.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("an Ironman after confirming"));
 		helper.assertValueEqual(player.getMaxHealth(), 10f, Component.literal("half health"));
@@ -40,8 +42,8 @@ public class IronmanGameTest {
 	public void ironmenLoseTheirItemsOnDeath(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
-		// mock players share a UUID, so the two-step command could clash with the other test; set the flag directly
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(true));
+		// mock players share a UUID, so the ask-and-confirm command could clash with the other test; set the flag directly
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(true, 0));
 		player.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));

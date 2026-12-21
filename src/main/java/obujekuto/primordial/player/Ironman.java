@@ -14,6 +14,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -28,13 +29,13 @@ import obujekuto.primordial.core.data.PrimordialData;
 /**
  * Ironman: a player's own opt-in, at level 1 or below. They live with {@code ironman_health_mult} of their max health,
  * and when they die all their items are destroyed and all their XP is lost, none of either dropped. Their name is dark
- * red, and the server hears when they fall. Only an operator can turn it off.
+ * red, and the server hears when they fall (and how long they lasted, past an hour). Only an operator can turn it off.
  */
 public final class Ironman {
 	private static final String TEAM = "primordial_ironman";
 	private static final long CONFIRM_TICKS = 30 * 20;
 	private static final Identifier HEALTH_MODIFIER = Primordial.id("ironman_health");
-	/** Game time a player first ran the command, waiting for the confirming second run. */
+	/** Game time a player ran the command, waiting for {@code /primordial ironman confirm}. */
 	private static final Map<UUID, Long> PENDING = new ConcurrentHashMap<>();
 
 	private Ironman() {
@@ -49,8 +50,13 @@ public final class Ironman {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> show(newPlayer, is(newPlayer)));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player && is(player)) {
+				long played = playTime(player);
+				long minutes = (played - player.getAttachedOrCreate(PrimordialData.PLAYER).ironmanSince()) / 20 / 60;
+				String lasted = minutes >= 60 ? " after " + minutes / 60 + "h " + minutes % 60 + "m" : "";
 				player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name()
-						+ " fell as an Ironman").withStyle(ChatFormatting.DARK_RED), false);
+						+ " fell as an Ironman" + lasted).withStyle(ChatFormatting.DARK_RED), false);
+				// the next life counts from here
+				player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(true, played));
 			}
 		});
 		ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
@@ -64,7 +70,8 @@ public final class Ironman {
 
 	public static LiteralArgumentBuilder<CommandSourceStack> command() {
 		return Commands.literal("ironman")
-				.executes(Ironman::optIn)
+				.executes(context -> optIn(context, false))
+				.then(Commands.literal("confirm").executes(context -> optIn(context, true)))
 				.then(Commands.literal("off").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.then(Commands.argument("player", EntityArgument.player()).executes(context -> {
 							ServerPlayer player = EntityArgument.getPlayer(context, "player");
@@ -74,7 +81,7 @@ public final class Ironman {
 						})));
 	}
 
-	private static int optIn(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+	private static int optIn(CommandContext<CommandSourceStack> context, boolean confirm) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
 		if (is(player)) {
 			context.getSource().sendFailure(Component.literal("You're already an Ironman"));
@@ -85,22 +92,25 @@ public final class Ironman {
 			return 0;
 		}
 		long now = player.level().getGameTime();
-		Long first = PENDING.remove(player.getUUID());
-		if (first == null || now - first > CONFIRM_TICKS) {
+		Long asked = PENDING.remove(player.getUUID());
+		if (!confirm || asked == null || now - asked > CONFIRM_TICKS) {
 			PENDING.put(player.getUUID(), now);
-			context.getSource().sendSuccess(() -> Component.literal("You'll have half your health and lose all your items and XP when you die, and only an"
-					+ " operator can undo this. Run /primordial ironman again to confirm."), false);
+			context.getSource().sendSuccess(() -> Component.literal("Ironman: half health, and all your items and XP are deleted when you die."
+					+ " Only an operator can undo it. Run /primordial ironman confirm within 30 seconds."), false);
 			return 1;
 		}
 		set(player, true);
-		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name()
-				+ " is now an Ironman").withStyle(ChatFormatting.DARK_RED), false);
 		return 1;
 	}
 
 	private static void set(ServerPlayer player, boolean on) {
-		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(on));
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(on, playTime(player)));
 		show(player, on);
+	}
+
+	/** Ticks the player has played on this server; saved with their stats, so it survives relogs and restarts. */
+	private static long playTime(ServerPlayer player) {
+		return player.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
 	}
 
 	/**
