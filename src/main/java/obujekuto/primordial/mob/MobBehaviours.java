@@ -1,0 +1,149 @@
+package obujekuto.primordial.mob;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.core.data.MobData;
+import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.rarity.ModifierRolls;
+import obujekuto.primordial.mixin.mob.CreeperAccessor;
+import obujekuto.primordial.mixin.mob.MobAccessor;
+
+/**
+ * Mob modifiers that change behaviour: Blinking, Shrouded and Summoner on the mob's tick or when hurt, Leaping's
+ * leap goal, Charged creepers and Volatile death blasts. Rapid and Sharpshooter are in {@code MobMixin} and
+ * {@code ProjectileMixin}.
+ */
+public final class MobBehaviours {
+	/** Shrouded turns invisible again this long after it reappears. */
+	private static final int SHROUD_COOLDOWN_TICKS = 200;
+	/** How many copies a Summoner calls. */
+	private static final int SUMMONED_COPIES = 2;
+	/** Blinking only jumps to targets this far away, landing next to them. */
+	private static final double BLINK_MIN_DISTANCE = 5;
+	private static final double BLINK_MAX_DISTANCE = 16;
+
+	/** Game time of each mob's last Blink or Shroud. */
+	private static final Map<Mob, Long> LAST_BLINK = new WeakHashMap<>();
+	private static final Map<Mob, Long> LAST_SHROUD = new WeakHashMap<>();
+	/** Volatile blasts go off this long after death, hissing and smoking, so players can step away. */
+	private static final int VOLATILE_FUSE = 24;
+	private static final List<Fuse> FUSES = new ArrayList<>();
+
+	private record Fuse(ServerLevel level, LivingEntity source, Vec3 at, float power, long blowsAt) {
+	}
+
+	private MobBehaviours() {
+	}
+
+	public static void register() {
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			double power = MobModifiers.value(entity, "volatile");
+			if (power > 0 && MobModifiers.killedByPlayer(entity) && entity.level() instanceof ServerLevel level) {
+				level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.CREEPER_PRIMED, entity.getSoundSource(), 1, 0.8f);
+				FUSES.add(new Fuse(level, entity, entity.position(), (float) power, level.getGameTime() + VOLATILE_FUSE));
+			}
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			for (Iterator<Fuse> it = FUSES.iterator(); it.hasNext(); ) {
+				Fuse fuse = it.next();
+				long now = fuse.level().getGameTime();
+				if (now >= fuse.blowsAt()) {
+					it.remove();
+					fuse.level().explode(fuse.source(), fuse.at().x, fuse.at().y, fuse.at().z, fuse.power(), Level.ExplosionInteraction.NONE);
+				} else if (now % 4 == 0) {
+					fuse.level().sendParticles(ParticleTypes.SMOKE, fuse.at().x, fuse.at().y + 0.5, fuse.at().z, 6, 0.3, 0.3, 0.3, 0.02);
+				}
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FUSES.clear());
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
+			if (victim instanceof Mob mob && victim.isAlive() && victim.getHealth() < victim.getMaxHealth() / 2) {
+				summon(mob, source.getEntity() instanceof LivingEntity attacker ? attacker : null);
+			}
+		});
+	}
+
+	/** Leaping mobs leap at their target; Charged creepers at X are vanilla charged creepers, as lightning makes them. */
+	public static void apply(Mob mob, MobData data) {
+		var goals = ((MobAccessor) mob).primordial$goalSelector();
+		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
+			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
+		}
+		if (MobModifiers.rank(mob, "charged") == ModifierRolls.RANKS && mob instanceof Creeper creeper) {
+			creeper.getEntityData().set(CreeperAccessor.primordial$poweredData(), true);
+		}
+	}
+
+	/** Once a second, from {@link MobModifiers#tick}. */
+	public static void tick(Mob mob) {
+		LivingEntity target = mob.getTarget();
+		if (target == null || !target.isAlive()) {
+			return;
+		}
+		long now = mob.level().getGameTime();
+		double blinking = MobModifiers.value(mob, "blinking");
+		double distance = mob.distanceTo(target);
+		if (blinking > 0 && distance > BLINK_MIN_DISTANCE && distance < BLINK_MAX_DISTANCE
+				&& now - LAST_BLINK.getOrDefault(mob, Long.MIN_VALUE / 2) >= blinking * 20) {
+			Vec3 from = mob.position();
+			Vec3 toward = from.subtract(target.position()).normalize().scale(2);
+			if (mob.randomTeleport(target.getX() + toward.x, target.getY() + 1, target.getZ() + toward.z, true, BlockTags.ENDERMAN_DOES_NOT_TELEPORT_TO)) {
+				LAST_BLINK.put(mob, now);
+				mob.level().playSound(null, from.x, from.y, from.z, SoundEvents.ENDERMAN_TELEPORT, mob.getSoundSource(), 1, 1);
+			}
+		}
+		double shrouded = MobModifiers.value(mob, "shrouded");
+		if (shrouded > 0 && now - LAST_SHROUD.getOrDefault(mob, Long.MIN_VALUE / 2) >= shrouded * 20 + SHROUD_COOLDOWN_TICKS) {
+			LAST_SHROUD.put(mob, now);
+			mob.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, (int) Math.round(shrouded * 20), 0, false, false));
+		}
+	}
+
+	/** Summoner: once, below half health, by chance at its rank, calls copies at half its level with no modifiers. */
+	private static void summon(Mob mob, LivingEntity attacker) {
+		MobData data = mob.getAttached(PrimordialData.MOB);
+		double chance = MobModifiers.value(mob, "summoner");
+		if (data == null || data.summoned() || chance <= 0 || !(mob.level() instanceof ServerLevel level)) {
+			return;
+		}
+		mob.setAttached(PrimordialData.MOB, data.withSummoned());
+		if (mob.getRandom().nextDouble() >= chance) {
+			return;
+		}
+		int count = SUMMONED_COPIES;
+		for (int i = 0; i < count; i++) {
+			Mob copy = (Mob) mob.getType().create(level, EntitySpawnReason.MOB_SUMMONED);
+			if (copy == null) {
+				return;
+			}
+			copy.snapTo(mob.getX() + mob.getRandom().nextInt(-2, 3), mob.getY(), mob.getZ() + mob.getRandom().nextInt(-2, 3), mob.getYRot(), 0);
+			copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
+			MobRarity.assign(copy, MobData.COMMON);
+			copy.setHealth(copy.getMaxHealth());
+			if (attacker != null) {
+				copy.setTarget(attacker);
+			}
+			level.addFreshEntityWithPassengers(copy);
+		}
+	}
+}

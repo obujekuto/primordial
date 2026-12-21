@@ -1,0 +1,21 @@
+{
+	"anvil_cost": 2,
+	"description": {
+		"text": "Keen"
+	},
+	"effects": {},
+	"max_cost": {
+		"base": 21,
+		"per_level_above_first": 10
+	},
+	"max_level": 10,
+	"min_cost": {
+		"base": 1,
+		"per_level_above_first": 10
+	},
+	"slots": [
+		"any"
+	],
+	"supported_items": "#primordial:modifiable",
+	"weight": 10
+}

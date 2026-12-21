@@ -1,0 +1,127 @@
+{
+	"minecraft:apple": {
+		"nutrition": 4,
+		"saturation": 2.4,
+		"regen_seconds": 0
+	},
+	"minecraft:baked_potato": {
+		"nutrition": 4,
+		"saturation": 3,
+		"regen_seconds": 0
+	},
+	"minecraft:beetroot": {
+		"nutrition": 1,
+		"saturation": 1.2,
+		"regen_seconds": 0
+	},
+	"minecraft:beetroot_soup": {
+		"nutrition": 8,
+		"saturation": 10,
+		"regen_seconds": 5
+	},
+	"minecraft:bread": {
+		"nutrition": 4,
+		"saturation": 4,
+		"regen_seconds": 0
+	},
+	"minecraft:cake": {
+		"nutrition": 3,
+		"saturation": 3,
+		"regen_seconds": 3
+	},
+	"minecraft:carrot": {
+		"nutrition": 2,
+		"saturation": 1.2,
+		"regen_seconds": 0
+	},
+	"minecraft:chorus_fruit": {
+		"nutrition": 4,
+		"saturation": 2.4,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_beef": {
+		"nutrition": 7,
+		"saturation": 9,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_chicken": {
+		"nutrition": 4,
+		"saturation": 3,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_cod": {
+		"nutrition": 5,
+		"saturation": 6,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_mutton": {
+		"nutrition": 6,
+		"saturation": 7.2,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_porkchop": {
+		"nutrition": 7,
+		"saturation": 9,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_rabbit": {
+		"nutrition": 6,
+		"saturation": 8,
+		"regen_seconds": 0
+	},
+	"minecraft:cooked_salmon": {
+		"nutrition": 6,
+		"saturation": 8,
+		"regen_seconds": 0
+	},
+	"minecraft:cookie": {
+		"nutrition": 2,
+		"saturation": 1,
+		"regen_seconds": 0
+	},
+	"minecraft:dried_kelp": {
+		"nutrition": 1,
+		"saturation": 0.6,
+		"regen_seconds": 0
+	},
+	"minecraft:golden_carrot": {
+		"nutrition": 5,
+		"saturation": 6,
+		"regen_seconds": 0
+	},
+	"minecraft:honey_bottle": {
+		"nutrition": 4,
+		"saturation": 1.2,
+		"regen_seconds": 0
+	},
+	"minecraft:melon_slice": {
+		"nutrition": 1,
+		"saturation": 0.6,
+		"regen_seconds": 0
+	},
+	"minecraft:mushroom_stew": {
+		"nutrition": 7,
+		"saturation": 8,
+		"regen_seconds": 3
+	},
+	"minecraft:pumpkin_pie": {
+		"nutrition": 8,
+		"saturation": 8,
+		"regen_seconds": 5
+	},
+	"minecraft:rabbit_stew": {
+		"nutrition": 14,
+		"saturation": 18,
+		"regen_seconds": 10
+	},
+	"minecraft:rotten_flesh": {
+		"nutrition": 2,
+		"saturation": 0.4,
+		"regen_seconds": 0
+	},
+	"minecraft:sweet_berries": {
+		"nutrition": 1,
+		"saturation": 0.4,
+		"regen_seconds": 0
+	}
+}

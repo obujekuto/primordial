@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Spoils"
+		},
+		"description": {
+			"text": "Get an enchanted book from a Rare or stronger mob"
+		},
+		"icon": {
+			"id": "minecraft:enchanted_book"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/broken",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Good as New"
+		},
+		"description": {
+			"text": "Repair a Broken item"
+		},
+		"icon": {
+			"id": "minecraft:anvil"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

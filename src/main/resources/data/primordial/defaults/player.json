@@ -1,0 +1,7 @@
+{
+	"ironman_health_mult": 0.5,
+	"elytra_flight": true,
+	"elytra_flight_speed": 0.03,
+	"elytra_grounded_seconds": 3,
+	"path_speed": 0.1
+}

@@ -1,0 +1,138 @@
+"""Writes the datapack enchantments: one for every item modifier, and a Primordial copy of every vanilla enchantment on
+the Vanilla enchants sheet, so Primordial never changes vanilla's own enchantments.
+
+Reads the exported defaults (src/main/resources/data/primordial/defaults/item_modifiers.json and vanilla_enchants.json,
+from tools/export_defaults.py). Each modifier becomes data/primordial/enchantment/<id>.json, supporting every item in
+#primordial:modifiable. Each vanilla enchantment on the sheet becomes data/primordial/enchantment/<id>.json, copied from
+vanilla's (same name, effects and items) with its exclusive set pointing at #primordial:exclusive_set/<set>, which holds
+the copies and vanilla's own set, so the copies keep vanilla's exclusivity with each other and with the originals. Top
+rank, weight, slots and ranked effects are set from the config when the server starts (ItemModifiers.register), and the
+config decides which item types take each one.
+
+The enchantment tags that pick new enchantments (#minecraft:non_treasure, treasure, on_random_loot, tradeable) are
+replaced with vanilla's lists (read from the Minecraft jar) with each vanilla enchantment swapped for its Primordial
+copy, plus every modifier; vanilla Fire Protection is swapped for Primordial's Fire Protection. Tags that give an
+enchantment behaviour (#minecraft:prevents_ice_melting, smelts_loot, ...) get the copies added. Retired modifiers keep
+an enchantment so items that have them still load; nothing offers them any more.
+
+    python tools/generate_enchantments.py [path to minecraft-merged.jar]
+"""
+import json
+import pathlib
+import shutil
+import sys
+import zipfile
+
+RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources"
+DEFAULTS = RESOURCES / "data/primordial/defaults"
+ENCHANTMENTS = RESOURCES / "data/primordial/enchantment"
+MODIFIABLE = RESOURCES / "data/primordial/tags/item/modifiable.json"
+VANILLA_TAGS = RESOURCES / "data/minecraft/tags/enchantment"
+EXCLUSIVE_SETS = RESOURCES / "data/primordial/tags/enchantment/exclusive_set"
+JAR = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path.home() / ".gradle/caches/fabric-loom/26.4/minecraft-merged.jar"
+# tags whose enchantments are offered anew: replaced, with each vanilla enchantment swapped for its copy
+SWAPPED_TAGS = ["non_treasure", "treasure", "on_random_loot", "tradeable"]
+# tags that give an enchantment behaviour: the copies join the vanilla originals
+BEHAVIOUR_TAGS = ["prevents_bee_spawns_when_mining", "prevents_decorated_pot_shattering", "prevents_ice_melting",
+                  "prevents_infested_spawns", "smelts_loot"]
+# what Primordial's copies change from vanilla's own definitions
+COPY_CHANGES = {
+    # Physical Protection: melee and contact damage only; the other protections and Primordial's element
+    # protections cover the rest
+    "protection": lambda e: (e.update(description={"text": "Physical Protection"}),
+                             e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"]["tags"].extend(
+                                 {"expected": False, "id": tag} for tag in
+                                 ["#primordial:not_physical", "#minecraft:is_projectile", "#minecraft:is_explosion", "#minecraft:is_fall"])),
+    "power": lambda e: e.update(supported_items="#primordial:launchers"),
+    "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
+}
+RETIRED = ["breathable", "hasty"]
+TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
+         "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
+
+
+def main():
+    modifiers = json.loads((DEFAULTS / "item_modifiers.json").read_text(encoding="utf-8"))
+    copies = list(json.loads((DEFAULTS / "vanilla_enchants.json").read_text(encoding="utf-8")))
+    shutil.rmtree(ENCHANTMENTS, ignore_errors=True)
+    shutil.rmtree(EXCLUSIVE_SETS, ignore_errors=True)
+    shutil.rmtree(RESOURCES / "data/primordial/tags/item/enchantable", ignore_errors=True)
+    write(MODIFIABLE, {"values": [f"#primordial:modifier_types/{t}" for t in TYPES]})
+
+    # vanilla id -> Primordial id, for every vanilla enchantment Primordial replaces
+    swap = {f"minecraft:{id_}": f"primordial:{id_}" for id_ in copies}
+    swap["minecraft:fire_protection"] = "primordial:fire_protection"
+
+    def swapped(values):
+        out = []
+        for value in values:
+            value = swap.get(value, value)
+            if value not in out:
+                out.append(value)
+        return out
+
+    exclusive_sets = {}
+    for id_ in copies:
+        enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{id_}.json"))
+        vanilla_set = enchantment.get("exclusive_set")
+        if isinstance(vanilla_set, str) and vanilla_set.startswith("#minecraft:"):
+            name = vanilla_set.removeprefix("#minecraft:")
+            exclusive_sets[name] = vanilla_set
+            enchantment["exclusive_set"] = f"#primordial:{name}"
+        else:
+            # no set of its own: only exclusive with the vanilla original
+            enchantment["exclusive_set"] = f"minecraft:{id_}"
+        COPY_CHANGES.get(id_, lambda e: None)(enchantment)
+        write(ENCHANTMENTS / f"{id_}.json", enchantment)
+    for name, vanilla_set in exclusive_sets.items():
+        members = json.loads(jar_text(f"data/minecraft/tags/enchantment/{name}.json"))["values"]
+        write(RESOURCES / f"data/primordial/tags/enchantment/{name}.json",
+              {"values": [swap[m] for m in members if m in swap] + [vanilla_set]})
+
+    retired = {id_: {"name": id_.replace("_", " ").title(), "weight": 1} for id_ in RETIRED}
+    for id_, modifier in {**modifiers, **retired}.items():
+        enchantment = {
+            "anvil_cost": 2,
+            "description": {"text": modifier["name"]},
+            "effects": {},
+            "max_cost": {"base": 21, "per_level_above_first": 10},
+            "max_level": 10,
+            "min_cost": {"base": 1, "per_level_above_first": 10},
+            "slots": ["any"],
+            "supported_items": "#primordial:modifiable",
+            "weight": max(1, modifier["weight"]),
+        }
+        if id_ == "fire_protection":
+            # takes vanilla Fire Protection's place among the protections
+            enchantment["exclusive_set"] = "#primordial:exclusive_set/armor"
+        write(ENCHANTMENTS / f"{id_}.json", enchantment)
+
+    for tag in SWAPPED_TAGS:
+        values = swapped(vanilla_tag(tag))
+        if tag == "non_treasure":
+            values += [f"primordial:{id_}" for id_ in modifiers if f"primordial:{id_}" not in values]
+        write(VANILLA_TAGS / f"{tag}.json", {"replace": True, "values": values})
+    for tag in BEHAVIOUR_TAGS:
+        write(VANILLA_TAGS / f"{tag}.json", {"replace": False, "values": [swap[v] for v in vanilla_tag(tag) if v in swap]})
+    # the client lists enchantments in this tag in its order: the copies where vanilla has the originals, then the
+    # modifiers alphabetically, as their lore lines are
+    order = [swap[v] for v in vanilla_tag("tooltip_order") if v in swap and v != "minecraft:fire_protection"]
+    write(VANILLA_TAGS / "tooltip_order.json", {"replace": False, "values": order + [f"primordial:{id_}" for id_ in sorted(modifiers)]})
+    print(f"{len(modifiers)} enchantments, {len(copies)} copies of vanilla's")
+
+
+def vanilla_tag(name):
+    return json.loads(jar_text(f"data/minecraft/tags/enchantment/{name}.json"))["values"]
+
+
+def jar_text(path):
+    with zipfile.ZipFile(JAR) as jar:
+        return jar.read(path).decode("utf-8")
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent="\t") + "\n", encoding="utf-8", newline="\n")
+
+
+main()

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/rare_mob",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Elite Hunter"
+		},
+		"description": {
+			"text": "Kill an Epic mob"
+		},
+		"icon": {
+			"id": "minecraft:wither_skeleton_skull"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

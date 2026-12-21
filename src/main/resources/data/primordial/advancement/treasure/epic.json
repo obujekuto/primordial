@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/rare",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Epic Loot"
+		},
+		"description": {
+			"text": "Find an Epic item"
+		},
+		"icon": {
+			"id": "minecraft:diamond_sword"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

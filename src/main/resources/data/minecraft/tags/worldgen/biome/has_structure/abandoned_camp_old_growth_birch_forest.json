@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:old_growth_birch_forest_spring",
+		"primordial:old_growth_birch_forest_autumn",
+		"primordial:old_growth_birch_forest_winter"
+	]
+}

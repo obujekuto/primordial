@@ -64,3 +64,11 @@ replay_*.log
 *.hprof
 *.jfr
 
+
+# local test server
+/Minecraft Server/
+
+# local files
+logs/
+screenshots-2026-12-17/
+doc-backup-2026-12-17/

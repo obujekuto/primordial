@@ -1,0 +1,28 @@
+{
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:tick"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Primordial: Survival"
+		},
+		"description": {
+			"text": "The world has weather now. Dress for it."
+		},
+		"icon": {
+			"id": "minecraft:campfire"
+		},
+		"frame": "task",
+		"hidden": false,
+		"background": "minecraft:block/snow",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

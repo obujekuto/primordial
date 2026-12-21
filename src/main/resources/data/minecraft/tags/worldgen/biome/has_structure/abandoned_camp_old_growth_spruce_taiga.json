@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:old_growth_spruce_taiga_spring",
+		"primordial:old_growth_spruce_taiga_autumn",
+		"primordial:old_growth_spruce_taiga_winter"
+	]
+}

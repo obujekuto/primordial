@@ -1,0 +1,28 @@
+{
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:tick"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Primordial: Frontier"
+		},
+		"description": {
+			"text": "The wild is dangerous until you make it home."
+		},
+		"icon": {
+			"id": "minecraft:compass"
+		},
+		"frame": "task",
+		"hidden": false,
+		"background": "minecraft:block/stone",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

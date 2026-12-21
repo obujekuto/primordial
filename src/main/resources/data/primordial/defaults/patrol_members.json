@@ -1,0 +1,32 @@
+{
+	"minecraft:pillager": {
+		"weight": 50,
+		"max": 0,
+		"from_danger": 0,
+		"from_size": 1
+	},
+	"minecraft:vindicator": {
+		"weight": 30,
+		"max": 3,
+		"from_danger": 0,
+		"from_size": 1
+	},
+	"minecraft:evoker": {
+		"weight": 6,
+		"max": 1,
+		"from_danger": 0.5,
+		"from_size": 3
+	},
+	"minecraft:illusioner": {
+		"weight": 4,
+		"max": 1,
+		"from_danger": 0.75,
+		"from_size": 3
+	},
+	"minecraft:ravager": {
+		"weight": 5,
+		"max": 1,
+		"from_danger": 0.5,
+		"from_size": 4
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"replace": true,
+	"values": [
+		"minecraft:binding_curse",
+		"minecraft:vanishing_curse",
+		"primordial:swift_sneak",
+		"primordial:soul_speed",
+		"primordial:frost_walker",
+		"primordial:mending",
+		"primordial:wind_burst"
+	]
+}

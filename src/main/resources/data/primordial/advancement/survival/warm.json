@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Breaking a Sweat"
+		},
+		"description": {
+			"text": "Feel your body temperature rise to Hot"
+		},
+		"icon": {
+			"id": "minecraft:blaze_powder"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Good Dog"
+		},
+		"description": {
+			"text": "Put enchanted armor on your wolf"
+		},
+		"icon": {
+			"id": "minecraft:wolf_armor"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

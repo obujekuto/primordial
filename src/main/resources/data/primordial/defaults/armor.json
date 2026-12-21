@@ -1,0 +1,142 @@
+{
+	"minecraft:leather_helmet": {
+		"armor": 1,
+		"toughness": 0,
+		"durability": 55
+	},
+	"minecraft:leather_chestplate": {
+		"armor": 3,
+		"toughness": 0,
+		"durability": 80
+	},
+	"minecraft:leather_leggings": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 75
+	},
+	"minecraft:leather_boots": {
+		"armor": 1,
+		"toughness": 0,
+		"durability": 65
+	},
+	"minecraft:copper_helmet": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 121
+	},
+	"minecraft:copper_chestplate": {
+		"armor": 4,
+		"toughness": 0,
+		"durability": 176
+	},
+	"minecraft:copper_leggings": {
+		"armor": 3,
+		"toughness": 0,
+		"durability": 165
+	},
+	"minecraft:copper_boots": {
+		"armor": 1,
+		"toughness": 0,
+		"durability": 143
+	},
+	"minecraft:golden_helmet": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 77
+	},
+	"minecraft:golden_chestplate": {
+		"armor": 5,
+		"toughness": 0,
+		"durability": 112
+	},
+	"minecraft:golden_leggings": {
+		"armor": 3,
+		"toughness": 0,
+		"durability": 105
+	},
+	"minecraft:golden_boots": {
+		"armor": 1,
+		"toughness": 0,
+		"durability": 91
+	},
+	"minecraft:chainmail_helmet": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 165
+	},
+	"minecraft:chainmail_chestplate": {
+		"armor": 5,
+		"toughness": 0,
+		"durability": 240
+	},
+	"minecraft:chainmail_leggings": {
+		"armor": 4,
+		"toughness": 0,
+		"durability": 225
+	},
+	"minecraft:chainmail_boots": {
+		"armor": 1,
+		"toughness": 0,
+		"durability": 195
+	},
+	"minecraft:iron_helmet": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 165
+	},
+	"minecraft:iron_chestplate": {
+		"armor": 6,
+		"toughness": 0,
+		"durability": 240
+	},
+	"minecraft:iron_leggings": {
+		"armor": 5,
+		"toughness": 0,
+		"durability": 225
+	},
+	"minecraft:iron_boots": {
+		"armor": 2,
+		"toughness": 0,
+		"durability": 195
+	},
+	"minecraft:diamond_helmet": {
+		"armor": 3,
+		"toughness": 2,
+		"durability": 363
+	},
+	"minecraft:diamond_chestplate": {
+		"armor": 8,
+		"toughness": 2,
+		"durability": 528
+	},
+	"minecraft:diamond_leggings": {
+		"armor": 6,
+		"toughness": 2,
+		"durability": 495
+	},
+	"minecraft:diamond_boots": {
+		"armor": 3,
+		"toughness": 2,
+		"durability": 429
+	},
+	"minecraft:netherite_helmet": {
+		"armor": 3,
+		"toughness": 3,
+		"durability": 407
+	},
+	"minecraft:netherite_chestplate": {
+		"armor": 8,
+		"toughness": 3,
+		"durability": 592
+	},
+	"minecraft:netherite_leggings": {
+		"armor": 6,
+		"toughness": 3,
+		"durability": 555
+	},
+	"minecraft:netherite_boots": {
+		"armor": 3,
+		"toughness": 3,
+		"durability": 481
+	}
+}

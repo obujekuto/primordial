@@ -2,14 +2,15 @@
 	"schemaVersion": 1,
 	"id": "primordial",
 	"version": "${version}",
-	"name": "primordial",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Primordial",
+	"description": "Seasons, body temperature, a wild that settles as you live in it, rare mobs and enchantments up to rank X. Server-side; works with vanilla clients.",
 	"authors": [
-		"Me!"
+		"obujekuto"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://github.com/obujekuto/primordial",
+		"sources": "https://github.com/obujekuto/primordial",
+		"issues": "https://github.com/obujekuto/primordial/issues"
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/primordial/icon.png",
@@ -17,20 +18,10 @@
 	"entrypoints": {
 		"main": [
 			"obujekuto.primordial.Primordial"
-		],
-		"client": [
-			"obujekuto.primordial.client.PrimordialClient"
-		],
-		"fabric-datagen": [
-			"obujekuto.primordial.client.PrimordialDataGenerator"
 		]
 	},
 	"mixins": [
-		"primordial.mixins.json",
-		{
-			"config": "primordial.client.mixins.json",
-			"environment": "client"
-		}
+		"primordial.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

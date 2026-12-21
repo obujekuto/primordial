@@ -1,0 +1,97 @@
+package obujekuto.primordial;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import obujekuto.primordial.item.VanillaRanks;
+
+public class VanillaRankGameTest {
+	private static ItemStack enchanted(GameTestHelper helper, Item item, ResourceKey<Enchantment> key, int rank) {
+		ItemStack stack = new ItemStack(item);
+		stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key), rank);
+		return stack;
+	}
+
+	@GameTest
+	public void oneLevelEnchantmentsGetRanksExceptCurses(GameTestHelper helper) {
+		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.SILK_TOUCH).value().getMaxLevel(), 10, Component.literal("Silk Touch"));
+		helper.assertValueEqual(enchantments.getOrThrow(VanillaRanks.MENDING).value().getMaxLevel(), 10, Component.literal("Mending"));
+		helper.assertValueEqual(enchantments.getOrThrow(Enchantments.BINDING_CURSE).value().getMaxLevel(), 1, Component.literal("Curse of Binding"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void rankFiveMatchesVanilla(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 5), 10), 20,
+				Component.literal("Mending V repairs 2 per XP"));
+		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 10), 10), 40,
+				Component.literal("Mending X repairs 4 per XP"));
+		helper.assertValueEqual(EnchantmentHelper.processBlockExperience(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.SILK_TOUCH, 5), 10), 0,
+				Component.literal("Silk Touch V keeps no XP"));
+		helper.assertValueEqual(EnchantmentHelper.processBlockExperience(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.SILK_TOUCH, 10), 10), 10,
+				Component.literal("Silk Touch X keeps all XP"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void multishotIsAChance(GameTestHelper helper) {
+		var random = helper.getLevel().getRandom();
+		ItemStack crossbow = enchanted(helper, Items.CROSSBOW, VanillaRanks.MULTISHOT, 5);
+		helper.assertValueEqual(EnchantmentHelper.processProjectileCount(helper.getLevel(), crossbow, helper.makeMockServerPlayerInLevel(), 1), 1,
+				Component.literal("no fixed extra arrows"));
+		helper.assertValueEqual(EnchantmentHelper.processProjectileSpread(helper.getLevel(), crossbow, helper.makeMockServerPlayerInLevel(), 0), 1.5f,
+				Component.literal("a tight cluster"));
+		ItemStack three = enchanted(helper, Items.CROSSBOW, VanillaRanks.MULTISHOT, 3);
+		ItemStack ten = enchanted(helper, Items.CROSSBOW, VanillaRanks.MULTISHOT, 10);
+		int extra = 0;
+		for (int i = 0; i < 1000; i++) {
+			helper.assertValueEqual(VanillaRanks.multishotExtra(crossbow, random), 1, Component.literal("Multishot V: one extra arrow"));
+			helper.assertValueEqual(VanillaRanks.multishotExtra(ten, random), 2, Component.literal("Multishot X: two extra arrows"));
+			extra += VanillaRanks.multishotExtra(three, random);
+		}
+		helper.assertTrue(extra > 500 && extra < 700, Component.literal("Multishot III: one extra arrow 60% of the time, was " + extra));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void ranksFollowTheSheet(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(1, 2, 1));
+		var source = level.damageSources().generic();
+		helper.assertValueEqual(EnchantmentHelper.modifyDamage(level, enchanted(helper, Items.IRON_SWORD, VanillaRanks.SHARPNESS, 10), pig, source, 0), 4f,
+				Component.literal("Sharpness X: +4"));
+		helper.assertTrue(Math.abs(EnchantmentHelper.modifyDamage(level, enchanted(helper, Items.IRON_SWORD, VanillaRanks.SHARPNESS, 1), pig, source, 0) - 0.4f) < 0.001,
+				Component.literal("Sharpness I: +0.4"));
+		var fortune = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(VanillaRanks.FORTUNE);
+		int total = 0;
+		for (int i = 0; i < 1000; i++) {
+			int rolled = VanillaRanks.rolledLevel(fortune, 5, level.getRandom());
+			helper.assertTrue(rolled == 1 || rolled == 2, Component.literal("Fortune V is 1.5 levels"));
+			total += rolled;
+		}
+		helper.assertTrue(total > 1400 && total < 1600, Component.literal("Fortune V averages 1.5, was " + total / 1000.0));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void infinityRanks(GameTestHelper helper) {
+		ItemStack five = enchanted(helper, Items.BOW, VanillaRanks.INFINITY, 5);
+		ItemStack ten = enchanted(helper, Items.BOW, VanillaRanks.INFINITY, 10);
+		for (int i = 0; i < 20; i++) {
+			helper.assertValueEqual(VanillaRanks.ammoUse(five, new ItemStack(Items.ARROW), 1, 0), 0, Component.literal("V saves plain arrows"));
+			helper.assertValueEqual(VanillaRanks.ammoUse(five, new ItemStack(Items.SPECTRAL_ARROW), 1, 1), 1, Component.literal("V uses spectral arrows"));
+			helper.assertValueEqual(VanillaRanks.ammoUse(ten, new ItemStack(Items.SPECTRAL_ARROW), 1, 1), 0, Component.literal("X saves spectral arrows"));
+		}
+		helper.succeed();
+	}
+}

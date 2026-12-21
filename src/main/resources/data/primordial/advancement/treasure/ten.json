@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/rank_x",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Overloaded"
+		},
+		"description": {
+			"text": "Have ten enchantments on one item"
+		},
+		"icon": {
+			"id": "minecraft:enchanting_table"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"drop_mult": 1,
+	"fatigue_per_kill": 0.1,
+	"fatigue_radius": 32,
+	"fatigue_minutes": 60,
+	"book_chance_rare": 0.1,
+	"book_chance_epic": 0.35,
+	"chest_item_chance": 0.35,
+	"ore_nuggets": true
+}

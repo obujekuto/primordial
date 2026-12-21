@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/wet",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Soaked to the Bone"
+		},
+		"description": {
+			"text": "Get Drenched. Soaked-through clothes keep no warmth in, and the wet chills you"
+		},
+		"icon": {
+			"id": "minecraft:kelp"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

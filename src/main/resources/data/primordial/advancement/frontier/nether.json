@@ -1,0 +1,29 @@
+{
+	"parent": "primordial:frontier/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:changed_dimension",
+			"conditions": {
+				"to": "minecraft:the_nether"
+			}
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Into the Fire"
+		},
+		"description": {
+			"text": "Enter the Nether. It never fully calms down"
+		},
+		"icon": {
+			"id": "minecraft:netherrack"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,6 +1,6 @@
 # Primordial: Core Design Document
 
-Primordial is a server-side Fabric mod that adds RPG-style rarity, regional mob scaling and a survival temperature system. Everything runs on the server and works with unmodded vanilla clients.
+Primordial is a server-side Fabric mod that adds seasons, a survival temperature system, mob and item rarity with modifiers, and a wild that calms down as players settle it. Everything runs on the server and works with unmodded vanilla clients.
 
 ## Contents
 
@@ -8,260 +8,935 @@ Primordial is a server-side Fabric mod that adds RPG-style rarity, regional mob 
 2. [Rarity](#2-rarity)
 3. [Item modifiers](#3-item-modifiers)
 4. [Mob modifiers](#4-mob-modifiers)
-5. [Regional mob level scaling](#5-regional-mob-level-scaling)
-6. [Temperature, insulation and wetness](#6-temperature-insulation-and-wetness)
-7. [Freezing](#7-freezing)
-8. [Temperature status effects](#8-temperature-status-effects)
-9. [Temperature damage](#9-temperature-damage)
-10. [Open questions](#10-open-questions)
+5. [Danger](#5-danger)
+6. [Player health](#6-player-health)
+7. [Loot and area fatigue](#7-loot-and-area-fatigue)
+8. [Temperature, insulation and wetness](#8-temperature-insulation-and-wetness)
+9. [Freezing](#9-freezing)
+10. [Heat stroke](#10-heat-stroke)
+11. [Temperature damage](#11-temperature-damage)
+12. [Player HUD](#12-player-hud)
+13. [Seasons](#13-seasons)
+14. [Pacing and consequences](#14-pacing-and-consequences)
+15. [Reasons to come back](#15-reasons-to-come-back)
+16. [Difficulty presets](#16-difficulty-presets)
+17. [Configuration](#17-configuration)
+18. [World permanence](#18-world-permanence)
+19. [Advancements](#19-advancements)
+20. [Optional extras](#20-optional-extras)
+21. [Open questions](#21-open-questions)
+22. [Wolves](#22-wolves)
+23. [Villager quests](#23-villager-quests)
+24. [Food](#24-food)
 
-The full modifier list, with which items and mobs each modifier can roll on, lives in [`modifiers.xlsx`](modifiers.xlsx).
+The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`](modifiers.xlsx).
 
 ---
 
 ## 1. Design principles
 
-- Common, Uncommon, Rare and Epic are shared rarity tiers for items and hostile mobs.
-- Rarity decides how many modifiers something has, not how strong each one is.
-- Mob level scales with three-dimensional distance from the world origin.
-- Mob level raises base health, attack damage and the chance of modifiers.
-- Mob level is generated at spawn and persists.
-- Equipment uses one unified **insulation** attribute. There are no separate cold or heat resistance values or modifiers.
-- Wetness reduces insulation, and can push it negative.
-- Armor is not automatically the best survival clothing. Equipment should trade combat strength against environmental protection.
+- Common, Uncommon, Rare, Epic and Legendary are shared rarity tiers for items and mobs.
+- A mob's rarity decides how many modifiers it has. An item's rarity follows the sum of its enchantment ranks.
+- There are no levels. Health, XP and enchanting work as in vanilla.
+- The wild is dangerous, and it calms down where players spend time. Chunks players have lived in for hours spawn few modified mobs; the area around world spawn spawns none.
+- Rare and stronger mobs are rare events with real rewards: enchanted books, and for Legendary mobs a guaranteed prize.
+- Equipment provides insulation points; each keeps 1 °C of cold out. There are no separate cold or heat resistance values, and no armor warms and cools at once.
+- Wetness weakens insulation, down to nothing when Drenched, and chills the player.
+- Armor is not automatically the best survival clothing. Equipment trades combat strength against environmental protection.
 - Every value, threshold and probability is configurable.
 - All systems are server-authoritative and compatible with vanilla clients.
+- Primordial permanently changes the world it runs in (section 18). Removing it is not supported.
+- Every value has one default and can be overridden per server (section 17).
+
+### Design direction
+
+Primordial is a slower, more deliberate way to play Minecraft. Seasons and temperature make the world feel alive and give everyday play stakes. Rare mobs, enchantment ranks up to X and Legendary hunts give experienced players new goals in a game they already know.
+
+**Pillars**
+
+1. **Time matters.** The year turns, and winter is coming. Players plan ahead: food, fuel, clothing, shelter.
+2. **The wild is the difficulty dial.** Players choose their risk by choosing where to go. Home is safe because they live there; unvisited land pays better and can kill you.
+3. **Preparation beats grinding.** Most dangers can be avoided by packing the right gear, food and timing, not by having higher numbers.
+4. **Consequences, not punishment.** Mistakes cost something real (items, time, a wasted expedition), but never wipe out hours of progress.
+5. **Loot is worth looking at.** An item's name colour shows its rarity at a glance, and its lore shows what each enchantment does.
+6. **Readable on a vanilla client.** Everything a player needs to decide is visible through names, lore, the scoreboard or the world itself.
+
+**Guardrails: slow, never tedious**
+
+- Every slowdown must create a decision, not a wait. Winter asks "did you prepare?", not "wait 2 hours".
+- No per-item timers or inventory chores, such as food spoilage on every stack.
+- Systems explain themselves in game. A player should never need a wiki to survive their first winter.
+- Nothing forces a playstyle. Builders near spawn can avoid the frontier and still enjoy seasons.
 
 ---
 
 ## 2. Rarity
 
-Items and hostile mobs share four rarity tiers. They reuse Minecraft's own rarity names and colors.
+Items and mobs share five rarity tiers. The first four reuse Minecraft's own rarity names and colors; Legendary is our own orange.
 
-| Rarity   | Color (vanilla) | Modifiers | Meaning                                         |
-|----------|-----------------|----------:|-------------------------------------------------|
-| Common   | White           | 0         | No modifiers                                    |
-| Uncommon | Yellow          | 1–2       | Basic modified equipment or enemies             |
-| Rare     | Aqua            | 3–4       | Strong combinations of modifiers                |
-| Epic     | Light purple    | 5         | Highly modified equipment or dangerous enemies  |
+| Rarity    | Color        | Mob modifiers | Item: sum of enchantment ranks |
+|-----------|--------------|--------------:|-------------------------------:|
+| Common    | White        | 0             | 0                              |
+| Uncommon  | Yellow       | 1–2           | 1–9                            |
+| Rare      | Aqua         | 3–4           | 10–19                          |
+| Epic      | Light purple | exactly 5     | 20–34                          |
+| Legendary | Orange       | 6             | 35 or more                     |
 
-A single item or mob never rolls the same modifier twice, so every item type and mob type needs at least five compatible modifiers to be able to roll Epic.
+- A mob's rarity is rolled once when it spawns and stored on it (section 5). An element only counts when it fills a modifier slot.
+- An item's rarity follows the **sum of its enchantment ranks**, vanilla and Primordial alike, curses excluded: Sharpness V and Unbreaking III make 8, Uncommon. Enchanted books follow the same rule, so a book's name colour shows how good it is. The thresholds are configurable (`rarity.item_rare_from` and so on).
+- Ranks go up to X, and an item holds at most 10 enchantments.
 
 ---
 
 ## 3. Item modifiers
 
-Items can generate with random modifiers according to their rarity. Each modifier is only allowed on the item types it makes sense for: for example, movement speed only rolls on boots.
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 52 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
 
-Modifier categories:
+- Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
+- They never duplicate a vanilla enchantment or effect.
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Quick-drying, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
+- Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 
-- **Combat:** attack damage, attack speed, knockback, reach.
-- **Defense:** maximum health, armor, armor toughness, knockback resistance.
-- **Movement:** movement speed, jump strength, safe fall distance, step height.
-- **Environmental:** insulation, wetness resistance, drying speed. Insulation replaces cold and heat resistance, so those are not modifiers.
-- **Utility:** mining speed, durability, luck, breathing.
-- **Special abilities:** on-hit effects such as lifesteal, freezing or setting the target on fire.
+**Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's.
 
-Where a vanilla attribute exists (for example `movement_speed` or `armor`), the modifier should be an attribute modifier on the item, so vanilla clients show it in the tooltip. Custom effects need server-side logic and should be described in the item's lore.
+### Elements
+
+Besides the physical hit there are four elements: fire, frost, poison and wither.
+
+- A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. Only the strongest element hits in full; the others deal a third (`secondary_element_share`).
+- 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Vanilla Protection doesn't count against elements.
+- Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
 
 ---
 
 ## 4. Mob modifiers
 
-Hostile mobs can spawn with random modifiers according to their rarity. Modifiers are picked from configurable pools, and each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight).
+Mobs can spawn with random modifiers according to their rarity: 47 by default (Mob modifiers sheet, `mob_modifiers.json`). Each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight), and some only roll where danger is high enough (`from_danger`).
+
+- **Ranks.** Each modifier rolls a rank from I to X with the danger where the mob spawned: about 1 + 9 × danger, give or take one. Its value rises from Rank I to Rank X on the sheet. Blinking and Ethereal get stronger as their number falls.
+- **On-death modifiers** (Oozing, Infested, Volatile and the like) only go off when a player, their arrow or their pet killed the mob, so mob farms can't trigger them.
 
 ### Nameplates
 
-A modified mob shows its level, name and modifiers on one line, using the mob's normal custom name:
+A modified mob shows its modifiers and their ranks, then its name, on one line, using the mob's normal custom name:
 
-> **Level 40 Zombie** (Hasted, Regenerating, Vampiric)
+> Fiery X Ethereal III **Zombie**
 
-- "Level 40 Zombie" uses the mob's rarity color; the modifier list is gray.
+- The modifiers are white; "Zombie" uses the mob's rarity color. A modifier the mob's kind always has (a blaze's Fiery) isn't listed.
+- Uncommon and rarer mobs give off big dust particles in their rarity color, seen from 32 blocks: a faint mote for Uncommon, an aura for Rare, a denser one for Epic, and for Legendary an orange ring at its feet with rising sparks.
 - The modifier names shown must match the modifiers actually applied.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
+- Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.
+- `/primordial inspect` on a mob you look at lists its rarity, the danger it spawned in, and each modifier with its rank, value and description.
 
 ---
 
-## 5. Regional mob level scaling
+## 5. Danger
 
-Mob level is based on how far the spawn point is from the world origin `(0, 0, 0)`, using three-dimensional distance:
+There are no mob levels. How dangerous an area is depends on how much time players have spent there.
+
+### Settled and wild chunks
+
+Vanilla records for every chunk how long players have spent near it (its *inhabited time*, the same counter vanilla's regional difficulty uses), and saves it with the world. Primordial reads it the other way round: the more time players spend in a chunk, the **safer** it gets.
 
 ```
-distance = sqrt(x² + y² + z²)
+settled = min(1, inhabited hours / settle_hours)         settle_hours default 10
+danger  = max(dimension floor, (1 − settled) ^ settle_curve)
 ```
 
-The further from the origin, the higher the level of naturally spawned hostile mobs.
+- A chunk nobody has visited has danger 1, the most dangerous.
+- After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
+- **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
+- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75).
 
-### Level curve
+### Rarity chances
 
-| Setting | Default |
+When a mob spawns naturally, its rarity is rolled from the danger at its spawn position. Rare and stronger chances are also multiplied by area fatigue (section 7):
+
+| Rarity | Chance at danger 1 |
 |---|---:|
-| Level at the origin | 1 |
-| Maximum level | 80 |
-| Distance for maximum level | 15,000 blocks |
+| Uncommon | 30% |
+| Rare | 8% |
+| Epic | 1.5% |
+| Legendary | see below |
 
-```
-level = clamp(1 + 79 × distance / 15000, 1, 80)
-```
+Each chance scales with danger, so a half-settled chunk has half the odds. All chances are configurable (`rarity.json`).
 
-That is roughly one level every 190 blocks. Depth counts the same as horizontal distance, but the world is only 384 blocks tall, so Y adds at most about two levels.
+### Which mobs
 
-### What level changes
+- Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
+- Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had.
+- Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
+- **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. Patrol members roll a rarity like natural spawns; raids stay vanilla.
+- **The Killer Bunny.** A rabbit spawning naturally where danger is at least 25% turns into vanilla's Killer Bunny 1% of the time (`world.json`), and rolls rarity and modifiers from its own column.
+- **Rare and stronger mobs never despawn.** Walking away to make them despawn and respawn as a new roll doesn't work.
 
-Higher-level mobs get:
+### Health and damage
 
-- Higher base maximum health.
-- Higher attack damage.
-- A higher chance to roll modifiers, and to roll higher rarities.
+Common and Uncommon mobs have vanilla health and damage; their modifiers change them. Rare and stronger mobs are tougher:
 
-Level scaling is applied to base attributes **before** any modifiers.
+| Rarity | Health | Damage |
+|---|---:|---:|
+| Rare | ×2 | ×1.2 |
+| Epic | ×3 | ×1.4 |
+| Legendary | ×6 | ×1.6 |
 
-### Rarity chance by level
+Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for Rare, ×6 for Epic and ×10 for Legendary mobs, before area fatigue.
 
-- Low-level mobs are mostly Common.
-- Higher-level mobs are increasingly Uncommon.
-- Rare mobs become more common in dangerous regions.
-- Epic mobs are exceptionally dangerous encounters.
+### Legendary mobs
 
-The rarity probabilities are configurable.
+A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players within 32 blocks who can see it, and a generated name from two word lists, such as **Gorefang, the Hollow Maw**.
 
-### When level is decided
-
-Level is decided once, from the mob's spawn position, and stored on the mob. This means:
-
-- Mobs keep their level when players move away.
-- Luring a mob into a more dangerous region does not make it stronger.
-- Existing mobs keep their generated stats.
-- Levels survive server restarts.
-- Several nearby players never cause a mob's level to change.
+- **Where.** Only in chunks with danger 0.9 or more (`legendary_min_danger`), outside the spawn area. Chance 0.2% at danger 1.
+- **Reward.** It always drops a Legendary or Epic enchanted book with at least one enchantment at rank X (section 7).
+- **One per region.** A region of 8×8 chunks can produce one Legendary every `legendary_cooldown_days` (default 3) in-game days. The cooldown is saved with the world.
+- **A cap on Rare and stronger mobs.** A region holds at most `region_rare_cap` (default 4) living Rare or stronger mobs. Further spawns there roll no higher than Uncommon.
+- **Farming doesn't pay.** Every way to farm them is closed: rolls happen once and are stored, Rare and stronger mobs don't despawn, the region cooldown and cap hold, staying in one place settles it, and area fatigue lowers the chances further.
 
 ---
 
-## 6. Temperature, insulation and wetness
+## 6. Player health
 
-Insulation and wetness are part of one temperature simulation. The temperature system decides the environmental temperature; insulation and wetness decide how quickly the player's body temperature follows it.
+Players have vanilla health: 20 HP. XP is the vanilla XP bar again, earned and spent as in vanilla. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
 
-### Insulation
+---
 
-Insulation is a percentage provided by worn equipment. Each wearable piece has a configurable insulation value, and the player's total is combined from their gear by a configurable method.
+## 7. Loot and area fatigue
 
-| Insulation | Quality |
-|-----------:|---------|
-| 0–20%      | Worst   |
-| 20–40%     | Low     |
-| 40–60%     | Medium  |
-| 60–80%     | High    |
-| 80–100%    | Best    |
+### Enchanted books from mobs
+
+Rare and stronger mobs sometimes drop an enchanted book:
+
+| Mob | Book chance | Book rarity |
+|---|---:|---|
+| Rare | 10% | Uncommon or Rare |
+| Epic | 35% | Rare or Epic |
+| Legendary | always, with one enchantment at rank X | Epic or Legendary |
+
+- A book's enchantments are rolled until its rank sum lands in its rarity (section 2), on enchantments that can roll on some item.
+- **One drop per mob.** The book lands on the ground like any drop; anyone can pick it up. Kill XP drops as vanilla orbs.
+- **Player kills only.** As with vanilla kill XP, a player (or their tamed wolf) must have hurt the mob shortly before it died. Mobs nobody fought drop no books.
+- Vanilla drops are never changed or reduced. Gunpowder, bone and iron farms keep working.
+- Mobs drop gear only the vanilla way, from what they wear. Enchanted gear comes from chests, the enchanting table and books.
+
+### Chest loot
+
+Chests can hold enchanted gear and books. Their rarity follows the danger where the chest is, so far, unvisited structures hold the best loot.
+
+### Area fatigue
+
+Area fatigue stops XP farms and Rare-mob farms. It covers:
+
+- **All XP from killing mobs.** XP from ores, smelting, breeding, trading and fishing is not affected.
+- **Rare, Epic and Legendary spawn chances** in the area.
+- **Book drops** from Rare and stronger mobs.
+
+How it works:
+
+- The server counts mob deaths in each small area (default: a 32-block radius) over a rolling window (default: 60 minutes). The count is shared by all players. A kill counts where the mob spawned, so luring mobs elsewhere doesn't help, and the count is saved with the world. Only hostile kills a player took part in count; raids don't.
+- Each recent kill lowers XP, rarity chances and drop chances by 10% (`fatigue_per_kill`), down to zero. A farm reaches zero after ten kills.
+- Mobs from spawners count toward fatigue like any other, and never roll a rarity.
+- Fatigue fades as the window rolls on, so an area recovers after an hour without kills. Players who roam and fight in different places never notice it.
+
+---
+
+## 8. Temperature, insulation and wetness
+
+Insulation and wetness are part of one temperature simulation. The environment sets the outside temperature; insulation and wetness decide what the player feels, and the body follows that. Values come from the Temperature, Biomes, Insulation and Climate check sheets (`temperature.json`, `biomes.json`, `insulation.json`, `heat_sources.json`).
+
+### Temperature model
+
+Temperature is in °C, for both the environment and the player's body. 15 °C is comfortable.
+
+**Environment temperature** is the sum of:
+
+| Factor | Effect |
+|---|---|
+| Biome | From the biome table below, as on an autumn day. Biomes not in it (modded ones) follow vanilla's base temperature: snowy −40, plains 15, desert 35. Nether biomes have their own values (unlisted ones 30); the End is 0 |
+| Season | Winter −10, spring and autumn 0, summer +10, outdoors in the Overworld (section 13) |
+| Time of day | Night −5 under the sky; deserts, badlands and other dry hot biomes −15 at night |
+| Weather | Rain −2, snowfall −5, thunderstorm −3 |
+| Altitude | −0.27 per 8 blocks above Y 100: Jagged Peaks at Y 250 on a winter night is −50 |
+| Shelter | With no sky above, in the Overworld, the temperature moves toward 15: a quarter of the way under a roof, halfway below Y 40. Caves and houses are shelter from both cold and heat |
+| Heat sources | The warmest lit heat source in reach (`heat_sources.json`) adds its warmth, fading to nothing at its reach, but never warms the outside past 25 °C (`heat_source_max_c`). Where it's already hotter, it adds nothing |
+| Water | Standing in water −5, and wetness rises |
+
+Heat sources, warmth and reach in blocks:
+
+| Block | Warmth | Reach |
+|---|---:|---:|
+| Soul campfire | 20 | 6 |
+| Campfire | 16 | 5 |
+| Soul fire | 14 | 4 |
+| Fire | 12 | 4 |
+| Lava (and lava cauldrons) | 11 | 4 |
+| Blast furnace | 8 | 3 |
+| Furnace, smoker | 6 | 3 |
+| Magma block | 4 | 2 |
+
+Campfires and furnaces only count while lit.
+
+**Feels like** is the environment after what you wear and how wet you are. The **body temperature** closes 5% of the gap to it every second (three times as fast in water):
+
+```
+insulation = worn insulation points × wetness multiplier
+
+below 15 °C:  feels like = environment + insulation, at most 15
+above 15 °C:  feels like = environment + insulation × 0.4 × trap      trap: 0 at 25 °C, rising to 1 at 40 °C
+then:         feels like + wetness chill
+```
+
+- Each insulation point keeps 1 °C of cold out, up to comfortable: a full leather set (40) keeps a −25 °C night comfortable.
+- In heat, insulation traps heat: nothing up to 25 °C, rising to 0.4 °C a point at 40 °C (`env_insulation_heat`). Leather in a summer desert means heat stroke; chainmail, gold or nothing is right there. Players change clothes for the climate, which is the reason insulation and armor are separate.
+- No armor has negative points. The Permeable enchantment takes points away, and below zero each point keeps 1 °C of heat out, down to comfortable.
+- The sidebar shows the outside temperature, the worn insulation, the wetness and the body's state (section 12).
+
+**Biome table** (`biomes.json`, the Biomes sheet), °C on an autumn day in clear weather:
+
+| °C | Biomes |
+|---:|---|
+| 40 | Basalt Deltas |
+| 36 | Nether Wastes |
+| 32 | Crimson Forest |
+| 30 | Badlands, Eroded Badlands, Desert |
+| 28 | Wooded Badlands |
+| 27 | Savanna, Warped Forest |
+| 25 | Savanna Plateau |
+| 24 | Windswept Savanna |
+| 22 | Jungle, Bamboo Jungle, Mangrove Swamp, Soul Sand Valley |
+| 21 | Warm Ocean, Sparse Jungle |
+| 20 | Sulfur Caves, Stony Peaks |
+| 18 | Beach |
+| 16 | Mushroom Fields, Lukewarm Ocean, Cherry Grove |
+| 14 | Plains, Sunflower Plains, Meadow, Flower Forest, Swamp |
+| 13 | Dripstone Caves |
+| 12 | Lush Caves, Forest |
+| 10 | Deep Dark, Dappled Forest, Deep Lukewarm Ocean, Dark Forest, Pale Garden, Birch Forest |
+| 9 | Old Growth Birch Forest |
+| 8 | River |
+| 7 | Ocean |
+| 5 | Deep Ocean |
+| 2 | Cold Ocean |
+| 0 | Deep Cold Ocean, The Void |
+| −2 | Windswept Gravelly Hills |
+| −4 | Stony Shore |
+| −5 | Old Growth Pine Taiga, Old Growth Spruce Taiga |
+| −7 | Windswept Hills |
+| −8 | Taiga |
+| −9 | Windswept Forest |
+| −11 | Snowy Beach |
+| −15 | Frozen River |
+| −18 | Snowy Plains, Frozen Ocean |
+| −20 | Deep Frozen Ocean |
+| −22 | Ice Caves, Snowy Taiga |
+| −24 | Grove |
+| −25 | Ice Spikes |
+| −27 | Snowy Slopes |
+| −30 | Frozen Peaks, Jagged Peaks |
+
+**Rain and snow** follow temperature: a seasonal biome snows in a season whose night is 0 °C or colder (biome + season − 5), and rains otherwise. Only the temperate biomes that have seasonal variants (section 13) change. In winter all of them snow, Plains (14 °C) being the warmest; taigas and windswept hills also snow in spring and autumn. Snow melts where it rains.
+
+**Body states:**
+
+| Body temperature | State | Effect |
+|---:|---|---|
+| −20 °C or colder | Freezing | Vanilla's Freezing effect and its cold damage (section 9); slower movement and mining; hunger +20% |
+| −20 to −10 °C | Frigid | Slower movement (15%) and mining (20%); hunger +20% |
+| −10 to 5 °C | Cold | Hunger +10% |
+| 5 to 25 °C | Comfortable | None |
+| 25 to 37 °C | Warm | Hunger +10% |
+| 37 to 42 °C | Hot | Slower attacks (15%); hunger +20% |
+| 42 °C or hotter | Overheating | Heat stroke: Blindness, then damage (section 10); slower attacks; hunger +20% |
+
+Hunger means the player's own exhaustion from moving, mining and fighting goes up by that share. Frigid and Hot are the warnings; Freezing and Overheating are where damage starts.
+
+### Insulation points
+
+Each worn piece gives **insulation points**, set on the ARMOR REBALANCE sheet (`insulation.json`). One point keeps 1 °C of cold out. Defaults:
+
+| Set | Head / Chest / Legs / Feet | Points | Role |
+|---|---|---:|---|
+| Leather | 8 / 12 / 11 / 9 | 40 | Needed in the coldest places; heat stroke in the hottest |
+| Diamond | 3 / 3 / 3 / 3 | 12 | A little warmth |
+| Netherite | 3 / 3 / 3 / 3 | 12 | A little warmth |
+| Copper | 2 / 2 / 2 / 2 | 8 | A little warmth |
+| Iron | 2 / 2 / 2 / 2 | 8 | A little warmth |
+| Chainmail | 0 / 0 / 0 / 0 | 0 | Best in the heat |
+| Gold | 0 / 0 / 0 / 0 | 0 | Best in the heat |
+
+A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 0.4 points per rank (+4 at X) to a piece and Permeable takes the same away. Each piece's lore shows its total, for example "+12 Insulation".
+
+The goal is that no armor is best everywhere and nobody swaps gear within a region:
+
+- **Coldest** (snowy peaks, ice spikes in winter): leather is needed.
+- **Cold** (snowy plains, taiga in winter): a few leather pieces.
+- **Temperate**: anything, in any season.
+- **Warm** (jungle, savanna in summer): a few chainmail or gold pieces, or none.
+- **Warmest** (desert in summer, the Nether): chainmail, gold or nothing.
+
+Without the right gear, players help themselves: in the cold with campfires, furnaces, a roof and staying dry; in the heat by getting wet and finding a roof.
 
 ### Wetness
 
-Wetness is a separate player value for accumulated moisture. It increases from:
+Wetness (0–100%) is a separate player value. Each second it rises by 10 under water, 4 standing in water, 2 in powder snow and 1 in the rain. The Waterproof enchantment slows that.
 
-- Rain.
-- Swimming.
-- Contact with water.
-- Powder snow.
-- Other configurable conditions.
+Wetness weakens insulation and chills the player:
 
-Wetness multiplies insulation:
+| Wetness | State | Insulation multiplier | Chill |
+|---------:|----------|----------------------:|------:|
+| 0–5% | Dry | 100% | 0 |
+| 5–25% | Damp | 80% | −1 °C |
+| 25–50% | Wet | 50% | −3 °C |
+| 50–80% | Soaked | 25% | −5 °C |
+| 80–100% | Drenched | 0% | −8 °C |
 
-| Wetness  | State    | Insulation multiplier |
-|---------:|----------|----------------------:|
-| 0–5%     | Dry      | 100%                  |
-| 5–25%    | Damp     | 80%                   |
-| 25–50%   | Wet      | 50%                   |
-| 50–80%   | Soaked   | 10%                   |
-| 80–100%  | Drenched | −15%                  |
-
-```
-effective insulation = equipment insulation × wetness multiplier
-```
-
-Example: a player with 80% insulation who is Wet has `80% × 0.50 = 40%` effective insulation.
-
-A Drenched player has negative insulation, so they lose heat faster than an unprotected player.
+A Drenched player's clothes keep no warmth in, and the wet itself makes them colder than a dry player wearing nothing. In the heat, the chill helps.
 
 ### Drying
 
-Wetness decreases through:
-
-- Natural drying over time.
-- Standing near heat sources.
-- Shelter.
-- Dry weather.
-- Other configurable drying effects.
-
-Drying speed depends on the surrounding conditions.
+With nothing wetting them, players dry by 0.08% a second, plus 0.025% for every 10 °C of outside temperature above 0, plus up to 0.7% next to a heat source (the soul campfire's full warmth; weaker sources dry slower). Quick-drying speeds it up. From Drenched to Dry takes about 20 minutes in the cold, 15 in temperate places, 10 in warm ones, and about 2 minutes next to a soul campfire.
 
 ### How it plays out
 
-- High insulation protects against cold.
-- Low insulation gives limited protection.
-- Wet equipment becomes less effective.
-- Drenched equipment speeds up heat loss.
-- Heat sources help players recover from cold.
-- Specialized equipment makes otherwise deadly regions survivable.
+Where a full set settles, dry, standing outside with no roof or fire (default config, no Insulated or Permeable). The Climate check sheet has the same table for every biome tier:
+
+| Place | Outside | None, chainmail, gold | Copper, iron | Diamond, netherite | Leather |
+|---|---:|---|---|---|---|
+| Jagged Peaks, Y 250, winter night | −50 °C | −50 °C Freezing | −42 °C Freezing | −38 °C Freezing | −10 °C Frigid |
+| Ice Spikes, winter night | −40 °C | −40 °C Freezing | −32 °C Freezing | −28 °C Freezing | 0 °C Cold |
+| Snowy Plains, winter night | −33 °C | −33 °C Freezing | −25 °C Freezing | −21 °C Freezing | 7 °C Comfortable |
+| Taiga, winter day | −18 °C | −18 °C Frigid | −10 °C Frigid | −6 °C Cold | 15 °C Comfortable |
+| Plains, winter night | −1 °C | −1 °C Cold | 7 °C Comfortable | 11 °C Comfortable | 15 °C Comfortable |
+| Forest, autumn day | 12 °C | 12 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable |
+| Jungle, summer day | 32 °C | 32 °C Warm | 33 °C Warm | 34 °C Warm | 39 °C Hot |
+| Desert, summer day | 40 °C | 40 °C Hot | 43 °C Overheating | 45 °C Overheating | 56 °C Overheating |
+| Nether Wastes | 36 °C | 36 °C Warm | 38 °C Hot | 40 °C Hot | 48 °C Overheating |
+| Basalt Deltas | 40 °C | 40 °C Hot | 43 °C Overheating | 45 °C Overheating | 56 °C Overheating |
 
 ---
 
-## 7. Freezing
+## 9. Freezing
 
-Primordial uses the vanilla **Freezing** status effect (`minecraft:freezing`, added in 26.4; see the [wiki](https://minecraft.wiki/w/Freezing)). In vanilla it works as if the entity were in powder snow: movement slows to half over 7 seconds, then it takes freeze damage every 2 seconds. Leather armor nullifies it, being on fire counters it, and undead mobs are immune. Blazes, magma cubes and striders take extra damage from it.
+Primordial uses the vanilla **Freezing** status effect (`minecraft:freezing`, added in 26.4; see the [wiki](https://minecraft.wiki/w/Freezing)). In vanilla it works as if the entity were in powder snow: movement slows to half over 140 ticks (7 seconds), then it takes 1.5 HP of freeze damage every 40 ticks (2 seconds). Being on fire counters it, and undead mobs are immune. Blazes, magma cubes and striders take extra damage from it.
 
-- **Insulation decides Freezing, not leather.** Primordial removes the vanilla rule that any leather armor piece cancels the effect. Instead, effective insulation (after wetness) reduces how long Freezing lasts and how quickly it builds, by a configurable amount. Leather armor still matters through its insulation value.
-- The **Freezing** mob modifier makes a mob's attacks apply the Freezing effect, with configurable chance, duration and cooldown.
-- A Freezing hit also immediately lowers the victim's body temperature, so the attack actually chills the player rather than only applying a debuff.
-- Low environmental temperature can build up freezing exposure on its own and eventually apply the Freezing effect.
-- While Freezing is active, cold exposure is worse: slower movement, impaired actions where appropriate, and higher risk of cold damage.
-- Having the Freezing effect does not mean the player is at the most dangerous temperature. Its duration and severity are configurable.
+- **A Freezing body gets the effect.** At a body temperature of −20 °C or colder the player has the Freezing effect for as long as they stay there.
+- **Insulation decides Freezing, not leather.** Primordial removes the vanilla rule that any leather armor piece cancels the effect. A Freezing hit from a mob lasts less the better the player is insulated: a full leather set's insulation (after wetness) stops it entirely (`freezing_insulation`).
+- A Freezing hit (the **Frostbitten** mob modifier) also lowers the victim's body temperature by 10 °C at once, so the attack actually chills the player rather than only applying a debuff.
+- While the Freezing effect is active, the body warms up half as fast (`freezing_slows_warming`).
+- Freeze damage to players is scaled by `temperature_damage`.
 
 ### Avoiding a feedback loop
 
-The Freezing effect affects temperature and temperature affects Freezing. To keep this from running away:
-
 1. A Freezing attack causes an immediate temperature drop and applies the Freezing effect.
-2. While the effect is active, it increases ongoing heat loss or slows recovery.
-3. The temperature system alone decides whether the player reaches damaging cold thresholds.
+2. While the effect is active, the body recovers more slowly.
+3. The temperature system alone decides whether the player reaches the Freezing state and its lasting cold damage.
 
 ---
 
-## 8. Temperature status effects
+## 10. Heat stroke
 
-### Cold exposure
+Heat stroke is the hot-side mirror of Freezing, with the same timing. It starts at a body temperature of 42 °C, the Overheating state.
 
-1. Environmental cold, wetness and Freezing attacks lower body temperature.
-2. As temperature falls past configured thresholds, the player gets escalating cold penalties.
-3. At a critical temperature, the player gets the Freezing effect.
-4. At dangerously low temperatures, the temperature system deals periodic damage.
-
-### Heat exposure
-
-1. Hot climates, weather, nearby heat sources and high insulation increase heat exposure.
-2. At high temperatures, the player gets a blinding effect to simulate heat stroke.
-3. At dangerously high temperatures, the temperature system deals periodic damage.
-4. Both effects get more severe and more frequent as temperature rises.
+1. Hot climates, weather, nearby heat sources and insulation raise body temperature.
+2. When the body reaches 42 °C, the player gets **Blindness** and heat stroke starts building.
+3. After **140 ticks (7 seconds)** Overheating, the player also takes damage every **40 ticks (2 seconds)** for as long as they stay there, while Blindness continues.
+4. Damage starts at **1.5 HP** per hit at 42 °C and grows to **2 HP** at 50 °C.
+5. Heat stroke damage is never higher than fire damage (1 HP per second).
+6. While the player is on fire or in lava, heat stroke damage stops completely (section 11), but Blindness and the rising temperature continue.
+7. The warning is the sidebar's Warmth line: Hot (37 °C) in orange before Overheating in red (section 12).
 
 ---
 
-## 9. Temperature damage
+## 11. Temperature damage
 
-One controller handles all environmental temperature damage, so two systems never punish the same exposure.
+One controller handles all temperature damage, so two systems never punish the same exposure.
 
-- If the player is burning or in lava, vanilla fire and lava damage take priority, and overheat damage is suppressed.
-- Temperature still rises normally while burning, and heat-related visual and movement penalties still apply.
-- Once the player stops burning or leaves lava, overheat damage resumes if they are still critically hot.
-- The same rule applies to cold: while the player is taking vanilla freeze damage (the Freezing effect or powder snow), cold tick damage is suppressed.
+- If the player is burning or in lava, vanilla fire and lava damage take priority, and heat stroke damage is suppressed.
+- Temperature still rises normally while burning, and heat-related effects still apply.
+- Once the player stops burning or leaves lava, heat stroke damage resumes if they are still Overheating.
+- Cold damage is vanilla's freeze damage from the Freezing effect, so it never stacks with a separate cold damage.
 
 ---
 
-## 10. Open questions
+## 12. Player HUD
 
-These are not decided yet.
+Temperature, insulation, wetness and the body's state are shown on the **scoreboard sidebar**, for example:
 
-1. **Heat stroke effect.** Vanilla has Blindness, Darkness and Nausea. Which one (or which combination by severity)?
-2. **Health and damage per level.** Linear or percentage scaling, and is there a cap?
-3. **Which mobs get levels.** Hostile only, or neutral mobs (Enderman, Zombified Piglin, Spider) too? Are bosses excluded?
-4. **Where modified items come from.** Mob drops, chest loot, crafting, fishing, villager trades? Do higher-level mobs drop higher-rarity items?
-5. **Insulation aggregation.** Sum of pieces capped at 100%, or weighted by slot (for example chest 35%, legs 25%, head 20%, feet 20%)?
-6. **Player feedback.** How does a vanilla client see temperature and wetness: action bar, boss bar, or scoreboard?
-7. **Epic modifier count.** Exactly 5, or 5 and above?
+```
+ Primordial
+ Temperature   −12°C
+ Insulation    +40°C
+ Wetness       Damp
+ Warmth        Cold
+ Season        Winter, day 3/24
+```
+
+- **Temperature** is the outside temperature, before clothing.
+- **Insulation** is the worn points after wetness, in °C.
+- **Wetness** is the wetness state, white when Dry and a darker blue the wetter.
+- **Warmth** is the body's state, in blues from Cold to Freezing and orange to red from Warm to Overheating.
+- **Season** shows the season and day, in the Overworld only.
+- The vanilla sidebar shows one objective to everyone, listing every player's score, so each player would see everyone's values. To show each player only their own, the server sends each player their own sidebar through scoreboard packets. Vanilla clients support named lines with custom colored text on the right, so states like "Cold" can be shown instead of raw numbers.
+- The sidebar can only show one objective at a time, so this takes it over from vanilla `/scoreboard` and other server-side mods. `/primordial hud` hides or shows it per player.
+
+---
+
+## 13. Seasons
+
+Seasons are the main source of immersion and long-term planning.
+
+### The year
+
+- Four seasons of at least 20 in-game days each. Default: **24 days**, three full moon cycles, so a season always changes on the same moon phase. A year is 96 days, at most 32 hours of play, and less in practice because players sleep through most nights. Season length is configurable, with a minimum of 20.
+- A 24-day winter is about 8 hours of play without outdoor crops, so greenhouses and food storage are essential, not optional.
+- The season is shared by the whole server and shown on the scoreboard.
+- Weather frequency doesn't change by season: vanilla's rain and thunder cycle runs all year, and the season only decides whether it rains or snows.
+
+### What changes
+
+| | Spring | Summer | Autumn | Winter |
+|---|---|---|---|---|
+| Temperature | 0 | +10 | 0 | −10 |
+| Crops outdoors | ×1.5 growth | Normal | Normal, +50% harvest | Do not grow |
+| Animals | Breed, 25% twins | Breed | Breed | Do not breed |
+| Precipitation | Rain, snow in taigas | Rain | Rain, snow in taigas | Snow in every seasonal biome |
+| Mobs | Normal | Normal | Normal | Half of night spawns bring a second monster |
+
+- **Winter is the heart of it.** Crops stop growing outside, nights are cold, and more mobs spawn. Players who stocked food, fuel and warm clothes in autumn are fine; players who did not must improvise. This is the "deliberate" loop: plan, prepare, endure.
+- **Greenhouses.** Crops still grow in winter if they have a roof, light and a heat source nearby. This gives players a building project and a reason to understand the temperature model.
+- **Day length.** Day and night last `day_minutes` and `night_minutes` real minutes (default 10 each, as in vanilla). Seasonal day length (long summer days, long winter nights) scales them; it is a config option, **off by default**, because long dark nights are more annoying than immersive. Sleeping still skips the night.
+
+### Showing seasons to vanilla clients
+
+Two methods work together.
+
+**1. Seasonal biome variants (main method).** Each temperate biome gets four datapack variants, for example `primordial:forest_spring`, `forest_summer`, `forest_autumn` and `forest_winter`. Datapack biomes are sent to vanilla clients when they join, so no resource pack is needed.
+
+- Each variant sets its own temperature, grass, foliage, water and sky colors, and precipitation. Clients then show autumn leaves, snowfall instead of rain in winter, and green spring grass.
+- At a season change, the server swaps each chunk's biome to the new variant, the same way `/fillbiome` works, and sends the chunk's new biomes to nearby players. This is cheap: biomes are stored at a coarse 4×4×4 resolution, and only the biome data is resent, not the blocks.
+- To avoid a lag spike, loaded chunks are converted a few per tick over a minute or two. Unloaded chunks are not touched: each chunk stores the season it was last converted to, and is updated when it next loads.
+- Vanilla uses biome temperature for snow and ice. In winter variants, snowfall places snow layers and freezes water by itself, and the season's temperature offset in the temperature model can come straight from the variant.
+- Each variant can have its own mob spawn list, which gives seasonal spawns for free (for example more Strays in winter forests).
+- Variants are generated by `tools/generate_season_biomes.py` from the vanilla biome files, for 16 temperate biomes (plains, forests, taigas, swamp, river, windswept hills and their kin). Deserts, oceans, snowy biomes, the Nether and the End stay as they are.
+
+Things to handle:
+
+- F3 and `/locate` show the variant name (`forest_winter`). Commands and the Primordial code should treat all four as the same biome.
+- The Adventuring Time advancement and biome tags (used by vanilla for spawns, structures and features) need the variants added, or visiting `forest_winter` will not count as visiting a forest.
+- World generation always uses the base biome, so new terrain is unchanged and only the biome label is swapped afterwards.
+
+**2. Melting (alongside).** Snow comes from vanilla snowfall in the variants cold enough for it, which also lays snow and freezes still water. Vanilla never melts it, so the server does:
+
+- Where a seasonal biome's variant rains, a few random columns per tick within 64 blocks of each player lose their snow layer or surface ice, four times as many while it rains, so the thaw is visible.
+- Snow and ice placed by players never melt.
+
+An optional resource pack could add more later (custom sounds, seasonal textures), but it is not needed.
+
+---
+
+## 14. Pacing and consequences
+
+### Death
+
+Death works as in vanilla: items and some XP drop where you fell.
+
+**Ironman** is a player's own opt-in (`/primordial ironman`, run twice to confirm, only at level 1 or below). An Ironman has half max health; on death all their items are destroyed (armor and offhand included, whatever keepInventory says) and all their XP is lost, none of it dropped, and their name shows dark red so others can tell. The server hears when one falls. Only an operator can turn it off.
+
+### XP and enchanting
+
+XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 39 so the anvil never says "Too expensive!" (`anvil_never_too_expensive`). The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
+
+Villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
+
+### Durability and broken items
+
+Items are **never destroyed** by running out of durability. At 0 durability an item becomes **Broken** instead, like vanilla Elytra:
+
+- Its name shows a red **[Broken]** tag and its lore says it must be repaired.
+- It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; and all modifiers are inactive.
+- It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
+
+This makes gear something to maintain rather than replace. Nobody loses a perfected Legendary to bad luck, but neglect still has a cost: the item stops working when you need it.
+
+### Enchantment ranks
+
+Every enchantment has ranks I to X. Its effect grows evenly with rank, from Rank I to Rank X on the sheet (`item_modifiers.json`, `vanilla_enchants.json`). For the copies of vanilla enchantments, rank V works about like vanilla's best, lower ranks are weaker and higher ranks stronger. `/primordial enchantment <name>` shows an enchantment's value at every rank.
+
+---
+
+## 15. Reasons to come back
+
+Ideas that give experienced players new goals, roughly in order of value for effort.
+
+1. **Legendary hunts (built).** Rare, named, with a boss bar and a guaranteed prize. Players roam the wild looking for them.
+2. **Perfecting gear.** Ranks up to X and ten enchantments per item make "my perfect boots" a long-term project.
+3. **Raising a wolf.** Wolf armor takes enchantments, so a wolf grows with the gear you give it (section 22).
+4. **Seasonal expeditions.** Some places are only safe in some seasons: deserts in winter, snowy mountains in summer. Players plan trips around the calendar.
+5. **Seasonal events (later).** A rare winter-only Legendary, or summer heat waves, once the base systems are stable.
+
+### Things to avoid
+
+- Food spoilage on every item, thirst bars and other upkeep that adds chores without decisions.
+- Making the area around spawn dangerous. New players and builders need a safe home.
+- Modifiers that are strictly better with no trade-off on the same slot; keep armor-versus-insulation choices real.
+
+---
+
+## 16. Difficulty presets
+
+Not built. There is one set of defaults, the game as designed in this document; servers change any value they want (section 17).
+
+---
+
+## 17. Configuration
+
+### Files
+
+Config lives in `config/primordial/`, one file per system, so each system can be read, changed and shared on its own.
+
+| File | Contains |
+|---|---|
+| `primordial.json` | Which systems are on, config version |
+| `danger.json` | Settling, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
+| `player.json` | Ironman health, elytra flight, path speed |
+| `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
+| `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
+| `item_modifiers.json` | Every Primordial enchantment: Rank I and X, weight, allowed items |
+| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: Rank I and X, on or off, allowed items |
+| `mob_modifiers.json` | Every mob modifier: Rank I and X, weight, lowest danger, allowed mobs |
+| `temperature.json` | Temperature model, body states, wetness, Freezing, heat stroke |
+| `insulation.json` | Insulation points per wearable item |
+| `biomes.json` | Temperature per Overworld and Nether biome |
+| `heat_sources.json` | Warmth and reach per heat source block |
+| `armor.json` | Armor, toughness and durability per armor piece |
+| `seasons.json` | Season length, crops, breeding and spawns per season, seasonal day length |
+| `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
+| `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
+| `hud.json` | Whether the sidebar shows by default |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny |
+| `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
+| `quests.json` | Quest Book price, limit, scaling, rarity and rewards |
+| `quest_pool.json` | The tasks each profession gives |
+| `food.json` | Hunger, saturation and Regeneration per food |
+
+**Format: JSON.** Minecraft already ships the Gson library, so there are no extra dependencies, and JSON is easy for both the mod and a web editor to read and write. Each file has a `$schema` line pointing to a JSON Schema generated from the mod's code. Editors such as VS Code then show descriptions, valid ranges and autocomplete as you type.
+
+### Defaults and overrides
+
+Values are resolved in two layers. A later layer wins:
+
+1. **Built-in defaults** in the mod.
+2. **Server overrides**: any value written in the system files.
+
+The system files only need to contain the values a server actually changes. A file with just `{ "settle_hours": 20 }` is valid; everything else comes from the defaults. This keeps configs small, and updating the mod brings in new defaults without overwriting the server's choices.
+
+Example `primordial.json`:
+
+```json
+{
+  "$schema": "./schema/primordial.schema.json",
+  "config_version": 1,
+  "systems": { "temperature": true, "seasons": true, "danger": true, "loot": true }
+}
+```
+
+### Loading and checking
+
+- `/primordial reload` reloads config without a restart. Its reply names the changes that only apply after a restart (`enchanting.max_rank`, and an item modifier's `weight`, `ranks` or `rolls_on`, since enchantments are built at start-up).
+- Every value is checked against its allowed range when loaded. A bad value logs a clear warning naming the file and key, and falls back to the default instead of crashing the server.
+- At start-up the server warns about any modifier or enchantment id the code uses that the config or registry doesn't have.
+- `/primordial config` lists every value the server has overridden.
+- `config_version` lets future versions of the mod migrate old files automatically.
+
+### Config editor
+
+A small **web page** to edit config without writing JSON.
+
+- **One HTML file** in the repository (`tools/config-editor/index.html`). It opens in any browser, needs no install and no server, and works offline.
+- It reads the same JSON Schemas the mod generates, so every setting the mod adds shows up in the editor automatically, with its description, range and unit.
+- Changed values are highlighted, with the default shown next to them and a reset button.
+- **Tabs per system** (Danger, Player, Temperature...). The modifier tabs (item, vanilla and mob) show the compatibility grids as checkboxes, like the spreadsheet; insulation and biomes are lists of values; armor, heat sources, patrol members and food are tables. `quest_pool.json` is too nested for a table and is edited by hand.
+- **Load** an existing `config/primordial` folder (drag and drop) and **export** only the files that differ from the defaults, as a zip, ready to drop into the server.
+- Later, the same page could be published as an artifact or GitHub Pages site so server owners can use it without cloning the repo.
+
+An in-game editor (a chest menu opened with `/primordial config`) is possible on vanilla clients but much more work; it can come later if needed.
+
+### Development pipeline
+
+The spreadsheet stays as the developer's design tool and is not shipped. A small script exports its sheets to the built-in default config files, so balance changes are made in one place:
+
+```
+modifiers.xlsx  →  tools/export_defaults.py  →  src/main/resources/data/primordial/defaults/*.json
+```
+
+After an export, `tools/config-editor/bundle.py` embeds the new schemas in the config editor (run `./gradlew build` first so the game tests write them). `tools/generate_enchantments.py` writes an enchantment file per item modifier, and `tools/generate_advancements.py` and `tools/generate_season_biomes.py` write the advancements and the seasonal biome variants.
+
+---
+
+## 18. World permanence
+
+Primordial permanently changes any world it runs in. Removing the mod from an existing world is not supported, and errors after removal are accepted. Things that would break or be left behind:
+
+- Chunks store seasonal biome variants (`primordial:forest_winter` and so on). Without the mod, those biomes are unknown.
+- Items carry Primordial data: rarity and Broken state, and Primordial enchantments.
+- Mobs store their rarity and modifiers; player data stores temperature and wetness.
+- Snow layers and ice placed by seasons stay where they are.
+
+Because of this, server owners should **back up the world before installing**. The README and the mod's first-start log message say so.
+
+---
+
+## 19. Advancements
+
+Advancements are the main way new players learn Primordial. Each one teaches one thing: its **description says what to do or what the system means**, and completing it shows the usual toast. The first advancements in each tab are easy and happen naturally in the first hours; later ones become goals and challenges for experienced players.
+
+### How it works on vanilla clients
+
+- Advancements are data files inside the mod (`data/primordial/advancement/...`). The server sends them to players, so they show up in the normal advancements screen as **three new tabs**, with no client mod or resource pack.
+- Where a vanilla trigger fits (changing dimension, crafting, killing a mob, an item entering the inventory), it is used directly. Everything else (temperature, insulation, season, rarity) uses an `impossible` criterion that the mod grants from code when the condition is met.
+- No rewards; the advancement is the reward.
+
+Frames: **task** (normal), **goal** (rounded, a milestone), **challenge** (spiky, purple toast, for veterans). Hidden advancements are marked; they only show once earned.
+
+### Tab 1: Survival (temperature, seasons, gear)
+
+Root: **Primordial: Survival** · "The world has weather now. Dress for it." · granted on first join · icon Campfire · background Snow.
+
+| ID | Title | Description | Trigger | Frame | Parent |
+|---|---|---|---|---|---|
+| `survival/chilly` | A Chill in the Air | Feel your body temperature drop to Cold. Watch the scoreboard. | Body state Cold or colder | task | root |
+| `survival/warm_up` | Warm Hands | Warm up from Cold next to a campfire, furnace or other heat source | Leave Cold while within 5 blocks of a heat source | task | chilly |
+| `survival/frozen` | Frostbite | Get the Freezing effect, from cold or from a Frostbitten mob | Freezing effect applied | task | chilly |
+| `survival/warm` | Breaking a Sweat | Feel your body temperature rise to Hot | Body state Hot or Overheating | task | root |
+| `survival/heat_stroke` | Heat Stroke | Overheat until heat stroke blinds you. Shade, water or lighter clothes help | Body at 42 °C or hotter (Overheating) | task | warm |
+| `survival/cave_shelter` | Cool Down Below | Shelter underground, where temperature stays mild all year | Go from Hot or Cold to Comfortable while below Y 40 | task | warm |
+| `survival/wet` | Caught in the Rain | Get Wet. Wet clothes keep you warm only half as well | Wetness state Wet | task | root |
+| `survival/drenched` | Soaked to the Bone | Get Drenched. Soaked-through clothes keep no warmth in, and the wet chills you | Wetness state Drenched | task | wet |
+| `survival/dry_off` | Drip Dry | Dry off from Soaked to Dry | Wetness Soaked → Dry within one life | task | drenched |
+| `survival/dressed_warm` | Bundled Up | Wear 40 insulation. Leather insulates; most metal armor doesn't | Effective insulation ≥ 40 | goal | wet |
+| `survival/best_dressed` | Dressed for the End of the World | Wear 50 insulation. Leather alone gives 40; Insulated adds the rest | Effective insulation ≥ 50 | challenge | dressed_warm |
+| `survival/season_change` | The Turning Year | Live through a change of season | Online when the season changes | task | root |
+| `survival/first_winter` | Winter Is Here | Crops stop growing outside in winter. Hope you stocked up | First day of Winter while online | task | season_change |
+| `survival/greenhouse` | Greenhouse | Harvest a fully grown crop in winter. Crops grow under a roof with light and heat | Break a mature crop during Winter | goal | first_winter |
+| `survival/full_year` | Full Circle | Be online for all four seasons | Has seen Spring, Summer, Autumn and Winter | challenge | first_winter |
+| `survival/broken` | Wear and Tear | Use an item until it Breaks. It isn't gone, but it does nothing until repaired | An item in the player's inventory becomes Broken | task | root |
+| `survival/repaired` | Good as New | Repair a Broken item | Repair an item from 0 durability | task | broken |
+
+### Tab 2: Frontier (the wild, mobs, wolves)
+
+Root: **Primordial: Frontier** · "The wild is dangerous until you make it home." · granted on first join · icon Compass · background Stone.
+
+| ID | Title | Description | Trigger | Frame | Parent |
+|---|---|---|---|---|---|
+| `frontier/nether` | Into the Fire | Enter the Nether. It never fully calms down | `changed_dimension` to the Nether | task | root |
+| `frontier/end` | The Far End | Enter the End, the most dangerous place there is | `changed_dimension` to the End | goal | nether |
+| `frontier/uncommon_mob` | Something's Different | Kill an Uncommon mob. Its name shows its modifiers | Kill a mob with rarity ≥ Uncommon | task | root |
+| `frontier/rare_mob` | Rare Breed | Kill a Rare mob | Kill a Rare mob | task | uncommon_mob |
+| `frontier/epic_mob` | Elite Hunter | Kill an Epic mob | Kill an Epic mob | goal | rare_mob |
+| `frontier/legendary_mob` | Legend Slayer | Kill a Legendary mob | Kill a Legendary mob | challenge | epic_mob |
+| `frontier/freezing_mob` | Cold Shoulder | Survive a hit from a Frostbitten mob. Its attacks chill you | Hit by a mob with the Frostbitten modifier | task | uncommon_mob |
+| `frontier/wolf_armor` | Good Dog | Put enchanted armor on your wolf | Tamed wolf wears enchanted wolf armor | task | root |
+| `frontier/wolf_epic` | Alpha | Put Epic armor on your wolf | Tamed wolf wears Epic wolf armor | challenge | wolf_armor |
+| `frontier/fatigue` | Diminishing Returns | Kill so many mobs in one place that XP falls by half. Move on to find fresh hunting grounds | Area fatigue at the kill location ≥ 50% | task (hidden) | root |
+
+### Tab 3: Treasure (rarity and enchantments)
+
+Root: **Primordial: Treasure** · "Every item has a story." · granted when the player first picks up an Uncommon or better item · icon Enchanted Book · background Amethyst Block.
+
+| ID | Title | Description | Trigger | Frame | Parent |
+|---|---|---|---|---|---|
+| `treasure/uncommon` | Not So Common | Find an Uncommon item. Its name colour shows its rarity | `inventory_changed` with an Uncommon item | task | root |
+| `treasure/rare` | Rare Find | Find a Rare item | Rare item in inventory | task | uncommon |
+| `treasure/epic` | Epic Loot | Find an Epic item | Epic item in inventory | goal | rare |
+| `treasure/legendary` | The Stuff of Legend | Find a Legendary item | Legendary item in inventory | challenge | epic |
+| `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic or better | challenge | epic |
+| `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | A Rare or stronger mob drops a book for the player | task | root |
+| `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
+| `treasure/ten` | Overloaded | Have ten enchantments on one item | Item with 10 enchantments in inventory | challenge | rank_x |
+
+### Totals
+
+38 advancements: 3 roots, Survival 17, Frontier 10, Treasure 8, so each tab stays readable.
+
+### Note on Best Dressed
+
+50 insulation needs full leather (40) plus Insulated ranks adding up to at least 25 across the four pieces (+0.4 per rank, +4 at X, section 8), dry. That makes Dressed for the End of the World a real veteran challenge. Full leather with Insulated X on all four pieces reaches 56, the most there is.
+
+---
+
+## 20. Optional extras
+
+Quality-of-life ideas, parked for now. Revisit after the core systems are built:
+
+- A guide book given on first join, as a reference alongside the advancements (section 19).
+- Admin commands to spawn a mob with a given rarity and modifiers. `/primordial debug` already skips seasons, sets player, mob, chunk and item data and rerolls a mob's or item's modifiers; `/primordial inspect` shows a mob's or item's enchantments and modifiers.
+- Seasons pause while no players are online.
+- A performance check (`/primordial debug`) showing time spent per system each tick.
+
+Chat or action-bar tips and warnings (gear close to Broken, Epic announcements, join greetings) are ruled out: the game gives feedback through the world, sounds, item lore and the sidebar, not text.
+
+---
+
+## 21. Open questions
+
+Open decisions are listed under **Decide** in [updates.md](updates.md). The build history is in [devplan.md](devplan.md).
+
+---
+
+## 22. Wolves
+
+Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantments like player armor, from the enchanting table, an anvil, books and loot, and their effects work on the wolf wearing it.
+
+| Enchantment | On the wolf |
+|---|---|
+| Vital | More max health |
+| Reinforced | More armor |
+| Tough | More armor toughness |
+| Fleet | Moves faster |
+| Savage | Stronger bite |
+| Vampiric | Heals a share of the damage it deals |
+| Fire, Frost, Poison and Wither Protection | Less damage of that element |
+
+These are the wolf armor x's on the Item modifiers sheet. The Vanilla enchants sheet has none for wolf armor, so vanilla enchantments (Protection, Thorns, Unbreaking, Mending) don't go on it. The armor's name colour shows its rarity like any other item.
+
+---
+
+## 23. Villager quests
+
+Villagers give quests: actions to do in the world, not items to hand over.
+
+- **Quest Books.** Every villager with a profession sells a Quest Book (a green knowledge book) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
+- **Lore** is the task and its tracker, then the reward, for example "Cut down zombies 3/11" and "112 XP, 8 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and plays a level-up chime; nothing is written to chat.
+- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds. Any other villager just opens their trades.
+- **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils), an item frame, armor stand, allay, decorated pot, shelf or chiseled bookshelf deletes it, and so does dying with it. Bundles refuse it.
+- **Three books at most**, active and done together. A villager won't sell a fourth.
+- Using a Quest Book does nothing: it never unlocks recipes.
+
+### Difficulty and rewards
+
+```
+count   = task count × min(2.5, 1 + 0.03 × XP level) × rarity count     (fixed tasks skip the level part; special tasks keep their count)
+XP      = the XP of the buyer's next level × rarity reward × task reward
+emeralds = 4 × rarity reward × task reward
+```
+
+| Rarity | Chance | Count | Reward |
+|---|---:|---:|---:|
+| Common | 60% | ×1 | ×1 |
+| Uncommon | 25% | ×1.5 | ×2 |
+| Rare | 12% | ×2 | ×3.5 |
+| Epic | 3% | ×3 | ×6 |
+
+A Common quest is worth a level, an Epic one about six. Rerolling for an Epic by dropping books costs about 130 emeralds on average, more than it pays.
+
+### Tasks
+
+The tasks come from the Quests sheet (`quest_pool.json`): 109 of them, 6 to 12 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count and a reward multiplier.
+
+- **Picks.** A task can list several target groups and pick some when the book rolls: "Slaughter {target}" becomes "Slaughter pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
+- **With** narrows what counts: a patrol `captain`, an `untamed` wolf, the `killer` bunny, a `rare`, `epic` or `legendary` mob, only in `winter` or while `raining`, `cold` or `hot` weather for endure tasks, and more by type.
+- **Special tasks.** One book in 50 holds a special task instead (Defeat the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
+- Tasks marked fixed (`scales` off) keep their count at every level.
+
+| Profession | Tasks | For example |
+|---|---:|---|
+| Armorer | 9 | Smelt down iron armor, Block attacks with a shield, Repair armor at an anvil |
+| Butcher | 8 | Slaughter chickens, Cook raw beef, Hunt rabbits |
+| Cartographer | 10 | Map the desert, Visit a distant village, Find a ruined portal |
+| Cleric | 8 | Splash zombies with Healing, Splash spiders with Slowness, Brew potions of strength |
+| Farmer | 9 | Harvest wheat, Harvest melon, Speed up crops with bone meal |
+| Fisherman | 12 | Catch cod, Clean up the waters, Catch tropical fish |
+| Fletcher | 6 | Fletch arrows, Hit the bullseye, Shoot down skeletons |
+| Leatherworker | 7 | Breed cows, Tame a wolf, Dye leather armor |
+| Librarian | 8 | Enchant gear at a table, Trade with villagers, Build a library |
+| Mason | 8 | Quarry stone, Build with bricks, Shape stone at a stonecutter |
+| Shepherd | 6 | Shear white sheep, Breed sheep, Dye sheep |
+| Toolsmith | 10 | Mine coal ore, Explore lush caves, Repair tools at an anvil |
+| Weaponsmith | 8 | Cut down zombies, Land critical hits, Cut down pillagers |
+| Special (any villager) | 4 | Defeat a Legendary monster, Defeat the Warden, Defeat the Wither |
+
+How each type counts (the Quest types sheet):
+
+| Type | Counts | Used by |
+|---|---|---:|
+| `smelt` | Items smelted | 2 |
+| `summon` | Golems built or mobs summoned | 2 |
+| `kill` | Kills | 19 |
+| `kill_melee` | Melee kills | 4 |
+| `kill_bow` | Bow or crossbow kills | 3 |
+| `map` | Biomes visited | 4 |
+| `splash` | Mobs hit by a splash potion | 2 |
+| `brew` | Potions brewed | 1 |
+| `cure` | Zombie villagers cured | 1 |
+| `break` | Blocks broken (crops fully grown) | 12 |
+| `fish` | Fish or loot category caught | 6 |
+| `bucket` | Mobs caught in a bucket | 1 |
+| `breed` | Animals bred | 5 |
+| `tame` | Animals tamed | 1 |
+| `enchant` | Items enchanted at a table | 2 |
+| `shear` | Sheep sheared, by color | 1 |
+| `visit` | Structures or dimensions entered | 12 |
+| `raid` | Raids won | 1 |
+| `block` | Attacks blocked with a shield | 2 |
+| `destroy` | Entities destroyed | 1 |
+| `activate` | Blocks activated | 1 |
+| `use` | Items used on blocks | 1 |
+| `feed` | Mobs fed | 1 |
+| `swim_distance` | Blocks swum | 1 |
+| `ride_distance` | Blocks ridden | 2 |
+| `reach_y` | Reach a Y level (target = Y) | 1 |
+| `kill_bow_distance` | Bow kills from far away | 1 |
+| `hit_target` | Target block bullseyes | 1 |
+| `place` | Blocks placed | 3 |
+| `brush` | Suspicious blocks brushed | 1 |
+| `open` | Vaults opened | 1 |
+| `trial` | Trial spawner waves cleared | 1 |
+| `travel_distance` | Blocks travelled on foot | 1 |
+| `critical_hit` | Critical hits | 1 |
+| `trade` | Villager trades | 1 |
+| `repair` | Items repaired at an anvil | 2 |
+| `trim` | Armor trims applied at a smithing table | 1 |
+| `smith` | Smithing table upgrades made | 1 |
+| `compost` | Items put in a composter | 1 |
+| `craft` | Items crafted | 2 |
+| `dye` | Items or sheep dyed | 2 |
+| `loom` | Banner patterns made at a loom | 1 |
+| `stonecut` | Items made at a stonecutter | 1 |
+| `endure` | Seconds Comfortable in harsh weather | 2 |
+
+Silk Touch never counts for `break`, so ores and stone can't be placed and mined again; blocks that drop themselves without Silk Touch (logs, sand, netherrack) are left out of the pool for the same reason.
+
+---
+
+## 24. Food
+
+Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (stews, pie, cake) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
+
+| Food | Vanilla (hunger / saturation) | Primordial | Regeneration (s) | Why |
+|---|---|---|---:|---|
+| Apple | 4 / 2.4 | 4 / 2.4 |  | From leaves; hard to farm |
+| Baked potato | 5 / 6 | 4 / 3 |  | Auto potato farm and smelter; stacks to 64 |
+| Beetroot | 1 / 1.2 | 1 / 1.2 |  | Raw crop |
+| Beetroot soup | 6 / 7.2 | 8 / 10 | 5 | Six beetroots and a bowl; one per slot |
+| Bread | 5 / 6 | 4 / 4 |  | Villager wheat farms; one craft |
+| Cake | 2 / 0.4 | 3 / 3 | 3 | Per slice. Milk, sugar, eggs and wheat; placed as a block |
+| Carrot | 3 / 3.6 | 2 / 1.2 |  | Raw crop; villager farms |
+| Chorus fruit | 4 / 2.4 | 4 / 2.4 |  | End only; teleports you |
+| Cooked beef | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
+| Cooked chicken | 6 / 7.2 | 4 / 3 |  | Chicken cookers run on their own |
+| Cooked cod | 5 / 6 | 5 / 6 |  | Fishing |
+| Cooked mutton | 6 / 9.6 | 6 / 7.2 |  | Breed and cook |
+| Cooked porkchop | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
+| Cooked rabbit | 5 / 6 | 6 / 8 |  | Rabbits are hard to farm |
+| Cooked salmon | 6 / 9.6 | 6 / 8 |  | Fishing |
+| Cookie | 2 / 0.4 | 2 / 1 |  | Cocoa and wheat; eight per craft |
+| Dried kelp | 1 / 0.6 | 1 / 0.6 |  | Fully automatic |
+| Golden carrot | 6 / 14.4 | 5 / 6 |  | Gold farms and carrot farms make it cheap; was the best food |
+| Honey bottle | 6 / 1.2 | 4 / 1.2 |  | Honey farms run on their own |
+| Melon slice | 2 / 1.2 | 1 / 0.6 |  | Fully automatic |
+| Mushroom stew | 6 / 7.2 | 7 / 8 | 3 | Mooshrooms give it for a bowl |
+| Pumpkin pie | 8 / 4.8 | 8 / 8 | 5 | Pumpkin, sugar and egg: three farms |
+| Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; one per slot |
+| Rotten flesh | 4 / 0.8 | 2 / 0.4 |  | Zombie farms drop stacks |
+| Sweet berries | 2 / 0.4 | 1 / 0.4 |  | Auto-harvested |

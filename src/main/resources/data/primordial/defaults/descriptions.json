@@ -1,0 +1,784 @@
+{
+	"player": {
+		"ironman_health_mult": {
+			"name": "Ironman max health",
+			"unit": "%",
+			"notes": "Share of normal max health while Ironman"
+		},
+		"elytra_flight": {
+			"name": "Elytra flies like creative mode",
+			"unit": "1 = yes",
+			"notes": "Double-jump to fly; no gliding or rockets. Wears the elytra while flying"
+		},
+		"elytra_flight_speed": {
+			"name": "Elytra flying speed",
+			"unit": "speed",
+			"notes": "Creative flight is 0.05"
+		},
+		"elytra_grounded_seconds": {
+			"name": "Elytra grounded after a hit",
+			"unit": "sec",
+			"notes": "Getting hit or attacking stops elytra flight for this long"
+		},
+		"path_speed": {
+			"name": "Speed on dirt paths",
+			"unit": "%"
+		}
+	},
+	"danger": {
+		"settle_hours": {
+			"name": "Hours to settle a chunk",
+			"unit": "hours",
+			"notes": "Time players spend near a chunk (vanilla's inhabited time) until its mobs are all Common"
+		},
+		"settle_curve": {
+			"name": "Settling curve",
+			"unit": "power",
+			"notes": "Danger = (1 - settled) to this power. Above 1, danger falls fast at first"
+		},
+		"spawn_safe_radius_chunks": {
+			"name": "Safe area around world spawn",
+			"unit": "chunks",
+			"notes": "Always settled: no modified mobs"
+		},
+		"nether_danger_floor": {
+			"name": "Nether danger floor",
+			"unit": "%",
+			"notes": "The Nether never gets safer than this"
+		},
+		"end_danger_floor": {
+			"name": "End danger floor",
+			"unit": "%",
+			"notes": "The End never gets safer than this"
+		},
+		"health_mult_rare": {
+			"name": "Rare mob health",
+			"unit": "x",
+			"notes": "Common and Uncommon mobs have vanilla health"
+		},
+		"health_mult_epic": {
+			"name": "Epic mob health",
+			"unit": "x"
+		},
+		"health_mult_legendary": {
+			"name": "Legendary mob health",
+			"unit": "x"
+		},
+		"damage_mult_rare": {
+			"name": "Rare mob damage",
+			"unit": "x",
+			"notes": "Common and Uncommon mobs deal vanilla damage"
+		},
+		"damage_mult_epic": {
+			"name": "Epic mob damage",
+			"unit": "x"
+		},
+		"damage_mult_legendary": {
+			"name": "Legendary mob damage",
+			"unit": "x"
+		},
+		"legendary_min_danger": {
+			"name": "Legendary mobs from danger",
+			"unit": "%",
+			"notes": "Legendary mobs spawn only where danger is at least this"
+		},
+		"legendary_cooldown_days": {
+			"name": "Legendary cooldown per region",
+			"unit": "days",
+			"notes": "A region of 8x8 chunks spawns one Legendary per this many in-game days"
+		},
+		"region_rare_cap": {
+			"name": "Rare and stronger mobs per region",
+			"unit": "mobs",
+			"notes": "Above this many living Rare or stronger mobs in a region of 8x8 chunks, new spawns there roll no higher than Uncommon"
+		}
+	},
+	"combat": {
+		"element_damage_per_rank": {
+			"name": "Fire Aspect and Flame damage per rank",
+			"unit": "%",
+			"notes": "Share of the hit added as Fire damage per rank"
+		},
+		"mob_element_mult": {
+			"name": "Mob element damage multiplier",
+			"unit": "x",
+			"notes": "Multiplies the element damage that Fiery, Venomous, Withering and Frostbitten mobs roll"
+		},
+		"secondary_element_share": {
+			"name": "Weaker damage types",
+			"unit": "%",
+			"notes": "Only the strongest damage type on a weapon hits in full"
+		},
+		"physical_main_chance": {
+			"name": "Physical main damage",
+			"unit": "%",
+			"notes": "Share of naturally spawned mobs and loot weapons whose main damage is physical. The rest get a main element: one the mob's kind takes, or a high-rank one on the weapon"
+		},
+		"resistance_cap": {
+			"name": "Resistance cap",
+			"unit": "%",
+			"notes": "Highest Fire, Poison, Wither or Frost resistance"
+		},
+		"thorned_max_fraction": {
+			"name": "Thorned reflection cap",
+			"unit": "%",
+			"notes": "Share of the attacker's max health one reflection can deal"
+		},
+		"vampiric_max_per_second": {
+			"name": "Vampiric healing cap",
+			"unit": "HP per second",
+			"notes": "Most a Vampiric weapon heals each second"
+		},
+		"frost_attack_speed": {
+			"name": "Frost attack speed",
+			"unit": "%",
+			"notes": "Slower attacks while Freezing"
+		},
+		"stun_seconds": {
+			"name": "Stun duration",
+			"unit": "sec",
+			"notes": "How long a stunned mob stands still"
+		},
+		"player_stun_seconds": {
+			"name": "Player stun duration",
+			"unit": "sec",
+			"notes": "Shorter, since players lose control"
+		},
+		"stun_immunity_seconds": {
+			"name": "Stun immunity",
+			"unit": "sec",
+			"notes": "After a stun, a player cannot be stunned again for this long"
+		},
+		"mob_stun_immunity_seconds": {
+			"name": "Mob stun immunity",
+			"unit": "sec",
+			"notes": "After a stun ends, a mob cannot be stunned again for this long"
+		},
+		"warding_amplifier": {
+			"name": "Warding Resistance amplifier",
+			"unit": "amplifier",
+			"notes": "1 = Resistance II; never on the warding mob itself"
+		}
+	},
+	"rarity": {
+		"modifier_chance_mult": {
+			"name": "Chance of modifiers",
+			"unit": "×",
+			"notes": "Multiplies every rarity chance"
+		},
+		"uncommon_chance": {
+			"name": "Uncommon chance",
+			"unit": "%",
+			"notes": "Where danger is 1. Scales with danger and area fatigue"
+		},
+		"rare_chance": {
+			"name": "Rare chance",
+			"unit": "%"
+		},
+		"epic_chance": {
+			"name": "Epic chance",
+			"unit": "%"
+		},
+		"legendary_chance": {
+			"name": "Legendary chance",
+			"unit": "%"
+		},
+		"item_rare_from": {
+			"name": "Rare items from rank sum",
+			"unit": "ranks",
+			"notes": "Sum of enchantment ranks. Uncommon from 1"
+		},
+		"item_epic_from": {
+			"name": "Epic items from rank sum",
+			"unit": "ranks"
+		},
+		"item_legendary_from": {
+			"name": "Legendary items from rank sum",
+			"unit": "ranks"
+		},
+		"reward_mult_uncommon": {
+			"name": "Uncommon mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP"
+		},
+		"reward_mult_rare": {
+			"name": "Rare mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP"
+		},
+		"reward_mult_epic": {
+			"name": "Epic mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP"
+		},
+		"reward_mult_legendary": {
+			"name": "Legendary mob reward multiplier",
+			"unit": "x",
+			"notes": "Kill XP"
+		}
+	},
+	"temperature": {
+		"temperature_speed": {
+			"name": "Body temperature change speed",
+			"unit": "×"
+		},
+		"wetness_gain": {
+			"name": "Wetness gain",
+			"unit": "×"
+		},
+		"temperature_damage": {
+			"name": "Cold and heat stroke damage",
+			"unit": "×"
+		},
+		"heat_stroke_delay": {
+			"name": "Heat stroke delay",
+			"unit": "ticks",
+			"notes": "Blindness before damage starts"
+		},
+		"heat_stroke_interval": {
+			"name": "Heat stroke damage interval",
+			"unit": "ticks"
+		},
+		"heat_stroke_min": {
+			"name": "Heat stroke damage, minimum",
+			"unit": "HP"
+		},
+		"heat_stroke_max": {
+			"name": "Heat stroke damage, maximum",
+			"unit": "HP",
+			"notes": "Never above fire damage"
+		},
+		"freezing_hit_seconds": {
+			"name": "Freezing hit duration",
+			"unit": "seconds",
+			"notes": "How long a Freezing hit's effect lasts"
+		},
+		"freezing_hit_cooldown": {
+			"name": "Freezing hit cooldown",
+			"unit": "seconds",
+			"notes": "A target can't be frozen by hits again for this long"
+		},
+		"env_snowy": {
+			"name": "Snowy biome",
+			"unit": "°C",
+			"notes": "For biomes missing from the Biomes sheet"
+		},
+		"comfortable": {
+			"name": "Comfortable",
+			"unit": "°C",
+			"notes": "Where new players start; underground pulls toward it"
+		},
+		"env_desert": {
+			"name": "Desert / badlands",
+			"unit": "°C",
+			"notes": "For biomes missing from the Biomes sheet"
+		},
+		"env_nether": {
+			"name": "Nether",
+			"unit": "°C",
+			"notes": "Nether biomes missing from the Biomes sheet (the Biomes sheet has one per Nether biome)"
+		},
+		"env_end": {
+			"name": "The End",
+			"unit": "°C"
+		},
+		"env_winter": {
+			"name": "Winter",
+			"unit": "°C",
+			"notes": "Season offset"
+		},
+		"env_spring_autumn": {
+			"name": "Spring / autumn",
+			"unit": "°C",
+			"notes": "Season offset"
+		},
+		"env_summer": {
+			"name": "Summer",
+			"unit": "°C",
+			"notes": "Season offset"
+		},
+		"env_night": {
+			"name": "Night (surface)",
+			"unit": "°C"
+		},
+		"env_night_desert": {
+			"name": "Night in desert",
+			"unit": "°C"
+		},
+		"env_rain": {
+			"name": "Rain",
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+		},
+		"env_snowfall": {
+			"name": "Snowfall",
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+		},
+		"env_thunderstorm": {
+			"name": "Thunderstorm",
+			"unit": "°C",
+			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+		},
+		"env_altitude": {
+			"name": "Per 8 blocks above Y 100",
+			"unit": "°C",
+			"notes": "About −1 °C per 30 blocks: Jagged Peaks at Y 250 on a winter night is −50 °C, where full leather keeps you safe"
+		},
+		"env_underground_pull": {
+			"name": "Underground pull toward Comfortable",
+			"unit": "share",
+			"notes": "Below Y 40 with no sky; share of the gap closed"
+		},
+		"heat_source_max_c": {
+			"name": "Heat sources warm up to",
+			"unit": "°C",
+			"notes": "Heat sources never warm the air past this (the top of Comfortable), so a fire can't make you Warm or Hot"
+		},
+		"env_water": {
+			"name": "Standing in water",
+			"unit": "°C"
+		},
+		"env_insulation_heat": {
+			"name": "Heat trapped per insulation point",
+			"unit": "°C per point",
+			"notes": "Heat each insulation point traps at 40 °C and hotter; nothing at 25 °C, rising in between. Negative points (Permeable) keep 1 °C of heat out each, down to Comfortable."
+		},
+		"water_speed": {
+			"name": "Water speeds temperature change",
+			"unit": "×",
+			"notes": "× how fast the body follows the environment while in water"
+		},
+		"cold_slowness": {
+			"name": "Cold: slower movement",
+			"unit": "share",
+			"notes": "Share of speed lost while Frigid or Freezing (Cold costs only hunger)"
+		},
+		"cold_mining_slowness": {
+			"name": "Cold: slower mining",
+			"unit": "share",
+			"notes": "Share of mining speed lost while Frigid or Freezing (Cold costs only hunger)"
+		},
+		"hot_attack_slowness": {
+			"name": "Hot: slower attacks",
+			"unit": "share",
+			"notes": "Share of attack speed lost while Hot or Overheating"
+		},
+		"hunger_drain": {
+			"name": "Hunger drain",
+			"unit": "share of hunger use",
+			"notes": "Extra hunger while Cold or Warm (+10% of normal hunger use); twice this while Frigid, Freezing, Hot or Overheating (+20%)"
+		},
+		"freezing_hit_chill": {
+			"name": "Freezing hit chill",
+			"unit": "°C",
+			"notes": "Body temperature lost to a Freezing hit"
+		},
+		"freezing_insulation": {
+			"name": "Insulation shortens Freezing",
+			"unit": "share",
+			"notes": "Freezing lasts × (1 − this × insulation / 50)"
+		},
+		"freezing_slows_warming": {
+			"name": "Freezing slows warming",
+			"unit": "share",
+			"notes": "Share of warming lost while the Freezing effect is on"
+		},
+		"env_shelter_pull": {
+			"name": "Shelter pull toward Comfortable",
+			"unit": "share",
+			"notes": "With blocks above your head, at or above Y 40 (below that the underground pull applies). Warms in the cold, cools in the heat. NEW, needs code"
+		},
+		"freezing_damage_at": {
+			"name": "Freezing starts at",
+			"unit": "°C"
+		},
+		"freezing_at": {
+			"name": "Frigid starts at",
+			"unit": "°C"
+		},
+		"cold_at": {
+			"name": "Cold starts at",
+			"unit": "°C"
+		},
+		"warm_at": {
+			"name": "Warm starts at",
+			"unit": "°C"
+		},
+		"hot_at": {
+			"name": "Hot starts at",
+			"unit": "°C"
+		},
+		"heat_stroke_at": {
+			"name": "Overheating starts at",
+			"unit": "°C"
+		},
+		"wet_swimming": {
+			"name": "Swimming",
+			"unit": "wetness per second",
+			"notes": "Wetness points (0–100) gained per second underwater"
+		},
+		"wet_in_water": {
+			"name": "Standing in water",
+			"unit": "wetness per second"
+		},
+		"wet_rain": {
+			"name": "In rain",
+			"unit": "wetness per second"
+		},
+		"wet_powder_snow": {
+			"name": "In powder snow",
+			"unit": "wetness per second"
+		},
+		"dry_natural": {
+			"name": "Natural drying",
+			"unit": "wetness per second",
+			"notes": "Lost per second when nothing is wetting you: Drenched to Dry in about 20 minutes in the cold"
+		},
+		"dry_heat_source": {
+			"name": "Drying by a heat source, max",
+			"unit": "wetness per second",
+			"notes": "Extra at the strongest heat source (soul campfire), scaled by each source's warmth: about 2 minutes at a soul campfire, 2.5 at a campfire, 5 at a furnace"
+		},
+		"dry_warmth": {
+			"name": "Drying per 10 degrees of warmth",
+			"unit": "wetness per second",
+			"notes": "Extra per 10 °C above 0: about 15 minutes in temperate biomes, 10 in warm ones"
+		},
+		"damp_at": {
+			"name": "Damp starts at",
+			"unit": "wetness"
+		},
+		"damp_insulation": {
+			"name": "Insulation while Damp",
+			"unit": "multiplier"
+		},
+		"damp_chill": {
+			"name": "Temperature change while Damp",
+			"unit": "°C"
+		},
+		"wet_at": {
+			"name": "Wet starts at",
+			"unit": "wetness"
+		},
+		"wet_insulation": {
+			"name": "Insulation while Wet",
+			"unit": "multiplier"
+		},
+		"wet_chill": {
+			"name": "Temperature change while Wet",
+			"unit": "°C"
+		},
+		"soaked_at": {
+			"name": "Soaked starts at",
+			"unit": "wetness"
+		},
+		"soaked_insulation": {
+			"name": "Insulation while Soaked",
+			"unit": "multiplier"
+		},
+		"soaked_chill": {
+			"name": "Temperature change while Soaked",
+			"unit": "°C"
+		},
+		"drenched_at": {
+			"name": "Drenched starts at",
+			"unit": "wetness"
+		},
+		"drenched_insulation": {
+			"name": "Insulation while Drenched",
+			"unit": "multiplier"
+		},
+		"drenched_chill": {
+			"name": "Temperature change while Drenched",
+			"unit": "°C"
+		}
+	},
+	"seasons": {
+		"season_days": {
+			"name": "Season length",
+			"unit": "days",
+			"notes": "Minimum 20"
+		},
+		"winter_crop_growth": {
+			"name": "Outdoor crop growth in winter",
+			"unit": "%"
+		},
+		"spring_crop_growth": {
+			"name": "Outdoor crop growth in spring",
+			"unit": "×",
+			"notes": "Greenhouses grow at this speed all year"
+		},
+		"autumn_harvest_bonus": {
+			"name": "Autumn harvest bonus",
+			"unit": "%",
+			"notes": "Chance of one extra crop from a grown plant"
+		},
+		"spring_twin_chance": {
+			"name": "Spring twins",
+			"unit": "%",
+			"notes": "Chance that bred animals have two babies"
+		},
+		"winter_night_spawns": {
+			"name": "Extra winter night spawns",
+			"unit": "%",
+			"notes": "Chance of a second monster with each night spawn"
+		},
+		"seasonal_day_length": {
+			"name": "Seasonal day length",
+			"unit": "1 = on",
+			"notes": "Off by default"
+		}
+	},
+	"loot": {
+		"drop_mult": {
+			"name": "Book drops",
+			"unit": "×",
+			"notes": "Multiplies the book drop chances of Rare and Epic mobs"
+		},
+		"fatigue_per_kill": {
+			"name": "Area fatigue per recent kill",
+			"unit": "%",
+			"notes": "Kill XP, Rare and stronger spawn chances, and book and gear drops"
+		},
+		"fatigue_radius": {
+			"name": "Area fatigue radius",
+			"unit": "blocks"
+		},
+		"fatigue_minutes": {
+			"name": "Area fatigue window",
+			"unit": "minutes"
+		},
+		"book_chance_rare": {
+			"name": "Rare mob book chance",
+			"unit": "%",
+			"notes": "Player kills"
+		},
+		"book_chance_epic": {
+			"name": "Epic mob book chance",
+			"unit": "%",
+			"notes": "Legendary mobs always drop a book or a piece of gear"
+		},
+		"chest_item_chance": {
+			"name": "Chest enchanted item chance",
+			"unit": "%",
+			"notes": "Naturally generated chests. Rarer where it's more dangerous"
+		},
+		"ore_nuggets": {
+			"name": "Ores smelt into one nugget",
+			"unit": "1 = yes",
+			"notes": "Furnaces, blast furnaces and the Smelting modifier turn raw iron, gold and copper and their ores into one nugget instead of an ingot"
+		}
+	},
+	"enchanting": {
+		"max_rank": {
+			"name": "Max enchantment rank",
+			"unit": "rank",
+			"notes": "Every Primordial enchantment, and every vanilla one with more than one level, goes up to this rank. Restart needed."
+		},
+		"max_enchantments": {
+			"name": "Max enchantments per item",
+			"unit": "enchantments",
+			"notes": "Anvils refuse to go past it."
+		},
+		"trade_rank": {
+			"name": "Highest rank villagers sell",
+			"unit": "rank",
+			"notes": "For every enchantment; ones whose vanilla top rank is lower stop there"
+		}
+	},
+	"hud": {
+		"sidebar_default": {
+			"name": "Sidebar shown by default",
+			"unit": "1 = yes",
+			"notes": "Players can still hide or show it with /primordial hud"
+		}
+	},
+	"world": {
+		"right_click_harvest": {
+			"name": "Right-click harvests and replants crops",
+			"unit": "1 = yes"
+		},
+		"double_doors": {
+			"name": "Double doors open together",
+			"unit": "1 = yes"
+		},
+		"instant_leaf_decay": {
+			"name": "Leaves decay instantly",
+			"unit": "1 = yes",
+			"notes": "When no log holds them"
+		},
+		"leaf_litter": {
+			"name": "Leaf litter in new chunks",
+			"unit": "share",
+			"notes": "1 = vanilla"
+		},
+		"berry_bushes_hurt": {
+			"name": "Sweet berry bushes hurt players",
+			"unit": "1 = yes"
+		},
+		"enderman_griefing": {
+			"name": "Endermen pick up blocks",
+			"unit": "1 = yes"
+		},
+		"phantom_spawn_weight": {
+			"name": "Phantom spawn weight",
+			"unit": "weight",
+			"notes": "At night on the surface. Zombies are 95; 0 = none"
+		},
+		"phantom_insomnia": {
+			"name": "Phantoms from not sleeping",
+			"unit": "1 = yes",
+			"notes": "Vanilla insomnia spawns"
+		},
+		"dragon_elytra": {
+			"name": "Ender Dragon always drops an elytra",
+			"unit": "1 = yes"
+		},
+		"sleep_clears_weather": {
+			"name": "Sleeping clears the weather",
+			"unit": "1 = yes"
+		},
+		"day_minutes": {
+			"name": "Day length",
+			"unit": "min",
+			"notes": "Real minutes from sunrise to sunset; 10 = vanilla. Seasonal day length scales it"
+		},
+		"night_minutes": {
+			"name": "Night length",
+			"unit": "min",
+			"notes": "Real minutes from sunset to sunrise; 10 = vanilla"
+		},
+		"anvil_free_repairs": {
+			"name": "Free anvil repairs",
+			"unit": "1 = yes",
+			"notes": "Repairs that add no enchantments cost no levels and add no prior-work penalty"
+		},
+		"anvil_never_too_expensive": {
+			"name": "Anvil never too expensive",
+			"unit": "1 = yes",
+			"notes": "Anvil costs stop at 39 levels"
+		},
+		"killer_bunny_chance": {
+			"name": "Killer Bunny spawn chance",
+			"unit": "%",
+			"notes": "Chance a rabbit spawning naturally is The Killer Bunny instead. Never in settled chunks"
+		},
+		"killer_bunny_min_danger": {
+			"name": "Killer Bunny from danger",
+			"unit": "%",
+			"notes": "Only where danger is at least this, so never near spawn or bases"
+		}
+	},
+	"quests": {
+		"price": {
+			"name": "Quest Book price",
+			"unit": "emeralds",
+			"notes": "Emeralds a villager asks for a Quest Book"
+		},
+		"books_per_restock": {
+			"name": "Quest Books per restock",
+			"unit": "books",
+			"notes": "How many Quest Books a villager sells before restocking"
+		},
+		"max_books": {
+			"name": "Most Quest Books held",
+			"unit": "books",
+			"notes": "Active and done books a player may carry; villagers won't sell more"
+		},
+		"count_per_level": {
+			"name": "Quest count per XP level",
+			"unit": "share",
+			"notes": "Tasks that scale ask for this much more per XP level of the buyer"
+		},
+		"count_max_scale": {
+			"name": "Quest count scale, max",
+			"unit": "×",
+			"notes": "The most the XP level scales a task's count"
+		},
+		"xp_levels": {
+			"name": "Quest XP reward",
+			"unit": "levels",
+			"notes": "A Common quest pays this many of the buyer's next levels in XP, × the task's reward"
+		},
+		"emeralds_base": {
+			"name": "Quest emerald reward",
+			"unit": "emeralds",
+			"notes": "A Common quest pays this many emeralds, × the task's reward"
+		},
+		"weight_common": {
+			"name": "Common quest weight",
+			"unit": "weight"
+		},
+		"weight_uncommon": {
+			"name": "Uncommon quest weight",
+			"unit": "weight"
+		},
+		"weight_rare": {
+			"name": "Rare quest weight",
+			"unit": "weight"
+		},
+		"weight_epic": {
+			"name": "Epic quest weight",
+			"unit": "weight"
+		},
+		"count_uncommon": {
+			"name": "Uncommon quest count",
+			"unit": "×",
+			"notes": "How many times the task's count"
+		},
+		"count_rare": {
+			"name": "Rare quest count",
+			"unit": "×"
+		},
+		"count_epic": {
+			"name": "Epic quest count",
+			"unit": "×"
+		},
+		"reward_uncommon": {
+			"name": "Uncommon quest reward",
+			"unit": "×",
+			"notes": "How many times the Common reward"
+		},
+		"reward_rare": {
+			"name": "Rare quest reward",
+			"unit": "×"
+		},
+		"reward_epic": {
+			"name": "Epic quest reward",
+			"unit": "×"
+		}
+	},
+	"patrols": {
+		"max_spellcasters": {
+			"name": "Spellcasters per patrol",
+			"unit": "mobs",
+			"notes": "Evokers and Illusioners together"
+		},
+		"max_ravagers": {
+			"name": "Ravagers per patrol",
+			"unit": "mobs",
+			"notes": "Never more than one"
+		},
+		"max_heavy": {
+			"name": "Heavy members per patrol",
+			"unit": "mobs",
+			"notes": "Evokers, Illusioners and Ravagers together"
+		},
+		"evoker_totem_chance": {
+			"name": "Evoker Totem of Undying drop",
+			"unit": "share",
+			"notes": "Vanilla 100%. Patrol Evokers only, so patrols don't flood totems; raid Evokers stay vanilla"
+		},
+		"ravager_rider": {
+			"name": "Ravager rider",
+			"unit": "1 = yes",
+			"notes": "A Pillager or Vindicator from the same patrol rides the Ravager, as in raids. The rider counts toward the size"
+		},
+		"roll_rarity": {
+			"name": "Members roll rarity",
+			"unit": "1 = yes",
+			"notes": "Patrols are natural spawns, so members roll Uncommon/Rare/Epic like other mobs. The region cap of Rare and stronger mobs still applies"
+		}
+	}
+}

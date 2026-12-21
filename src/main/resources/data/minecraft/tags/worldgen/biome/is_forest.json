@@ -1,0 +1,20 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:forest_spring",
+		"primordial:forest_autumn",
+		"primordial:forest_winter",
+		"primordial:flower_forest_spring",
+		"primordial:flower_forest_autumn",
+		"primordial:flower_forest_winter",
+		"primordial:birch_forest_spring",
+		"primordial:birch_forest_autumn",
+		"primordial:birch_forest_winter",
+		"primordial:old_growth_birch_forest_spring",
+		"primordial:old_growth_birch_forest_autumn",
+		"primordial:old_growth_birch_forest_winter",
+		"primordial:dark_forest_spring",
+		"primordial:dark_forest_autumn",
+		"primordial:dark_forest_winter"
+	]
+}

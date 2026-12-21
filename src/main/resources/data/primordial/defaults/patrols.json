@@ -1,0 +1,8 @@
+{
+	"max_spellcasters": 1,
+	"max_ravagers": 1,
+	"max_heavy": 2,
+	"evoker_totem_chance": 0.25,
+	"ravager_rider": true,
+	"roll_rarity": true
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "A Chill in the Air"
+		},
+		"description": {
+			"text": "Feel your body temperature drop to Cold. Watch the scoreboard"
+		},
+		"icon": {
+			"id": "minecraft:snowball"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

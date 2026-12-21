@@ -1,0 +1,14 @@
+{
+	"modifier_chance_mult": 1,
+	"uncommon_chance": 0.3,
+	"rare_chance": 0.08,
+	"epic_chance": 0.015,
+	"legendary_chance": 0.002,
+	"item_rare_from": 10,
+	"item_epic_from": 20,
+	"item_legendary_from": 35,
+	"reward_mult_uncommon": 1.5,
+	"reward_mult_rare": 3,
+	"reward_mult_epic": 6,
+	"reward_mult_legendary": 10
+}

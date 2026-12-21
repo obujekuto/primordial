@@ -1,0 +1,28 @@
+{
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Primordial: Treasure"
+		},
+		"description": {
+			"text": "Every item has a story."
+		},
+		"icon": {
+			"id": "minecraft:enchanted_book"
+		},
+		"frame": "task",
+		"hidden": false,
+		"background": "minecraft:block/amethyst_block",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,9 @@
+{
+	"season_days": 24,
+	"winter_crop_growth": 0,
+	"spring_crop_growth": 1.5,
+	"autumn_harvest_bonus": 0.5,
+	"spring_twin_chance": 0.25,
+	"winter_night_spawns": 0.5,
+	"seasonal_day_length": false
+}

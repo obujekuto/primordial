@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/warm",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Heat Stroke"
+		},
+		"description": {
+			"text": "Overheat until heat stroke blinds you. Shade, water or lighter clothes help"
+		},
+		"icon": {
+			"id": "minecraft:magma_block"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

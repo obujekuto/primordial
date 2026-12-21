@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "primordial-gametest",
+	"version": "1.0.0",
+	"name": "Primordial Game Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"obujekuto.primordial.AdvancementGameTest",
+			"obujekuto.primordial.AnvilGameTest",
+			"obujekuto.primordial.BrokenItemGameTest",
+			"obujekuto.primordial.DangerGameTest",
+			"obujekuto.primordial.DataGameTest",
+			"obujekuto.primordial.ItemEffectGameTest",
+			"obujekuto.primordial.ItemModifierGameTest",
+			"obujekuto.primordial.LootGameTest",
+			"obujekuto.primordial.LootItemGameTest",
+			"obujekuto.primordial.MobModifierGameTest",
+			"obujekuto.primordial.PlayerGameTest",
+			"obujekuto.primordial.PrimordialGameTest",
+			"obujekuto.primordial.ProgressionGameTest",
+			"obujekuto.primordial.QuestGameTest",
+			"obujekuto.primordial.SeasonGameTest",
+			"obujekuto.primordial.TemperatureGameTest",
+			"obujekuto.primordial.VanillaRankGameTest",
+			"obujekuto.primordial.VanillaCopyGameTest",
+			"obujekuto.primordial.WolfGameTest",
+			"obujekuto.primordial.WorldGameTest",
+			"obujekuto.primordial.ElementsGameTest",
+			"obujekuto.primordial.IronmanGameTest",
+			"obujekuto.primordial.LauncherGameTest",
+			"obujekuto.primordial.MobAbilityGameTest"
+		]
+	},
+	"depends": {
+		"primordial": "*",
+		"fabric-gametest-api-v1": "*"
+	}
+}

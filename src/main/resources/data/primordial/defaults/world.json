@@ -1,0 +1,18 @@
+{
+	"right_click_harvest": true,
+	"double_doors": true,
+	"instant_leaf_decay": true,
+	"leaf_litter": 0.25,
+	"berry_bushes_hurt": false,
+	"enderman_griefing": false,
+	"phantom_spawn_weight": 4,
+	"phantom_insomnia": false,
+	"dragon_elytra": true,
+	"sleep_clears_weather": false,
+	"day_minutes": 10,
+	"night_minutes": 10,
+	"anvil_free_repairs": true,
+	"anvil_never_too_expensive": true,
+	"killer_bunny_chance": 0.01,
+	"killer_bunny_min_danger": 0.25
+}

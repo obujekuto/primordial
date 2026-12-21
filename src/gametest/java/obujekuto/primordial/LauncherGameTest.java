@@ -1,0 +1,50 @@
+package obujekuto.primordial;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import obujekuto.primordial.item.VanillaRanks;
+
+public class LauncherGameTest {
+	private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+		return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+	}
+
+	@GameTest
+	public void powerAndPiercingFitBothLaunchers(GameTestHelper helper) {
+		helper.assertTrue(enchantment(helper, VanillaRanks.POWER).value().canEnchant(new ItemStack(Items.CROSSBOW)), Component.literal("Power on crossbows"));
+		helper.assertTrue(enchantment(helper, VanillaRanks.PIERCING).value().canEnchant(new ItemStack(Items.BOW)), Component.literal("Piercing on bows"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void quickChargeTopRankStillLoads(GameTestHelper helper) {
+		ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+		crossbow.enchant(enchantment(helper, VanillaRanks.QUICK_CHARGE), 10);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), 4, Component.literal("Quick Charge X charge ticks"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void velocityKeepsArrowDamage(GameTestHelper helper) {
+		ItemStack bow = new ItemStack(Items.BOW);
+		bow.enchant(enchantment(helper, ResourceKey.create(Registries.ENCHANTMENT, Primordial.id("velocity"))), 10);
+		Arrow plain = new Arrow(helper.getLevel(), 0, 100, 0, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+		Arrow fast = new Arrow(helper.getLevel(), 0, 100, 0, new ItemStack(Items.ARROW), bow);
+		plain.shoot(1, 0, 0, 3, 0);
+		fast.shoot(1, 0, 0, 3, 0);
+		double speed = fast.getDeltaMovement().length() / plain.getDeltaMovement().length();
+		helper.assertTrue(Math.abs(speed - 1.5) < 0.01, Component.literal("Velocity X speed x" + speed));
+		helper.succeed();
+	}
+}

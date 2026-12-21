@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:survival/chilly",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Frostbite"
+		},
+		"description": {
+			"text": "Get the Freezing effect, from cold or from a Frostbitten mob"
+		},
+		"icon": {
+			"id": "minecraft:powder_snow_bucket"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

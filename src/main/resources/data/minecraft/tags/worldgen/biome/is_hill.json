@@ -1,0 +1,14 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:windswept_hills_spring",
+		"primordial:windswept_hills_autumn",
+		"primordial:windswept_hills_winter",
+		"primordial:windswept_forest_spring",
+		"primordial:windswept_forest_autumn",
+		"primordial:windswept_forest_winter",
+		"primordial:windswept_gravelly_hills_spring",
+		"primordial:windswept_gravelly_hills_autumn",
+		"primordial:windswept_gravelly_hills_winter"
+	]
+}

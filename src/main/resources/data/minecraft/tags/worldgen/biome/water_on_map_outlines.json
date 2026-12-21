@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:swamp_spring",
+		"primordial:swamp_autumn",
+		"primordial:swamp_winter"
+	]
+}

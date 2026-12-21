@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/uncommon",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Rare Find"
+		},
+		"description": {
+			"text": "Find a Rare item"
+		},
+		"icon": {
+			"id": "minecraft:golden_sword"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

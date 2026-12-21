@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:frontier/wolf_armor",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Alpha"
+		},
+		"description": {
+			"text": "Put Epic armor on your wolf"
+		},
+		"icon": {
+			"id": "minecraft:lead"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}
