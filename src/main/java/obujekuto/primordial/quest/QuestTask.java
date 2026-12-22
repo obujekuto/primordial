@@ -17,10 +17,11 @@ import obujekuto.primordial.Primordial;
  * count, each a list of ids counting as one target: entity types, items, blocks, #tags, biomes, structures,
  * dimensions, effects, potions, sheep colors or Y levels, by {@link Type}; "*" counts anything. {@code picks} is how
  * many choices one Quest Book asks for, picked when the book is made (0 = any choice counts). {@code with} is an
- * extra condition, by type. {@code text} is the lore line; {target} becomes the picked choice's name.
+ * extra condition, by type. {@code text} is the lore line and {@code story} the villager's
+ * words in the book; {target} in either becomes the picked choice's name.
  */
 public record QuestTask(String profession, Type type, List<List<String>> choices, int picks, String with, int minLevel, int count,
-		boolean scales, double reward, String text) {
+		boolean scales, double reward, String text, String story) {
 
 	public enum Type {
 		/** Kill a mob any way; with captain, untamed, killer, rare, epic or legendary. */
@@ -126,7 +127,7 @@ public record QuestTask(String profession, Type type, List<List<String>> choices
 			return this;
 		}
 		return new QuestTask(profession, type, picked.stream().filter(i -> i < choices.size()).map(choices::get).toList(), 0, with, minLevel,
-				count, scales, reward, text);
+				count, scales, reward, text, story);
 	}
 
 	/** Whether an id counts: listed, or the task takes anything ("*"). */

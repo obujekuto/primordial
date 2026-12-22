@@ -71,7 +71,6 @@
 		"quest.LivingEntityBlockingMixin",
 		"quest.LoomResultSlotMixin",
 		"quest.MerchantMenuMixin",
-		"quest.MerchantResultSlotMixin",
 		"quest.PlayerCritMixin",
 		"quest.PlayerInteractTriggerMixin",
 		"quest.PlayerTriggerMixin",

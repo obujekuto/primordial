@@ -4,6 +4,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -15,8 +16,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.quest.QuestData;
@@ -85,6 +90,11 @@ public class QuestGameTest {
 		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		helper.assertValueEqual(QuestData.get(book).orElseThrow().progress(), 1, Component.literal("a melee kill counts"));
 		Quests.progress(player, QuestTask.Type.KILL_MELEE, t -> true, 1000);
+		var pages = book.get(DataComponents.WRITTEN_BOOK_CONTENT).getPages(false);
+		helper.assertValueEqual(pages.size(), 2, Component.literal("the request, then the task"));
+		helper.assertTrue(pages.getFirst().getString().contains("zombies") && pages.get(1).getString().contains(expected + "/" + expected),
+				Component.literal("pages " + pages));
+		helper.assertValueEqual(book.getHoverName().getString(), "Weaponsmith Quest", Component.literal("the pages keep the name"));
 		helper.assertTrue(QuestData.get(book).orElseThrow().done() && Boolean.TRUE.equals(book.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
 				Component.literal("done books glow"));
 
@@ -98,6 +108,62 @@ public class QuestGameTest {
 		helper.assertTrue(book.isEmpty(), Component.literal("the weaponsmith takes it"));
 		helper.assertTrue(player.experienceLevel > levelBefore, Component.literal("at least a level of XP"));
 		helper.assertTrue(player.getInventory().countItem(Items.EMERALD) >= 4, Component.literal("and emeralds"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void usingADoneBookKeepsIt(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		ItemStack book = zombieBook(player);
+		Quests.progress(player, QuestTask.Type.KILL_MELEE, t -> true, 1000);
+		player.setItemInHand(InteractionHand.MAIN_HAND, book);
+		player.gameMode.useItem(player, helper.getLevel(), book, InteractionHand.MAIN_HAND);
+		helper.assertTrue(QuestData.get(player.getMainHandItem()).isPresent(), Component.literal("reading keeps the book"));
+
+		BlockPos lectern = new BlockPos(3, 2, 3);
+		helper.setBlock(lectern, Blocks.LECTERN);
+		BlockPos at = helper.absolutePos(lectern);
+		player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+		helper.assertTrue(QuestData.get(player.getMainHandItem()).isPresent(), Component.literal("a lectern doesn't take it"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void hardTasksPayMost(GameTestHelper helper) {
+		var pool = PrimordialConfig.get().questPool();
+		helper.assertTrue(pool.get("farmer_saplings").reward() < pool.get("weaponsmith_common").reward()
+				&& pool.get("weaponsmith_common").reward() < pool.get("armorer_raid").reward(), Component.literal("saplings < zombies < a raid"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFourthBookClosesTheTrades(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		Villager mason = villager(helper, VillagerProfession.MASON);
+		for (int i = 0; i < 3; i++) {
+			player.getInventory().add(Quests.blank("mason"));
+		}
+		player.getInventory().add(new ItemStack(Items.EMERALD, 8));
+		Quests.offer(mason);
+		int quest = java.util.stream.IntStream.range(0, mason.getOffers().size())
+				.filter(i -> QuestData.get(mason.getOffers().get(i).getResult()).isPresent()).findFirst().orElseThrow();
+
+		mason.setTradingPlayer(player);
+		mason.openTradingScreen(player, Component.literal("Mason"), 1);
+		((MerchantMenu) player.containerMenu).tryMoveItems(quest);
+		helper.assertTrue(player.containerMenu == player.inventoryMenu, Component.literal("picking the trade closes the menu"));
+
+		mason.setTradingPlayer(player);
+		mason.openTradingScreen(player, Component.literal("Mason"), 1);
+		MerchantMenu menu = (MerchantMenu) player.containerMenu;
+		menu.setSelectionHint(quest);
+		menu.getSlot(0).set(new ItemStack(Items.EMERALD, 4));
+		helper.assertTrue(QuestData.get(menu.getSlot(2).getItem()).isPresent(), Component.literal("the book is on offer"));
+		menu.clicked(2, 0, ContainerInput.PICKUP, player);
+		helper.assertTrue(player.containerMenu == player.inventoryMenu, Component.literal("so does taking the book"));
+		helper.assertValueEqual(Quests.books(player).size(), 3, Component.literal("still three books"));
+		helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 12, Component.literal("the emeralds come back"));
 		helper.succeed();
 	}
 

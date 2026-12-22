@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Quest rework (2026-12-22):** Quest Books are readable written books with the green icon and a villager's request inside
+  (Book text column); right-clicking no longer makes them vanish on the client. Task rewards rated 1–8 by difficulty and how
+  easy they are to cheese, XP from `xp_base` (40) instead of the buyer's next level, emeralds base 2 (was 4). A fourth
+  book closes the trades with a message. A bell when done, a cheer and fanfare when turned in.
 - **Round of 2026-12-22 decisions:**
   - Marking marks one target per player for 10 s (`mark_seconds`): 3–30% more damage from everything.
   - Elytra flight at 0.015 (was 0.03) with no gain from sprinting; Cushioned removed, since nobody glides any more.

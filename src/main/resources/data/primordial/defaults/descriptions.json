@@ -714,12 +714,12 @@
 		"count_max_scale": {
 			"name": "Quest count scale, max",
 			"unit": "×",
-			"notes": "The most the XP level scales a task's count"
+			"notes": "The most the XP level scales a task's count and every quest's XP"
 		},
-		"xp_levels": {
+		"xp_base": {
 			"name": "Quest XP reward",
-			"unit": "levels",
-			"notes": "A Common quest pays this many of the buyer's next levels in XP, × the task's reward"
+			"unit": "XP",
+			"notes": "XP a Common quest pays at level 0, × the level scale, rarity reward and the task's reward"
 		},
 		"emeralds_base": {
 			"name": "Quest emerald reward",

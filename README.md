@@ -74,9 +74,11 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Villager quests
 
 - Every villager with a profession sells a Quest Book for 4 emeralds. It rolls a task from that profession when you carry it: a fletcher wants skeletons shot down, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, a fisherman wants tropical fish. 109 tasks across the 13 professions, plus a few rare special ones (the Warden, the Wither, a Legendary mob), all things to do rather than items to hand in.
-- The book's lore tracks progress. A done book glows; right-click a villager of the same profession to turn it in for XP (a level's worth at Common) and emeralds.
+- Right-click to read it: the villager asks you the favor in their own words, and the next page shows the task, your progress and the reward. The lore tracks progress too.
+- A done book rings a bell and glows. Right-click a villager of the same profession with it to turn it in, with a cheer and a fanfare, for XP and emeralds.
+- Harder tasks pay more, up to 8 times as much. Anything you could finish from a full chest (planting saplings, crafting arrows, composting) pays least; raids, ores, elder guardians and bosses pay most. Quests are the way to earn XP now that mob farms stop paying.
 - Tasks get bigger and harder as your XP level rises, and each rolls Common, Uncommon, Rare or Epic for bigger counts and rewards.
-- At most three books at once. A book is gone the moment it leaves your inventory: dropped, put in a chest or any other slot, or when you die.
+- At most three books at once; picking a fourth closes the trades and tells you why. A book is gone when it leaves your inventory: dropped, put in a chest or any other slot, or when you die.
 
 ### Food
 

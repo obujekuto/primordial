@@ -827,19 +827,20 @@ The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vani
 
 Villagers give quests: actions to do in the world, not items to hand over.
 
-- **Quest Books.** Every villager with a profession sells a Quest Book (a green knowledge book) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
-- **Lore** is the task and its tracker, then the reward, for example "Cut down zombies 3/11" and "112 XP, 8 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and plays a level-up chime; nothing is written to chat.
-- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds. Any other villager just opens their trades.
-- **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils), an item frame, armor stand, allay, decorated pot, shelf or chiseled bookshelf deletes it, and so does dying with it. Bundles refuse it.
-- **Three books at most**, active and done together. A villager won't sell a fourth.
-- Using a Quest Book does nothing: it never unlocks recipes.
+- **Quest Books.** Every villager with a profession sells a Quest Book (a written book with the green knowledge book icon) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
+- **Pages.** It opens and reads like any written book. Page one is the villager asking a favor in their own words (the Book text column, `story`): short, simple sentences, a bit silly, with the odd "Hrrrm". Page two is the task, its tracker and the reward.
+- **Lore** is the task and its tracker, then the reward, for example "Cut down zombies 3/11" and "156 XP, 6 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and rings a bell; nothing is written to chat.
+- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer and the challenge fanfare. Any other villager just opens their trades.
+- **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils) deletes it, and so does dying with it. Right-clicking never does: item frames, armor stands, allays, decorated pots, shelves, bookshelves and lecterns refuse it, and so do bundles.
+- **Three books at most**, active and done together. Picking a fourth closes the trades, and a chat message says to finish one or drop one.
 
 ### Difficulty and rewards
 
 ```
-count   = task count × min(2.5, 1 + 0.03 × XP level) × rarity count     (fixed tasks skip the level part; special tasks keep their count)
-XP      = the XP of the buyer's next level × rarity reward × task reward
-emeralds = 4 × rarity reward × task reward
+level scale = min(2.5, 1 + 0.03 × XP level)
+count    = task count × level scale × rarity count     (fixed tasks skip the level scale; special tasks keep their count)
+XP       = 40 × level scale × rarity reward × task reward
+emeralds = 2 × rarity reward × task reward
 ```
 
 | Rarity | Chance | Count | Reward |
@@ -849,11 +850,22 @@ emeralds = 4 × rarity reward × task reward
 | Rare | 12% | ×2 | ×3.5 |
 | Epic | 3% | ×3 | ×6 |
 
-A Common quest is worth a level, an Epic one about six. Rerolling for an Epic by dropping books costs about 130 emeralds on average, more than it pays.
+The task reward is how hard the task is and how hard it is to cheese:
+
+| Task reward | Kind of task | For example | Common XP at level 0 / 30 |
+|---:|---|---|---:|
+| 1 | Done from a full chest | Plant saplings, Fletch arrows, Fill composters | 40 / 76 |
+| 2 | A chore | Quarry stone, Catch cod, Brew potions | 80 / 152 |
+| 3 | Some effort | Cut down zombies, Mine iron ore, Visit a distant village | 120 / 228 |
+| 4–5 | Hard | Hunt guardians, Cure a zombie villager, Defeat trial spawners | 160–200 / 304–380 |
+| 6–7 | Very hard | Mine diamond ore, Win a raid, Defeat an elder guardian | 240–280 / 456–532 |
+| 8 | Special, always Epic | Defeat the Warden | from 3072 (level 20) / 3648 |
+
+XP doesn't follow the buyer's next level, so a task is worth the same however the levels were spent. Quests stand in for the mob XP farms that area fatigue closed.
 
 ### Tasks
 
-The tasks come from the Quests sheet (`quest_pool.json`): 109 of them, 6 to 12 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count and a reward multiplier.
+The tasks come from the Quests sheet (`quest_pool.json`): 109 of them, 6 to 12 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
 
 - **Picks.** A task can list several target groups and pick some when the book rolls: "Slaughter {target}" becomes "Slaughter pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
 - **With** narrows what counts: a patrol `captain`, an `untamed` wolf, the `killer` bunny, a `rare`, `epic` or `legendary` mob, only in `winter` or while `raining`, `cold` or `hot` weather for endure tasks, and more by type.

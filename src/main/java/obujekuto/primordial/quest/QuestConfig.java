@@ -10,7 +10,7 @@ public record QuestConfig(
 		@Range(min = 1, max = 9) int maxBooks,
 		@Range(min = 0, max = 1) double countPerLevel,
 		@Range(min = 1, max = 10) double countMaxScale,
-		@Range(min = 0, max = 100) double xpLevels,
+		@Range(min = 0, max = 10000) int xpBase,
 		@Range(min = 0, max = 64) int emeraldsBase,
 		@Range(min = 0, max = 1000) int weightCommon,
 		@Range(min = 0, max = 1000) int weightUncommon,

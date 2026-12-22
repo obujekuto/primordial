@@ -324,11 +324,12 @@ def quest_target(kind, name):
 
 def export_quest_pool():
     """Quests sheet: one task per row from row 4. Targets: | separates choices, + joins ids into one choice.
-    Picks (column K): how many choices one book asks for; 0 = any target counts."""
+    Picks (column K): how many choices one book asks for; 0 = any target counts. Book text (column N): the villager's words in the book."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Quests"]
     tasks = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
         key, profession, kind, targets, with_, level, count, scales, reward, text, picks = row[:11]
+        story = row[13]
         if not key:
             continue
         if key in tasks:
@@ -345,6 +346,7 @@ def export_quest_pool():
             "scales": scales == "Y",
             "reward": convert(float(reward), None),
             "text": text,
+            "story": story,
         }
     write(OUT / "quest_pool.json", tasks)
     print(f"Exported {len(tasks)} quests")

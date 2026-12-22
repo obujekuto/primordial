@@ -34,6 +34,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -48,12 +49,15 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -67,9 +71,9 @@ import obujekuto.primordial.season.SeasonalBiomes;
 import obujekuto.primordial.season.Seasons;
 
 /**
- * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a knowledge book that does
- * nothing when used). The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
- * its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
+ * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a written book that looks
+ * like a knowledge book). The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
+ * its pages hold the villager's request, its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
  * emeralds. A book that leaves its owner's inventory, or whose owner dies, is gone.
  */
 public final class Quests {
@@ -98,9 +102,6 @@ public final class Quests {
 	public static void register() {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);
-			if (QuestData.get(stack).isPresent()) {
-				return InteractionResult.FAIL;
-			}
 			if (stack.is(Items.MAP) && player instanceof ServerPlayer serverPlayer) {
 				String biome = SeasonalBiomes.base((ServerLevel) level, level.getBiome(player.blockPosition())).getRegisteredName();
 				progress(serverPlayer, QuestTask.Type.MAP, task -> task.has(biome), 1);
@@ -118,7 +119,8 @@ public final class Quests {
 				return InteractionResult.SUCCESS;
 			}
 			if (entity instanceof ItemFrame || entity instanceof ArmorStand || entity instanceof Allay) {
-				stack.setCount(0);
+				// the client has already handed the book over
+				player.containerMenu.sendAllDataToRemote();
 				return InteractionResult.FAIL;
 			}
 			return InteractionResult.PASS;
@@ -129,8 +131,8 @@ public final class Quests {
 				return InteractionResult.PASS;
 			}
 			var block = level.getBlockState(hit.getBlockPos()).getBlock();
-			if (block instanceof DecoratedPotBlock || block instanceof ShelfBlock || block instanceof ChiseledBookShelfBlock) {
-				stack.setCount(0);
+			if (block instanceof DecoratedPotBlock || block instanceof ShelfBlock || block instanceof ChiseledBookShelfBlock || block instanceof LecternBlock) {
+				player.containerMenu.sendAllDataToRemote();
 				return InteractionResult.FAIL;
 			}
 			return InteractionResult.PASS;
@@ -252,9 +254,12 @@ public final class Quests {
 
 	/** A fresh Quest Book of a profession, before it rolls its task. */
 	public static ItemStack blank(String profession) {
-		ItemStack stack = new ItemStack(Items.KNOWLEDGE_BOOK);
+		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
 		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, 0, 0, 0, 0, List.of(), List.of()));
-		stack.remove(DataComponents.RECIPES);
+		stack.set(DataComponents.ITEM_MODEL, Identifier.withDefaultNamespace("knowledge_book"));
+		stack.set(DataComponents.MAX_STACK_SIZE, 1);
+		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+		stack.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.WRITTEN_BOOK_CONTENT, true));
 		draw(stack);
 		return stack;
 	}
@@ -291,6 +296,16 @@ public final class Quests {
 		return books(player).size() < PrimordialConfig.get().quests().maxBooks();
 	}
 
+	/** Turns down a purchase past the limit: closes the trades and says why. */
+	public static void refuse(ServerPlayer player) {
+		player.closeContainer();
+		// the client may have already moved the book it thought it bought
+		player.inventoryMenu.sendAllDataToRemote();
+		player.sendSystemMessage(Component.literal("Hrrrm! You already carry " + PrimordialConfig.get().quests().maxBooks()
+				+ " Quest Books. Finish one and bring it back to its villager, or drop one to give up on it."));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1, 1);
+	}
+
 	/**
 	 * Gives a fresh book its task, from the profession's tasks the player's XP level reaches, its rarity and its
 	 * picked targets. One book in 50 is a special task instead (profession "any"): always Epic, its count as listed.
@@ -321,9 +336,9 @@ public final class Quests {
 		if (special) {
 			rarity = Rarity.EPIC;
 		}
-		double scale = task.scales() && !special ? Math.min(config.countMaxScale(), 1 + level * config.countPerLevel()) : 1;
-		int count = special ? task.count() : (int) Math.ceil(task.count() * scale * config.count(rarity));
-		int xp = (int) Math.round(config.xpLevels() * player.getXpNeededForNextLevel() * config.reward(rarity) * task.reward());
+		double scale = Math.min(config.countMaxScale(), 1 + level * config.countPerLevel());
+		int count = special ? task.count() : (int) Math.ceil(task.count() * (task.scales() ? scale : 1) * config.count(rarity));
+		int xp = (int) Math.round(config.xpBase() * scale * config.reward(rarity) * task.reward());
 		int emeralds = Math.max(1, (int) Math.round(config.emeraldsBase() * config.reward(rarity) * task.reward()));
 		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
 		Collections.shuffle(indexes, random);
@@ -376,22 +391,24 @@ public final class Quests {
 		QuestData.set(book, updated);
 		draw(book);
 		if (updated.done()) {
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1, 1.2f);
 		}
 	}
 
 	private static void turnIn(ServerPlayer player, Villager villager, ItemStack book, QuestData quest) {
 		book.setCount(0);
 		player.giveExperiencePoints(quest.xp());
-		ItemStack emeralds = new ItemStack(Items.EMERALD, quest.emeralds());
-		if (!player.getInventory().add(emeralds)) {
-			player.spawnAtLocation(player.level(), emeralds);
+		for (int left = quest.emeralds(); left > 0; left -= Items.EMERALD.getDefaultMaxStackSize()) {
+			ItemStack emeralds = new ItemStack(Items.EMERALD, Math.min(left, Items.EMERALD.getDefaultMaxStackSize()));
+			if (!player.getInventory().add(emeralds)) {
+				player.spawnAtLocation(player.level(), emeralds);
+			}
 		}
-		villager.playSound(SoundEvents.VILLAGER_YES, 1, 1);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 1);
+		villager.playSound(SoundEvents.VILLAGER_CELEBRATE, 1, 1);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), SoundSource.PLAYERS, 0.7f, 1);
 	}
 
-	/** Name in the rarity's color, the task and its progress, the reward, and a glint once done. */
+	/** Name in the rarity's color, the task and its progress, the reward, the pages, and a glint once done. */
 	public static void draw(ItemStack stack) {
 		QuestData data = QuestData.get(stack).orElseThrow();
 		String profession = Character.toUpperCase(data.profession().charAt(0)) + data.profession().substring(1);
@@ -401,16 +418,26 @@ public final class Quests {
 			stack.set(DataComponents.ITEM_NAME, name);
 			return;
 		}
-		String text = QuestText.fill(task.text(), name(task), data.count() > 1 && PLURAL.contains(task.type()));
+		boolean plural = data.count() > 1 && PLURAL.contains(task.type());
+		String text = QuestText.fill(task.text(), name(task), plural);
+		String reward = data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds");
 		stack.set(DataComponents.ITEM_NAME, data.rarity() == Rarity.COMMON ? name : name.copy().withStyle(data.rarity().color()));
 		stack.set(DataComponents.LORE, new ItemLore(List.of(
 				Component.literal(text + " " + data.progress() + "/" + data.count())
 						.withStyle(style -> style.withColor(data.done() ? ChatFormatting.GREEN : ChatFormatting.GRAY).withItalic(false)),
-				Component.literal(data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds"))
+				Component.literal(reward)
 						.withStyle(style -> style.withColor(ChatFormatting.DARK_GREEN).withItalic(false)))));
-		if (data.done()) {
-			stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		List<Filterable<Component>> pages = new ArrayList<>();
+		if (!task.story().isEmpty()) {
+			pages.add(Filterable.passThrough(Component.literal(QuestText.fill(task.story(), name(task), plural))));
 		}
+		pages.add(Filterable.passThrough(Component.empty()
+				.append(Component.literal(text + "\n").withStyle(ChatFormatting.BOLD))
+				.append(Component.literal(data.progress() + "/" + data.count() + "\n\n").withStyle(data.done() ? ChatFormatting.DARK_GREEN : ChatFormatting.BLACK))
+				.append(Component.literal(reward).withStyle(ChatFormatting.DARK_GREEN))));
+		// no title, or it would replace the colored item name
+		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0, List.copyOf(pages), true));
+		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, data.done());
 	}
 
 	/** English name of the task's first target, from the game's own names where it has one. */

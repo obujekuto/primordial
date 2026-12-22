@@ -12,8 +12,9 @@
 		"min_level": 30,
 		"count": 1,
 		"scales": false,
-		"reward": 6,
-		"text": "Defeat the Warden"
+		"reward": 8,
+		"text": "Defeat the Warden",
+		"story": "Hrrrm... I heard a heartbeat under the ground. It was not mine. The whole village walks on tiptoe now. Please, make it stop. Hrm. Be very quiet."
 	},
 	"special_wither": {
 		"profession": "any",
@@ -28,8 +29,9 @@
 		"min_level": 30,
 		"count": 1,
 		"scales": false,
-		"reward": 6,
-		"text": "Defeat the Wither"
+		"reward": 8,
+		"text": "Defeat the Wither",
+		"story": "Hmm! Three heads. Who needs three heads? The iron golem hides behind ME now. Somebody has to beat that thing. You have a sword. I have a carrot."
 	},
 	"special_dragon": {
 		"profession": "any",
@@ -44,8 +46,9 @@
 		"min_level": 30,
 		"count": 1,
 		"scales": false,
-		"reward": 6,
-		"text": "Defeat the Ender Dragon"
+		"reward": 8,
+		"text": "Defeat the Ender Dragon",
+		"story": "Hrrm hm. Grandfather said a dragon lives past the last portal. We all laughed at him. Now I can't sleep. Go beat it for me? For Grandfather."
 	},
 	"special_legendary": {
 		"profession": "any",
@@ -60,8 +63,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 5,
-		"text": "Defeat a Legendary monster"
+		"reward": 8,
+		"text": "Defeat a Legendary monster",
+		"story": "Hrrrm! A monster with a glow like a sunset walked past my window. I shut the window. Please go deal with it. I will watch from the window."
 	},
 	"armorer_smelt_armor": {
 		"profession": "armorer",
@@ -92,7 +96,8 @@
 		"count": 2,
 		"scales": true,
 		"reward": 1,
-		"text": "Smelt down {target}"
+		"text": "Smelt down {target}",
+		"story": "Hrmm. Old armor everywhere. I trip on it at night. Put some in a furnace and melt it down, would you? My toes thank you."
 	},
 	"armorer_repair": {
 		"profession": "armorer",
@@ -107,8 +112,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Repair armor at an anvil"
+		"reward": 1,
+		"text": "Repair armor at an anvil",
+		"story": "Hrrm. People wear armor until it falls off. Makes me sad. Take some worn pieces to an anvil and fix them up. Good armor deserves it."
 	},
 	"armorer_shield": {
 		"profession": "armorer",
@@ -123,8 +129,9 @@
 		"min_level": 0,
 		"count": 15,
 		"scales": true,
-		"reward": 1,
-		"text": "Block attacks with a shield"
+		"reward": 2,
+		"text": "Block attacks with a shield",
+		"story": "Hmm, hmm. My cousin says shields are for cowards. Go block some hits with one and come back alive. Then I will tell my cousin he is wrong."
 	},
 	"armorer_arrows": {
 		"profession": "armorer",
@@ -145,8 +152,9 @@
 		"min_level": 5,
 		"count": 8,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Block arrows with a shield"
+		"reward": 2,
+		"text": "Block arrows with a shield",
+		"story": "Hrrm! A skeleton shot my hat. My good hat! Show me a shield can stop arrows. If it works, I will wear one on my head."
 	},
 	"armorer_iron_golem": {
 		"profession": "armorer",
@@ -161,8 +169,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Build an iron golem"
+		"reward": 3,
+		"text": "Build an iron golem",
+		"story": "Hrrrm. Our golem looks lonely. He gives flowers to nobody. Build another iron golem, please. They can stand around together."
 	},
 	"armorer_captain": {
 		"profession": "armorer",
@@ -177,8 +186,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Defeat a patrol captain"
+		"reward": 5,
+		"text": "Defeat a patrol captain",
+		"story": "Hrrm! The one with the banner on his head. He points, and the others shoot. No banner man, no pointing. Please get rid of him."
 	},
 	"armorer_trim": {
 		"profession": "armorer",
@@ -193,8 +203,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Trim a piece of armor"
+		"reward": 3,
+		"text": "Trim a piece of armor",
+		"story": "Hmm. My armor is strong but it is boring. You go to far places. Put a fancy trim on some armor, so I know it can be done. Ooh, hrm."
 	},
 	"armorer_raid": {
 		"profession": "armorer",
@@ -209,8 +220,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Defend a village from a raid"
+		"reward": 7,
+		"text": "Defend a village from a raid",
+		"story": "Hrrrm! They will come with axes and a big angry cow. They always do. Stay by the village when the horn blows. Please. I can't lift an axe."
 	},
 	"armorer_netherite": {
 		"profession": "armorer",
@@ -234,8 +246,9 @@
 		"min_level": 25,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Forge {target}"
+		"reward": 7,
+		"text": "Forge {target}",
+		"story": "Hrmm. I dream about black armor that does not burn. My hands shake too much to make it. You do it. I only want to know it is real."
 	},
 	"butcher_livestock": {
 		"profession": "butcher",
@@ -260,7 +273,8 @@
 		"count": 5,
 		"scales": true,
 		"reward": 1,
-		"text": "Slaughter {target}"
+		"text": "Slaughter {target}",
+		"story": "Hrrm. Market day is soon and my hook is empty. There are plenty of {target} around. You know what to do. I will look away. I always cry."
 	},
 	"butcher_cook": {
 		"profession": "butcher",
@@ -294,7 +308,8 @@
 		"count": 8,
 		"scales": true,
 		"reward": 1,
-		"text": "Cook raw {target}"
+		"text": "Cook raw {target}",
+		"story": "Hmm! My smoker is full and people are hungry. Cook some raw {target} for me? Do not burn it. I burned mine. Hrm."
 	},
 	"butcher_game": {
 		"profession": "butcher",
@@ -315,8 +330,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Hunt {target}"
+		"reward": 3,
+		"text": "Hunt {target}",
+		"story": "Hrrm hm. Everybody asks for beef. Beef, beef, beef. I want to try wild {target} on the menu. They run fast. I do not. You go."
 	},
 	"butcher_wolves": {
 		"profession": "butcher",
@@ -331,8 +347,9 @@
 		"min_level": 5,
 		"count": 2,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Protect the herds from wolves"
+		"reward": 3,
+		"text": "Protect the herds from wolves",
+		"story": "Hrrrm. I count the sheep at night. Each night I count less. It is the wild wolves. Go and thin them out. Not the ones with a collar!"
 	},
 	"butcher_polar_bear": {
 		"profession": "butcher",
@@ -347,8 +364,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Hunt a polar bear"
+		"reward": 4,
+		"text": "Hunt a polar bear",
+		"story": "Hmm. A trader told me about a white bear, as big as my shop. I said no. He said yes. Go hunt one and tell me who is right."
 	},
 	"butcher_killer_bunny": {
 		"profession": "butcher",
@@ -363,8 +381,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Slay the Killer Bunny"
+		"reward": 6,
+		"text": "Slay the Killer Bunny",
+		"story": "Do not laugh. Hrrm. A white rabbit. Red eyes. It chased me up a tree and it WAITED. Please. I only sell pork now. Get it for me."
 	},
 	"butcher_nether_game": {
 		"profession": "butcher",
@@ -382,8 +401,9 @@
 		"min_level": 20,
 		"count": 3,
 		"scales": true,
-		"reward": 2,
-		"text": "Hunt {target} in the Nether"
+		"reward": 4,
+		"text": "Hunt {target} in the Nether",
+		"story": "Hrrm! They say {target} live in the hot place. The meat must be half cooked already! Go hunt there. Smart, yes? Hm. I am not going."
 	},
 	"butcher_zoglins": {
 		"profession": "butcher",
@@ -398,8 +418,9 @@
 		"min_level": 25,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Hunt a zoglin"
+		"reward": 5,
+		"text": "Hunt a zoglin",
+		"story": "Hrrrm. A hoglin came through a portal and went bad. Bad like old fish. But angry. It can't stay like that. Put it to rest, please."
 	},
 	"cartographer_near_biomes": {
 		"profession": "cartographer",
@@ -439,8 +460,9 @@
 		"min_level": 0,
 		"count": 1,
 		"scales": false,
-		"reward": 1,
-		"text": "Map the {target}"
+		"reward": 2,
+		"text": "Map the {target}",
+		"story": "Hrrm. My map has a hole in it. I spilled soup. The {target} was there, I think. Go there and open an empty map. No soup this time."
 	},
 	"cartographer_far_biomes": {
 		"profession": "cartographer",
@@ -475,8 +497,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": false,
-		"reward": 1.5,
-		"text": "Map the {target}"
+		"reward": 4,
+		"text": "Map the {target}",
+		"story": "Hmm. People ask me about the {target}. I say, oh yes, very nice. Hrm. I have never been. Go open an empty map there, before they find out."
 	},
 	"cartographer_rare_biomes": {
 		"profession": "cartographer",
@@ -494,8 +517,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Map the {target}"
+		"reward": 5,
+		"text": "Map the {target}",
+		"story": "Hrrrm hm! No map in any village shows the {target}. Think of it. Mine would be the first. My brother would be so jealous. Please go map it."
 	},
 	"cartographer_villages": {
 		"profession": "cartographer",
@@ -522,8 +546,9 @@
 		"min_level": 0,
 		"count": 1,
 		"scales": false,
-		"reward": 1.2,
-		"text": "Visit a distant village: {target}"
+		"reward": 3,
+		"text": "Visit a distant village: {target}",
+		"story": "Hrrm. My aunt moved to a {target}. Or was it an uncle? Go have a look at one. Not this village. I looked here already."
 	},
 	"cartographer_landmarks": {
 		"profession": "cartographer",
@@ -558,8 +583,9 @@
 		"min_level": 0,
 		"count": 1,
 		"scales": false,
-		"reward": 1.3,
-		"text": "Find a {target}"
+		"reward": 4,
+		"text": "Find a {target}",
+		"story": "Hmm, hmm. A trader swears he slept in a {target}. He also eats dirt. Go and find one for me, so I know what to draw."
 	},
 	"cartographer_travel": {
 		"profession": "cartographer",
@@ -574,8 +600,9 @@
 		"min_level": 5,
 		"count": 2000,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Travel 2,000 blocks on foot"
+		"reward": 3,
+		"text": "Travel on foot",
+		"story": "Hrrm. How long is a long walk? I must know, for the map. Go walk a lot and count. Do not use a horse. A horse can't count."
 	},
 	"cartographer_trial_chambers": {
 		"profession": "cartographer",
@@ -590,8 +617,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Discover a trial chamber"
+		"reward": 4,
+		"text": "Discover a trial chamber",
+		"story": "Hrrm! I put my ear on the ground and heard clanking. Copper, I think. A big old place, far down. Find it. I will draw it from up here."
 	},
 	"cartographer_nether_structures": {
 		"profession": "cartographer",
@@ -609,8 +637,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Find a {target}"
+		"reward": 4,
+		"text": "Find a {target}",
+		"story": "Hrrrm. I am drawing a map of the hot place. So far it is all red. They say there is a {target}. Find it, so I can draw something else."
 	},
 	"cartographer_great_structures": {
 		"profession": "cartographer",
@@ -631,8 +660,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Locate a {target}"
+		"reward": 6,
+		"text": "Locate a {target}",
+		"story": "Hmm. My master looked for a {target} all his life. He found a nice rock. Hrm. Go find it for him. I will put his name on the map."
 	},
 	"cartographer_end_city": {
 		"profession": "cartographer",
@@ -647,8 +677,9 @@
 		"min_level": 30,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Chart an End city"
+		"reward": 6,
+		"text": "Chart an End city",
+		"story": "Hrrrm. Past the dragon there are purple towers. And a boat that flies! Nobody believes me. Go and see them. Then two of us know."
 	},
 	"cleric_heal_zombies": {
 		"profession": "cleric",
@@ -663,8 +694,9 @@
 		"min_level": 0,
 		"count": 3,
 		"scales": true,
-		"reward": 1,
-		"text": "Splash zombies with Healing"
+		"reward": 2,
+		"text": "Splash zombies with Healing",
+		"story": "Hrrm. A potion of Healing hurts zombies. Funny, yes? It is in my book, but books can lie. Splash some and see. Stand back a bit."
 	},
 	"cleric_slow_spiders": {
 		"profession": "cleric",
@@ -679,8 +711,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Splash spiders with Slowness"
+		"reward": 2,
+		"text": "Splash spiders with Slowness",
+		"story": "Hrrrm! Eight legs is too many. They are too fast. Splash some spiders with Slowness. Then they are only as fast as me."
 	},
 	"cleric_brew": {
 		"profession": "cleric",
@@ -716,8 +749,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Brew potions of {target}"
+		"reward": 2,
+		"text": "Brew potions of {target}",
+		"story": "Hmm. My brewing stand made a bad smell and the neighbors talk. You brew potions of {target} for a while. At your house. Hrm."
 	},
 	"cleric_purge": {
 		"profession": "cleric",
@@ -741,8 +775,9 @@
 		"min_level": 5,
 		"count": 4,
 		"scales": true,
-		"reward": 1.4,
-		"text": "Purge {target}"
+		"reward": 4,
+		"text": "Purge {target}",
+		"story": "Hrrrm. I ring my little bell at {target} and they do not care. Not one bit. Bells are not enough. You try. With something sharper."
 	},
 	"cleric_cure": {
 		"profession": "cleric",
@@ -757,8 +792,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Cure a zombie villager"
+		"reward": 5,
+		"text": "Cure a zombie villager",
+		"story": "Hrrm... He was a good neighbor. Now he is green and he groans. Give him the weak potion and a golden apple. Please bring one of us back."
 	},
 	"cleric_ghasts": {
 		"profession": "cleric",
@@ -773,8 +809,9 @@
 		"min_level": 15,
 		"count": 2,
 		"scales": true,
-		"reward": 2,
-		"text": "Lay ghasts to rest"
+		"reward": 5,
+		"text": "Lay ghasts to rest",
+		"story": "Hmm. Have you heard them cry? The ghasts, in the hot place. So big and so sad. Give them some rest. Watch out, they cry fire."
 	},
 	"cleric_respawn_anchor": {
 		"profession": "cleric",
@@ -790,7 +827,8 @@
 		"count": 1,
 		"scales": false,
 		"reward": 2,
-		"text": "Charge a respawn anchor"
+		"text": "Charge a respawn anchor",
+		"story": "Hrrm. A block that eats glowstone and remembers you. I do not like it. But I want to know. Charge one up. NOT in this village."
 	},
 	"cleric_end_crystal": {
 		"profession": "cleric",
@@ -805,8 +843,9 @@
 		"min_level": 30,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Shatter an End crystal"
+		"reward": 5,
+		"text": "Shatter an End crystal",
+		"story": "Hrrrm. The dragon has shiny stones on tall towers, and they make it well again. That is cheating! Break them for me. Stand far away."
 	},
 	"farmer_crops": {
 		"profession": "farmer",
@@ -831,7 +870,8 @@
 		"count": 16,
 		"scales": true,
 		"reward": 1,
-		"text": "Harvest {target}"
+		"text": "Harvest {target}",
+		"story": "Hrrm. All the {target} got ripe at once and my back hurts. Go pick some for me. Only the grown ones. The small ones still need to sleep."
 	},
 	"farmer_gourds": {
 		"profession": "farmer",
@@ -850,7 +890,8 @@
 		"count": 8,
 		"scales": true,
 		"reward": 1,
-		"text": "Harvest {target}"
+		"text": "Harvest {target}",
+		"story": "Hmm! I planted {target} and now it is everywhere. It is by my door. I can't get out of my house. Go chop some. Hrm. Hurry."
 	},
 	"farmer_bone_meal": {
 		"profession": "farmer",
@@ -866,7 +907,8 @@
 		"count": 16,
 		"scales": true,
 		"reward": 1,
-		"text": "Speed up crops with bone meal"
+		"text": "Speed up crops with bone meal",
+		"story": "Hrrm. I told the seeds to hurry up. They did not listen. Sprinkle some bone meal on them. Maybe they listen to bones."
 	},
 	"farmer_saplings": {
 		"profession": "farmer",
@@ -882,7 +924,8 @@
 		"count": 8,
 		"scales": true,
 		"reward": 1,
-		"text": "Plant saplings"
+		"text": "Plant saplings",
+		"story": "Hmm. The woodcutters took the shade. Now my head is hot. Plant some little trees, please. I can wait. I am good at waiting."
 	},
 	"farmer_compost": {
 		"profession": "farmer",
@@ -897,8 +940,9 @@
 		"min_level": 5,
 		"count": 32,
 		"scales": true,
-		"reward": 1.1,
-		"text": "Fill composters"
+		"reward": 1,
+		"text": "Fill composters",
+		"story": "Hrrrm. So many old leaves and peels. The bin is hungry and I am busy. Fill up a composter for me. It makes a nice sound. Plop."
 	},
 	"farmer_specialty": {
 		"profession": "farmer",
@@ -922,8 +966,9 @@
 		"min_level": 10,
 		"count": 16,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Harvest {target}"
+		"reward": 2,
+		"text": "Harvest {target}",
+		"story": "Hrrm hm. Wheat, wheat, wheat. I am tired of wheat. Go harvest some {target}, so I can hear about something new."
 	},
 	"farmer_bees": {
 		"profession": "farmer",
@@ -938,8 +983,9 @@
 		"min_level": 10,
 		"count": 2,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Breed bees"
+		"reward": 2,
+		"text": "Breed bees",
+		"story": "Hmm! No bees, no flowers. No flowers, sad golem. Give the bees some flowers so they make little bees. Do not hit them. I hit one once."
 	},
 	"farmer_winter_harvest": {
 		"profession": "farmer",
@@ -957,8 +1003,9 @@
 		"min_level": 15,
 		"count": 16,
 		"scales": true,
-		"reward": 2,
-		"text": "Harvest crops in the dead of winter"
+		"reward": 3,
+		"text": "Harvest crops in the dead of winter",
+		"story": "Hrrrm. Snow on the field and the pot is empty. Winter is long. Can you still bring in a harvest? My children eat like ravagers."
 	},
 	"farmer_rare_breeds": {
 		"profession": "farmer",
@@ -979,8 +1026,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Breed {target}"
+		"reward": 4,
+		"text": "Breed a {target}",
+		"story": "Hmm. Everybody has cows. Boring! I want to know what a {target} baby looks like. Go make a pair fall in love. Tell me if it is cute."
 	},
 	"fisherman_fish": {
 		"profession": "fisherman",
@@ -998,8 +1046,9 @@
 		"min_level": 0,
 		"count": 5,
 		"scales": true,
-		"reward": 1,
-		"text": "Catch {target}"
+		"reward": 2,
+		"text": "Catch {target}",
+		"story": "Hrrm. I sat all day. No bites. I think the fish know my face. They do not know yours! Go catch some {target}."
 	},
 	"fisherman_junk": {
 		"profession": "fisherman",
@@ -1014,8 +1063,9 @@
 		"min_level": 0,
 		"count": 3,
 		"scales": true,
-		"reward": 1,
-		"text": "Clean up the waters"
+		"reward": 2,
+		"text": "Clean up the waters",
+		"story": "Hrrrm! I caught a boot. Then I caught the other boot. They do not fit. Fish the junk out of the water, please, before I get a hat."
 	},
 	"fisherman_exotic": {
 		"profession": "fisherman",
@@ -1033,8 +1083,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Catch {target}"
+		"reward": 3,
+		"text": "Catch {target}",
+		"story": "Hmm! My son says {target} are real. I say fish are brown. Go catch some. If he is right, I must say sorry. Hrm. I hope he is wrong."
 	},
 	"fisherman_rain": {
 		"profession": "fisherman",
@@ -1049,8 +1100,9 @@
 		"min_level": 5,
 		"count": 5,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Fish in the rain"
+		"reward": 3,
+		"text": "Fish in the rain",
+		"story": "Hrrm. Fish bite better in the rain. But my wool gets wet, and then I smell like a sheep. You go fish in the rain. I will stay dry."
 	},
 	"fisherman_dolphin": {
 		"profession": "fisherman",
@@ -1065,8 +1117,9 @@
 		"min_level": 5,
 		"count": 1,
 		"scales": false,
-		"reward": 1.2,
-		"text": "Feed a dolphin"
+		"reward": 2,
+		"text": "Feed a dolphin",
+		"story": "Hmm, hmm! A dolphin laughed at my boat. I want to be friends. Give it a fish and say it is from me. Hrm. Say my boat is good."
 	},
 	"fisherman_wrecks": {
 		"profession": "fisherman",
@@ -1086,8 +1139,9 @@
 		"min_level": 5,
 		"count": 1,
 		"scales": false,
-		"reward": 1.5,
-		"text": "Explore a {target}"
+		"reward": 4,
+		"text": "Explore a {target}",
+		"story": "Hrrrm. My grandfather had a boat. Then he did not. Go look at a {target} down there. If you see a very small hat, it was his."
 	},
 	"fisherman_treasure": {
 		"profession": "fisherman",
@@ -1102,8 +1156,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": true,
-		"reward": 2,
-		"text": "Fish up treasure"
+		"reward": 4,
+		"text": "Fish up treasure",
+		"story": "Hrrm! Old Hmmrk pulled a magic book out of the pond. A BOOK! He won't stop talking. Fish up some treasure, so he will be quiet."
 	},
 	"fisherman_ice_fishing": {
 		"profession": "fisherman",
@@ -1118,8 +1173,9 @@
 		"min_level": 10,
 		"count": 5,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Fish through the winter"
+		"reward": 3,
+		"text": "Fish through the winter",
+		"story": "Hmm. In winter my fingers go blue and the rod falls in. But people want fish in winter too. Go fish in the cold for me. Wear gloves."
 	},
 	"fisherman_dolphins_grace": {
 		"profession": "fisherman",
@@ -1134,8 +1190,9 @@
 		"min_level": 10,
 		"count": 300,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Swim with the dolphins"
+		"reward": 3,
+		"text": "Swim with the dolphins",
+		"story": "Hrrm. I saw a man swim as fast as a horse. There were dolphins with him. Is it magic? Go swim with them and find out. I can't swim."
 	},
 	"fisherman_axolotl": {
 		"profession": "fisherman",
@@ -1153,8 +1210,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Catch {target}"
+		"reward": 4,
+		"text": "Catch an {target}",
+		"story": "Hmm! There is an {target} in my dreams. It smiles at me. Go scoop one up in a bucket, please. Do not wake it. Hrm, it is so small."
 	},
 	"fisherman_guardians": {
 		"profession": "fisherman",
@@ -1169,8 +1227,9 @@
 		"min_level": 15,
 		"count": 3,
 		"scales": true,
-		"reward": 2,
-		"text": "Hunt guardians"
+		"reward": 5,
+		"text": "Hunt guardians",
+		"story": "Hrrrm. Fish with one eye. They stare and then you burn. No fisherman goes near the big sea temple now. Go hunt some of them. Blink a lot."
 	},
 	"fisherman_elder_guardian": {
 		"profession": "fisherman",
@@ -1185,8 +1244,9 @@
 		"min_level": 25,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Defeat an elder guardian"
+		"reward": 7,
+		"text": "Defeat an elder guardian",
+		"story": "Hrrm! I saw a gray ghost fish and then my arms went weak. For a whole day! I could not lift my soup. Go beat the old one. For my soup."
 	},
 	"fletcher_arrows": {
 		"profession": "fletcher",
@@ -1202,7 +1262,8 @@
 		"count": 32,
 		"scales": true,
 		"reward": 1,
-		"text": "Fletch arrows"
+		"text": "Fletch arrows",
+		"story": "Hrrm. Stick, stone, feather. Stick, stone, feather. I did it all day and now I see feathers when I sleep. You make some arrows. I nap."
 	},
 	"fletcher_target": {
 		"profession": "fletcher",
@@ -1218,7 +1279,8 @@
 		"count": 5,
 		"scales": true,
 		"reward": 1,
-		"text": "Hit the bullseye"
+		"text": "Hit the bullseye",
+		"story": "Hmm. I made a very good bow. I think. I can't hit the barn with it. Go hit the middle of a target block, so I know it is me."
 	},
 	"fletcher_undead": {
 		"profession": "fletcher",
@@ -1240,8 +1302,9 @@
 		"min_level": 0,
 		"count": 5,
 		"scales": true,
-		"reward": 1,
-		"text": "Shoot down {target}"
+		"reward": 3,
+		"text": "Shoot down {target}",
+		"story": "Hrrrm. Every night {target} come and scratch on my door. All I have is a door. Shoot some of them down from far away, please."
 	},
 	"fletcher_raiders": {
 		"profession": "fletcher",
@@ -1266,8 +1329,9 @@
 		"min_level": 5,
 		"count": 4,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Shoot down {target}"
+		"reward": 4,
+		"text": "Shoot down {target}",
+		"story": "Hrrm! I had a nice fence. Now I have half a fence. I blame {target}. Go shoot some down. Use good arrows. Mine, if you can."
 	},
 	"fletcher_flyers": {
 		"profession": "fletcher",
@@ -1288,8 +1352,9 @@
 		"min_level": 15,
 		"count": 3,
 		"scales": true,
-		"reward": 2.2,
-		"text": "Shoot down {target}"
+		"reward": 5,
+		"text": "Shoot down {target}",
+		"story": "Hmm. A sword can't reach the sky. I told the weaponsmith that, and he got angry. Shoot down some {target} and prove me right."
 	},
 	"fletcher_longshot": {
 		"profession": "fletcher",
@@ -1304,8 +1369,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Land a kill from 40 blocks"
+		"reward": 4,
+		"text": "Land a kill from 40 blocks",
+		"story": "Hrrm hm. My father hit a monster from 40 blocks away. He says so at every dinner. EVERY dinner. Please go do it too. Then he can stop."
 	},
 	"leatherworker_breed": {
 		"profession": "leatherworker",
@@ -1333,8 +1399,9 @@
 		"min_level": 0,
 		"count": 2,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Breed {target}"
+		"reward": 1,
+		"text": "Breed {target}",
+		"story": "Hmm. There used to be more {target} here. They need some food and some quiet. Go help them make a family. Do not stare. It is rude."
 	},
 	"leatherworker_tame": {
 		"profession": "leatherworker",
@@ -1360,8 +1427,9 @@
 		"min_level": 0,
 		"count": 1,
 		"scales": false,
-		"reward": 1.2,
-		"text": "Tame a {target}"
+		"reward": 3,
+		"text": "Tame a {target}",
+		"story": "Hrrm. It is quiet in my shop. I talk to the cauldron. You should not end up like me. Go make friends with a {target}. It helps."
 	},
 	"leatherworker_dye": {
 		"profession": "leatherworker",
@@ -1377,7 +1445,8 @@
 		"count": 2,
 		"scales": true,
 		"reward": 1,
-		"text": "Dye leather armor"
+		"text": "Dye leather armor",
+		"story": "Hrrrm. Brown boots. Brown hat. Brown pants. I want to see a color before I am old. Dye some leather armor, please. Any color. Not brown."
 	},
 	"leatherworker_ride": {
 		"profession": "leatherworker",
@@ -1397,8 +1466,9 @@
 		"min_level": 5,
 		"count": 600,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Ride a {target} far"
+		"reward": 2,
+		"text": "Ride a {target} far",
+		"story": "Hmm! I sewed a saddle and nobody says if it is good. Sit on a {target} and ride far. Then tell me how your bottom feels. Hrm."
 	},
 	"leatherworker_cold": {
 		"profession": "leatherworker",
@@ -1413,8 +1483,9 @@
 		"min_level": 10,
 		"count": 300,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Stay warm in freezing weather"
+		"reward": 2,
+		"text": "Stay warm in freezing weather",
+		"story": "Hrrm. I say my coats keep out the cold. But I only tried them by the fire. Dress warm, go stand in real cold, and do not freeze."
 	},
 	"leatherworker_heat": {
 		"profession": "leatherworker",
@@ -1429,8 +1500,9 @@
 		"min_level": 15,
 		"count": 300,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Keep cool in the scorching heat"
+		"reward": 2,
+		"text": "Keep cool in the scorching heat",
+		"story": "Hrrrm. Leather in the sun is very sweaty. How do the desert people do it? Go where it is burning hot and stay cool. Then tell me how."
 	},
 	"leatherworker_odd_mounts": {
 		"profession": "leatherworker",
@@ -1448,8 +1520,9 @@
 		"min_level": 15,
 		"count": 200,
 		"scales": true,
-		"reward": 2,
-		"text": "Ride a {target}"
+		"reward": 3,
+		"text": "Ride a {target}",
+		"story": "Hmm, hmm! Everybody rides a horse. My uncle rode a {target}. He was the best uncle. Go ride one far, for him. Bring a stick with a snack."
 	},
 	"librarian_enchant": {
 		"profession": "librarian",
@@ -1476,8 +1549,9 @@
 		"min_level": 0,
 		"count": 2,
 		"scales": true,
-		"reward": 1,
-		"text": "Enchant {target} at a table"
+		"reward": 2,
+		"text": "Enchant {target} at a table",
+		"story": "Hrrm. The glowing letters on the table make my nose itch. But I must know what they do! You enchant some things. I will sneeze over here."
 	},
 	"librarian_trade": {
 		"profession": "librarian",
@@ -1492,8 +1566,9 @@
 		"min_level": 5,
 		"count": 5,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Trade with villagers"
+		"reward": 1,
+		"text": "Trade with villagers",
+		"story": "Hmm. We sit and we wait and nobody buys. The mason cried yesterday. Go trade with some villagers. Anything at all. He needs it. Hrm."
 	},
 	"librarian_bookshelves": {
 		"profession": "librarian",
@@ -1511,8 +1586,9 @@
 		"min_level": 5,
 		"count": 16,
 		"scales": true,
-		"reward": 1.1,
-		"text": "Build a library"
+		"reward": 1,
+		"text": "Build a library",
+		"story": "Hrrrm. My books live on the floor. A chicken sat on one. Put up some shelves in the world, please. Books should be high up."
 	},
 	"librarian_vault": {
 		"profession": "librarian",
@@ -1527,8 +1603,9 @@
 		"min_level": 15,
 		"count": 2,
 		"scales": true,
-		"reward": 2,
-		"text": "Unlock trial vaults"
+		"reward": 5,
+		"text": "Unlock trial vaults",
+		"story": "Hrrm. A box that opens for you only once. I read about it. It must have secrets. Or snacks! Find the key and open some of them."
 	},
 	"librarian_stronghold": {
 		"profession": "librarian",
@@ -1543,8 +1620,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Find a stronghold's library"
+		"reward": 3,
+		"text": "Find a stronghold's library",
+		"story": "Hmm! There is a library under the ground. A big one. Nobody has cleaned it for a thousand years! I can't stop thinking of the dust. Go see."
 	},
 	"librarian_sculk": {
 		"profession": "librarian",
@@ -1565,8 +1643,9 @@
 		"min_level": 20,
 		"count": 16,
 		"scales": true,
-		"reward": 2,
-		"text": "Collect {target}"
+		"reward": 4,
+		"text": "Collect {target}",
+		"story": "Hrrrm. It is dark blue and it listens. I do not want to be listened to. Go down there and break up some {target}. Shh. Walk softly."
 	},
 	"librarian_the_end": {
 		"profession": "librarian",
@@ -1582,7 +1661,8 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Study the End"
+		"text": "Study the End",
+		"story": "Hrrm. Every book has an end. But this one is a PLACE. I read it twice. Go there and look around. Then I can stop reading that page."
 	},
 	"librarian_top_offer": {
 		"profession": "librarian",
@@ -1597,8 +1677,9 @@
 		"min_level": 30,
 		"count": 2,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Enchant at a level 30 offer"
+		"reward": 4,
+		"text": "Enchant at a level 30 offer",
+		"story": "Hmm! The strongest letters are at the bottom of the table. I am too scared to touch them. Hrm. You look brave. Or silly. Go try them."
 	},
 	"mason_quarry": {
 		"profession": "mason",
@@ -1631,8 +1712,9 @@
 		"min_level": 0,
 		"count": 48,
 		"scales": true,
-		"reward": 1,
-		"text": "Quarry {target}"
+		"reward": 2,
+		"text": "Quarry {target}",
+		"story": "Hrrm. This village stands on my grandfather's stones. They are getting thin. Go break out some {target}. It is good for the arms too."
 	},
 	"mason_build": {
 		"profession": "mason",
@@ -1659,8 +1741,9 @@
 		"min_level": 5,
 		"count": 48,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Build with {target}"
+		"reward": 1,
+		"text": "Build with {target}",
+		"story": "Hmm. Another dirt house. I saw it. It hurt me here. Please build something with {target}. Walls. A tower. Anything but dirt. Hrrm."
 	},
 	"mason_stonecutter": {
 		"profession": "mason",
@@ -1675,8 +1758,9 @@
 		"min_level": 5,
 		"count": 32,
 		"scales": true,
-		"reward": 1.1,
-		"text": "Shape stone at a stonecutter"
+		"reward": 1,
+		"text": "Shape stone at a stonecutter",
+		"story": "Hrrrm. My saw goes round and round, and the cat sits next to it all day. I can't work like this! You cut some stone, please."
 	},
 	"mason_silverfish": {
 		"profession": "mason",
@@ -1691,8 +1775,9 @@
 		"min_level": 10,
 		"count": 5,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Slay silverfish"
+		"reward": 3,
+		"text": "Slay silverfish",
+		"story": "Hrrm! I hit a stone and the stone had legs. LEGS. I dropped my hammer on my foot. Go kill those silverfish. I like stones without legs."
 	},
 	"mason_brush": {
 		"profession": "mason",
@@ -1710,8 +1795,9 @@
 		"min_level": 10,
 		"count": 4,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Uncover buried history"
+		"reward": 4,
+		"text": "Uncover buried history",
+		"story": "Hmm. Old masons left their pots in the sand. Good pots! Take a brush and dig gently. Gently! My cousin used a shovel. We do not talk now."
 	},
 	"mason_copper_golem": {
 		"profession": "mason",
@@ -1727,7 +1813,8 @@
 		"count": 1,
 		"scales": false,
 		"reward": 2,
-		"text": "Build a copper golem"
+		"text": "Build a copper golem",
+		"story": "Hrrm hm. I saw a tiny copper man tidy up a chest. My chests are a mess. Go build one, so I can see how it is done. He is so little!"
 	},
 	"mason_obsidian": {
 		"profession": "mason",
@@ -1742,8 +1829,9 @@
 		"min_level": 15,
 		"count": 8,
 		"scales": true,
-		"reward": 1.5,
-		"text": "Mine obsidian"
+		"reward": 2,
+		"text": "Mine obsidian",
+		"story": "Hrrrm. I hit the black stone all morning. I broke my pick. I did not break the stone. You have better tools. Go teach it a lesson."
 	},
 	"mason_trail_ruins": {
 		"profession": "mason",
@@ -1758,8 +1846,9 @@
 		"min_level": 15,
 		"count": 1,
 		"scales": false,
-		"reward": 2,
-		"text": "Find trail ruins"
+		"reward": 4,
+		"text": "Find trail ruins",
+		"story": "Hmm. There were masons before me. Their houses sank in the mud. Go find one of the old places. I want to know if my house will sink."
 	},
 	"shepherd_shear": {
 		"profession": "shepherd",
@@ -1819,8 +1908,9 @@
 		"min_level": 0,
 		"count": 4,
 		"scales": true,
-		"reward": 1,
-		"text": "Shear {target} sheep"
+		"reward": 2,
+		"text": "Shear {target} sheep",
+		"story": "Hrrm. A lady wants a {target} sweater. All my sheep hid when I said it. Go find some sheep in that color and give them a haircut."
 	},
 	"shepherd_breed": {
 		"profession": "shepherd",
@@ -1836,7 +1926,8 @@
 		"count": 3,
 		"scales": true,
 		"reward": 1,
-		"text": "Breed sheep"
+		"text": "Breed sheep",
+		"story": "Hmm. One sheep, two sheep... then I fall asleep. I need more sheep to get to ten. Feed them wheat and let them do the rest. Hrm."
 	},
 	"shepherd_dye": {
 		"profession": "shepherd",
@@ -1851,8 +1942,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.1,
-		"text": "Dye sheep"
+		"reward": 1,
+		"text": "Dye sheep",
+		"story": "Hrrm! White sheep in white snow. I lost four. Put some color on the sheep, please, so I can see them. They will not mind. Much."
 	},
 	"shepherd_beds": {
 		"profession": "shepherd",
@@ -1867,8 +1959,9 @@
 		"min_level": 5,
 		"count": 2,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Make beds"
+		"reward": 1,
+		"text": "Make beds",
+		"story": "Hrrrm. New baby, new baby, new baby. And everybody sleeps in MY bed. Please make some beds. I had an elbow in my face all night."
 	},
 	"shepherd_banner": {
 		"profession": "shepherd",
@@ -1883,8 +1976,9 @@
 		"min_level": 10,
 		"count": 2,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Weave banner patterns"
+		"reward": 1,
+		"text": "Weave banner patterns",
+		"story": "Hmm. The bad men have a flag. We have no flag. That is not fair. Weave some patterns on a banner. Maybe a sheep? Hrm. Any pattern."
 	},
 	"shepherd_goats": {
 		"profession": "shepherd",
@@ -1899,8 +1993,9 @@
 		"min_level": 10,
 		"count": 2,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Breed goats"
+		"reward": 3,
+		"text": "Breed goats",
+		"story": "Hrrm. A goat pushed me off a hill. I was not angry. I was impressed! The world needs more goats. Climb up there and breed some."
 	},
 	"toolsmith_common_ores": {
 		"profession": "toolsmith",
@@ -1924,8 +2019,9 @@
 		"min_level": 0,
 		"count": 12,
 		"scales": true,
-		"reward": 1,
-		"text": "Mine {target}"
+		"reward": 3,
+		"text": "Mine {target}",
+		"story": "Hrrm. The forge is cold and the old mine is empty. Go dig up some {target}. Keep what you find. I just like to hear the picks again."
 	},
 	"toolsmith_caves": {
 		"profession": "toolsmith",
@@ -1943,8 +2039,9 @@
 		"min_level": 0,
 		"count": 1,
 		"scales": false,
-		"reward": 1,
-		"text": "Explore {target}"
+		"reward": 3,
+		"text": "Explore {target}",
+		"story": "Hmm! A miner told me about the {target}. He would not stop talking. Go down there and open an empty map. I want to see it too."
 	},
 	"toolsmith_repair": {
 		"profession": "toolsmith",
@@ -1959,8 +2056,9 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 1.2,
-		"text": "Repair tools at an anvil"
+		"reward": 1,
+		"text": "Repair tools at an anvil",
+		"story": "Hrrrm. You people use a pick once and throw it away. It hurts me. Go fix some old tools at an anvil. They worked hard for you."
 	},
 	"toolsmith_mineshaft": {
 		"profession": "toolsmith",
@@ -1978,8 +2076,9 @@
 		"min_level": 5,
 		"count": 1,
 		"scales": false,
-		"reward": 1.2,
-		"text": "Discover a mineshaft"
+		"reward": 3,
+		"text": "Discover a mineshaft",
+		"story": "Hrrm. My uncle dug a long tunnel and forgot where. He forgets a lot. Go and find an old mineshaft. If there are spiders, it is his."
 	},
 	"toolsmith_deep": {
 		"profession": "toolsmith",
@@ -1995,7 +2094,8 @@
 		"count": 1,
 		"scales": false,
 		"reward": 1,
-		"text": "Descend below Y -50"
+		"text": "Descend below Y -50",
+		"story": "Hmm. How far down is down? I dropped a hammer in a hole and never heard it land. Go below Y -50 and have a look around. Hrm. Hold on tight."
 	},
 	"toolsmith_rare_ores": {
 		"profession": "toolsmith",
@@ -2026,8 +2126,9 @@
 		"min_level": 10,
 		"count": 8,
 		"scales": true,
-		"reward": 1.4,
-		"text": "Mine {target}"
+		"reward": 4,
+		"text": "Mine {target}",
+		"story": "Hrrm hm! Iron is good. But {target}! Ooh. My father talked about it in his sleep. Go and mine some. I want to dream about it too."
 	},
 	"toolsmith_nether": {
 		"profession": "toolsmith",
@@ -2042,8 +2143,9 @@
 		"min_level": 10,
 		"count": 1,
 		"scales": false,
-		"reward": 1.5,
-		"text": "Venture into the Nether"
+		"reward": 1,
+		"text": "Venture into the Nether",
+		"story": "Hrrrm. My forge is never hot enough. They say there is a place where EVERYTHING is hot. Go see it for me. My eyebrows can't take it."
 	},
 	"toolsmith_diamond": {
 		"profession": "toolsmith",
@@ -2059,8 +2161,9 @@
 		"min_level": 20,
 		"count": 4,
 		"scales": true,
-		"reward": 2.5,
-		"text": "Mine diamond ore"
+		"reward": 6,
+		"text": "Mine diamond ore",
+		"story": "Hmm! Blue sparkle in the dark. I saw it once, when I was small. Then the lamp went out. Go mine diamond ore, and tell me it was real."
 	},
 	"toolsmith_emerald": {
 		"profession": "toolsmith",
@@ -2076,8 +2179,9 @@
 		"min_level": 25,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Mine emerald ore"
+		"reward": 6,
+		"text": "Mine emerald ore",
+		"story": "Hrrrm. We all trade emeralds. Where do they come FROM? Nobody knows! Go up in the mountains and mine the ore. Then you can tell me."
 	},
 	"toolsmith_ancient_debris": {
 		"profession": "toolsmith",
@@ -2092,8 +2196,9 @@
 		"min_level": 25,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Mine ancient debris"
+		"reward": 6,
+		"text": "Mine ancient debris",
+		"story": "Hrrm. There is a metal so old it forgot its name. It is far down in the hot place. Dig some out. Watch the lava. My cousin did not."
 	},
 	"weaponsmith_common": {
 		"profession": "weaponsmith",
@@ -2120,8 +2225,9 @@
 		"min_level": 0,
 		"count": 8,
 		"scales": true,
-		"reward": 1,
-		"text": "Cut down {target}"
+		"reward": 3,
+		"text": "Cut down {target}",
+		"story": "Hrrrm. More {target} every night, and I can't sleep. I make swords. I do not swing them. You do the swinging. Up close, so I hear about it."
 	},
 	"weaponsmith_crits": {
 		"profession": "weaponsmith",
@@ -2136,8 +2242,9 @@
 		"min_level": 5,
 		"count": 10,
 		"scales": true,
-		"reward": 1.1,
-		"text": "Land critical hits"
+		"reward": 2,
+		"text": "Land critical hits",
+		"story": "Hmm! Jump, then hit on the way down. It hits harder. I told the farmer and he fell over. Go show me it works. Land some good ones."
 	},
 	"weaponsmith_illagers": {
 		"profession": "weaponsmith",
@@ -2155,8 +2262,9 @@
 		"min_level": 5,
 		"count": 4,
 		"scales": true,
-		"reward": 1.3,
-		"text": "Cut down {target}"
+		"reward": 4,
+		"text": "Cut down {target}",
+		"story": "Hrrm! Those {target} look like us. But they are gray and they never say sorry. Go cut some down. With a blade. Arrows are too polite."
 	},
 	"weaponsmith_rare": {
 		"profession": "weaponsmith",
@@ -2171,8 +2279,9 @@
 		"min_level": 10,
 		"count": 3,
 		"scales": true,
-		"reward": 2,
-		"text": "Defeat Rare monsters"
+		"reward": 5,
+		"text": "Defeat Rare monsters",
+		"story": "Hrrrm. Some monsters shine a little, and the swords bounce off. I say it is the monster. The people say it is my swords. Go beat a few."
 	},
 	"weaponsmith_tough": {
 		"profession": "weaponsmith",
@@ -2199,8 +2308,9 @@
 		"min_level": 15,
 		"count": 3,
 		"scales": true,
-		"reward": 2.2,
-		"text": "Cut down {target}"
+		"reward": 5,
+		"text": "Cut down {target}",
+		"story": "Hmm. A zombie is easy. My grandmother hit one with a pan. But {target}? She ran. Go cut some down. Then I will brag about you to her."
 	},
 	"weaponsmith_trial": {
 		"profession": "weaponsmith",
@@ -2215,8 +2325,9 @@
 		"min_level": 15,
 		"count": 2,
 		"scales": true,
-		"reward": 2,
-		"text": "Defeat trial spawners"
+		"reward": 5,
+		"text": "Defeat trial spawners",
+		"story": "Hrrm. There is a cage in the copper halls. It spits out monsters until it gets tired. Go make it tired. I want to know if you or it naps first."
 	},
 	"weaponsmith_champions": {
 		"profession": "weaponsmith",
@@ -2237,8 +2348,9 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 2.5,
-		"text": "Cut down an {target}"
+		"reward": 7,
+		"text": "Cut down an {target}",
+		"story": "Hrrrm! I heard an {target} laugh behind the hill. My sword fell over by itself. That is bad luck. Go and end it, up close. Please hurry."
 	},
 	"weaponsmith_epic": {
 		"profession": "weaponsmith",
@@ -2253,7 +2365,8 @@
 		"min_level": 20,
 		"count": 1,
 		"scales": false,
-		"reward": 3,
-		"text": "Defeat an Epic monster"
+		"reward": 7,
+		"text": "Defeat an Epic monster",
+		"story": "Hmm... It glows purple, and the birds went quiet. My best sword is not enough. It needs somebody holding it. Hrm. Somebody like you."
 	}
 }

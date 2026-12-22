@@ -362,7 +362,8 @@ public final class ConfigLoader {
 				}
 				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(choices), picks,
 						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), count,
-						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString()));
+						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString(),
+						task.has("story") ? task.get("story").getAsString() : ""));
 			} catch (RuntimeException e) {
 				warnings.add(QUEST_POOL + ".json: '" + entry.getKey() + "' " + (e.getMessage() == null ? "is missing a field" : e.getMessage()) + ", ignored");
 			}

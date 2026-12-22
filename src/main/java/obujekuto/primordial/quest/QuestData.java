@@ -51,7 +51,7 @@ public record QuestData(String profession, Optional<String> task, Rarity rarity,
 
 	/** The quest of a Quest Book, or empty for any other stack. */
 	public static Optional<QuestData> get(ItemStack stack) {
-		if (stack.isEmpty() || !stack.is(Items.KNOWLEDGE_BOOK)) {
+		if (stack.isEmpty() || !stack.is(Items.WRITTEN_BOOK)) {
 			return Optional.empty();
 		}
 		CustomData customData = stack.get(DataComponents.CUSTOM_DATA);

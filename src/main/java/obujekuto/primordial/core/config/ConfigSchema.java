@@ -95,6 +95,9 @@ public final class ConfigSchema {
 		taskFields.add("scales", type("boolean"));
 		taskFields.add("reward", type("number"));
 		taskFields.add("text", type("string"));
+		JsonObject story = type("string");
+		story.addProperty("description", "The villager's words on the book's first page, up to 230 letters; {target} becomes the target's name");
+		taskFields.add("story", story);
 		task.add("properties", taskFields);
 		write(dir, ConfigLoader.QUEST_POOL, task);
 		JsonObject food = type("object");

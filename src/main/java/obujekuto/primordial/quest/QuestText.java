@@ -39,7 +39,7 @@ public final class QuestText {
 	/** English plural of a lowercase name; names that are already plural or uncountable stay. */
 	static String plural(String name) {
 		if (name.endsWith("s") || name.endsWith("sheep") || name.endsWith("fish") || name.endsWith("cod") || name.endsWith("salmon")
-				|| name.endsWith("armor") || name.equals("anything")) {
+				|| name.endsWith("armor") || name.equals("raw beef") || name.equals("beef") || name.equals("mutton") || name.equals("anything")) {
 			return name;
 		}
 		if (name.endsWith("man")) {
