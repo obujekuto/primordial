@@ -58,8 +58,8 @@ public class Primordial implements ModInitializer {
 		WorldTweaks.register();
 		KillRules.register();
 		Advancements.register();
-		Sidebar.register();
-		BodyTemperature.register(); // first sidebar lines
+		Sidebar.register(); // its Danger line first
+		BodyTemperature.register(); // the next sidebar lines
 		Seasons.register();
 		SeasonalBiomes.register();
 		SeasonalSnow.register();

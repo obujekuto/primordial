@@ -156,7 +156,7 @@ Unsettled land gets wilder with its distance from world spawn. Vanilla also reco
 ```
 settled = min(1, settled hours / settle_hours)           settle_hours default 10
 wild    = gradient_start_danger + (1 − gradient_start_danger)
-          × min(1, blocks past the spawn area / gradient_blocks)      defaults 0.2 and 5000
+          × min(1, blocks past the spawn area / gradient_blocks)      defaults 0.2 and 920
 danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 ```
 
@@ -166,17 +166,16 @@ danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 |---|---:|---|
 | up to 80 | 0 | only Common mobs |
 | just past 80 | 0.20 | Uncommon and stronger mobs |
-| 400 | 0.25 | the Killer Bunny, Vindicators in patrols |
-| 1,000 | 0.35 | |
-| 2,000 | 0.51 | Evokers and Ravagers in patrols |
-| 3,600 | 0.76 | Illusioners in patrols |
-| 4,500 | 0.91 | Legendary mobs |
-| 5,080 and more | 1 | everything at full odds and rank |
+| 140 | 0.25 | the Killer Bunny, Vindicators in patrols |
+| 430 | 0.50 | Evokers and Ravagers in patrols |
+| 720 | 0.76 | Illusioners in patrols |
+| 890 | 0.90 | Legendary mobs |
+| 1,000 and more | 1 | everything at full odds and rank |
 
 - After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
 - **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is as wild as its distance makes it after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
 - **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
-- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75). A Nether block counts as 8, as with portals, so a portal leads to land about as wild as where it stands: the floor up to about 250 blocks from below world spawn, danger 1 from about 635. The End has no gradient: it is danger 1 everywhere until settled.
+- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75). A Nether block counts as 8, as with portals, so a portal leads to land about as wild as where it stands: the floor up to about 53 blocks from below world spawn, danger 1 from 125. The End has no gradient: it is danger 1 everywhere until settled.
 
 ### Vanilla's regional difficulty
 
@@ -504,10 +503,11 @@ One controller handles all temperature damage, so two systems never punish the s
 
 ## 12. Player HUD
 
-Body temperature, insulation and wetness are shown on the **scoreboard sidebar**, for example:
+Danger, body temperature, insulation and wetness are shown on the **scoreboard sidebar**, for example:
 
 ```
  Primordial
+ Danger        35%
  Temperature   3°C
  Insulation    +40°C
  Wetness       Damp
@@ -515,6 +515,7 @@ Body temperature, insulation and wetness are shown on the **scoreboard sidebar**
 ```
 
 - The **title** is colored by the danger where the player stands (section 5): green when safe, through yellow, to red in the wild. It is gold when the danger system is off.
+- **Danger** is the same danger as a percentage, in the title's color. It is left out when the danger system is off.
 - **Temperature** is the body's temperature. Its color is the state: white when Comfortable, darker blues from Cold to Freezing, yellow to red from Warm to Overheating. The outside temperature isn't shown.
 - **Insulation** is the worn points after wetness, in °C.
 - **Wetness** is the wetness state, white when Dry and a darker blue the wetter.

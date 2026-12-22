@@ -23,7 +23,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Danger
 
-- There are no mob levels. The area within 5 chunks of world spawn is always safe. From its edge, danger rises evenly with distance: 20% just outside, about 35% at 1,000 blocks, 60% at 2,500 and 100% from about 5,000.
+- There are no mob levels. The area within 5 chunks of world spawn is always safe. From its edge, danger rises evenly with distance: 20% just outside, about 55% at 500 blocks and 100% from 1,000.
 - Living somewhere makes it safe, however far out: after 10 hours of play near a chunk, it spawns only plain mobs.
 - Leave it, and the danger comes back over 96 hours without players nearby. Only hours the server is running count.
 - A block in the Nether counts as 8, as with portals. The End is fully dangerous everywhere. Neither ever fully settles: the Nether stays at 50% or more, the End at 75%.
@@ -144,7 +144,7 @@ These can be turned off in `world.json` or `player.json`:
 
 ### Sidebar
 
-- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild). Below it are your body temperature, your insulation, your wetness and, in the Overworld, the season and day. Each player sees only their own values.
+- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild), and the first line gives it as a percentage. Below it are your body temperature, your insulation, your wetness and, in the Overworld, the season and day. Each player sees only their own values.
 
 ## Install
 

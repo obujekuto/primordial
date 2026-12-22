@@ -4,7 +4,7 @@
 	"settle_curve": 1,
 	"spawn_safe_radius_chunks": 5,
 	"gradient_start_danger": 0.2,
-	"gradient_blocks": 5000,
+	"gradient_blocks": 920,
 	"nether_danger_floor": 0.5,
 	"end_danger_floor": 0.75,
 	"health_mult_rare": 2,

@@ -31,7 +31,7 @@ import obujekuto.primordial.mob.Danger;
 /**
  * Each player's own sidebar, sent straight to them as scoreboard packets so nobody sees anyone else's values
  * and the server's real scoreboard is untouched. This class owns every sidebar packet.
- * The title's color shows how dangerous the player's spot is.
+ * The title's color and the first line show how dangerous the player's spot is.
  * Systems add lines with {@link #addLine}; a line whose value is empty is left out. Long text belongs in the
  * label: vanilla clients size the sidebar by its labels, so a long value runs off the screen edge.
  */
@@ -66,6 +66,13 @@ public final class Sidebar {
 	}
 
 	public static void register() {
+		addLine("danger", Component.literal("Danger"), player -> {
+			if (!PrimordialConfig.get().systems().danger()) {
+				return Optional.empty();
+			}
+			double danger = Danger.at(player.level(), player.blockPosition());
+			return Optional.of(Component.literal(Math.round(danger * 100) + "%").withColor(dangerColor(danger)));
+		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> refresh(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			SENT.remove(handler.player.getUUID());
