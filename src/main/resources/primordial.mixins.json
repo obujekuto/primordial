@@ -48,6 +48,7 @@
 		"mob.RegionalDifficultyMixin",
 		"mob.ServerChunkCacheMixin",
 		"mob.SmallFireballMixin",
+		"mob.WolfMixin",
 		"patrol.PatrolSpawnerMixin",
 		"player.FireworkRocketItemMixin",
 		"player.HungerShakeMixin",

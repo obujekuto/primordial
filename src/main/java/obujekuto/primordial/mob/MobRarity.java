@@ -8,11 +8,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
@@ -23,7 +26,7 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Rolls a rarity and modifiers for every mob that can hurt a player the first time it enters a world, stores them,
  * and makes Rare and stronger mobs tougher (max health through an attribute modifier, damage dealt through
- * {@link #scaleDamage}) and permanent: they never despawn. Area fatigue lowers the chance of Rare and stronger.
+ * {@link #scaleDamage}) and permanent: they never despawn. The Ender Dragon, Wither and Warden have their own health. Area fatigue lowers the chance of Rare and stronger.
  * Mobs from spawners, spawn eggs, breeding and commands stay Common.
  */
 public final class MobRarity {
@@ -33,12 +36,18 @@ public final class MobRarity {
 	public static final TagKey<EntityType<?>> HARMLESS = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("harmless"));
 
 	private static final Identifier HEALTH_MODIFIER = Primordial.id("rarity_health");
+	private static final Identifier MIN_HEALTH_MODIFIER = Primordial.id("rarity_min_health");
+	/** Size of the biggest slimes and magma cubes that spawn naturally. */
+	private static final int FULL_CUBE_SIZE = 4;
 
 	private MobRarity() {
 	}
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && PrimordialConfig.get().systems().danger()) {
+				setBossHealth(mob);
+			}
 			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {
 				assign(mob, Legendary.roll(mob, level).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
@@ -53,6 +62,35 @@ public final class MobRarity {
 				assign(converted, data);
 			}
 		});
+	}
+
+	/** The bosses' health from the config, however they appeared. A hurt boss keeps its share of health. */
+	private static void setBossHealth(Mob mob) {
+		DangerConfig config = PrimordialConfig.get().danger();
+		double health;
+		if (mob.getType() == EntityTypes.ENDER_DRAGON) {
+			health = config.healthEnderDragon();
+		} else if (mob.getType() == EntityTypes.WITHER) {
+			health = config.healthWither();
+		} else if (mob.getType() == EntityTypes.WARDEN) {
+			health = config.healthWarden();
+		} else {
+			return;
+		}
+		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
+		double old = maxHealth.getBaseValue();
+		if (old != health) {
+			maxHealth.setBaseValue(health);
+			mob.setHealth((float) (mob.getHealth() * health / old));
+		}
+	}
+
+	/** The share of its rarity's minimum health a mob gets: less for small slimes, so splitting doesn't multiply it, and none for pets. */
+	private static double minHealthShare(Mob mob) {
+		if (mob instanceof AbstractCubeMob cube) {
+			return Math.min(1, Math.pow((double) cube.getSize() / FULL_CUBE_SIZE, 2));
+		}
+		return mob instanceof TamableAnimal pet && pet.isTame() ? 0 : 1;
 	}
 
 	public static boolean rolls(Mob mob) {
@@ -70,7 +108,15 @@ public final class MobRarity {
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (maxHealth != null) {
-			double bonus = PrimordialConfig.get().danger().healthMult(data.rarity()) - 1;
+			DangerConfig config = PrimordialConfig.get().danger();
+			double bonus = config.healthMult(data.rarity()) - 1;
+			// Raises the health the multiplier and Hulking work on, so the minimum comes out before Hulking.
+			double missing = config.healthMin(data.rarity()) * minHealthShare(mob) / (1 + bonus) - maxHealth.getBaseValue();
+			if (missing > 0) {
+				maxHealth.addOrReplacePermanentModifier(new AttributeModifier(MIN_HEALTH_MODIFIER, missing, AttributeModifier.Operation.ADD_VALUE));
+			} else {
+				maxHealth.removeModifier(MIN_HEALTH_MODIFIER);
+			}
 			if (bonus > 0) {
 				maxHealth.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_MODIFIER, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 			} else {

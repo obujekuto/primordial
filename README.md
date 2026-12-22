@@ -34,7 +34,8 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 - Naturally spawned mobs roll a rarity from the danger where they spawn: Common, Uncommon, Rare, Epic or Legendary. Mobs from spawners, eggs, breeding and commands stay Common.
 - Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Each modifier has a rank from I to X that rises with the danger. The nameplate shows them, for example Fiery X Ethereal III **Zombie**; Common mobs have none. Uncommon and rarer mobs give off particles in their rarity colour.
-- Rare and stronger mobs have more health and damage, give more XP and never despawn.
+- Rare and stronger mobs have more health and damage, give more XP and never despawn. A Rare mob has at least 80 health, an Epic one 200 and a Legendary one 800.
+- The Ender Dragon has 800 health, the Wither 900 and the Warden 1,000.
 - 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged. On-death modifiers only go off when a player or their pet made the kill.
 - Hits can carry fire, frost, poison or wither damage on top of the physical hit, from mobs and from weapons. Fire, Frost, Poison and Wither Protection cut it.
 - Pillager patrols follow the danger where they spawn. In settled land they're a few Pillagers; the wilder it is, the bigger they get, and Vindicators, Evokers, Ravagers and Illusioners join in, up to one Ravager (with a rider) and one Evoker or Illusioner. Patrol Evokers drop their Totem 25% of the time.
@@ -42,7 +43,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Legendary mobs
 
-- Six modifiers, six times the health, a boss bar for players within 32 blocks who can see it, and a generated name such as **Gorefang, the Hollow Maw**.
+- Six modifiers, six times the health and at least 800, a boss bar for players within 32 blocks who can see it, and a generated name such as **Gorefang, the Hollow Maw**.
 - They spawn only in the most dangerous chunks, at most one per 8×8-chunk region every 3 in-game days.
 - A region holds at most 4 living Rare or stronger mobs.
 - A Legendary always drops a book with at least one enchantment at rank X.

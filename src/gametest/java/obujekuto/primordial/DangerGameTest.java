@@ -213,7 +213,61 @@ public class DangerGameTest {
 		String name = zombie.getAttached(PrimordialData.MOB).name().orElseThrow();
 		helper.assertTrue(name.contains(", the "), Component.literal("generated name " + name));
 		helper.assertValueEqual(zombie.getCustomName().getString(), name, Component.literal("nameplate"));
-		helper.assertValueEqual(zombie.getMaxHealth(), 20f * 6, Component.literal("Legendary health"));
+		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 800, Component.literal("Legendary health"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void raritiesHaveAMinimumHealth(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobRarity.assign(zombie, new MobData(Rarity.UNCOMMON, List.of()));
+		helper.assertValueEqual(zombie.getMaxHealth(), 20f, Component.literal("Uncommon"));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of()));
+		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 80, Component.literal("Rare"));
+		MobRarity.assign(zombie, new MobData(Rarity.EPIC, List.of()));
+		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 200, Component.literal("Epic"));
+		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of(new obujekuto.primordial.rarity.ModifierRoll("hulking", 1, 10))));
+		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 933, Component.literal("Legendary with Hulking X"));
+		var ravager = helper.spawn(EntityTypes.RAVAGER, new BlockPos(1, 2, 1));
+		MobRarity.assign(ravager, new MobData(Rarity.EPIC, List.of()));
+		helper.assertValueEqual(ravager.getMaxHealth(), 300f, Component.literal("an Epic Ravager is above the minimum"));
+		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
+		MobRarity.assign(wolf, new MobData(Rarity.LEGENDARY, List.of()));
+		helper.assertValueEqual(Math.round(wolf.getMaxHealth()), 800, Component.literal("wild wolf"));
+		wolf.tame(helper.makeMockServerPlayerInLevel());
+		helper.assertValueEqual(wolf.getMaxHealth(), 240f, Component.literal("tamed wolf"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void splitSlimesShareTheMinimumHealth(GameTestHelper helper) {
+		var slime = helper.spawn(EntityTypes.SLIME, new BlockPos(1, 2, 1));
+		slime.setSize(4, true);
+		MobRarity.assign(slime, new MobData(Rarity.LEGENDARY, List.of()));
+		helper.assertValueEqual(Math.round(slime.getMaxHealth()), 800, Component.literal("big slime"));
+		slime.setHealth(0);
+		slime.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+		var pieces = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.cubemob.Slime.class, new AABB(slime.blockPosition()).inflate(3), piece -> piece != slime && piece.getSize() == 2);
+		helper.assertFalse(pieces.isEmpty(), Component.literal("split"));
+		for (var piece : pieces) {
+			helper.assertTrue(piece.getMaxHealth() <= 200.01f, Component.literal("piece has " + piece.getMaxHealth()));
+			piece.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void bossesHaveTheirOwnHealth(GameTestHelper helper) {
+		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 800f, EntityTypes.WITHER, 900f, EntityTypes.WARDEN, 1000f).entrySet()) {
+			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);
+			boss.setAttached(PrimordialData.MOB, MobData.COMMON);
+			boss.setNoAi(true);
+			boss.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1, 2, 1)));
+			helper.getLevel().addFreshEntity(boss);
+			helper.assertValueEqual(boss.getMaxHealth(), expected.getValue(), Component.literal(boss.getType() + " max health"));
+			helper.assertValueEqual(boss.getHealth(), expected.getValue(), Component.literal(boss.getType() + " starts at full health"));
+			boss.discard();
+		}
 		helper.succeed();
 	}
 

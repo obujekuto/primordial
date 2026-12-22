@@ -79,6 +79,35 @@
 			"name": "Legendary mob health",
 			"unit": "x"
 		},
+		"health_min_rare": {
+			"name": "Rare mob minimum health",
+			"unit": "HP",
+			"notes": "Applies when the multiplier gives less. Hulking adds on top. Smaller slimes and magma cubes get a share, tamed wolves none"
+		},
+		"health_min_epic": {
+			"name": "Epic mob minimum health",
+			"unit": "HP"
+		},
+		"health_min_legendary": {
+			"name": "Legendary mob minimum health",
+			"unit": "HP",
+			"notes": "Minecraft caps health at 1024"
+		},
+		"health_ender_dragon": {
+			"name": "Ender Dragon health",
+			"unit": "HP",
+			"notes": "Vanilla: 200"
+		},
+		"health_wither": {
+			"name": "Wither health",
+			"unit": "HP",
+			"notes": "Vanilla: 300"
+		},
+		"health_warden": {
+			"name": "Warden health",
+			"unit": "HP",
+			"notes": "Vanilla: 500"
+		},
 		"damage_mult_rare": {
 			"name": "Rare mob damage",
 			"unit": "x",

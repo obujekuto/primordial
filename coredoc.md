@@ -265,11 +265,15 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 
 Common and Uncommon mobs have vanilla health and damage; their modifiers change them. Rare and stronger mobs are tougher:
 
-| Rarity | Health | Damage |
-|---|---:|---:|
-| Rare | ×2 | ×1.2 |
-| Epic | ×3 | ×1.4 |
-| Legendary | ×6 | ×1.6 |
+| Rarity | Health | At least | Damage |
+|---|---:|---:|---:|
+| Rare | ×2 | 80 | ×1.2 |
+| Epic | ×3 | 200 | ×1.4 |
+| Legendary | ×6 | 800 | ×1.6 |
+
+The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth), so splitting doesn't multiply it. A tamed wolf loses it and keeps only the multiplier.
+
+The bosses have more than vanilla's health, however they appear: the Ender Dragon 800 (vanilla 200), the Wither 900 (300) and the Warden 1,000 (500). Minecraft caps health at 1,024, so a Rare or stronger boss stops there.
 
 Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for Rare, ×6 for Epic and ×10 for Legendary mobs, before area fatigue.
 

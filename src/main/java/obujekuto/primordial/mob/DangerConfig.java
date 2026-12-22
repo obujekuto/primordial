@@ -3,7 +3,7 @@ package obujekuto.primordial.mob;
 import obujekuto.primordial.core.config.Range;
 import obujekuto.primordial.rarity.Rarity;
 
-/** How danger rises with distance from world spawn, how settling makes an area safe and abandoning it dangerous again, how much tougher Rare and stronger mobs are, and where Legendary mobs may appear. */
+/** How danger rises with distance from world spawn, how settling makes an area safe and abandoning it dangerous again, how much tougher Rare and stronger mobs and the bosses are, and where Legendary mobs may appear. */
 public record DangerConfig(
 		@Range(min = 0.01, max = 1000) double settleHours,
 		@Range(min = 0.01, max = 100_000) double abandonHours,
@@ -16,6 +16,12 @@ public record DangerConfig(
 		@Range(min = 1, max = 100) double healthMultRare,
 		@Range(min = 1, max = 100) double healthMultEpic,
 		@Range(min = 1, max = 100) double healthMultLegendary,
+		@Range(min = 1, max = 1024) double healthMinRare,
+		@Range(min = 1, max = 1024) double healthMinEpic,
+		@Range(min = 1, max = 1024) double healthMinLegendary,
+		@Range(min = 1, max = 1024) double healthEnderDragon,
+		@Range(min = 1, max = 1024) double healthWither,
+		@Range(min = 1, max = 1024) double healthWarden,
 		@Range(min = 1, max = 100) double damageMultRare,
 		@Range(min = 1, max = 100) double damageMultEpic,
 		@Range(min = 1, max = 100) double damageMultLegendary,
@@ -29,6 +35,16 @@ public record DangerConfig(
 			case RARE -> healthMultRare;
 			case EPIC -> healthMultEpic;
 			case LEGENDARY -> healthMultLegendary;
+		};
+	}
+
+	/** Least max health of a mob of this rarity, before its modifiers; none for Common and Uncommon mobs. */
+	public double healthMin(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON, UNCOMMON -> 0;
+			case RARE -> healthMinRare;
+			case EPIC -> healthMinEpic;
+			case LEGENDARY -> healthMinLegendary;
 		};
 	}
 
