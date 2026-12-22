@@ -12,6 +12,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -33,6 +34,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.Filterable;
 import net.minecraft.sounds.SoundEvents;
@@ -73,7 +75,7 @@ import obujekuto.primordial.season.Seasons;
 /**
  * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a written book that looks
  * like a knowledge book). The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
- * its pages hold the villager's request, its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
+ * its page holds the villager's request, the objectives and the reward, its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
  * emeralds. A book that leaves its owner's inventory, or whose owner dies, is gone.
  */
 public final class Quests {
@@ -81,9 +83,9 @@ public final class Quests {
 	private static final String SPECIAL = "any";
 	/** Chance a book holds a special task instead of its profession's. */
 	private static final double SPECIAL_CHANCE = 0.02;
-	/** Task types whose lore names its target in the plural when the count is above 1. */
+	/** Task types whose text names its target in the plural. */
 	private static final Set<QuestTask.Type> PLURAL = EnumSet.of(QuestTask.Type.KILL, QuestTask.Type.KILL_BOW,
-			QuestTask.Type.KILL_MELEE, QuestTask.Type.BREED, QuestTask.Type.BUCKET, QuestTask.Type.SMELT, QuestTask.Type.ENCHANT, QuestTask.Type.FISH);
+			QuestTask.Type.KILL_MELEE, QuestTask.Type.BREED, QuestTask.Type.BUCKET, QuestTask.Type.SMELT, QuestTask.Type.ENCHANT, QuestTask.Type.FISH, QuestTask.Type.PLACE);
 	/** Structures whose id doesn't read as their name. */
 	private static final Map<String, String> STRUCTURE_NAMES = Map.ofEntries(
 			Map.entry("village_plains", "plains village"), Map.entry("village_desert", "desert village"),
@@ -212,7 +214,7 @@ public final class Quests {
 				List<Long> seen = new ArrayList<>(data.seen());
 				seen.add(start.getChunkPos().pack());
 				QuestData.set(book, data.withSeen(seen));
-				progress(player, book, 1);
+				advance(player, book, goal -> true, 1);
 			}
 		}
 		progress(player, QuestTask.Type.REACH_Y, task -> task.targets().stream().mapToInt(Integer::parseInt)
@@ -255,7 +257,7 @@ public final class Quests {
 	/** A fresh Quest Book of a profession, before it rolls its task. */
 	public static ItemStack blank(String profession) {
 		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
-		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, 0, 0, 0, 0, List.of(), List.of()));
+		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, List.of(), List.of(), 0, 0, List.of(), List.of()));
 		stack.set(DataComponents.ITEM_MODEL, Identifier.withDefaultNamespace("knowledge_book"));
 		stack.set(DataComponents.MAX_STACK_SIZE, 1);
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
@@ -337,12 +339,15 @@ public final class Quests {
 			rarity = Rarity.EPIC;
 		}
 		double scale = Math.min(config.countMaxScale(), 1 + level * config.countPerLevel());
-		int count = special ? task.count() : (int) Math.ceil(task.count() * (task.scales() ? scale : 1) * config.count(rarity));
+		double countScale = special ? 1 : (task.scales() ? scale : 1) * config.count(rarity);
 		int xp = (int) Math.round(config.xpBase() * scale * config.reward(rarity) * task.reward());
 		int emeralds = Math.max(1, (int) Math.round(config.emeraldsBase() * config.reward(rarity) * task.reward()));
 		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
 		Collections.shuffle(indexes, random);
-		List<Integer> picked = List.copyOf(indexes.subList(0, task.picks()));
+		List<Integer> picked = task.mixed() && task.picks() == 0 ? IntStream.range(0, task.choices().size()).boxed().toList()
+				: List.copyOf(indexes.subList(0, task.picks()));
+		List<Integer> counts = (task.mixed() ? picked.stream().map(task.counts()::get).toList() : task.counts()).stream()
+				.map(count -> (int) Math.ceil(count * countScale)).toList();
 		// a visit quest doesn't count the structure the book was bought in, such as its own village
 		List<Long> seen = new ArrayList<>();
 		if (task.type() == QuestTask.Type.VISIT) {
@@ -353,7 +358,7 @@ public final class Quests {
 				seen.add(here.getChunkPos().pack());
 			}
 		}
-		QuestData.set(stack, new QuestData(blank.profession(), Optional.of(id), rarity, count, 0, xp, emeralds, picked, List.copyOf(seen)));
+		QuestData.set(stack, new QuestData(blank.profession(), Optional.of(id), rarity, counts, List.of(), xp, emeralds, picked, List.copyOf(seen)));
 		draw(stack);
 	}
 
@@ -369,6 +374,13 @@ public final class Quests {
 		return data.task().map(PrimordialConfig.get().questPool()::get).map(task -> task.narrow(data.picked())).orElse(null);
 	}
 
+	/** The book's objectives, each a task with its own targets and count: one, or one per picked choice of a mixed task. */
+	private static List<QuestTask> goals(QuestData data, QuestTask task) {
+		// limited to the counts the book was made with, in case the task changed since
+		return (task.mixed() ? IntStream.range(0, task.choices().size()).mapToObj(i -> task.narrow(List.of(i))) : Stream.of(task))
+				.limit(data.counts().size()).toList();
+	}
+
 	/**
 	 * Counts {@code amount} toward every unfinished book the player holds whose task matches; a book that reaches its
 	 * count turns done. {@code type} null means {@code matches} checks the type itself.
@@ -377,17 +389,21 @@ public final class Quests {
 		for (ItemStack book : books(player)) {
 			QuestData data = QuestData.get(book).orElseThrow();
 			QuestTask task = task(data);
-			if (task == null || data.done() || type != null && task.type() != type || !matches.test(task)) {
-				continue;
+			if (task != null && !data.done() && (type == null || task.type() == type)) {
+				advance(player, book, matches, amount);
 			}
-			progress(player, book, amount);
 		}
 	}
 
-	/** Counts {@code amount} toward one book; at its count it turns done. */
-	private static void progress(ServerPlayer player, ItemStack book, int amount) {
+	/** Counts {@code amount} toward one book's first unfinished objective that matches; with all of them met it turns done. */
+	private static void advance(ServerPlayer player, ItemStack book, Predicate<QuestTask> matches, int amount) {
 		QuestData data = QuestData.get(book).orElseThrow();
-		QuestData updated = data.withProgress(Math.min(data.count(), data.progress() + amount));
+		List<QuestTask> goals = goals(data, task(data));
+		int goal = IntStream.range(0, goals.size()).filter(i -> !data.done(i) && matches.test(goals.get(i))).findFirst().orElse(-1);
+		if (goal < 0) {
+			return;
+		}
+		QuestData updated = data.withProgress(goal, Math.min(data.counts().get(goal), data.progress(goal) + amount));
 		QuestData.set(book, updated);
 		draw(book);
 		if (updated.done()) {
@@ -396,6 +412,8 @@ public final class Quests {
 	}
 
 	private static void turnIn(ServerPlayer player, Villager villager, ItemStack book, QuestData quest) {
+		player.sendSystemMessage(Component.empty().append(book.getHoverName()).append(" complete: ")
+				.append(Component.literal(reward(quest)).withStyle(ChatFormatting.GREEN)));
 		book.setCount(0);
 		player.giveExperiencePoints(quest.xp());
 		for (int left = quest.emeralds(); left > 0; left -= Items.EMERALD.getDefaultMaxStackSize()) {
@@ -408,7 +426,11 @@ public final class Quests {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), SoundSource.PLAYERS, 0.7f, 1);
 	}
 
-	/** Name in the rarity's color, the task and its progress, the reward, the pages, and a glint once done. */
+	private static String reward(QuestData data) {
+		return data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds");
+	}
+
+	/** Name in the rarity's color, the objectives and their progress, the reward, the page, and a glint once done. */
 	public static void draw(ItemStack stack) {
 		QuestData data = QuestData.get(stack).orElseThrow();
 		String profession = Character.toUpperCase(data.profession().charAt(0)) + data.profession().substring(1);
@@ -418,25 +440,22 @@ public final class Quests {
 			stack.set(DataComponents.ITEM_NAME, name);
 			return;
 		}
-		boolean plural = data.count() > 1 && PLURAL.contains(task.type());
-		String text = QuestText.fill(task.text(), name(task), plural);
-		String reward = data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds");
-		stack.set(DataComponents.ITEM_NAME, data.rarity() == Rarity.COMMON ? name : name.copy().withStyle(data.rarity().color()));
-		stack.set(DataComponents.LORE, new ItemLore(List.of(
-				Component.literal(text + " " + data.progress() + "/" + data.count())
-						.withStyle(style -> style.withColor(data.done() ? ChatFormatting.GREEN : ChatFormatting.GRAY).withItalic(false)),
-				Component.literal(reward)
-						.withStyle(style -> style.withColor(ChatFormatting.DARK_GREEN).withItalic(false)))));
-		List<Filterable<Component>> pages = new ArrayList<>();
-		if (!task.story().isEmpty()) {
-			pages.add(Filterable.passThrough(Component.literal(QuestText.fill(task.story(), name(task), plural))));
+		boolean plural = PLURAL.contains(task.type());
+		List<QuestTask> goals = goals(data, task);
+		List<Component> lore = new ArrayList<>();
+		MutableComponent page = Component.literal(task.story().isEmpty() ? "" : QuestText.fill(task.story(), name(task), plural) + "\n\n");
+		for (int i = 0; i < goals.size(); i++) {
+			boolean done = data.done(i);
+			String line = QuestText.fill(task.text(), name(goals.get(i)), plural) + " " + data.progress(i) + "/" + data.counts().get(i);
+			lore.add(Component.literal(line).withStyle(style -> style.withColor(done ? ChatFormatting.GREEN : ChatFormatting.GRAY).withItalic(false)));
+			page.append(Component.literal(line + "\n").withStyle(done ? ChatFormatting.DARK_GREEN : ChatFormatting.BLACK));
 		}
-		pages.add(Filterable.passThrough(Component.empty()
-				.append(Component.literal(text + "\n").withStyle(ChatFormatting.BOLD))
-				.append(Component.literal(data.progress() + "/" + data.count() + "\n\n").withStyle(data.done() ? ChatFormatting.DARK_GREEN : ChatFormatting.BLACK))
-				.append(Component.literal(reward).withStyle(ChatFormatting.DARK_GREEN))));
+		lore.add(Component.literal(reward(data)).withStyle(style -> style.withColor(ChatFormatting.DARK_GREEN).withItalic(false)));
+		page.append(Component.literal(reward(data)).withStyle(ChatFormatting.DARK_GREEN));
+		stack.set(DataComponents.ITEM_NAME, data.rarity() == Rarity.COMMON ? name : name.copy().withStyle(data.rarity().color()));
+		stack.set(DataComponents.LORE, new ItemLore(List.copyOf(lore)));
 		// no title, or it would replace the colored item name
-		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0, List.copyOf(pages), true));
+		stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0, List.of(Filterable.passThrough(page)), true));
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, data.done());
 	}
 

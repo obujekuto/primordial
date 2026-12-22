@@ -13,7 +13,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 8,
-		"text": "Defeat the Warden",
+		"text": "Slay the Warden",
 		"story": "Hrrrm... I heard a heartbeat under the ground. It was not mine. The whole village walks on tiptoe now. Please, make it stop. Hrm. Be very quiet."
 	},
 	"special_wither": {
@@ -30,7 +30,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 8,
-		"text": "Defeat the Wither",
+		"text": "Slay the Wither",
 		"story": "Hmm! Three heads. Who needs three heads? The iron golem hides behind ME now. Somebody has to beat that thing. You have a sword. I have a carrot."
 	},
 	"special_dragon": {
@@ -47,7 +47,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 8,
-		"text": "Defeat the Ender Dragon",
+		"text": "Slay the Ender Dragon",
 		"story": "Hrrm hm. Grandfather said a dragon lives past the last portal. We all laughed at him. Now I can't sleep. Go beat it for me? For Grandfather."
 	},
 	"special_legendary": {
@@ -64,7 +64,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 8,
-		"text": "Defeat a Legendary monster",
+		"text": "Slay a Legendary monster",
 		"story": "Hrrrm! A monster with a glow like a sunset walked past my window. I shut the window. Please go deal with it. I will watch from the window."
 	},
 	"armorer_smelt_armor": {
@@ -96,7 +96,7 @@
 		"count": 2,
 		"scales": true,
 		"reward": 1,
-		"text": "Smelt down {target}",
+		"text": "Smelt {target}",
 		"story": "Hrmm. Old armor everywhere. I trip on it at night. Put some in a furnace and melt it down, would you? My toes thank you."
 	},
 	"armorer_repair": {
@@ -170,7 +170,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Build an iron golem",
+		"text": "Build iron golems",
 		"story": "Hrrrm. Our golem looks lonely. He gives flowers to nobody. Build another iron golem, please. They can stand around together."
 	},
 	"armorer_captain": {
@@ -187,7 +187,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 5,
-		"text": "Defeat a patrol captain",
+		"text": "Slay patrol captains",
 		"story": "Hrrm! The one with the banner on his head. He points, and the others shoot. No banner man, no pointing. Please get rid of him."
 	},
 	"armorer_trim": {
@@ -204,7 +204,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Trim a piece of armor",
+		"text": "Trim armor",
 		"story": "Hmm. My armor is strong but it is boring. You go to far places. Put a fancy trim on some armor, so I know it can be done. Ooh, hrm."
 	},
 	"armorer_raid": {
@@ -221,7 +221,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 7,
-		"text": "Defend a village from a raid",
+		"text": "Win a raid",
 		"story": "Hrrrm! They will come with axes and a big angry cow. They always do. Stay by the village when the horn blows. Please. I can't lift an axe."
 	},
 	"armorer_netherite": {
@@ -273,7 +273,7 @@
 		"count": 5,
 		"scales": true,
 		"reward": 1,
-		"text": "Slaughter {target}",
+		"text": "Slay {target}",
 		"story": "Hrrm. Market day is soon and my hook is empty. There are plenty of {target} around. You know what to do. I will look away. I always cry."
 	},
 	"butcher_cook": {
@@ -331,7 +331,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 3,
-		"text": "Hunt {target}",
+		"text": "Slay {target}",
 		"story": "Hrrm hm. Everybody asks for beef. Beef, beef, beef. I want to try wild {target} on the menu. They run fast. I do not. You go."
 	},
 	"butcher_wolves": {
@@ -348,7 +348,7 @@
 		"count": 2,
 		"scales": true,
 		"reward": 3,
-		"text": "Protect the herds from wolves",
+		"text": "Slay wild wolves",
 		"story": "Hrrrm. I count the sheep at night. Each night I count less. It is the wild wolves. Go and thin them out. Not the ones with a collar!"
 	},
 	"butcher_polar_bear": {
@@ -365,7 +365,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Hunt a polar bear",
+		"text": "Slay polar bears",
 		"story": "Hmm. A trader told me about a white bear, as big as my shop. I said no. He said yes. Go hunt one and tell me who is right."
 	},
 	"butcher_killer_bunny": {
@@ -402,7 +402,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 4,
-		"text": "Hunt {target} in the Nether",
+		"text": "Slay {target}",
 		"story": "Hrrm! They say {target} live in the hot place. The meat must be half cooked already! Go hunt there. Smart, yes? Hm. I am not going."
 	},
 	"butcher_zoglins": {
@@ -419,7 +419,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 5,
-		"text": "Hunt a zoglin",
+		"text": "Slay zoglins",
 		"story": "Hrrrm. A hoglin came through a portal and went bad. Bad like old fish. But angry. It can't stay like that. Put it to rest, please."
 	},
 	"cartographer_near_biomes": {
@@ -547,7 +547,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Visit a distant village: {target}",
+		"text": "Find a {target}",
 		"story": "Hrrm. My aunt moved to a {target}. Or was it an uncle? Go have a look at one. Not this village. I looked here already."
 	},
 	"cartographer_landmarks": {
@@ -618,7 +618,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Discover a trial chamber",
+		"text": "Find a trial chamber",
 		"story": "Hrrm! I put my ear on the ground and heard clanking. Copper, I think. A big old place, far down. Find it. I will draw it from up here."
 	},
 	"cartographer_nether_structures": {
@@ -661,7 +661,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 6,
-		"text": "Locate a {target}",
+		"text": "Find a {target}",
 		"story": "Hmm. My master looked for a {target} all his life. He found a nice rock. Hrm. Go find it for him. I will put his name on the map."
 	},
 	"cartographer_end_city": {
@@ -678,7 +678,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 6,
-		"text": "Chart an End city",
+		"text": "Find an End city",
 		"story": "Hrrrm. Past the dragon there are purple towers. And a boat that flies! Nobody believes me. Go and see them. Then two of us know."
 	},
 	"cleric_heal_zombies": {
@@ -776,7 +776,7 @@
 		"count": 4,
 		"scales": true,
 		"reward": 4,
-		"text": "Purge {target}",
+		"text": "Slay {target}",
 		"story": "Hrrrm. I ring my little bell at {target} and they do not care. Not one bit. Bells are not enough. You try. With something sharper."
 	},
 	"cleric_cure": {
@@ -793,7 +793,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 5,
-		"text": "Cure a zombie villager",
+		"text": "Cure zombie villagers",
 		"story": "Hrrm... He was a good neighbor. Now he is green and he groans. Give him the weak potion and a golden apple. Please bring one of us back."
 	},
 	"cleric_ghasts": {
@@ -810,7 +810,7 @@
 		"count": 2,
 		"scales": true,
 		"reward": 5,
-		"text": "Lay ghasts to rest",
+		"text": "Slay ghasts",
 		"story": "Hmm. Have you heard them cry? The ghasts, in the hot place. So big and so sad. Give them some rest. Watch out, they cry fire."
 	},
 	"cleric_respawn_anchor": {
@@ -844,7 +844,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 5,
-		"text": "Shatter an End crystal",
+		"text": "Destroy End crystals",
 		"story": "Hrrrm. The dragon has shiny stones on tall towers, and they make it well again. That is cheating! Break them for me. Stand far away."
 	},
 	"farmer_crops": {
@@ -904,10 +904,10 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 0,
-		"count": 16,
+		"count": 32,
 		"scales": true,
 		"reward": 1,
-		"text": "Speed up crops with bone meal",
+		"text": "Use bone meal on crops",
 		"story": "Hrrm. I told the seeds to hurry up. They did not listen. Sprinkle some bone meal on them. Maybe they listen to bones."
 	},
 	"farmer_saplings": {
@@ -921,7 +921,7 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 0,
-		"count": 8,
+		"count": 16,
 		"scales": true,
 		"reward": 1,
 		"text": "Plant saplings",
@@ -1004,7 +1004,7 @@
 		"count": 16,
 		"scales": true,
 		"reward": 3,
-		"text": "Harvest crops in the dead of winter",
+		"text": "Harvest crops in winter",
 		"story": "Hrrrm. Snow on the field and the pot is empty. Winter is long. Can you still bring in a harvest? My children eat like ravagers."
 	},
 	"farmer_rare_breeds": {
@@ -1027,7 +1027,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Breed a {target}",
+		"text": "Breed {target}",
 		"story": "Hmm. Everybody has cows. Boring! I want to know what a {target} baby looks like. Go make a pair fall in love. Tell me if it is cute."
 	},
 	"fisherman_fish": {
@@ -1064,7 +1064,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 2,
-		"text": "Clean up the waters",
+		"text": "Catch junk",
 		"story": "Hrrrm! I caught a boot. Then I caught the other boot. They do not fit. Fish the junk out of the water, please, before I get a hat."
 	},
 	"fisherman_exotic": {
@@ -1101,7 +1101,7 @@
 		"count": 5,
 		"scales": true,
 		"reward": 3,
-		"text": "Fish in the rain",
+		"text": "Catch anything in the rain",
 		"story": "Hrrm. Fish bite better in the rain. But my wool gets wet, and then I smell like a sheep. You go fish in the rain. I will stay dry."
 	},
 	"fisherman_dolphin": {
@@ -1118,7 +1118,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 2,
-		"text": "Feed a dolphin",
+		"text": "Feed dolphins",
 		"story": "Hmm, hmm! A dolphin laughed at my boat. I want to be friends. Give it a fish and say it is from me. Hrm. Say my boat is good."
 	},
 	"fisherman_wrecks": {
@@ -1140,7 +1140,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Explore a {target}",
+		"text": "Find a {target}",
 		"story": "Hrrrm. My grandfather had a boat. Then he did not. Go look at a {target} down there. If you see a very small hat, it was his."
 	},
 	"fisherman_treasure": {
@@ -1157,7 +1157,7 @@
 		"count": 1,
 		"scales": true,
 		"reward": 4,
-		"text": "Fish up treasure",
+		"text": "Catch treasure",
 		"story": "Hrrm! Old Hmmrk pulled a magic book out of the pond. A BOOK! He won't stop talking. Fish up some treasure, so he will be quiet."
 	},
 	"fisherman_ice_fishing": {
@@ -1174,7 +1174,7 @@
 		"count": 5,
 		"scales": true,
 		"reward": 3,
-		"text": "Fish through the winter",
+		"text": "Catch anything in winter",
 		"story": "Hmm. In winter my fingers go blue and the rod falls in. But people want fish in winter too. Go fish in the cold for me. Wear gloves."
 	},
 	"fisherman_dolphins_grace": {
@@ -1191,7 +1191,7 @@
 		"count": 300,
 		"scales": true,
 		"reward": 3,
-		"text": "Swim with the dolphins",
+		"text": "Swim with dolphins",
 		"story": "Hrrm. I saw a man swim as fast as a horse. There were dolphins with him. Is it magic? Go swim with them and find out. I can't swim."
 	},
 	"fisherman_axolotl": {
@@ -1211,7 +1211,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Catch an {target}",
+		"text": "Catch {target}",
 		"story": "Hmm! There is an {target} in my dreams. It smiles at me. Go scoop one up in a bucket, please. Do not wake it. Hrm, it is so small."
 	},
 	"fisherman_guardians": {
@@ -1228,7 +1228,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 5,
-		"text": "Hunt guardians",
+		"text": "Slay guardians",
 		"story": "Hrrrm. Fish with one eye. They stare and then you burn. No fisherman goes near the big sea temple now. Go hunt some of them. Blink a lot."
 	},
 	"fisherman_elder_guardian": {
@@ -1245,7 +1245,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 7,
-		"text": "Defeat an elder guardian",
+		"text": "Slay elder guardians",
 		"story": "Hrrm! I saw a gray ghost fish and then my arms went weak. For a whole day! I could not lift my soup. Go beat the old one. For my soup."
 	},
 	"fletcher_arrows": {
@@ -1259,10 +1259,10 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 0,
-		"count": 32,
+		"count": 64,
 		"scales": true,
 		"reward": 1,
-		"text": "Fletch arrows",
+		"text": "Craft arrows",
 		"story": "Hrrm. Stick, stone, feather. Stick, stone, feather. I did it all day and now I see feathers when I sleep. You make some arrows. I nap."
 	},
 	"fletcher_target": {
@@ -1276,10 +1276,10 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 0,
-		"count": 5,
+		"count": 10,
 		"scales": true,
 		"reward": 1,
-		"text": "Hit the bullseye",
+		"text": "Hit bullseyes",
 		"story": "Hmm. I made a very good bow. I think. I can't hit the barn with it. Go hit the middle of a target block, so I know it is me."
 	},
 	"fletcher_undead": {
@@ -1303,7 +1303,7 @@
 		"count": 5,
 		"scales": true,
 		"reward": 3,
-		"text": "Shoot down {target}",
+		"text": "Slay {target} with arrows",
 		"story": "Hrrrm. Every night {target} come and scratch on my door. All I have is a door. Shoot some of them down from far away, please."
 	},
 	"fletcher_raiders": {
@@ -1330,7 +1330,7 @@
 		"count": 4,
 		"scales": true,
 		"reward": 4,
-		"text": "Shoot down {target}",
+		"text": "Slay {target} with arrows",
 		"story": "Hrrm! I had a nice fence. Now I have half a fence. I blame {target}. Go shoot some down. Use good arrows. Mine, if you can."
 	},
 	"fletcher_flyers": {
@@ -1353,7 +1353,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 5,
-		"text": "Shoot down {target}",
+		"text": "Slay {target} with arrows",
 		"story": "Hmm. A sword can't reach the sky. I told the weaponsmith that, and he got angry. Shoot down some {target} and prove me right."
 	},
 	"fletcher_longshot": {
@@ -1370,7 +1370,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 4,
-		"text": "Land a kill from 40 blocks",
+		"text": "Slay from 40 blocks with arrows",
 		"story": "Hrrm hm. My father hit a monster from 40 blocks away. He says so at every dinner. EVERY dinner. Please go do it too. Then he can stop."
 	},
 	"leatherworker_breed": {
@@ -1467,7 +1467,7 @@
 		"count": 600,
 		"scales": true,
 		"reward": 2,
-		"text": "Ride a {target} far",
+		"text": "Ride a {target}",
 		"story": "Hmm! I sewed a saddle and nobody says if it is good. Sit on a {target} and ride far. Then tell me how your bottom feels. Hrm."
 	},
 	"leatherworker_cold": {
@@ -1481,7 +1481,7 @@
 		"picks": 0,
 		"with": "cold",
 		"min_level": 10,
-		"count": 300,
+		"count": 180,
 		"scales": true,
 		"reward": 2,
 		"text": "Stay warm in freezing weather",
@@ -1498,10 +1498,10 @@
 		"picks": 0,
 		"with": "hot",
 		"min_level": 15,
-		"count": 300,
+		"count": 180,
 		"scales": true,
 		"reward": 2,
-		"text": "Keep cool in the scorching heat",
+		"text": "Stay cool in scorching heat",
 		"story": "Hrrrm. Leather in the sun is very sweaty. How do the desert people do it? Go where it is burning hot and stay cool. Then tell me how."
 	},
 	"leatherworker_odd_mounts": {
@@ -1564,7 +1564,7 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 5,
-		"count": 5,
+		"count": 8,
 		"scales": true,
 		"reward": 1,
 		"text": "Trade with villagers",
@@ -1587,7 +1587,7 @@
 		"count": 16,
 		"scales": true,
 		"reward": 1,
-		"text": "Build a library",
+		"text": "Place {target}",
 		"story": "Hrrrm. My books live on the floor. A chicken sat on one. Put up some shelves in the world, please. Books should be high up."
 	},
 	"librarian_vault": {
@@ -1621,7 +1621,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Find a stronghold's library",
+		"text": "Find a stronghold",
 		"story": "Hmm! There is a library under the ground. A big one. Nobody has cleaned it for a thousand years! I can't stop thinking of the dust. Go see."
 	},
 	"librarian_sculk": {
@@ -1644,7 +1644,7 @@
 		"count": 16,
 		"scales": true,
 		"reward": 4,
-		"text": "Collect {target}",
+		"text": "Mine {target}",
 		"story": "Hrrrm. It is dark blue and it listens. I do not want to be listened to. Go down there and break up some {target}. Shh. Walk softly."
 	},
 	"librarian_the_end": {
@@ -1661,7 +1661,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Study the End",
+		"text": "Visit the End",
 		"story": "Hrrm. Every book has an end. But this one is a PLACE. I read it twice. Go there and look around. Then I can stop reading that page."
 	},
 	"librarian_top_offer": {
@@ -1713,7 +1713,7 @@
 		"count": 48,
 		"scales": true,
 		"reward": 2,
-		"text": "Quarry {target}",
+		"text": "Mine {target}",
 		"story": "Hrrm. This village stands on my grandfather's stones. They are getting thin. Go break out some {target}. It is good for the arms too."
 	},
 	"mason_build": {
@@ -1742,7 +1742,7 @@
 		"count": 48,
 		"scales": true,
 		"reward": 1,
-		"text": "Build with {target}",
+		"text": "Place {target}",
 		"story": "Hmm. Another dirt house. I saw it. It hurt me here. Please build something with {target}. Walls. A tower. Anything but dirt. Hrrm."
 	},
 	"mason_stonecutter": {
@@ -1756,10 +1756,10 @@
 		"picks": 0,
 		"with": "",
 		"min_level": 5,
-		"count": 32,
+		"count": 64,
 		"scales": true,
 		"reward": 1,
-		"text": "Shape stone at a stonecutter",
+		"text": "Cut stone at a stonecutter",
 		"story": "Hrrrm. My saw goes round and round, and the cat sits next to it all day. I can't work like this! You cut some stone, please."
 	},
 	"mason_silverfish": {
@@ -1796,7 +1796,7 @@
 		"count": 4,
 		"scales": true,
 		"reward": 4,
-		"text": "Uncover buried history",
+		"text": "Brush suspicious blocks",
 		"story": "Hmm. Old masons left their pots in the sand. Good pots! Take a brush and dig gently. Gently! My cousin used a shovel. We do not talk now."
 	},
 	"mason_copper_golem": {
@@ -1813,7 +1813,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 2,
-		"text": "Build a copper golem",
+		"text": "Build copper golems",
 		"story": "Hrrm hm. I saw a tiny copper man tidy up a chest. My chests are a mess. Go build one, so I can see how it is done. He is so little!"
 	},
 	"mason_obsidian": {
@@ -1960,7 +1960,7 @@
 		"count": 2,
 		"scales": true,
 		"reward": 1,
-		"text": "Make beds",
+		"text": "Craft beds",
 		"story": "Hrrrm. New baby, new baby, new baby. And everybody sleeps in MY bed. Please make some beds. I had an elbow in my face all night."
 	},
 	"shepherd_banner": {
@@ -2040,7 +2040,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Explore {target}",
+		"text": "Map the {target}",
 		"story": "Hmm! A miner told me about the {target}. He would not stop talking. Go down there and open an empty map. I want to see it too."
 	},
 	"toolsmith_repair": {
@@ -2077,7 +2077,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 3,
-		"text": "Discover a mineshaft",
+		"text": "Find a mineshaft",
 		"story": "Hrrm. My uncle dug a long tunnel and forgot where. He forgets a lot. Go and find an old mineshaft. If there are spiders, it is his."
 	},
 	"toolsmith_deep": {
@@ -2094,7 +2094,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 1,
-		"text": "Descend below Y -50",
+		"text": "Go below Y -50",
 		"story": "Hmm. How far down is down? I dropped a hammer in a hole and never heard it land. Go below Y -50 and have a look around. Hrm. Hold on tight."
 	},
 	"toolsmith_rare_ores": {
@@ -2144,7 +2144,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 1,
-		"text": "Venture into the Nether",
+		"text": "Visit the Nether",
 		"story": "Hrrrm. My forge is never hot enough. They say there is a place where EVERYTHING is hot. Go see it for me. My eyebrows can't take it."
 	},
 	"toolsmith_diamond": {
@@ -2226,7 +2226,7 @@
 		"count": 8,
 		"scales": true,
 		"reward": 3,
-		"text": "Cut down {target}",
+		"text": "Slay {target} in melee",
 		"story": "Hrrrm. More {target} every night, and I can't sleep. I make swords. I do not swing them. You do the swinging. Up close, so I hear about it."
 	},
 	"weaponsmith_crits": {
@@ -2263,7 +2263,7 @@
 		"count": 4,
 		"scales": true,
 		"reward": 4,
-		"text": "Cut down {target}",
+		"text": "Slay {target} in melee",
 		"story": "Hrrm! Those {target} look like us. But they are gray and they never say sorry. Go cut some down. With a blade. Arrows are too polite."
 	},
 	"weaponsmith_rare": {
@@ -2280,7 +2280,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 5,
-		"text": "Defeat Rare monsters",
+		"text": "Slay Rare monsters",
 		"story": "Hrrrm. Some monsters shine a little, and the swords bounce off. I say it is the monster. The people say it is my swords. Go beat a few."
 	},
 	"weaponsmith_tough": {
@@ -2309,7 +2309,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 5,
-		"text": "Cut down {target}",
+		"text": "Slay {target} in melee",
 		"story": "Hmm. A zombie is easy. My grandmother hit one with a pan. But {target}? She ran. Go cut some down. Then I will brag about you to her."
 	},
 	"weaponsmith_trial": {
@@ -2326,7 +2326,7 @@
 		"count": 2,
 		"scales": true,
 		"reward": 5,
-		"text": "Defeat trial spawners",
+		"text": "Clear trial spawners",
 		"story": "Hrrm. There is a cage in the copper halls. It spits out monsters until it gets tired. Go make it tired. I want to know if you or it naps first."
 	},
 	"weaponsmith_champions": {
@@ -2349,7 +2349,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 7,
-		"text": "Cut down an {target}",
+		"text": "Slay {target} in melee",
 		"story": "Hrrrm! I heard an {target} laugh behind the hill. My sword fell over by itself. That is bad luck. Go and end it, up close. Please hurry."
 	},
 	"weaponsmith_epic": {
@@ -2366,7 +2366,380 @@
 		"count": 1,
 		"scales": false,
 		"reward": 7,
-		"text": "Defeat an Epic monster",
+		"text": "Slay Epic monsters",
 		"story": "Hmm... It glows purple, and the birds went quiet. My best sword is not enough. It needs somebody holding it. Hrm. Somebody like you."
+	},
+	"armorer_warband": {
+		"profession": "armorer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:pillager"
+			],
+			[
+				"minecraft:vindicator"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			5,
+			3
+		],
+		"scales": true,
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrm! First come the ones who shoot. Then the ones with axes. Always together, like a bad family. Please make them stop."
+	},
+	"butcher_big_order": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:chicken"
+			],
+			[
+				"minecraft:pig"
+			],
+			[
+				"minecraft:cow"
+			],
+			[
+				"minecraft:sheep"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			4,
+			4,
+			4,
+			4
+		],
+		"scales": true,
+		"reward": 2,
+		"text": "Slay {target}",
+		"story": "Hmm. A big feast is coming and they want two kinds of meat. Two! I only have one arm for chopping. Help me out?"
+	},
+	"cleric_restless": {
+		"profession": "cleric",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:husk"
+			],
+			[
+				"minecraft:drowned"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			5,
+			5
+		],
+		"scales": true,
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrrm. Some dead walk in the sand. Some walk in the sea. None of them stay in bed. Tuck them in for me, please."
+	},
+	"farmer_soup": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:wheat"
+			],
+			[
+				"minecraft:carrots"
+			],
+			[
+				"minecraft:potatoes"
+			],
+			[
+				"minecraft:beetroots"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			16,
+			16,
+			16,
+			16
+		],
+		"scales": true,
+		"reward": 2,
+		"text": "Harvest {target}",
+		"story": "Hmm, hmm. One crop is a snack. Two crops is a soup! Go bring in the harvest. I already have the spoon. Hrm."
+	},
+	"fisherman_stew": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:cod"
+			],
+			[
+				"minecraft:salmon"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			4,
+			3
+		],
+		"scales": true,
+		"reward": 3,
+		"text": "Catch {target}",
+		"story": "Hrrm. My wife wants pink fish. I want gray fish. We do not talk now. Go catch both, please. Save our dinner."
+	},
+	"fisherman_colors": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:tropical_fish"
+			],
+			[
+				"minecraft:pufferfish"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			2,
+			2
+		],
+		"scales": true,
+		"reward": 4,
+		"text": "Catch {target}",
+		"story": "Hmm! The small bright one and the round angry one. I bet they are friends. Go catch some of both. Do not eat the round one."
+	},
+	"fletcher_bones": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			[
+				"minecraft:skeleton"
+			],
+			[
+				"minecraft:stray"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			8,
+			4
+		],
+		"scales": true,
+		"reward": 5,
+		"text": "Slay {target} with arrows",
+		"story": "Hrrm! Skeletons shoot MY arrows at me. The cold ones too, and those sting. Shoot them back. Fair is fair."
+	},
+	"leatherworker_barn": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			[
+				"minecraft:cow"
+			],
+			[
+				"minecraft:rabbit"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			3,
+			3
+		],
+		"scales": true,
+		"reward": 2,
+		"text": "Breed {target}",
+		"story": "Hmm. Big hides for boots. Small hides for tiny boots. I need big ones and small ones. Go feed them. They know what to do."
+	},
+	"mason_floor": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:granite"
+			],
+			[
+				"minecraft:diorite"
+			],
+			[
+				"minecraft:andesite"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			24,
+			24,
+			24
+		],
+		"scales": true,
+		"reward": 2,
+		"text": "Mine {target}",
+		"story": "Hrrm. I dream of a floor with two colors. Pink and gray. Or white! My wife says no. Go break some out before she wakes up."
+	},
+	"shepherd_flock": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			[
+				"white"
+			],
+			[
+				"gray"
+			],
+			[
+				"light_gray"
+			],
+			[
+				"black"
+			],
+			[
+				"brown"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			3,
+			3,
+			3,
+			3,
+			3
+		],
+		"scales": true,
+		"reward": 3,
+		"text": "Shear {target} sheep",
+		"story": "Hmm. I want to knit a hat with stripes. You can't make stripes with one color. I tried. Go give two kinds of sheep a haircut."
+	},
+	"toolsmith_shopping": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:coal_ore",
+				"minecraft:deepslate_coal_ore"
+			],
+			[
+				"minecraft:copper_ore",
+				"minecraft:deepslate_copper_ore"
+			],
+			[
+				"minecraft:iron_ore",
+				"minecraft:deepslate_iron_ore"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 5,
+		"count": [
+			10,
+			8,
+			8
+		],
+		"scales": true,
+		"reward": 4,
+		"text": "Mine {target}",
+		"story": "Hrrrm. I wrote a list of ores. Then the goat ate it. I still know two of them! Go dig, before I forget those too."
+	},
+	"toolsmith_deep_ores": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:gold_ore",
+				"minecraft:deepslate_gold_ore"
+			],
+			[
+				"minecraft:redstone_ore",
+				"minecraft:deepslate_redstone_ore"
+			],
+			[
+				"minecraft:lapis_ore",
+				"minecraft:deepslate_lapis_ore"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 15,
+		"count": [
+			4,
+			6,
+			3
+		],
+		"scales": true,
+		"reward": 5,
+		"text": "Mine {target}",
+		"story": "Hmm! Shiny things live deep down. I hear them at night. Clink, clink. Or it is the cat. Go dig some out and tell me."
+	},
+	"weaponsmith_night_shift": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:zombie",
+				"minecraft:husk",
+				"minecraft:drowned",
+				"minecraft:zombie_villager"
+			],
+			[
+				"minecraft:skeleton",
+				"minecraft:stray",
+				"minecraft:bogged"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 0,
+		"count": [
+			6,
+			4
+		],
+		"scales": true,
+		"reward": 4,
+		"text": "Slay {target} in melee",
+		"story": "Hrrm. At night the green ones knock and the bony ones shoot. I hide under the bed. There is a spider there. Go fix it."
+	},
+	"weaponsmith_fortress": {
+		"profession": "weaponsmith",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:wither_skeleton"
+			],
+			[
+				"minecraft:blaze"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 20,
+		"count": [
+			3,
+			4
+		],
+		"scales": true,
+		"reward": 6,
+		"text": "Slay {target}",
+		"story": "Hrrrm. A dark castle in the hot place. Black bones and flying fire. I made a sword just for this. Then I sat down. You go."
 	}
 }

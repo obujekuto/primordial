@@ -1,5 +1,6 @@
 package obujekuto.primordial;
 
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -27,6 +28,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.quest.QuestData;
 import obujekuto.primordial.quest.QuestTask;
 import obujekuto.primordial.quest.Quests;
+import obujekuto.primordial.rarity.Rarity;
 
 public class QuestGameTest {
 	private static ServerPlayer player(GameTestHelper helper) {
@@ -81,18 +83,18 @@ public class QuestGameTest {
 		ItemStack book = zombieBook(player);
 		QuestData quest = QuestData.get(book).orElseThrow();
 		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_common");
-		int expected = (int) Math.ceil(task.count() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
-		helper.assertValueEqual(quest.count(), expected, Component.literal("count scales with level and rarity"));
-		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Cut down zombies 0/" + expected),
+		int expected = (int) Math.ceil(task.counts().getFirst() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
+		helper.assertValueEqual(quest.counts(), java.util.List.of(expected), Component.literal("count scales with level and rarity"));
+		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Slay zombies in melee 0/" + expected),
 				Component.literal("lore " + book.get(DataComponents.LORE).lines()));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 2));
 		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
-		helper.assertValueEqual(QuestData.get(book).orElseThrow().progress(), 1, Component.literal("a melee kill counts"));
+		helper.assertValueEqual(QuestData.get(book).orElseThrow().progress(0), 1, Component.literal("a melee kill counts"));
 		Quests.progress(player, QuestTask.Type.KILL_MELEE, t -> true, 1000);
 		var pages = book.get(DataComponents.WRITTEN_BOOK_CONTENT).getPages(false);
-		helper.assertValueEqual(pages.size(), 2, Component.literal("the request, then the task"));
-		helper.assertTrue(pages.getFirst().getString().contains("zombies") && pages.get(1).getString().contains(expected + "/" + expected),
+		helper.assertValueEqual(pages.size(), 1, Component.literal("one page"));
+		helper.assertTrue(pages.getFirst().getString().contains("More zombies") && pages.getFirst().getString().contains(expected + "/" + expected),
 				Component.literal("pages " + pages));
 		helper.assertValueEqual(book.getHoverName().getString(), "Weaponsmith Quest", Component.literal("the pages keep the name"));
 		helper.assertTrue(QuestData.get(book).orElseThrow().done() && Boolean.TRUE.equals(book.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
@@ -127,6 +129,65 @@ public class QuestGameTest {
 				new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
 		helper.assertTrue(QuestData.get(player.getMainHandItem()).isPresent(), Component.literal("a lectern doesn't take it"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void mixedTasksTrackEachTarget(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		ItemStack book = Quests.blank("weaponsmith");
+		QuestData.set(book, new QuestData("weaponsmith", Optional.of("weaponsmith_night_shift"), Rarity.COMMON, List.of(2, 1), List.of(), 10, 1,
+				List.of(0, 1), List.of()));
+		player.getInventory().setItem(0, book);
+		for (int i = 0; i < 3; i++) {
+			helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 2)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+		}
+		helper.assertValueEqual(book.get(DataComponents.LORE).lines().stream().map(Component::getString).toList(),
+				List.of("Slay zombies in melee 2/2", "Slay skeletons in melee 0/1", "10 XP, 1 Emerald"), Component.literal("lore"));
+		helper.assertFalse(QuestData.get(book).orElseThrow().done(), Component.literal("skeletons are still left"));
+		helper.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 2)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+		helper.assertTrue(QuestData.get(book).orElseThrow().done(), Component.literal("both met"));
+		helper.succeed();
+	}
+
+	/** Every quest, with each of its targets and its biggest numbers, fits the 14 lines of a book page. */
+	@GameTest
+	public void everyQuestFitsOnePage(GameTestHelper helper) {
+		PrimordialConfig.get().questPool().forEach((id, task) -> {
+			for (int choice = 0; choice < task.choices().size(); choice++) {
+				int second = (choice + 1) % task.choices().size();
+				List<Integer> picked = !task.mixed() ? List.of(choice) : List.of(choice, second);
+				ItemStack book = Quests.blank("mason");
+				QuestData.set(book, new QuestData("mason", Optional.of(id), Rarity.EPIC,
+						picked.stream().map(i -> task.counts().get(task.mixed() ? i : 0) * 5).toList(), List.of(), 4800, 100, picked, List.of()));
+				Quests.draw(book);
+				String page = book.get(DataComponents.WRITTEN_BOOK_CONTENT).getPages(false).getFirst().getString();
+				int lines = page.lines().mapToInt(QuestGameTest::bookLines).sum();
+				helper.assertTrue(lines <= 14, Component.literal(id + " takes " + lines + " lines: " + page));
+			}
+		});
+		helper.succeed();
+	}
+
+	/** Lines a paragraph takes in a book, 114 pixels wide in the default font. */
+	private static int bookLines(String paragraph) {
+		int lines = 1;
+		int width = 0;
+		for (String word : paragraph.split(" ")) {
+			int wordWidth = word.chars().map(c -> switch (c) {
+				case 'i', '.', ',', '!', ':' -> 2;
+				case 'l', '\'' -> 3;
+				case 't', 'I' -> 4;
+				case 'f', 'k' -> 5;
+				default -> 6;
+			}).sum();
+			if (width > 0 && width + 4 + wordWidth > 114) {
+				lines++;
+				width = wordWidth;
+			} else {
+				width += (width > 0 ? 4 : 0) + wordWidth;
+			}
+		}
+		return lines;
 	}
 
 	@GameTest

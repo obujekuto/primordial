@@ -324,7 +324,8 @@ def quest_target(kind, name):
 
 def export_quest_pool():
     """Quests sheet: one task per row from row 4. Targets: | separates choices, + joins ids into one choice.
-    Picks (column K): how many choices one book asks for; 0 = any target counts. Book text (column N): the villager's words in the book."""
+    Picks (column K): how many choices one book asks for; 0 = any target counts. Book text (column N): the villager's words in the book.
+    Count: one number, or one per choice (8|6) to make every picked choice its own objective."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Quests"]
     tasks = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
@@ -342,7 +343,7 @@ def export_quest_pool():
             "picks": int(picks or 0),
             "with": (minecraft(str(with_)) if kind == "splash" else str(convert(with_, None))) if with_ is not None else "",
             "min_level": int(level or 0),
-            "count": int(count),
+            "count": [int(c) for c in count.split("|")] if isinstance(count, str) else int(count),
             "scales": scales == "Y",
             "reward": convert(float(reward), None),
             "text": text,

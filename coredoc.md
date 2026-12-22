@@ -827,9 +827,9 @@ The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vani
 Villagers give quests: actions to do in the world, not items to hand over.
 
 - **Quest Books.** Every villager with a profession sells a Quest Book (a written book with the green knowledge book icon) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
-- **Pages.** It opens and reads like any written book. Page one is the villager asking a favor in their own words (the Book text column, `story`): short, simple sentences, a bit silly, with the odd "Hrrrm". Page two is the task, its tracker and the reward.
-- **Lore** is the task and its tracker, then the reward, for example "Cut down zombies 3/11" and "156 XP, 6 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and rings a bell; nothing is written to chat.
-- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer and the challenge fanfare. Any other villager just opens their trades.
+- **One page.** It opens and reads like any written book: the villager asking a favor in their own words (the Book text column, `story`; short, simple sentences, a bit silly, with the odd "Hrrrm"), then the objectives with their trackers, then the reward. A game test checks that every quest fits the page.
+- **Lore** is the task and its tracker, then the reward, for example "Slay zombies in melee 3/11" and "156 XP, 6 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and rings a bell; nothing is written to chat.
+- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer, the challenge fanfare and a chat message naming the quest and what it paid. Any other villager just opens their trades.
 - **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils) deletes it, and so does dying with it. Right-clicking never does: item frames, armor stands, allays, decorated pots, shelves, bookshelves and lecterns refuse it, and so do bundles.
 - **Three books at most**, active and done together. Picking a fourth closes the trades, and a chat message says to finish one or drop one.
 
@@ -845,48 +845,50 @@ emeralds = 2 × rarity reward × task reward
 | Rarity | Chance | Count | Reward |
 |---|---:|---:|---:|
 | Common | 60% | ×1 | ×1 |
-| Uncommon | 25% | ×1.5 | ×2 |
-| Rare | 12% | ×2 | ×3.5 |
-| Epic | 3% | ×3 | ×6 |
+| Uncommon | 25% | ×1.25 | ×2 |
+| Rare | 12% | ×1.5 | ×3.5 |
+| Epic | 3% | ×2 | ×6 |
 
 The task reward is how hard the task is and how hard it is to cheese:
 
 | Task reward | Kind of task | For example | Common XP at level 0 / 30 |
 |---:|---|---|---:|
-| 1 | Done from a full chest | Plant saplings, Fletch arrows, Fill composters | 40 / 76 |
-| 2 | A chore | Quarry stone, Catch cod, Brew potions | 80 / 152 |
-| 3 | Some effort | Cut down zombies, Mine iron ore, Visit a distant village | 120 / 228 |
-| 4–5 | Hard | Hunt guardians, Cure a zombie villager, Defeat trial spawners | 160–200 / 304–380 |
-| 6–7 | Very hard | Mine diamond ore, Win a raid, Defeat an elder guardian | 240–280 / 456–532 |
-| 8 | Special, always Epic | Defeat the Warden | from 3072 (level 20) / 3648 |
+| 1 | Done from a full chest | Plant saplings, Craft arrows, Fill composters | 40 / 76 |
+| 2 | A chore | Mine stone, Catch cod, Brew potions | 80 / 152 |
+| 3 | Some effort | Slay zombies in melee, Mine iron ore, Find a plains village | 120 / 228 |
+| 4–5 | Hard | Slay guardians, Cure zombie villagers, Clear trial spawners | 160–200 / 304–380 |
+| 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 240–280 / 456–532 |
+| 8 | Special, always Epic | Slay the Warden | from 3072 (level 20) / 3648 |
 
 XP doesn't follow the buyer's next level, so a task is worth the same however the levels were spent. Quests stand in for the mob XP farms that area fatigue closed.
 
 ### Tasks
 
-The tasks come from the Quests sheet (`quest_pool.json`): 109 of them, 6 to 12 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
+The tasks come from the Quests sheet (`quest_pool.json`): 123 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
 
-- **Picks.** A task can list several target groups and pick some when the book rolls: "Slaughter {target}" becomes "Slaughter pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
+- **Picks.** A task can list several target groups and pick some when the book rolls: "Slay {target}" becomes "Slay pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
+- **Mixed tasks** give a count per choice (`8|6`, a list in `quest_pool.json`) instead of one for all: each picked choice is its own objective, such as 6 zombies and 4 skeletons. 14 tasks do.
+- **One verb per kind of task:** Slay for every mob kill ("in melee", "with arrows" where it matters), Mine for blocks, Harvest for crops, Catch for fish, Find for structures, Map for biomes, Craft, Place, Breed.
 - **With** narrows what counts: a patrol `captain`, an `untamed` wolf, the `killer` bunny, a `rare`, `epic` or `legendary` mob, only in `winter` or while `raining`, `cold` or `hot` weather for endure tasks, and more by type.
-- **Special tasks.** One book in 50 holds a special task instead (Defeat the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
+- **Special tasks.** One book in 50 holds a special task instead (Slay the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
 - Tasks marked fixed (`scales` off) keep their count at every level.
 
 | Profession | Tasks | For example |
 |---|---:|---|
-| Armorer | 9 | Smelt down iron armor, Block attacks with a shield, Repair armor at an anvil |
-| Butcher | 8 | Slaughter chickens, Cook raw beef, Hunt rabbits |
-| Cartographer | 10 | Map the desert, Visit a distant village, Find a ruined portal |
-| Cleric | 8 | Splash zombies with Healing, Splash spiders with Slowness, Brew potions of strength |
-| Farmer | 9 | Harvest wheat, Harvest melon, Speed up crops with bone meal |
-| Fisherman | 12 | Catch cod, Clean up the waters, Catch tropical fish |
-| Fletcher | 6 | Fletch arrows, Hit the bullseye, Shoot down skeletons |
-| Leatherworker | 7 | Breed cows, Tame a wolf, Dye leather armor |
-| Librarian | 8 | Enchant gear at a table, Trade with villagers, Build a library |
-| Mason | 8 | Quarry stone, Build with bricks, Shape stone at a stonecutter |
-| Shepherd | 6 | Shear white sheep, Breed sheep, Dye sheep |
-| Toolsmith | 10 | Mine coal ore, Explore lush caves, Repair tools at an anvil |
-| Weaponsmith | 8 | Cut down zombies, Land critical hits, Cut down pillagers |
-| Special (any villager) | 4 | Defeat a Legendary monster, Defeat the Warden, Defeat the Wither |
+| Armorer | 10 | Smelt iron helmets, Block attacks with a shield, Repair armor at an anvil |
+| Butcher | 9 | Slay chickens, Cook raw beef, Slay rabbits |
+| Cartographer | 10 | Map the desert, Find a plains village, Find a ruined portal |
+| Cleric | 9 | Splash zombies with Healing, Splash spiders with Slowness, Brew potions of strength |
+| Farmer | 10 | Harvest wheat, Harvest melon, Use bone meal on crops |
+| Fisherman | 14 | Catch cod, Catch junk, Catch tropical fish |
+| Fletcher | 7 | Craft arrows, Hit bullseyes, Slay skeletons with arrows |
+| Leatherworker | 8 | Breed cows, Tame a wolf, Dye leather armor |
+| Librarian | 8 | Enchant gear at a table, Trade with villagers, Place bookshelves |
+| Mason | 9 | Mine stone, Place bricks, Cut stone at a stonecutter |
+| Shepherd | 7 | Shear white sheep, Breed sheep, Dye sheep |
+| Toolsmith | 12 | Mine coal ore, Map the lush caves, Repair tools at an anvil |
+| Weaponsmith | 10 | Slay zombies in melee, Land critical hits, Slay pillagers in melee |
+| Special (any villager) | 4 | Slay a Legendary monster, Slay the Warden, Slay the Wither |
 
 How each type counts (the Quest types sheet):
 
@@ -894,20 +896,20 @@ How each type counts (the Quest types sheet):
 |---|---|---:|
 | `smelt` | Items smelted | 2 |
 | `summon` | Golems built or mobs summoned | 2 |
-| `kill` | Kills | 19 |
-| `kill_melee` | Melee kills | 4 |
-| `kill_bow` | Bow or crossbow kills | 3 |
+| `kill` | Kills | 23 |
+| `kill_melee` | Melee kills | 5 |
+| `kill_bow` | Bow or crossbow kills | 4 |
 | `map` | Biomes visited | 4 |
 | `splash` | Mobs hit by a splash potion | 2 |
 | `brew` | Potions brewed | 1 |
 | `cure` | Zombie villagers cured | 1 |
-| `break` | Blocks broken (crops fully grown) | 12 |
-| `fish` | Fish or loot category caught | 6 |
+| `break` | Blocks broken (crops fully grown) | 16 |
+| `fish` | Fish or loot category caught | 8 |
 | `bucket` | Mobs caught in a bucket | 1 |
-| `breed` | Animals bred | 5 |
+| `breed` | Animals bred | 6 |
 | `tame` | Animals tamed | 1 |
 | `enchant` | Items enchanted at a table | 2 |
-| `shear` | Sheep sheared, by color | 1 |
+| `shear` | Sheep sheared, by color | 2 |
 | `visit` | Structures or dimensions entered | 12 |
 | `raid` | Raids won | 1 |
 | `block` | Attacks blocked with a shield | 2 |

@@ -39,13 +39,14 @@ public final class QuestText {
 	/** English plural of a lowercase name; names that are already plural or uncountable stay. */
 	static String plural(String name) {
 		if (name.endsWith("s") || name.endsWith("sheep") || name.endsWith("fish") || name.endsWith("cod") || name.endsWith("salmon")
-				|| name.endsWith("armor") || name.equals("raw beef") || name.equals("beef") || name.equals("mutton") || name.equals("anything")) {
+				|| name.endsWith("armor") || name.equals("raw beef") || name.equals("beef") || name.equals("mutton") || name.equals("copper") ||
+				name.endsWith("deepslate") || name.equals("anything")) {
 			return name;
 		}
 		if (name.endsWith("man")) {
 			return name.substring(0, name.length() - 3) + "men";
 		}
-		if (name.endsWith("wolf")) {
+		if (name.endsWith("wolf") || name.endsWith("shelf")) {
 			return name.substring(0, name.length() - 1) + "ves";
 		}
 		if (name.endsWith("y") && name.length() > 1 && "aeiou".indexOf(name.charAt(name.length() - 2)) < 0) {

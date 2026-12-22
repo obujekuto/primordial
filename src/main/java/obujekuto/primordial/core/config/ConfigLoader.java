@@ -340,10 +340,16 @@ public final class ConfigLoader {
 					}
 					choices.add(List.copyOf(ids));
 				});
-				int count = task.get("count").getAsInt();
+				// one count for the whole task, or a list with one per choice
+				List<Integer> counts = task.get("count").isJsonArray()
+						? task.getAsJsonArray("count").asList().stream().map(com.google.gson.JsonElement::getAsInt).toList()
+						: List.of(task.get("count").getAsInt());
 				int picks = task.has("picks") ? task.get("picks").getAsInt() : 0;
-				if (choices.isEmpty() || choices.stream().anyMatch(List::isEmpty) || count < 1) {
+				if (choices.isEmpty() || choices.stream().anyMatch(List::isEmpty) || counts.stream().anyMatch(count -> count < 1)) {
 					throw new IllegalArgumentException("needs targets and a count from 1");
+				}
+				if (counts.size() != 1 && counts.size() != choices.size()) {
+					throw new IllegalArgumentException("'count' must be one number, or a list with one per choice");
 				}
 				if (picks < 0 || picks > choices.size()) {
 					throw new IllegalArgumentException("'picks' must be from 0 to the number of choices");
@@ -361,7 +367,7 @@ public final class ConfigLoader {
 					throw new IllegalArgumentException("needs 'with', the mob to hit");
 				}
 				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(choices), picks,
-						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), count,
+						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), counts,
 						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString(),
 						task.has("story") ? task.get("story").getAsString() : ""));
 			} catch (RuntimeException e) {

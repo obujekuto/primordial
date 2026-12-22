@@ -10,9 +10,9 @@
 	"weight_uncommon": 25,
 	"weight_rare": 12,
 	"weight_epic": 3,
-	"count_uncommon": 1.5,
-	"count_rare": 2,
-	"count_epic": 3,
+	"count_uncommon": 1.25,
+	"count_rare": 1.5,
+	"count_epic": 2,
 	"reward_uncommon": 2,
 	"reward_rare": 3.5,
 	"reward_epic": 6
