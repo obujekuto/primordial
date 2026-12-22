@@ -40,5 +40,5 @@
 	],
 	"supported_items": "#minecraft:enchantable/fire_aspect",
 	"weight": 3,
-	"exclusive_set": "minecraft:fire_aspect"
+	"exclusive_set": "#primordial:exclusive_set/element"
 }

@@ -17,5 +17,6 @@
 		"any"
 	],
 	"supported_items": "#primordial:modifiable",
-	"weight": 2
+	"weight": 2,
+	"exclusive_set": "#primordial:exclusive_set/element"
 }

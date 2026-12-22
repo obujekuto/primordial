@@ -1,9 +1,6 @@
 package obujekuto.primordial.item;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumMap;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Holder;
@@ -35,7 +32,7 @@ import obujekuto.primordial.mob.MobModifiers;
 /**
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
  * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
- * element, a share of the physical one; only the strongest counts in full. Physical Protection
+ * element, a share of the physical one. A weapon has one element; a mob's second one counts for less. Physical Protection
  * only counts against melee hits. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
  * frost hits lightly but slows.
@@ -95,14 +92,13 @@ public final class Elements {
 			return;
 		}
 		CombatConfig config = PrimordialConfig.get().combat();
-		Map<Element, Double> shares = new EnumMap<>(Element.class);
-		Map<Element, Double> mobOrder = new java.util.LinkedHashMap<>();
+		Map<Element, Double> shares = new LinkedHashMap<>();
 		if (attacker instanceof Mob mob && mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB) != null) {
-			// a mob's main element is its first; equal shares keep that order through the sort below
+			// a mob's main element is its first
 			for (var roll : mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB).modifiers()) {
 				for (Element element : Element.values()) {
 					if (element.source.equals(roll.id())) {
-						mobOrder.put(element, roll.value() * config.mobElementMult());
+						shares.put(element, roll.value() * config.mobElementMult());
 					}
 				}
 			}
@@ -115,14 +111,14 @@ public final class Elements {
 				}
 			}
 		}
-		// a mob's main element is its first roll; a weapon's is its strongest
-		List<Map.Entry<Element, Double>> strongestFirst = new ArrayList<>(mobOrder.isEmpty() ? shares.entrySet() : mobOrder.entrySet());
-		if (mobOrder.isEmpty()) {
-			strongestFirst.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
-		}
-		for (int i = 0; i < strongestFirst.size() && victim.isAlive(); i++) {
-			Element element = strongestFirst.get(i).getKey();
-			double share = strongestFirst.get(i).getValue() * (i == 0 ? 1 : config.secondaryElementShare());
+		boolean main = true;
+		for (var entry : shares.entrySet()) {
+			if (!victim.isAlive()) {
+				return;
+			}
+			Element element = entry.getKey();
+			double share = entry.getValue() * (main ? 1 : config.secondaryElementShare());
+			main = false;
 			float damage = (float) (physical * share * element.strength);
 			DamageSource hit = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(element.damageType),
 					source.getDirectEntity(), attacker);

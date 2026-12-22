@@ -77,6 +77,13 @@ public class VanillaCopyGameTest {
 			}
 			helper.assertTrue(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key("insulated"))), Component.literal(one + " with Insulated"));
 		}
+		String[] elements = {"fire_aspect", "flame", "frostbitten", "venomous", "withering"};
+		for (String one : elements) {
+			for (String other : elements) {
+				helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key(other))), Component.literal(one + " with " + other));
+			}
+			helper.assertTrue(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key("sharpness"))), Component.literal(one + " with Sharpness"));
+		}
 		helper.assertFalse(Enchantment.areCompatible(enchantment(helper, VanillaRanks.SHARPNESS), enchantment(helper, Enchantments.SMITE)),
 				Component.literal("copy with vanilla's set"));
 		helper.assertFalse(Enchantment.areCompatible(enchantment(helper, VanillaRanks.UNBREAKING), enchantment(helper, Enchantments.UNBREAKING)),

@@ -120,9 +120,9 @@
 			"notes": "Multiplies the element damage that Fiery, Venomous, Withering and Frostbitten mobs roll"
 		},
 		"secondary_element_share": {
-			"name": "Weaker damage types",
+			"name": "Mobs' second damage type",
 			"unit": "%",
-			"notes": "Only the strongest damage type on a weapon hits in full"
+			"notes": "Share of a full hit that a Rare or stronger mob's second damage type deals. Weapons hold only one."
 		},
 		"physical_main_chance": {
 			"name": "Physical main damage",

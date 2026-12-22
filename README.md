@@ -59,7 +59,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
   - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, give replanted crops a head start, and lead farm animals.
   - **Fishing rods** pull you to walls up to 10 blocks away (6 seconds of cooldown and 5 durability each time), disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
-- Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too.
+- Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too, and a weapon holds one element: Fire Aspect or Flame, Frostbitten, Venomous or Withering.
 - Insulated adds 1 °C of insulation per rank on each piece, so a full set at X is as warm as leather.
 - Weaker materials enchant better: gold best, then chainmail, leather, copper and iron, with diamond and netherite last.
 - The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.

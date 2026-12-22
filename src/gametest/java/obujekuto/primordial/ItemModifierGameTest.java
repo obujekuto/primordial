@@ -138,17 +138,20 @@ public class ItemModifierGameTest {
 	}
 
 	@GameTest
-	public void itemsWithRetiredEnchantmentsLoad(GameTestHelper helper) {
-		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "momentum", "torchbearing", "quenching", "salvaging", "flinging", "resonant");
-		var ops = helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
-		ItemStack loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, pickaxe).getOrThrow()).getOrThrow();
-		ItemModifiers.refresh(loaded);
-		helper.assertTrue(loaded.is(Items.IRON_PICKAXE), Component.literal("item kept"));
-		helper.assertValueEqual(obujekuto.primordial.item.ItemEffects.value(loaded, "resonant"), 8.0, Component.literal("its other enchantments work"));
-		for (String id : new String[] {"momentum", "torchbearing", "quenching", "salvaging", "flinging", "breach"}) {
-			helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(TestItems.enchantment(helper, id),
-					net.fabricmc.fabric.api.item.v1.EnchantingContext.ACCEPTABLE), Component.literal(id + " not offered"));
+	public void gearNeverGetsTwoElements(GameTestHelper helper) {
+		var elements = List.of("fire_aspect", "flame", "frostbitten", "venomous", "withering");
+		var registries = helper.getLevel().registryAccess();
+		var random = java.util.concurrent.ThreadLocalRandom.current();
+		int found = 0;
+		for (int i = 0; i < 600; i++) {
+			ItemStack stack = i % 2 == 0 ? obujekuto.primordial.loot.ModifiedGear.gear(Rarity.LEGENDARY, registries, random)
+					: obujekuto.primordial.loot.ModifiedGear.legendaryBook(Rarity.LEGENDARY, registries, random);
+			var enchantments = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack);
+			long count = enchantments.keySet().stream().filter(e -> elements.contains(e.unwrapKey().orElseThrow().identifier().getPath())).count();
+			helper.assertTrue(count <= 1, Component.literal(stack.getItem() + " with " + enchantments));
+			found += (int) count;
 		}
+		helper.assertTrue(found > 50, Component.literal("only " + found + " elements in 600 items"));
 		helper.succeed();
 	}
 }

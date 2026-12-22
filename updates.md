@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **One element per weapon (2026-12-22):** Fire Aspect or Flame, Frostbitten, Venomous and Withering exclude each other.
+  Leftover enchantments that were only kept for items from earlier builds are gone.
 - **Fewer tool enchantments, Permeable, recycling (2026-12-22):** Salvaging and Flinging removed, Breach back on the mace
   only; pickaxe and shovel take 15. Permeable takes 1 °C per rank (was 0.4). Shears, flint and steel, brushes, shields and crossbows smelt into nuggets.
 - **Playtest fixes for the new enchantments (2026-12-22):** Momentum, Torchbearing and Quenching removed; Salvaging,

@@ -27,5 +27,5 @@
 	],
 	"supported_items": "#minecraft:enchantable/bow",
 	"weight": 3,
-	"exclusive_set": "minecraft:flame"
+	"exclusive_set": "#primordial:exclusive_set/element"
 }

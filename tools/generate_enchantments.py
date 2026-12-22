@@ -12,8 +12,7 @@ config decides which item types take each one.
 The enchantment tags that pick new enchantments (#minecraft:non_treasure, treasure, on_random_loot, tradeable) are
 replaced with vanilla's lists (read from the Minecraft jar) with each vanilla enchantment swapped for its Primordial
 copy, plus every modifier; vanilla Fire Protection is swapped for Primordial's Fire Protection. Tags that give an
-enchantment behaviour (#minecraft:prevents_ice_melting, smelts_loot, ...) get the copies added. Retired modifiers keep
-an enchantment so items that have them still load; nothing offers them any more.
+enchantment behaviour (#minecraft:prevents_ice_melting, smelts_loot, ...) get the copies added.
 
     python tools/generate_enchantments.py [path to minecraft-merged.jar]
 """
@@ -49,9 +48,8 @@ COPY_CHANGES = {
 EXCLUSIVE = {
     "armor": ["fire_protection", "frost_protection", "poison_protection", "wither_protection"],
     "insulation": ["insulated", "permeable"],
+    "element": ["fire_aspect", "flame", "frostbitten", "venomous", "withering"],
 }
-RETIRED = ["breathable", "hasty", "quick_drying", "cushioned", "momentum", "torchbearing", "quenching",
-           "salvaging", "flinging"]
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
 
@@ -84,6 +82,8 @@ def main():
             name = vanilla_set.removeprefix("#minecraft:")
             exclusive_sets[name] = vanilla_set
             enchantment["exclusive_set"] = f"#primordial:{name}"
+        elif id_ in EXCLUSIVE["element"]:
+            enchantment["exclusive_set"] = "#primordial:exclusive_set/element"
         else:
             # no set of its own: only exclusive with the vanilla original
             enchantment["exclusive_set"] = f"minecraft:{id_}"
@@ -95,9 +95,10 @@ def main():
         values += [f"primordial:{id_}" for id_ in EXCLUSIVE.get(name.removeprefix("exclusive_set/"), []) if f"primordial:{id_}" not in values]
         write(RESOURCES / f"data/primordial/tags/enchantment/{name}.json", {"values": values + [vanilla_set]})
     write(EXCLUSIVE_SETS / "insulation.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE["insulation"]]})
+    write(EXCLUSIVE_SETS / "element.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE["element"]]
+                                            + ["minecraft:fire_aspect", "minecraft:flame"]})
 
-    retired = {id_: {"name": id_.replace("_", " ").title(), "weight": 1} for id_ in RETIRED}
-    for id_, modifier in {**modifiers, **retired}.items():
+    for id_, modifier in modifiers.items():
         enchantment = {
             "anvil_cost": 2,
             "description": {"text": modifier["name"]},
