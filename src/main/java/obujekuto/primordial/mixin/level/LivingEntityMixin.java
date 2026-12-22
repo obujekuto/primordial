@@ -88,6 +88,28 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		return Elements.shortenEffect(ItemEffects.resilient(effect, (LivingEntity) (Object) this), (LivingEntity) (Object) this);
 	}
 
+	/** Poisonproof, Witherproof and Frostproof mobs never get their element's effect. */
+	@Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
+	private void primordial$keepEffectOff(MobEffectInstance effect, Entity source, CallbackInfoReturnable<Boolean> cir) {
+		Elements.Element element = Elements.elementOf(effect.getEffect());
+		if (element != null && Elements.keepsOff((LivingEntity) (Object) this, element)) {
+			cir.setReturnValue(false);
+		}
+	}
+
+	/** Fireproof mobs never catch fire. */
+	@Inject(method = "igniteForTicks", at = @At("HEAD"), cancellable = true)
+	private void primordial$keepFireOff(int ticks, CallbackInfo ci) {
+		if (Elements.keepsOff((LivingEntity) (Object) this, Elements.Element.FIRE)) {
+			ci.cancel();
+		}
+	}
+
+	@ModifyReturnValue(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"))
+	private float primordial$hardened(float damage, @Local(argsOnly = true) DamageSource source) {
+		return Elements.hardened(damage, (LivingEntity) (Object) this, source);
+	}
+
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */
 	@ModifyReturnValue(method = "isWearingFreezeImmuneWearables", at = @At("RETURN"))
 	private boolean primordial$noLeatherRule(boolean original) {

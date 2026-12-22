@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Counters for every damage type (2026-12-22):** the Hardened mob modifier, 7.5–75% less physical damage; Fireproof, Frostproof, Poisonproof and Witherproof mobs never get their element's effect.
 - **Weaker weapon elements (2026-12-22):** 5% of the hit per rank instead of 10%. Husks and Parched are immune to fire.
 - **Tougher rare mobs and bosses (2026-12-22):** minimum health of 60 for Rare, 150 for Epic and 600 for Legendary mobs; Ender Dragon 350, Wither 525, Warden 875, all always Legendary. Pieces of split slimes and magma cubes are Common.
 - **Quick Charge (2026-12-22):** ranks spread evenly and stop at a 0.5 s load at X, vanilla's best, instead of 0.2 s.

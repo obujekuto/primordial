@@ -34,8 +34,8 @@ import obujekuto.primordial.mob.MobModifiers;
  * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
  * element, a share of the physical one. A weapon has one element; a mob's second one counts for less. Physical Protection
  * only counts against melee hits. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
- * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
- * frost hits lightly but slows.
+ * Protection) and mob resistance modifiers cut that element's damage and shorten its effect; the mob modifiers also keep
+ * the effect off entirely. Hardened is their counterpart for physical hits. Poison never kills; frost hits lightly but slows.
  */
 public final class Elements {
 	public enum Element {
@@ -65,6 +65,8 @@ public final class Elements {
 
 	/** Damage types of element hits. */
 	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
+	/** Melee hits, arrows, tridents and other thrown things: what Hardened cuts. */
+	private static final TagKey<DamageType> PHYSICAL = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("physical"));
 	/** Worn armor, and a wolf's armor in the body slot. */
 	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY};
 
@@ -75,6 +77,8 @@ public final class Elements {
 	public static void register() {
 		MobEffects.FREEZING.value().addAttributeModifier(Attributes.ATTACK_SPEED, Primordial.id("frost"),
 				-PrimordialConfig.get().combat().frostAttackSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		// powder snow freezes without the Freezing effect
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> !(source.is(DamageTypes.FREEZE) && keepsOff(victim, Element.FROST)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (!blocked && damageTaken > 0 && victim.isAlive() && victim.level() instanceof ServerLevel level) {
 				dealElements(level, victim, source, baseDamage);
@@ -164,11 +168,26 @@ public final class Elements {
 		return source.is(Element.POISON.damageType) ? Math.max(0, Math.min(resisted, victim.getHealth() - 1)) : resisted;
 	}
 
+	/** Whether the mob's resistance modifier, at any rank, keeps the element's burning, Poison, Wither or Freezing off it. */
+	public static boolean keepsOff(LivingEntity target, Element element) {
+		return MobModifiers.has(target, element.mobResistance);
+	}
+
+	/** The element whose effect this is, or null. */
+	public static Element elementOf(Holder<MobEffect> type) {
+		return type.is(MobEffects.POISON) ? Element.POISON : type.is(MobEffects.WITHER) ? Element.WITHER
+				: type.is(MobEffects.FREEZING) ? Element.FROST : null;
+	}
+
+	/** Hardened: less damage from physical hits. Applied with armor, so the element that follows the hit stays whole. */
+	public static float hardened(float amount, LivingEntity victim, DamageSource source) {
+		return source.is(PHYSICAL) ? (float) (amount * (1 - MobModifiers.value(victim, "hardened"))) : amount;
+	}
+
 	/** Poison, Wither and Freezing last shorter on resistant targets. */
 	public static MobEffectInstance shortenEffect(MobEffectInstance effect, LivingEntity target) {
 		Holder<MobEffect> type = effect.getEffect();
-		Element element = type.is(MobEffects.POISON) ? Element.POISON : type.is(MobEffects.WITHER) ? Element.WITHER
-				: type.is(MobEffects.FREEZING) ? Element.FROST : null;
+		Element element = elementOf(type);
 		if (element == null || effect.isInfiniteDuration()) {
 			return effect;
 		}
