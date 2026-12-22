@@ -177,6 +177,37 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void onlySurvivalElytraFlightIsSlow(GameTestHelper helper) {
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "switcher"));
+		float slow = (float) obujekuto.primordial.core.config.PrimordialConfig.get().player().elytraFlightSpeed();
+		var elytra = new ItemStack(Items.ELYTRA);
+		var chest = net.minecraft.world.entity.EquipmentSlot.CHEST;
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.setItemSlot(chest, elytra);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), slow, Component.literal("survival with an elytra"));
+		player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		player.getAbilities().flying = true;
+		player.setSprinting(true);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), 0.05f, Component.literal("creative with an elytra"));
+		helper.assertTrue(player.getAbilities().mayfly && player.getAbilities().flying && player.isSprinting(), Component.literal("creative keeps flying and sprinting"));
+		// a slowed speed saved with the player, no elytra worn
+		player.setItemSlot(chest, ItemStack.EMPTY);
+		player.getAbilities().setFlyingSpeed(slow);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), 0.05f, Component.literal("creative rejoining with a slowed speed"));
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.setItemSlot(chest, elytra);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), slow, Component.literal("back in survival"));
+		player.setItemSlot(chest, ItemStack.EMPTY);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertTrue(player.getAbilities().getFlyingSpeed() == 0.05f && !player.getAbilities().mayfly, Component.literal("elytra taken off"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void pathsAreFaster(GameTestHelper helper) {
 		var player = helper.makeMockServerPlayerInLevel();
 		helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.DIRT_PATH);

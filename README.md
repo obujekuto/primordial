@@ -116,7 +116,7 @@ These can be turned off in `world.json` or `player.json`:
 - Sleeping doesn't clear the weather.
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.
-- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds.
+- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds. Creative mode flies as in vanilla.
 - Dirt paths make you move 10% faster.
 
 ### Recipes and drops

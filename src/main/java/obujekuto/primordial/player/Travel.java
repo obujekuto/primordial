@@ -33,7 +33,7 @@ import obujekuto.primordial.core.data.ItemData;
  * mode at {@code elytra_flight_speed} (double-jump to start) instead of gliding, no faster when sprinting; flying wears it a point a second
  * (Unbreaking helps) and stops underwater. Flight is no safe perch: taking damage or attacking drops the flier out of
  * the air for {@code elytra_grounded_seconds}, gliding or falling, and bows, crossbows and tridents don't work in
- * flight. Walking on dirt paths adds {@code path_speed} to movement speed.
+ * flight. Creative and spectator flight stay vanilla. Walking on dirt paths adds {@code path_speed} to movement speed.
  */
 public final class Travel {
 	private static final Identifier PATH_SPEED = Primordial.id("path_speed");
@@ -83,6 +83,10 @@ public final class Travel {
 	public static void tick(ServerPlayer player) {
 		if (PrimordialConfig.get().player().elytraFlight() && !player.isCreative() && !player.isSpectator()) {
 			fly(player);
+		} else if (player.getAbilities().getFlyingSpeed() != VANILLA_FLYING_SPEED) {
+			// left over from elytra flight, and saved with the player
+			player.getAbilities().setFlyingSpeed(VANILLA_FLYING_SPEED);
+			player.onUpdateAbilities();
 		}
 		walkOnPaths(player);
 	}
