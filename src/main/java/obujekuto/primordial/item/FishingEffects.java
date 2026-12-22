@@ -25,6 +25,10 @@ import net.minecraft.world.phys.Vec3;
 public final class FishingEffects {
 	private static final Set<Item> TREASURE = Set.of(Items.NAME_TAG, Items.NAUTILUS_SHELL, Items.SADDLE, Items.ENCHANTED_BOOK);
 
+	private static final int GRAPPLING_COOLDOWN = 120;
+	/** Durability a pull costs, as much as reeling in a mob. */
+	public static final int GRAPPLING_WEAR = 5;
+
 	private FishingEffects() {
 	}
 
@@ -83,20 +87,22 @@ public final class FishingEffects {
 	}
 
 	/**
-	 * Grappling: throws the angler toward a hook that holds on to a block, as far as the rank reaches. Not while flying
-	 * with an elytra, which would make it a way to travel.
+	 * Grappling: throws the angler toward a hook that holds on to a block, as far as the rank reaches, and puts the rod on
+	 * cooldown. Not while flying with an elytra, which would make it a way to travel. True when it pulled.
 	 */
-	public static void grapple(FishingHook hook, Player angler, ItemStack rod) {
+	public static boolean grapple(FishingHook hook, Player angler, ItemStack rod) {
 		double reach = ItemEffects.value(rod, "grappling");
 		boolean onBlock = BlockPos.betweenClosedStream(hook.getBoundingBox().inflate(0.1))
 				.anyMatch(pos -> !hook.level().getBlockState(pos).getCollisionShape(hook.level(), pos).isEmpty());
 		if (reach <= 0 || !onBlock || angler.getAbilities().flying) {
-			return;
+			return false;
 		}
 		Vec3 way = hook.position().subtract(angler.position());
 		way = way.scale(Math.min(1, reach / way.length()));
 		// in the air a player loses 9% of sideways speed each tick, and 0.08 of upward speed
 		angler.setDeltaMovement(way.x * 0.12, 0.3 + Math.sqrt(0.18 * Math.max(0, way.y)), way.z * 0.12);
 		angler.syncVelocity = true;
+		angler.getCooldowns().addCooldown(rod, GRAPPLING_COOLDOWN);
+		return true;
 	}
 }

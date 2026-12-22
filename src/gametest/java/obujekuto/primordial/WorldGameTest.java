@@ -48,15 +48,19 @@ public class WorldGameTest {
 	}
 
 	@GameTest
-	public void rightClickHarvestReplants(GameTestHelper helper) {
+	public void rightClickHarvestNeedsAHoe(GameTestHelper helper) {
 		BlockPos farmland = new BlockPos(1, 1, 1);
 		helper.setBlock(farmland, Blocks.FARMLAND);
 		BlockPos crop = farmland.above();
 		helper.setBlock(crop, ((CropBlock) Blocks.WHEAT).getStateForAge(7));
 		var player = helper.makeMockServerPlayerInLevel();
 		BlockPos abs = helper.absolutePos(crop);
-		player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
-				new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+		var hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+		player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit);
+		helper.assertBlockProperty(crop, CropBlock.AGE, 7);
+		ItemStack hoe = new ItemStack(Items.IRON_HOE);
+		player.setItemInHand(InteractionHand.MAIN_HAND, hoe);
+		player.gameMode.useItemOn(player, helper.getLevel(), hoe, InteractionHand.MAIN_HAND, hit);
 		helper.assertBlockState(crop, state -> state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0, state -> Component.literal("replanted: " + state));
 		helper.assertItemEntityPresent(Items.WHEAT);
 		helper.succeed();

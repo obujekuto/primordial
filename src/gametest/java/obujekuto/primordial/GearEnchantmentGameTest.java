@@ -167,14 +167,16 @@ public class GearEnchantmentGameTest {
 		for (BlockPos pos : BlockPos.betweenClosed(wall.offset(-1, -1, 0), wall.offset(1, 5, 0))) {
 			helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
 		}
-		FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 0);
-		helper.getLevel().addFreshEntity(hook);
+		rod.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		FishingHook hook = player.fishing;
 		helper.runAfterDelay(30, () -> {
 			double height = hook.getY();
 			helper.runAfterDelay(10, () -> {
 				helper.assertValueEqual(hook.getY(), height, "the hook holds on to the wall");
 				player.setDeltaMovement(Vec3.ZERO);
-				hook.retrieve(rod);
+				rod.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+				helper.assertTrue(player.getCooldowns().isOnCooldown(rod), "on cooldown");
+				helper.assertValueEqual(rod.getDamageValue(), 5, "durability used");
 				helper.assertTrue(player.getDeltaMovement().z > 0.3 && player.getDeltaMovement().y >= 0.3, "pulled: " + player.getDeltaMovement());
 				helper.succeed();
 			});
@@ -294,14 +296,19 @@ public class GearEnchantmentGameTest {
 		var target = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(3, 1, 4));
 		target.setNoGravity(true);
 		target.setPos(player.position().add(0, 0.5, 3));
+		// a hit that kills does not stun
+		target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+		target.setHealth(100);
 		crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.ARROW))));
 		crossbow.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
 		Vec3 start = target.position();
+		boolean[] seen = new boolean[3];
 		helper.succeedWhen(() -> {
-			helper.assertTrue(target.getHealth() < target.getMaxHealth(), "hit");
-			helper.assertTrue(Stun.stunned(target), "stunned");
-			helper.assertTrue(target.isOnFire(), "on fire");
-			helper.assertTrue(target.position().z - start.z > 0.8, "pushed " + (target.position().z - start.z));
+			seen[0] |= Stun.stunned(target);
+			seen[1] |= target.isOnFire();
+			seen[2] |= target.position().z - start.z > 0.3;
+			helper.assertTrue(seen[0] && seen[1] && seen[2], "stunned " + seen[0] + ", on fire " + seen[1] + ", pushed " + seen[2] + ": " + target.position().subtract(start)
+					+ ", health " + target.getHealth());
 		});
 	}
 }

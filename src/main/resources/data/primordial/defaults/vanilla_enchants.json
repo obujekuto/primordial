@@ -273,7 +273,8 @@
 		"unit": "{}% Armor Ignored",
 		"enabled": true,
 		"items": [
-			"mace"
+			"mace",
+			"pickaxe"
 		],
 		"weight": 6
 	},

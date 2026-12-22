@@ -2,9 +2,14 @@ package obujekuto.primordial.mixin.item;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import obujekuto.primordial.item.BrokenItems;
 import obujekuto.primordial.item.GearStats;
@@ -14,6 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemStack.class)
 public class ItemStackMixin {
@@ -29,6 +35,22 @@ public class ItemStackMixin {
 	@Inject(method = "setDamageValue", at = @At("TAIL"))
 	private void primordial$updateBroken(int damage, CallbackInfo ci) {
 		BrokenItems.update((ItemStack) (Object) this);
+	}
+
+	/** Broken items do nothing when used; armor and elytra can still be put on. */
+	@Inject(method = "use", at = @At("HEAD"), cancellable = true)
+	private void primordial$brokenUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+		ItemStack self = (ItemStack) (Object) this;
+		if (self.isBroken() && !self.has(DataComponents.EQUIPPABLE)) {
+			cir.setReturnValue(InteractionResult.FAIL);
+		}
+	}
+
+	@Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+	private void primordial$brokenUseOn(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
+		if (((ItemStack) (Object) this).isBroken()) {
+			cir.setReturnValue(InteractionResult.FAIL);
+		}
 	}
 
 	/**

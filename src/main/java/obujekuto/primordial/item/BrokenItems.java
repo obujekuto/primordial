@@ -5,23 +5,53 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CandleCakeBlock;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
+import net.minecraft.world.level.block.PumpkinBlock;
+import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.item.component.ItemLore;
 import obujekuto.primordial.core.data.ItemData;
 
 /**
  * Items at 0 durability stay as Broken items instead of disappearing. Broken items get a red [Broken] name tag
- * and a lore line, lose their tool and shield components (so vanilla clients mine with them like a bare hand and
- * can't block), and give no attributes or enchantment effects. Everything is restored when the item is repaired above 0.
+ * and a lore line, lose the components that make them work (so vanilla clients mine with them like a bare hand and
+ * can't block or till), do nothing on a right-click, and give no attributes or enchantment effects. Everything is restored when the item is repaired above 0.
  */
 public final class BrokenItems {
 	static final Component TAG = Component.literal("[Broken] ").withStyle(ChatFormatting.RED);
 	static final Component LORE = Component.literal("Repair to use").withStyle(style -> style.withColor(ChatFormatting.RED).withItalic(false));
 
 	/** Components a Broken item loses; they come back from the item's defaults on repair. */
-	private static final List<DataComponentType<?>> DISABLED = List.of(DataComponents.TOOL, DataComponents.BLOCKS_ATTACKS);
+	private static final List<DataComponentType<?>> DISABLED = List.of(DataComponents.TOOL, DataComponents.BLOCKS_ATTACKS,
+			DataComponents.BLOCK_TRANSFORMER, DataComponents.DISPENSE_BEHAVIOR);
 
 	private BrokenItems() {
+	}
+
+	/** Blocks and mobs that look at the item clicking them, instead of the item being used on them (see ItemStackMixin). */
+	public static void register() {
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			Block block = level.getBlockState(hit.getBlockPos()).getBlock();
+			return player.getItemInHand(hand).isBroken() && (block instanceof BeehiveBlock || block instanceof PumpkinBlock || block instanceof TntBlock
+					|| block instanceof CandleCakeBlock || block instanceof CopperGolemStatueBlock) ? InteractionResult.FAIL : InteractionResult.PASS;
+		});
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			ItemStack stack = player.getItemInHand(hand);
+			// shears also cut leads and saddles off any mob
+			return stack.isBroken() && (stack.is(Items.SHEARS) || entity instanceof Creeper || entity instanceof Armadillo
+					|| entity instanceof CopperGolem || entity instanceof SulfurCube) ? InteractionResult.FAIL : InteractionResult.PASS;
+		});
 	}
 
 	/** Brings the stack's Broken decorations in line with its durability. Called whenever its damage changes. */

@@ -32,6 +32,8 @@ public class FishingHookMixin {
 	/** A Grappling hook that hit a wall or ceiling stays there. */
 	@Unique
 	private boolean primordial$stuck;
+	@Unique
+	private boolean primordial$pulled;
 
 	@Inject(method = "<init>(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;II)V", at = @At("TAIL"))
 	private void primordial$velocity(Player angler, Level level, int luck, int lureSpeed, CallbackInfo ci) {
@@ -78,8 +80,13 @@ public class FishingHookMixin {
 		if (hookedIn instanceof Mob mob) {
 			FishingEffects.disarm(mob, rod);
 		} else if (hookedIn == null && !self.isInWater()) {
-			FishingEffects.grapple(self, self.getPlayerOwner(), rod);
+			primordial$pulled = FishingEffects.grapple(self, self.getPlayerOwner(), rod);
 		}
+	}
+
+	@ModifyReturnValue(method = "retrieve", at = @At("RETURN"))
+	private int primordial$grapplingWear(int wear) {
+		return primordial$pulled ? FishingEffects.GRAPPLING_WEAR : wear;
 	}
 
 	/** Reeling rods pull hooked mobs harder. */

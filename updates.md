@@ -15,6 +15,11 @@ Nothing open.
 
 ## Done
 
+- **Playtest fixes for the new enchantments (2026-12-22):** Momentum, Torchbearing and Quenching removed; Salvaging,
+  Invigorating and Flinging added, Breach on pickaxes. Aerial on all tools, 50% at X, ground speed at most with an elytra.
+  Resonant hears lapis instead of ancient debris and no longer gives a direction. Tunneling never digs below the feet.
+  Right-click harvest needs a hoe; Verdant gives one growth stage. Grappling 1–10 blocks, 6 s cooldown, 5 durability.
+  Broken items do nothing on a right-click.
 - **At least 17 enchantments per item (2026-12-22):** 25 new Primordial enchantments, 75 in all, and existing ones spread to
   more items. Shield, elytra, pickaxe, shovel, hoe and fishing rod take 17 each, crossbow 18, wolf armor 19. No protections
   on the elytra. Stunning now also works on crossbow bolts and thrown tridents, where it did nothing.

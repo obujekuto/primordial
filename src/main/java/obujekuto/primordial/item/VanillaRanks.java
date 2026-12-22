@@ -419,7 +419,7 @@ public final class VanillaRanks {
 	}
 
 	/** The rank of a Primordial enchantment on the item, or 0. */
-	private static int rank(ItemStack stack, ResourceKey<Enchantment> key) {
+	static int rank(ItemStack stack, ResourceKey<Enchantment> key) {
 		if (stack == null) {
 			return 0;
 		}
@@ -455,8 +455,14 @@ public final class VanillaRanks {
 		return roll < chance - 1 ? 0 : used;
 	}
 
-	/** Silk Touch below V works by chance, a fifth per rank; when it doesn't, blocks drop as if broken without it. */
-	public static ItemStack silkTouchTool(ItemStack tool) {
+	/**
+	 * What a block's drops are rolled with: a bare hand when the tool is Broken. Silk Touch below V works by chance, a
+	 * fifth per rank; when it doesn't, blocks drop as if broken without it.
+	 */
+	public static ItemStack dropsTool(ItemStack tool) {
+		if (tool.isBroken()) {
+			return ItemStack.EMPTY;
+		}
 		int silk = rank(tool, SILK_TOUCH);
 		if (silk == 0 || silk >= SILK_TOUCH_SURE || ThreadLocalRandom.current().nextDouble() < silk / (double) SILK_TOUCH_SURE) {
 			return tool;

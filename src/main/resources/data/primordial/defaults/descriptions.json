@@ -641,7 +641,7 @@
 	},
 	"world": {
 		"right_click_harvest": {
-			"name": "Right-click harvests and replants crops",
+			"name": "Right-click with a hoe harvests and replants crops",
 			"unit": "1 = yes"
 		},
 		"double_doors": {

@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
@@ -41,7 +42,7 @@ import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ToolEffects;
 
 /**
- * World tweaks from world.json: right-click harvest, the dragon's elytra, more compostables and natural phantoms.
+ * World tweaks from world.json: right-click harvest with a hoe, the dragon's elytra, more compostables and natural phantoms.
  * Double doors, leaf decay, leaf litter, berry bushes, endermen and insomnia are mixins.
  */
 public final class WorldTweaks {
@@ -69,6 +70,7 @@ public final class WorldTweaks {
 
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator()
+					|| !player.getMainHandItem().is(ItemTags.HOES) || player.getMainHandItem().isBroken()
 					|| !PrimordialConfig.get().world().rightClickHarvest()) {
 				return InteractionResult.PASS;
 			}
@@ -97,7 +99,7 @@ public final class WorldTweaks {
 		return null;
 	}
 
-	/** Harvests a ripe crop and plants it again, one seed fewer in the drops, half grown by chance with a Verdant hoe. False when it isn't ripe. */
+	/** Harvests a ripe crop and plants it again, one seed fewer in the drops, one stage grown by chance with a Verdant hoe. False when it isn't ripe. */
 	public static boolean harvest(ServerLevel level, BlockPos pos, Player player) {
 		BlockState state = level.getBlockState(pos);
 		BlockState replanted = replanted(state);
@@ -110,9 +112,9 @@ public final class WorldTweaks {
 		drops.stream().filter(stack -> stack.is(seed)).findFirst().ifPresent(stack -> stack.shrink(1));
 		drops.forEach(stack -> Block.popResource(level, pos, stack));
 		if (level.getRandom().nextDouble() < ItemEffects.value(player.getMainHandItem(), "verdant")) {
-			replanted = replanted.getBlock() instanceof CropBlock crop ? crop.getStateForAge(crop.getMaxAge() / 2)
-					: replanted.hasProperty(NetherWartBlock.AGE) ? replanted.setValue(NetherWartBlock.AGE, NetherWartBlock.MAX_AGE / 2)
-					: replanted.setValue(CocoaBlock.AGE, CocoaBlock.MAX_AGE / 2);
+			replanted = replanted.getBlock() instanceof CropBlock crop ? crop.getStateForAge(1)
+					: replanted.hasProperty(NetherWartBlock.AGE) ? replanted.setValue(NetherWartBlock.AGE, 1)
+					: replanted.setValue(CocoaBlock.AGE, 1);
 		}
 		level.setBlockAndUpdate(pos, replanted);
 		level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1, 1);

@@ -109,35 +109,37 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Ready | Shield | Blocks 10–100% sooner after raising it (vanilla takes 0.25 s) |
 | Wide | Shield | Blocks 6–60° further to each side (vanilla covers 90°) |
 | Avenging | Shield | The first melee hit within 3 s of a block deals 5–50% more |
-| Aerial | Elytra, pickaxe, shovel | Takes away 10–100% of the slower mining off the ground; elytra and tool add up |
+| Aerial | Elytra, pickaxe, axe, shovel, hoe | Takes away 5–50% of the slower mining off the ground; elytra and tool add up, to ground speed at most |
 | Buoyant | Elytra | Grounded 5–50% shorter after a hit |
-| Momentum | Pickaxe, shovel, hoe | Up to 5–50% faster mining after 10 blocks in a row, lost after 3 s without one |
+| Salvaging | Pickaxe, shovel | 10–100% chance that a block's drops survive lava, fire, cactus and explosions |
 | Enriching | Pickaxe, fishing rod | 10–100% more XP from ores or catches |
-| Torchbearing | Pickaxe | Right-click places a torch from the inventory, free 5–50% of the time |
-| Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along |
-| Quenching | Pickaxe, shovel | 10–100% chance that lava touching the broken block turns to cobblestone |
-| Resonant | Pickaxe | Breaking stone chimes when diamonds, emeralds or ancient debris are within 1–8 blocks, higher when closer |
+| Invigorating | Pickaxe | Mining an ore heals 0.2–2 health; not with Silk Touch, which could mine the same ore again |
+| Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along, never below the feet |
+| Flinging | Shovel | Melee hits throw the target 0.4–4 blocks up; knockback resistance helps against it |
+| Resonant | Pickaxe | Breaking stone chimes when diamond, emerald or lapis ore is within 1–8 blocks. The sound comes from the player and is always the same, so it doesn't tell where |
 | Excavating | Shovel | Breaks 2–20 more of the same block, level with it or above |
 | Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 1 in 2,000 to 1 in 200 |
 | Trailblazing | Shovel | Turns 2–20 more blocks to path |
 | Pruning | Hoe | Breaks 4–40 more leaves |
 | Sowing | Hoe | Right-click on farmland plants 2–20 seeds, the other hand's first |
-| Verdant | Hoe | 5–50% chance that a harvested crop comes back half grown |
+| Verdant | Hoe | 5–50% chance that a crop replanted by a harvest starts one stage grown |
 | Foraging | Hoe | 1–5% chance of fruit in leaves or vegetables in grass |
 | Shepherding | Hoe | Cows, pigs, sheep, chickens and goats within 3–12 blocks follow |
-| Grappling | Fishing rod | The hook holds on to walls and reels the angler in, up to 3–30 blocks; not in elytra flight |
+| Grappling | Fishing rod | The hook holds on to walls and reels the angler in, up to 1–10 blocks, for 5 durability and a 6 s cooldown; not in elytra flight |
 | Discerning | Fishing rod | 10–100% chance that junk is a fish instead |
 | Barbed | Fishing rod | Bites last 20–200% longer |
 | Disarming | Fishing rod | 3–30% chance that a hooked mob loses its held item, which drops at its usual chance |
 
-Tilling, Trailblazing, Sowing, Torchbearing, Tunneling, Excavating, Pruning, Felling, Veining and Shepherding stop while sneaking.
+Right-click harvesting (`right_click_harvest` in `world.json`) needs a hoe in the main hand, so Verdant, Bountiful and Sowing come into play. A pickaxe also takes Breach.
+
+Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining and Shepherding stop while sneaking.
 
 **How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:
 
 | Weight | Kind | Enchantments |
 |---:|---|---|
 | 20 | Basic | Sharpness, Power, Efficiency, Density, Physical Protection |
-| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Momentum, Barbed and the like |
+| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Barbed and the like |
 | 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity, the shield ones, Aerial, Enriching, Foraging and the like |
 | 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Resonant, Excavating, Infinity, Mending |
@@ -638,7 +640,7 @@ Villagers and wandering traders sell enchantments up to rank III (`trade_rank`),
 Items are **never destroyed** by running out of durability. At 0 durability an item becomes **Broken** instead, like vanilla Elytra:
 
 - Its name shows a red **[Broken]** tag and its lore says it must be repaired.
-- It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; and all modifiers are inactive.
+- It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; right-clicking with it does nothing (no paths, tilling, stripping, shearing or lighting); and all modifiers are inactive.
 - It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
 
 This makes gear something to maintain rather than replace. Nobody loses a perfected Legendary to bad luck, but neglect still has a cost: the item stops working when you need it.

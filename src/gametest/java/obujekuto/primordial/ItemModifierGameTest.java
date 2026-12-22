@@ -136,4 +136,21 @@ public class ItemModifierGameTest {
 				Component.literal("Rare book name color"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void itemsWithRetiredEnchantmentsLoad(GameTestHelper helper) {
+		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "momentum", "torchbearing", "quenching", "resonant");
+		var ops = helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+		ItemStack loaded = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, pickaxe).getOrThrow()).getOrThrow();
+		ItemModifiers.refresh(loaded);
+		helper.assertTrue(loaded.is(Items.IRON_PICKAXE), Component.literal("item kept"));
+		helper.assertValueEqual(obujekuto.primordial.item.ItemEffects.value(loaded, "resonant"), 8.0, Component.literal("its other enchantments work"));
+		for (String id : new String[] {"momentum", "torchbearing", "quenching"}) {
+			helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(TestItems.enchantment(helper, id),
+					net.fabricmc.fabric.api.item.v1.EnchantingContext.ACCEPTABLE), Component.literal(id + " no longer offered"));
+		}
+		helper.assertTrue(new ItemStack(Items.IRON_PICKAXE).canBeEnchantedWith(TestItems.enchantment(helper, "breach"),
+				net.fabricmc.fabric.api.item.v1.EnchantingContext.ACCEPTABLE), Component.literal("Breach on pickaxes"));
+		helper.succeed();
+	}
 }

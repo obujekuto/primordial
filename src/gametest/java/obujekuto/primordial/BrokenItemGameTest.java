@@ -88,6 +88,40 @@ public class BrokenItemGameTest {
 	}
 
 	@GameTest
+	public void brokenToolsDoNothingOnARightClick(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		BlockPos pos = new BlockPos(1, 1, 1);
+		var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(pos)).add(0, 0.5, 0),
+				net.minecraft.core.Direction.UP, helper.absolutePos(pos), false);
+		for (var use : java.util.Map.of(Items.IRON_SHOVEL, Blocks.GRASS_BLOCK, Items.IRON_HOE, Blocks.DIRT, Items.IRON_AXE, Blocks.OAK_LOG,
+				Items.FLINT_AND_STEEL, Blocks.STONE, Items.SHEARS, Blocks.PUMPKIN).entrySet()) {
+			for (boolean broken : new boolean[] {true, false}) {
+				helper.setBlock(pos.above(), Blocks.AIR);
+				helper.setBlock(pos, use.getValue());
+				ItemStack tool = broken ? brokenAfterOneHit(helper, new ItemStack(use.getKey())) : new ItemStack(use.getKey());
+				player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+				if (net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit) == InteractionResult.PASS) {
+					player.gameMode.useItemOn(player, helper.getLevel(), tool, InteractionHand.MAIN_HAND, hit);
+				}
+				boolean unchanged = helper.getBlockState(pos).is(use.getValue()) && helper.getBlockState(pos.above()).isAir();
+				helper.assertValueEqual(unchanged, broken, Component.literal((broken ? "Broken " : "working ") + use.getKey() + " leaves the block alone"));
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void brokenShearsDontShear(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		var sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(1, 1, 1));
+		player.setItemInHand(InteractionHand.MAIN_HAND, brokenAfterOneHit(helper, new ItemStack(Items.SHEARS)));
+		helper.assertValueEqual(net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, sheep, null),
+				InteractionResult.FAIL, Component.literal("Broken shears on a sheep"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void grindstoneRefusesBrokenItems(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 2, 1);
 		helper.setBlock(pos, Blocks.GRINDSTONE);

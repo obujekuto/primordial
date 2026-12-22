@@ -53,11 +53,11 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - 75 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Every kind of gear can take at least 17 different ones, so no two pieces need to look alike:
   - **Shields** push attackers back, stun them, ready faster, cover a wider angle, let you walk faster while blocking, or strengthen your next hit after a block.
-  - **Elytra** let you mine at full speed in the air and fly again sooner after a hit. None protects against damage or makes you fly faster.
-  - **Pickaxes** dig tunnels two high, place torches, turn lava next to the block to cobblestone, chime near diamonds, emeralds and ancient debris, and speed up as you keep mining.
-  - **Shovels** clear whole columns of gravel or sand, flatten long paths, and dig up archaeology loot.
-  - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, regrow crops halfway, and lead farm animals.
-  - **Fishing rods** pull you to walls, disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
+  - **Elytra** make up for slow mining in the air, all of it together with an Aerial tool, and let you fly again sooner after a hit. None protects against damage or makes you fly faster.
+  - **Pickaxes** dig tunnels two high, chime when diamonds, emeralds or lapis lazuli are near, heal you when you mine ores, keep drops safe from lava, and pierce armor.
+  - **Shovels** clear whole columns of gravel or sand, flatten long paths, dig up archaeology loot, and fling mobs into the air.
+  - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, give replanted crops a head start, and lead farm animals.
+  - **Fishing rods** pull you to walls up to 10 blocks away (6 seconds of cooldown and 5 durability each time), disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too.
 - Insulated adds 1 °C of insulation per rank on each piece, so a full set at X is as warm as leather.
@@ -101,7 +101,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Broken items
 
-- Items never break. At 0 durability they become **Broken**: they do nothing until repaired, and the grindstone refuses them.
+- Items never break. At 0 durability they become **Broken**: they do nothing until repaired, right-clicks included, and the grindstone refuses them.
 
 ### Ironman
 
@@ -118,7 +118,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 These can be turned off in `world.json` or `player.json`:
 
-- Right-click harvests and replants crops.
+- Right-click a ripe crop with a hoe to harvest and replant it.
 - Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each). Operators can change them in game with `/primordial time daylength` and `nightlength`.
 - Anvil repairs cost no levels and add no prior-work penalty.
 - The anvil never says "Too expensive!": costs stop at 39 levels.

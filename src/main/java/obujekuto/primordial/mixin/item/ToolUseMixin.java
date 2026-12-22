@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Tools with a right-click enchantment: Tilling, Trailblazing, Sowing and Torchbearing. */
+/** Tools with a right-click enchantment: Tilling, Trailblazing and Sowing. */
 @Mixin(Item.class)
 public class ToolUseMixin {
 	@Inject(method = "useOn", at = @At("RETURN"), cancellable = true)
@@ -17,7 +17,7 @@ public class ToolUseMixin {
 		if (cir.getReturnValue().consumesAction()) {
 			ToolEffects.spreadUse(context);
 		} else if (cir.getReturnValue() == InteractionResult.PASS) {
-			cir.setReturnValue(ToolEffects.use(context));
+			cir.setReturnValue(ToolEffects.sow(context));
 		}
 	}
 }

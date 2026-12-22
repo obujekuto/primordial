@@ -151,7 +151,11 @@ public final class ItemModifiers {
 				return modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type) ? TriState.DEFAULT : TriState.FALSE;
 			}
 			ModifierDefinition vanilla = config.vanillaEnchants().get(key.identifier().getPath());
-			if (vanilla == null || type == null) {
+			if (vanilla == null) {
+				// retired: only kept so items that have it still load
+				return TriState.FALSE;
+			}
+			if (type == null) {
 				return TriState.DEFAULT;
 			}
 			return vanilla.enabled() && vanilla.weight() > 0 && vanilla.rollsOn().contains(type) ? TriState.TRUE : TriState.FALSE;

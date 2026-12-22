@@ -65,7 +65,7 @@ public class ToolEnchantmentGameTest {
 	}
 
 	@GameTest
-	public void tunnelingBreaksTheBlockBelow(GameTestHelper helper) {
+	public void tunnelingBreaksTheBlockBelowButNotBelowTheFeet(GameTestHelper helper) {
 		ServerPlayer player = player(helper, certain(helper, Items.IRON_PICKAXE, "tunneling"));
 		for (int y = 0; y < 3; y++) {
 			helper.setBlock(new BlockPos(2, y, 1), Blocks.STONE);
@@ -73,27 +73,74 @@ public class ToolEnchantmentGameTest {
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 1)));
 		helper.assertBlockPresent(Blocks.AIR, new BlockPos(2, 1, 1));
 		helper.assertBlockPresent(Blocks.STONE, new BlockPos(2, 0, 1));
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.STONE);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 1, 1)));
+		helper.assertBlockPresent(Blocks.STONE, new BlockPos(2, 0, 1));
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.STONE);
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.STONE);
+		// in the air, or on a slab: part of the lower block is below the feet
+		player.setPos(player.position().add(0, 0.4, 0));
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(2, 2, 1)));
+		helper.assertBlockPresent(Blocks.STONE, new BlockPos(2, 1, 1));
+		helper.succeed();
+	}
+
+
+	@GameTest(maxTicks = 40)
+	public void salvagedDropsSurviveLava(GameTestHelper helper) {
+		ServerPlayer player = player(helper, certain(helper, Items.IRON_PICKAXE, "salvaging"));
+		helper.setBlock(new BlockPos(4, 1, 4), Blocks.STONE);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 1, 4)));
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+		helper.setBlock(new BlockPos(6, 1, 6), Blocks.STONE);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(6, 1, 6)));
+		helper.getEntities(EntityTypes.ITEM).forEach(item -> item.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 100));
+		helper.assertItemEntityCountIs(Items.COBBLESTONE, new BlockPos(4, 1, 4), 0.5, 1);
+		helper.assertItemEntityNotPresent(Items.COBBLESTONE, new BlockPos(6, 1, 6), 0.5);
 		helper.succeed();
 	}
 
 	@GameTest
-	public void quenchingTurnsLavaToCobblestone(GameTestHelper helper) {
-		ServerPlayer player = player(helper, certain(helper, Items.IRON_PICKAXE, "quenching"));
-		helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
-		helper.setBlock(new BlockPos(4, 1, 3), Blocks.LAVA);
-		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
-		helper.assertBlockPresent(Blocks.COBBLESTONE, new BlockPos(4, 1, 3));
+	public void invigoratingHealsForOres(GameTestHelper helper) {
+		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "invigorating");
+		ServerPlayer player = player(helper, pickaxe);
+		player.setHealth(5);
+		BlockPos ore = new BlockPos(3, 1, 3);
+		for (Block block : List.of(Blocks.STONE, Blocks.IRON_ORE)) {
+			helper.setBlock(ore, block);
+			player.gameMode.destroyBlock(helper.absolutePos(ore));
+		}
+		helper.assertValueEqual(player.getHealth(), 7f, "one heart for the ore, none for stone");
+		pickaxe.enchant(TestItems.enchantment(helper, "silk_touch"), 5);
+		helper.setBlock(ore, Blocks.IRON_ORE);
+		player.gameMode.destroyBlock(helper.absolutePos(ore));
+		helper.assertValueEqual(player.getHealth(), 7f, "none with Silk Touch");
 		helper.succeed();
 	}
 
 	@GameTest
-	public void resonantFindsGemsWithinItsRange(GameTestHelper helper) {
-		helper.setBlock(new BlockPos(5, 1, 1), Blocks.DIAMOND_ORE);
+	public void flingingThrowsTheTargetUp(GameTestHelper helper) {
+		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_SHOVEL, 10, "flinging"));
+		var cow = helper.spawn(EntityTypes.COW, new BlockPos(3, 1, 3));
+		cow.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+		helper.assertTrue(cow.getDeltaMovement().y > 0.8, "thrown up: " + cow.getDeltaMovement());
+		helper.succeed();
+	}
+
+
+	@GameTest
+	public void resonantHearsGemsWithinItsRange(GameTestHelper helper) {
 		BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-		helper.assertTrue(ToolEffects.nearestGem(helper.getLevel(), pos, 4).filter(helper.absolutePos(new BlockPos(5, 1, 1))::equals).isPresent(), "4 blocks away");
-		helper.assertTrue(ToolEffects.nearestGem(helper.getLevel(), pos, 3).isEmpty(), "out of reach at 3");
+		for (Block block : List.of(Blocks.DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.LAPIS_ORE)) {
+			helper.setBlock(new BlockPos(5, 1, 1), block);
+			helper.assertTrue(ToolEffects.gemNearby(helper.getLevel(), pos, 4), block + " 4 blocks away");
+			helper.assertFalse(ToolEffects.gemNearby(helper.getLevel(), pos, 3), block + " out of reach at 3");
+		}
+		helper.setBlock(new BlockPos(5, 1, 1), Blocks.ANCIENT_DEBRIS);
+		helper.assertFalse(ToolEffects.gemNearby(helper.getLevel(), pos, 4), "ancient debris");
 		helper.succeed();
 	}
+
 
 	@GameTest
 	public void enrichingDoublesOreXp(GameTestHelper helper) {
@@ -102,59 +149,30 @@ public class ToolEnchantmentGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
-	public void torchbearingPlacesTorches(GameTestHelper helper) {
-		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_PICKAXE, 1, "torchbearing"));
-		player.getInventory().setItem(9, new ItemStack(Items.TORCH, 64));
-		helper.setBlock(new BlockPos(4, 1, 4), Blocks.STONE);
-		for (int i = 0; i < 40; i++) {
-			helper.setBlock(new BlockPos(4, 2, 4), Blocks.AIR);
-			rightClickTop(helper, player, new BlockPos(4, 1, 4));
-			helper.assertBlockPresent(Blocks.TORCH, new BlockPos(4, 2, 4));
-		}
-		int left = player.getInventory().getItem(9).getCount();
-		helper.assertTrue(left >= 24 && left < 64, "torches used, " + left + " left");
-		player.setItemInHand(InteractionHand.MAIN_HAND, certain(helper, Items.IRON_PICKAXE, "torchbearing"));
-		helper.setBlock(new BlockPos(4, 2, 4), Blocks.AIR);
-		rightClickTop(helper, player, new BlockPos(4, 1, 4));
-		helper.assertBlockPresent(Blocks.TORCH, new BlockPos(4, 2, 4));
-		helper.assertValueEqual(player.getInventory().getItem(9).getCount(), left, "free torch");
-		helper.succeed();
-	}
-
-	@GameTest(maxTicks = 100)
-	public void momentumBuildsAndEnds(GameTestHelper helper) {
-		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "momentum"));
-		double base = player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
-		for (int i = 0; i < 10; i++) {
-			helper.setBlock(new BlockPos(3, 1, 3), Blocks.STONE);
-			player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
-		}
-		player.setOnGround(true);
-		helper.runAfterDelay(2, () -> helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) - base * 1.5) < 1e-6,
-				"50% faster after 10 blocks: " + player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED)));
-		helper.runAfterDelay(70, () -> {
-			helper.assertValueEqual(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED), base, "over after 3 s");
-			helper.succeed();
-		});
-	}
-
 	@GameTest(maxTicks = 40)
-	public void aerialToolsMineAtFullSpeedOffTheGround(GameTestHelper helper) {
-		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_PICKAXE, 5, "aerial"));
-		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.ELYTRA, 5, "aerial"));
+	public void aerialTakesAwayTheSlowdownInTheAir(GameTestHelper helper) {
+		for (Item item : List.of(Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE)) {
+			helper.assertTrue(new ItemStack(item).canBeEnchantedWith(TestItems.enchantment(helper, "aerial"),
+					net.fabricmc.fabric.api.item.v1.EnchantingContext.ACCEPTABLE), "Aerial on " + item);
+		}
+		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_AXE, 10, "aerial"));
 		double base = player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
 		player.setOnGround(false);
 		helper.runAfterDelay(2, () -> {
-			helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) - base * 5) < 1e-6,
-					"tool and elytra at rank V add up: " + player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED));
-			player.setOnGround(true);
+			helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) / 5 - base * 0.6) < 1e-6, "half the slowdown at rank X");
+			// a rank past the top on the elytra: still no faster than on the ground
+			player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.ELYTRA, 12, "aerial"));
 			helper.runAfterDelay(2, () -> {
-				helper.assertValueEqual(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED), base, "on the ground");
-				helper.succeed();
+				helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) / 5 - base) < 1e-6, "ground speed with an elytra");
+				player.setOnGround(true);
+				helper.runAfterDelay(2, () -> {
+					helper.assertValueEqual(player.getAttributeValue(Attributes.BLOCK_BREAK_SPEED), base, "on the ground");
+					helper.succeed();
+				});
 			});
 		});
 	}
+
 
 	@GameTest(maxTicks = 60)
 	public void magneticToolsPullItems(GameTestHelper helper) {
@@ -243,12 +261,12 @@ public class ToolEnchantmentGameTest {
 	}
 
 	@GameTest
-	public void verdantCropsRegrowHalfway(GameTestHelper helper) {
+	public void verdantCropsStartOneStageGrown(GameTestHelper helper) {
 		ServerPlayer player = player(helper, certain(helper, Items.IRON_HOE, "verdant"));
 		helper.setBlock(new BlockPos(3, 1, 3), Blocks.FARMLAND);
 		helper.setBlock(new BlockPos(3, 2, 3), ((CropBlock) Blocks.WHEAT).getStateForAge(7));
 		WorldTweaks.harvest(helper.getLevel(), helper.absolutePos(new BlockPos(3, 2, 3)), player);
-		helper.assertBlockProperty(new BlockPos(3, 2, 3), CropBlock.AGE, 3);
+		helper.assertBlockProperty(new BlockPos(3, 2, 3), CropBlock.AGE, 1);
 		helper.succeed();
 	}
 

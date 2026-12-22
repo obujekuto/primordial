@@ -807,15 +807,17 @@
 	},
 	"aerial": {
 		"name": "Aerial",
-		"description": "Less mining slowdown while off the ground: flying, jumping or on a ladder",
-		"min": 0.1,
-		"max": 1,
+		"description": "Less mining slowdown while off the ground; a tool and an elytra add up, never past ground speed",
+		"min": 0.05,
+		"max": 0.5,
 		"unit": "-{}% Mining Slowdown in Air",
 		"enabled": true,
 		"items": [
 			"elytra",
+			"axe",
 			"pickaxe",
-			"shovel"
+			"shovel",
+			"hoe"
 		],
 		"weight": 6
 	},
@@ -831,19 +833,18 @@
 		],
 		"weight": 6
 	},
-	"momentum": {
-		"name": "Momentum",
-		"description": "Each block broken in a row speeds up mining, in full after 10; ends 3 s after the last one",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Mining Speed in a Row",
+	"salvaging": {
+		"name": "Salvaging",
+		"description": "What the block drops can survive lava, fire, cactus and explosions",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Fireproof Drops",
 		"enabled": true,
 		"items": [
 			"pickaxe",
-			"shovel",
-			"hoe"
+			"shovel"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"enriching": {
 		"name": "Enriching",
@@ -858,12 +859,12 @@
 		],
 		"weight": 6
 	},
-	"torchbearing": {
-		"name": "Torchbearing",
-		"description": "Right-click places a torch from your inventory, with a chance not to use it up",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "Places Torches, {}% Free",
+	"invigorating": {
+		"name": "Invigorating",
+		"description": "Mining an ore heals you, except with Silk Touch",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{} Health per Ore",
 		"enabled": true,
 		"items": [
 			"pickaxe"
@@ -872,7 +873,7 @@
 	},
 	"tunneling": {
 		"name": "Tunneling",
-		"description": "Mining stone above your feet can also mine the stone below it",
+		"description": "Mining stone at head height or above can also mine the stone below it, never below your feet",
 		"min": 0.1,
 		"max": 1,
 		"unit": "{}% Mine Stone Below Too",
@@ -882,22 +883,21 @@
 		],
 		"weight": 3
 	},
-	"quenching": {
-		"name": "Quenching",
-		"description": "Lava next to a block you break can harden to cobblestone",
-		"min": 0.1,
-		"max": 1,
-		"unit": "{}% Harden Lava",
+	"flinging": {
+		"name": "Flinging",
+		"description": "Hits throw the target into the air",
+		"min": 0.4,
+		"max": 4,
+		"unit": "Throws Targets up {} Blocks",
 		"enabled": true,
 		"items": [
-			"pickaxe",
 			"shovel"
 		],
 		"weight": 3
 	},
 	"resonant": {
 		"name": "Resonant",
-		"description": "Mining stone chimes near hidden diamonds, emeralds or ancient debris, higher the closer they are",
+		"description": "Mining stone chimes when diamonds, emeralds or lapis lazuli are nearby, without telling where",
 		"min": 1,
 		"max": 8,
 		"unit": "Chimes near Gems within {} Blocks",
@@ -969,10 +969,10 @@
 	},
 	"verdant": {
 		"name": "Verdant",
-		"description": "Chance for a replanted crop to start half grown",
+		"description": "Chance for a replanted crop to start one stage grown",
 		"min": 0.05,
 		"max": 0.5,
-		"unit": "{}% Half-grown Replant",
+		"unit": "{}% Head Start on Replant",
 		"enabled": true,
 		"items": [
 			"hoe"
@@ -1005,9 +1005,9 @@
 	},
 	"grappling": {
 		"name": "Grappling",
-		"description": "Reeling in a hook caught on a block pulls you to it",
-		"min": 3,
-		"max": 30,
+		"description": "Reeling in a hook caught on a block pulls you to it; 6 s cooldown and 5 durability per pull",
+		"min": 1,
+		"max": 10,
 		"unit": "Pulls You up to {} Blocks",
 		"enabled": true,
 		"items": [
