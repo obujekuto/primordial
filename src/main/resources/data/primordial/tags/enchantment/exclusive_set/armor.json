@@ -4,6 +4,9 @@
 		"primordial:blast_protection",
 		"primordial:fire_protection",
 		"primordial:projectile_protection",
+		"primordial:frost_protection",
+		"primordial:poison_protection",
+		"primordial:wither_protection",
 		"#minecraft:exclusive_set/armor"
 	]
 }

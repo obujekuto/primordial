@@ -2,8 +2,8 @@
 	"protection": {
 		"name": "Physical Protection",
 		"description": "Less melee damage",
-		"min": 0.032,
-		"max": 0.32,
+		"min": 0.02,
+		"max": 0.2,
 		"unit": "-{}% Melee Damage",
 		"enabled": true,
 		"items": [
@@ -14,11 +14,26 @@
 		],
 		"weight": 20
 	},
+	"projectile_protection": {
+		"name": "Projectile Protection",
+		"description": "Less projectile damage",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "-{}% Projectile Damage",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		],
+		"weight": 10
+	},
 	"blast_protection": {
 		"name": "Blast Protection",
 		"description": "Less explosion damage and knockback",
-		"min": 0.04,
-		"max": 0.4,
+		"min": 0.02,
+		"max": 0.2,
 		"unit": "-{}% Explosion Damage",
 		"enabled": true,
 		"items": [
@@ -29,21 +44,6 @@
 			"wolf_armor"
 		],
 		"weight": 6
-	},
-	"projectile_protection": {
-		"name": "Projectile Protection",
-		"description": "Less projectile damage",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "-{}% Projectile Damage",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots"
-		],
-		"weight": 10
 	},
 	"feather_falling": {
 		"name": "Feather Falling",

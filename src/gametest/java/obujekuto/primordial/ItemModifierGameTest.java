@@ -76,7 +76,7 @@ public class ItemModifierGameTest {
 		helper.assertValueEqual(chestplate.get(DataComponents.ITEM_NAME).getStyle().getColor(), TextColor.fromLegacyFormat(ChatFormatting.LIGHT_PURPLE),
 				Component.literal("Epic name color"));
 		List<String> lore = chestplate.get(DataComponents.LORE).lines().stream().map(Component::getString).toList();
-		helper.assertValueEqual(lore, List.of("+2 Insulation"), Component.literal("lore"));
+		helper.assertValueEqual(lore, List.of("+3 Insulation"), Component.literal("lore"));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));

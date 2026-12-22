@@ -74,13 +74,15 @@ class TemperatureModelTest {
 		TemperatureConfig config = ConfigLoader.load(dir).temperature();
 		assertEquals(TemperatureState.COMFORTABLE, TemperatureState.of(15, config));
 		assertEquals(TemperatureState.COLD, TemperatureState.of(0, config));
-		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-10, config));
+		assertEquals(TemperatureState.COLD, TemperatureState.of(-14.9, config));
+		assertEquals(TemperatureState.WARM, TemperatureState.of(40, config), "a 40 °C place is fine without insulation");
+		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-15, config));
 		assertEquals(TemperatureState.WARM, TemperatureState.of(28, config));
-		assertEquals(TemperatureState.HOT, TemperatureState.of(37, config));
+		assertEquals(TemperatureState.HOT, TemperatureState.of(41, config));
 		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-19.9, config));
 		assertEquals(TemperatureState.FREEZING, TemperatureState.of(-20, config), "freeze damage starts at -20");
-		assertEquals(TemperatureState.HOT, TemperatureState.of(41.9, config));
-		assertEquals(TemperatureState.OVERHEATING, TemperatureState.of(42, config), "heat stroke starts at 42");
+		assertEquals(TemperatureState.HOT, TemperatureState.of(44.9, config));
+		assertEquals(TemperatureState.OVERHEATING, TemperatureState.of(45, config), "heat stroke starts at 45");
 	}
 
 	@Test

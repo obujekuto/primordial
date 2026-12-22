@@ -148,6 +148,22 @@
 		],
 		"weight": 10
 	},
+	"permeable": {
+		"name": "Permeable",
+		"description": "− insulation points",
+		"min": 0.4,
+		"max": 4,
+		"unit": "-{} Insulation",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"elytra"
+		],
+		"weight": 6
+	},
 	"water_repellent": {
 		"name": "Waterproof",
 		"description": "Less wetness, and faster drying",
@@ -435,6 +451,38 @@
 		],
 		"weight": 2
 	},
+	"fire_protection": {
+		"name": "Fire Protection",
+		"description": "Less Fire damage and shorter Fire effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Fire Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"frost_protection": {
+		"name": "Frost Protection",
+		"description": "Less Frost damage and shorter Frost effects",
+		"min": 0.02,
+		"max": 0.2,
+		"unit": "{}% Frost Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
 	"poison_protection": {
 		"name": "Poison Protection",
 		"description": "Less Poison damage and shorter Poison effects",
@@ -457,22 +505,6 @@
 		"min": 0.02,
 		"max": 0.2,
 		"unit": "{}% Wither Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
-	"frost_protection": {
-		"name": "Frost Protection",
-		"description": "Less Frost damage and shorter Frost effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Frost Resistance",
 		"enabled": true,
 		"items": [
 			"helmet",
@@ -510,38 +542,6 @@
 			"crossbow"
 		],
 		"weight": 2
-	},
-	"permeable": {
-		"name": "Permeable",
-		"description": "− insulation points",
-		"min": 0.4,
-		"max": 4,
-		"unit": "-{} Insulation",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"elytra"
-		],
-		"weight": 6
-	},
-	"fire_protection": {
-		"name": "Fire Protection",
-		"description": "Less Fire damage and shorter Fire effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Fire Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
 	},
 	"hearty": {
 		"name": "Hearty",

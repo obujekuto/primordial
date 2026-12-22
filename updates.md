@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Climate and protections (2026-12-22):** new body temperature steps (−20, −15, 0, 25, 41, 45). Hot slows movement and
+  mining and pulses Darkness instead of slowing attacks. Set insulation: leather 40, copper 20, iron 10, diamond 6, the
+  rest 0. Savannas 30 °C (40 in summer), the Nether 40 except Soul Sand Valley. All seven protections 2% per rank and
+  one per piece; Insulated and Permeable exclude each other. Fire Protection now works on players, where it did nothing.
 - **Time commands and anvil (2026-12-22):** `/primordial time daylength` and `nightlength` set the minutes and save them
   to `world.json`. Anvil costs stay capped at 39 levels: from 40 the vanilla client writes "Too Expensive!".
 - **One difficulty system (2026-12-22):** danger rises with distance from world spawn, 20% just outside the safe area to

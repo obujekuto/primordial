@@ -5,7 +5,7 @@ Usage: python tools/export_defaults.py   (needs openpyxl: pip install openpyxl)
 Writes src/main/resources/data/primordial/defaults/:
   <file>.json            every value of one config file (player.json, danger.json, ...)
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
-  item_modifiers.json    every row of the Item modifiers sheet
+  item_modifiers.json    every row of the Item modifiers sheet, except the three protections that copy vanilla's
   (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
   biomes.json            the Biomes sheet: environment temperature per Overworld and Nether biome id
@@ -13,7 +13,7 @@ Writes src/main/resources/data/primordial/defaults/:
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
-  vanilla_enchants.json  the Vanilla enchants sheet: Rank I/Rank X and the item types per vanilla enchantment
+  vanilla_enchants.json  the Vanilla enchants sheet and those three protections: Rank I/Rank X and the item types per vanilla enchantment
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
                          except killer_bunny (a rabbit of the evil variant)
   quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
@@ -44,6 +44,10 @@ FILES = {
     "World": "world",
     "Quests": "quests",
 }
+
+
+# On the Item modifiers sheet with the other protections, but copies of vanilla enchantments
+PROTECTION_COPIES = ("protection", "projectile_protection", "blast_protection")
 
 
 def convert(value, unit):
@@ -96,9 +100,11 @@ def main():
         write(OUT / f"{file}.json", values)
     write(OUT / "descriptions.json", descriptions)
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
-    export_modifiers("Item modifiers", "item_modifiers", "items")
-    export_modifiers("Mob modifiers", "mob_modifiers", "mobs")
-    export_modifiers("Vanilla enchants", "vanilla_enchants", "items")
+    items = read_modifiers("Item modifiers", "items")
+    copies = {key: items.pop(key) for key in PROTECTION_COPIES}
+    write_modifiers("item_modifiers", items)
+    write_modifiers("vanilla_enchants", {**copies, **read_modifiers("Vanilla enchants", "items")})
+    write_modifiers("mob_modifiers", read_modifiers("Mob modifiers", "mobs"))
     export_insulation()
     export_biomes()
     export_chest_danger()
@@ -117,14 +123,15 @@ TEMPERATURE_FACTORS = {
     "Thunderstorm": "env_thunderstorm", "Per 8 blocks above Y 100": "env_altitude", "Underground pull toward Comfortable": "env_underground_pull",
     "Shelter pull toward Comfortable": "env_shelter_pull", "Heat sources warm up to (°C)": "heat_source_max_c", "Standing in water": "env_water", "Heat trapped per insulation point": "env_insulation_heat",
     "Water speeds temperature change": "water_speed",
-    "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower attacks": "hot_attack_slowness",
+    "Cold: slower movement": "cold_slowness", "Cold: slower mining": "cold_mining_slowness", "Hot: slower movement": "hot_slowness", "Hot: slower mining": "hot_mining_slowness",
+    "Hot: Darkness pulse": "hot_darkness_seconds", "Hot: Darkness every": "hot_darkness_interval",
     "Hunger drain": "hunger_drain", "Freezing hit chill": "freezing_hit_chill", "Insulation shortens Freezing": "freezing_insulation",
     "Freezing slows warming": "freezing_slows_warming",
     "Swimming": "wet_swimming", "In rain": "wet_rain", "In powder snow": "wet_powder_snow",
     "Natural drying": "dry_natural", "Drying by a heat source, max": "dry_heat_source", "Drying per 10 degrees of warmth": "dry_warmth",
 }
 WETNESS_STATES = {"Damp": "damp", "Wet": "wet", "Soaked": "soaked", "Drenched": "drenched"}
-STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point", "env_underground_pull": "share", "env_shelter_pull": "share", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_attack_slowness": "share", "hunger_drain": "share of hunger use",
+STATE_EFFECT_UNITS = {"water_speed": "×", "env_insulation_heat": "°C per point", "env_underground_pull": "share", "env_shelter_pull": "share", "freezing_insulation": "share", "freezing_slows_warming": "share","cold_slowness": "share", "cold_mining_slowness": "share", "hot_slowness": "share", "hot_mining_slowness": "share", "hot_darkness_seconds": "seconds", "hot_darkness_interval": "seconds", "hunger_drain": "share of hunger use",
                       "wet_swimming": "wetness per second", "wet_in_water": "wetness per second", "wet_rain": "wetness per second",
                       "wet_powder_snow": "wetness per second", "dry_natural": "wetness per second", "dry_heat_source": "wetness per second",
                       "dry_warmth": "wetness per second"}
@@ -275,7 +282,7 @@ def export_armor():
     print(f"Exported armor for {len(stats)} items")
 
 
-def export_modifiers(sheet_name, file, field):
+def read_modifiers(sheet_name, field):
     """A modifier sheet: one row per modifier from row 4, header on row 3. Item type or mob columns start after
     Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
@@ -306,8 +313,12 @@ def export_modifiers(sheet_name, file, field):
         }
         if from_danger is not None:
             modifiers[key]["from_danger"] = convert(float(row[from_danger] or 0), None)
+    return modifiers
+
+
+def write_modifiers(file, modifiers):
     write(OUT / f"{file}.json", modifiers)
-    print(f"Exported {len(modifiers)} rows of {sheet_name}")
+    print(f"Exported {len(modifiers)} rows to {file}.json")
 
 
 def minecraft(name):

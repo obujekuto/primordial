@@ -88,10 +88,12 @@ public class TemperatureGameTest {
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
 		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 12.0, Component.literal("netherite is 3 a piece"));
-		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
-		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
-		helper.assertValueEqual(BodyTemperature.insulation(player), 6.0, Component.literal("chainmail and gold add nothing"));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 0.0, Component.literal("netherite adds nothing"));
+		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.COPPER_HELMET));
+		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS));
+		helper.assertValueEqual(BodyTemperature.insulation(player), 9.0, Component.literal("copper 4, iron 3, diamond 2, gold 0"));
 		helper.succeed();
 	}
 
@@ -184,21 +186,28 @@ public class TemperatureGameTest {
 	@GameTest
 	public void freezingAndOverheatingNameTheDamageZones(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
-		setBody(player, -15);
+		setBody(player, -18);
 		BodyTemperature.tick(player);
-		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FRIGID, Component.literal("-15 °C"));
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FRIGID, Component.literal("-18 °C"));
 		helper.assertFalse(player.hasEffect(MobEffects.FREEZING), Component.literal("no freezing while only Frigid"));
-		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("cold_speed")) != null,
+		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("temperature_speed")) != null,
 				Component.literal("Frigid slows"));
 		setBody(player, -40);
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FREEZING, Component.literal("-40 °C"));
 		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("Freezing freezes"));
-		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("cold_speed")) != null,
+		helper.assertTrue(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("temperature_speed")) != null,
 				Component.literal("Freezing still slows"));
-		setBody(player, 40);
+		setBody(player, 44);
+		player.tickCount = 100;
 		BodyTemperature.tick(player);
-		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.HOT, Component.literal("40 °C"));
+		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.HOT, Component.literal("44 °C"));
+		helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("temperature_speed")) != null
+				&& player.getAttribute(Attributes.BLOCK_BREAK_SPEED).getModifier(Primordial.id("temperature_mining")) != null, Component.literal("Hot slows"));
+		helper.assertFalse(player.hasEffect(MobEffects.DARKNESS), Component.literal("no Darkness between pulses"));
+		player.tickCount = 400;
+		BodyTemperature.tick(player);
+		helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), Component.literal("a pulse of Darkness every 20 seconds"));
 		helper.assertFalse(player.hasEffect(MobEffects.BLINDNESS), Component.literal("no heat stroke while only Hot"));
 		setBody(player, 60);
 		BodyTemperature.tick(player);
@@ -258,7 +267,7 @@ public class TemperatureGameTest {
 		helper.assertValueEqual(BodyTemperature.scaleExhaustion(player, 1), 1f, Component.literal("Comfortable"));
 		setBody(player, 0);
 		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.1f) < 1e-6, Component.literal("Cold +10%"));
-		setBody(player, 40);
+		setBody(player, 42);
 		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.2f) < 1e-6, Component.literal("Hot +20%"));
 		helper.assertValueEqual(BodyTemperature.shownSaturation(player, 5), 0f, Component.literal("the hunger bar shakes"));
 		setBody(player, 15);

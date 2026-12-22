@@ -64,10 +64,18 @@ public class VanillaCopyGameTest {
 	public void copiesKeepVanillaExclusivity(GameTestHelper helper) {
 		String[][] exclusive = {{"sharpness", "smite"}, {"sharpness", "breach"}, {"infinity", "mending"}, {"multishot", "piercing"},
 				{"protection", "fire_protection"}, {"blast_protection", "projectile_protection"}, {"fortune", "silk_touch"},
-				{"depth_strider", "frost_walker"}, {"riptide", "loyalty"}};
+				{"depth_strider", "frost_walker"}, {"riptide", "loyalty"}, {"insulated", "permeable"}};
 		for (String[] pair : exclusive) {
 			helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(pair[0])), enchantment(helper, key(pair[1]))),
 					Component.literal(pair[0] + " with " + pair[1]));
+		}
+		String[] protections = {"protection", "projectile_protection", "blast_protection", "fire_protection", "frost_protection", "poison_protection",
+				"wither_protection"};
+		for (String one : protections) {
+			for (String other : protections) {
+				helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key(other))), Component.literal(one + " with " + other));
+			}
+			helper.assertTrue(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key("insulated"))), Component.literal(one + " with Insulated"));
 		}
 		helper.assertFalse(Enchantment.areCompatible(enchantment(helper, VanillaRanks.SHARPNESS), enchantment(helper, Enchantments.SMITE)),
 				Component.literal("copy with vanilla's set"));
@@ -101,7 +109,7 @@ public class VanillaCopyGameTest {
 				Component.literal("Fire Protection IV (32%) becomes Primordial's at X (20%), the closest"));
 		ItemStack helmet = enchanted(helper, Items.IRON_HELMET, Enchantments.PROTECTION, 4);
 		VanillaRanks.convert(helmet, helper.getLevel().registryAccess());
-		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.PROTECTION)), 5, Component.literal("Protection IV becomes Physical Protection V"));
+		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.PROTECTION)), 8, Component.literal("Protection IV (16%) becomes Physical Protection VIII"));
 		ItemStack boots = enchanted(helper, Items.IRON_BOOTS, Enchantments.FEATHER_FALLING, 2);
 		VanillaRanks.convert(boots, helper.getLevel().registryAccess());
 		helper.assertValueEqual(boots.getEnchantments().getLevel(enchantment(helper, VanillaRanks.FEATHER_FALLING)), 4, Component.literal("Feather Falling II (24%) becomes IV"));

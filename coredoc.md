@@ -116,7 +116,7 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 - A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. Only the strongest element hits in full; the others deal a third (`secondary_element_share`).
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place (3.2% per rank, V matching vanilla's IV), only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Physical, Projectile, Blast, Fire, Frost, Poison and Wither) give 2% per rank on each piece, 20% at X, so four pieces at X are exactly the 80% cap, and a piece can have only one of them.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
 
 ---
@@ -330,7 +330,7 @@ then:         feels like + wetness chill
 ```
 
 - Each insulation point keeps 1 °C of cold out, up to comfortable: a full leather set (40) keeps a −25 °C night comfortable.
-- In heat, insulation traps heat: nothing up to 25 °C, rising to 0.4 °C a point at 40 °C (`env_insulation_heat`). Leather in a summer desert means heat stroke; chainmail, gold or nothing is right there. Players change clothes for the climate, which is the reason insulation and armor are separate.
+- In heat, insulation traps heat: nothing up to 25 °C, rising to 0.4 °C a point at 40 °C (`env_insulation_heat`). Leather in a summer desert means heat stroke; netherite, chainmail, gold or nothing is right there. Players change clothes for the climate, which is the reason insulation and armor are separate.
 - No armor has negative points. The Permeable enchantment takes points away, and below zero each point keeps 1 °C of heat out, down to comfortable.
 - The sidebar shows the body temperature, colored by its state, the insulation and the wetness (section 12). `/primordial debug temperature` also shows the outside temperature.
 
@@ -338,14 +338,9 @@ then:         feels like + wetness chill
 
 | °C | Biomes |
 |---:|---|
-| 40 | Basalt Deltas |
-| 36 | Nether Wastes |
-| 32 | Crimson Forest |
-| 30 | Badlands, Eroded Badlands, Desert |
+| 40 | Nether Wastes, Crimson Forest, Warped Forest, Basalt Deltas |
+| 30 | Badlands, Eroded Badlands, Desert, Savanna, Savanna Plateau, Windswept Savanna |
 | 28 | Wooded Badlands |
-| 27 | Savanna, Warped Forest |
-| 25 | Savanna Plateau |
-| 24 | Windswept Savanna |
 | 22 | Jungle, Bamboo Jungle, Mangrove Swamp, Soul Sand Valley |
 | 21 | Warm Ocean, Sparse Jungle |
 | 20 | Sulfur Caves, Stony Peaks |
@@ -383,13 +378,13 @@ then:         feels like + wetness chill
 
 | Body temperature | State | Effect |
 |---:|---|---|
-| −20 °C or colder | Freezing | Vanilla's Freezing effect and its cold damage (section 9); slower movement and mining; hunger +20% |
-| −20 to −10 °C | Frigid | Slower movement (15%) and mining (20%); hunger +20% |
-| −10 to 5 °C | Cold | Hunger +10% |
-| 5 to 25 °C | Comfortable | None |
-| 25 to 37 °C | Warm | Hunger +10% |
-| 37 to 42 °C | Hot | Slower attacks (15%); hunger +20% |
-| 42 °C or hotter | Overheating | Heat stroke: Blindness, then damage (section 10); slower attacks; hunger +20% |
+| −20 °C or colder | Freezing | Vanilla's Freezing effect and its cold damage (section 9); slower movement, mining and attacks; hunger +20% |
+| −20 to −15 °C | Frigid | Slower movement (15%) and mining (20%); hunger +20% |
+| −15 to 0 °C | Cold | Hunger +10% |
+| 0 to 25 °C | Comfortable | None |
+| 25 to 41 °C | Warm | Hunger +10% |
+| 41 to 45 °C | Hot | Slower movement (15%) and mining (20%); hunger +20%; 5 seconds of Darkness every 20 seconds (`hot_darkness_seconds`, `hot_darkness_interval`) |
+| 45 °C or hotter | Overheating | Heat stroke: Blindness, then damage (section 10); slower movement and mining; hunger +20% |
 
 Hunger means the player's own exhaustion from moving, mining and fighting goes up by that share, and the hunger bar shakes meanwhile: vanilla's client shakes it when saturation is 0, so the server reports 0 to the client while the real saturation stays as it is. Frigid and Hot are the warnings; Freezing and Overheating are where damage starts.
 
@@ -400,22 +395,22 @@ Each worn piece gives **insulation points**, set on the ARMOR REBALANCE sheet (`
 | Set | Head / Chest / Legs / Feet | Points | Role |
 |---|---|---:|---|
 | Leather | 8 / 12 / 11 / 9 | 40 | Needed in the coldest places; heat stroke in the hottest |
-| Diamond | 3 / 3 / 3 / 3 | 12 | A little warmth |
-| Netherite | 3 / 3 / 3 / 3 | 12 | A little warmth |
-| Copper | 2 / 2 / 2 / 2 | 8 | A little warmth |
-| Iron | 2 / 2 / 2 / 2 | 8 | A little warmth |
+| Copper | 4 / 6 / 6 / 4 | 20 | Enough for most cold places; heat stroke in the hottest |
+| Iron | 2 / 3 / 3 / 2 | 10 | A little warmth |
+| Diamond | 1 / 2 / 2 / 1 | 6 | A little warmth |
+| Netherite | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 | Chainmail | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 | Gold | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 
-A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 0.4 points per rank (+4 at X) to a piece and Permeable takes the same away. Each piece's lore shows its total, for example "+12 Insulation".
+A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 0.4 points per rank (+4 at X) to a piece and Permeable takes the same away; a piece can have one of the two. Each piece's lore shows its total, for example "+12 Insulation".
 
 The goal is that no armor is best everywhere and nobody swaps gear within a region:
 
 - **Coldest** (snowy peaks, ice spikes in winter): leather is needed.
-- **Cold** (snowy plains, taiga in winter): a few leather pieces.
+- **Cold** (snowy plains, taiga in winter): copper, or a few leather pieces.
 - **Temperate**: anything, in any season.
-- **Warm** (jungle, savanna in summer): a few chainmail or gold pieces, or none.
-- **Warmest** (desert in summer, the Nether): chainmail, gold or nothing.
+- **Warm** (jungle in summer) and Soul Sand Valley: anything.
+- **Warmest** (desert and savanna in summer, the rest of the Nether): netherite, chainmail, gold or nothing.
 
 Without the right gear, players help themselves: in the cold with campfires, furnaces, a roof and staying dry; in the heat by getting wet and finding a roof.
 
@@ -443,18 +438,17 @@ With nothing wetting them, players dry by 0.08% a second, plus 0.025% for every 
 
 Where a full set settles, dry, standing outside with no roof or fire (default config, no Insulated or Permeable). The Climate check sheet has the same table for every biome tier:
 
-| Place | Outside | None, chainmail, gold | Copper, iron | Diamond, netherite | Leather |
-|---|---:|---|---|---|---|
-| Jagged Peaks, Y 250, winter night | −50 °C | −50 °C Freezing | −42 °C Freezing | −38 °C Freezing | −10 °C Frigid |
-| Ice Spikes, winter night | −40 °C | −40 °C Freezing | −32 °C Freezing | −28 °C Freezing | 0 °C Cold |
-| Snowy Plains, winter night | −33 °C | −33 °C Freezing | −25 °C Freezing | −21 °C Freezing | 7 °C Comfortable |
-| Taiga, winter day | −18 °C | −18 °C Frigid | −10 °C Frigid | −6 °C Cold | 15 °C Comfortable |
-| Plains, winter night | −1 °C | −1 °C Cold | 7 °C Comfortable | 11 °C Comfortable | 15 °C Comfortable |
-| Forest, autumn day | 12 °C | 12 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable |
-| Jungle, summer day | 32 °C | 32 °C Warm | 33 °C Warm | 34 °C Warm | 39 °C Hot |
-| Desert, summer day | 40 °C | 40 °C Hot | 43 °C Overheating | 45 °C Overheating | 56 °C Overheating |
-| Nether Wastes | 36 °C | 36 °C Warm | 38 °C Hot | 40 °C Hot | 48 °C Overheating |
-| Basalt Deltas | 40 °C | 40 °C Hot | 43 °C Overheating | 45 °C Overheating | 56 °C Overheating |
+| Place | Outside | None, chainmail, gold, netherite | Diamond | Iron | Copper | Leather |
+|---|---:|---|---|---|---|---|
+| Jagged Peaks, Y 250, winter night | −50 °C | −50 °C Freezing | −44 °C Freezing | −40 °C Freezing | −30 °C Freezing | −10 °C Cold |
+| Ice Spikes, winter night | −40 °C | −40 °C Freezing | −34 °C Freezing | −30 °C Freezing | −20 °C Freezing | 0 °C Cold |
+| Snowy Plains, winter night | −33 °C | −33 °C Freezing | −27 °C Freezing | −23 °C Freezing | −13 °C Cold | 7 °C Comfortable |
+| Taiga, winter day | −18 °C | −18 °C Frigid | −12 °C Cold | −8 °C Cold | 2 °C Comfortable | 15 °C Comfortable |
+| Plains, winter night | −1 °C | −1 °C Cold | 5 °C Comfortable | 9 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable |
+| Forest, autumn day | 12 °C | 12 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable | 15 °C Comfortable |
+| Soul Sand Valley | 22 °C | 22 °C Comfortable | 22 °C Comfortable | 22 °C Comfortable | 22 °C Comfortable | 22 °C Comfortable |
+| Jungle, summer day | 32 °C | 32 °C Warm | 33 °C Warm | 34 °C Warm | 36 °C Warm | 39 °C Warm |
+| Desert or Savanna, summer day; the other Nether biomes | 40 °C | 40 °C Warm | 42 °C Hot | 44 °C Hot | 48 °C Overheating | 56 °C Overheating |
 
 ---
 
@@ -478,15 +472,15 @@ Primordial uses the vanilla **Freezing** status effect (`minecraft:freezing`, ad
 
 ## 10. Heat stroke
 
-Heat stroke is the hot-side mirror of Freezing, with the same timing. It starts at a body temperature of 42 °C, the Overheating state.
+Heat stroke is the hot-side mirror of Freezing, with the same timing. It starts at a body temperature of 45 °C, the Overheating state.
 
 1. Hot climates, weather, nearby heat sources and insulation raise body temperature.
-2. When the body reaches 42 °C, the player gets **Blindness** and heat stroke starts building.
+2. When the body reaches 45 °C, the player gets **Blindness** and heat stroke starts building.
 3. After **140 ticks (7 seconds)** Overheating, the player also takes damage every **40 ticks (2 seconds)** for as long as they stay there, while Blindness continues.
-4. Damage starts at **1.5 HP** per hit at 42 °C and grows to **2 HP** at 50 °C.
+4. Damage starts at **1.5 HP** per hit at 45 °C and grows to **2 HP** at 50 °C.
 5. Heat stroke damage is never higher than fire damage (1 HP per second).
 6. While the player is on fire or in lava, heat stroke damage stops completely (section 11), but Blindness and the rising temperature continue.
-7. The warning is the sidebar's Temperature line: Hot (37 °C) in orange before Overheating in red (section 12).
+7. The warning is the sidebar's Temperature line: Hot (41 °C) in orange, with pulses of Darkness, before Overheating in red (section 12).
 
 ---
 
@@ -749,11 +743,11 @@ Root: **Primordial: Survival** · "The world has weather now. Dress for it." · 
 
 | ID | Title | Description | Trigger | Frame | Parent |
 |---|---|---|---|---|---|
-| `survival/chilly` | A Chill in the Air | Let your body temperature drop to 5 °C. Watch the scoreboard. | Body state Cold or colder | task | root |
-| `survival/warm_up` | Warm Hands | Warm up from 5 °C or colder next to a campfire, furnace or other heat source | Leave Cold while within 5 blocks of a heat source | task | chilly |
+| `survival/chilly` | A Chill in the Air | Let your body temperature drop to 0 °C. Watch the scoreboard. | Body state Cold or colder | task | root |
+| `survival/warm_up` | Warm Hands | Warm up from 0 °C or colder next to a campfire, furnace or other heat source | Leave Cold while within 5 blocks of a heat source | task | chilly |
 | `survival/frozen` | Frostbite | Get the Freezing effect, from cold or from a Frostbitten mob | Freezing effect applied | task | chilly |
-| `survival/warm` | Breaking a Sweat | Let your body temperature rise to 37 °C | Body state Hot or Overheating | task | root |
-| `survival/heat_stroke` | Heat Stroke | Overheat until heat stroke blinds you. Shade, water or lighter clothes help | Body at 42 °C or hotter (Overheating) | task | warm |
+| `survival/warm` | Breaking a Sweat | Let your body temperature rise to 41 °C | Body state Hot or Overheating | task | root |
+| `survival/heat_stroke` | Heat Stroke | Overheat until heat stroke blinds you. Shade, water or lighter clothes help | Body at 45 °C or hotter (Overheating) | task | warm |
 | `survival/cave_shelter` | Cool Down Below | Shelter underground, where temperature stays mild all year | Go from Hot or Cold to Comfortable while below Y 40 | task | warm |
 | `survival/wet` | Caught in the Rain | Get Wet. Wet clothes keep you warm only half as well | Wetness state Wet | task | root |
 | `survival/drenched` | Soaked to the Bone | Get Drenched. Soaked-through clothes keep no warmth in, and the wet chills you | Wetness state Drenched | task | wet |

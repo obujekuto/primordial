@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.GameType;
 import obujekuto.primordial.item.Elements;
 
 public class ElementsGameTest {
@@ -85,14 +87,14 @@ public class ElementsGameTest {
 			piece.enchant(protection, 10);
 			pig.setItemSlot(slot, piece);
 		}
-		helper.assertTrue(EnchantmentHelper.getDamageProtection(level, pig, hit) >= 20,
-				Component.literal("four pieces of Physical Protection X reach vanilla's cap of 20 points, 80%"));
+		helper.assertTrue(Math.abs(EnchantmentHelper.getDamageProtection(level, pig, hit) - 20) < 1e-4,
+				Component.literal("four pieces of Physical Protection X are exactly vanilla's cap of 20 points, 80%"));
 		var solo = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
 		ItemStack helmet = new ItemStack(Items.IRON_HELMET);
 		helmet.enchant(protection, 5);
 		solo.setItemSlot(EquipmentSlot.HEAD, helmet);
 		float points = EnchantmentHelper.getDamageProtection(level, solo, hit);
-		helper.assertTrue(Math.abs(points - 4) < 1e-4, Component.literal("one piece at V: vanilla Protection IV's 4 points, 16%, got " + points));
+		helper.assertTrue(Math.abs(points - 2.5) < 1e-4, Component.literal("one piece at V: 2.5 points, 10%, got " + points));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
@@ -117,6 +119,25 @@ public class ElementsGameTest {
 		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		helper.assertValueEqual(Elements.resistance(zombie, Elements.Element.POISON), 1.0, Component.literal("undead ignore poison"));
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void fireProtectionCutsFireOnPlayers(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		// mock players are creative, and no player can be hurt before their client has loaded the world
+		player.setGameMode(GameType.SURVIVAL);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
+			piece.enchant(enchantment(helper, Primordial.id("fire_protection")), 10);
+			player.setItemSlot(slot, piece);
+		}
+		helper.runAfterDelay(61, () -> {
+			player.setHealth(20);
+			player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 10);
+			helper.assertTrue(Math.abs(player.getHealth() - 18) < 1e-3, Component.literal("10 fire damage becomes 2, health " + player.getHealth()));
+			helper.succeed();
+		});
 	}
 
 	@GameTest

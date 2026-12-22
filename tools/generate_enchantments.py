@@ -44,6 +44,12 @@ COPY_CHANGES = {
     "power": lambda e: e.update(supported_items="#primordial:launchers"),
     "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
 }
+# Primordial's own enchantments that share an exclusive set: an item holds one of each set. "armor" also has the copies
+# of vanilla's protections.
+EXCLUSIVE = {
+    "armor": ["fire_protection", "frost_protection", "poison_protection", "wither_protection"],
+    "insulation": ["insulated", "permeable"],
+}
 RETIRED = ["breathable", "hasty", "quick_drying", "cushioned"]
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
@@ -84,9 +90,10 @@ def main():
         COPY_CHANGES.get(id_, lambda e: None)(enchantment)
         write(ENCHANTMENTS / f"{id_}.json", enchantment)
     for name, vanilla_set in exclusive_sets.items():
-        members = json.loads(jar_text(f"data/minecraft/tags/enchantment/{name}.json"))["values"]
-        write(RESOURCES / f"data/primordial/tags/enchantment/{name}.json",
-              {"values": [swap[m] for m in members if m in swap] + [vanilla_set]})
+        values = swapped(json.loads(jar_text(f"data/minecraft/tags/enchantment/{name}.json"))["values"])
+        values += [f"primordial:{id_}" for id_ in EXCLUSIVE.get(name.removeprefix("exclusive_set/"), []) if f"primordial:{id_}" not in values]
+        write(RESOURCES / f"data/primordial/tags/enchantment/{name}.json", {"values": values + [vanilla_set]})
+    write(EXCLUSIVE_SETS / "insulation.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE["insulation"]]})
 
     retired = {id_: {"name": id_.replace("_", " ").title(), "weight": 1} for id_ in RETIRED}
     for id_, modifier in {**modifiers, **retired}.items():
@@ -101,9 +108,9 @@ def main():
             "supported_items": "#primordial:modifiable",
             "weight": max(1, modifier["weight"]),
         }
-        if id_ == "fire_protection":
-            # takes vanilla Fire Protection's place among the protections
-            enchantment["exclusive_set"] = "#primordial:exclusive_set/armor"
+        for name, members in EXCLUSIVE.items():
+            if id_ in members:
+                enchantment["exclusive_set"] = f"#primordial:exclusive_set/{name}"
         write(ENCHANTMENTS / f"{id_}.json", enchantment)
 
     for tag in SWAPPED_TAGS:

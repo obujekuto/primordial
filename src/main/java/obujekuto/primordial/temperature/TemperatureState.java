@@ -28,7 +28,7 @@ public enum TemperatureState {
 		return compareTo(FRIGID) <= 0;
 	}
 
-	/** Hot or Overheating: slower attacks. */
+	/** Hot or Overheating: slower movement and mining. */
 	public boolean hot() {
 		return compareTo(HOT) >= 0;
 	}

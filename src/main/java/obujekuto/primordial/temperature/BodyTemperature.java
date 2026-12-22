@@ -44,12 +44,12 @@ import obujekuto.primordial.season.Seasons;
 /**
  * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
  * they feel: the environment after their insulation and wetness. The body's state slows them when Frigid or Hot,
- * makes them hungrier away from Comfortable, freezes them when Freezing and gives them heat stroke when Overheating.
+ * makes them hungrier away from Comfortable, pulses Darkness when Hot, freezes them when Freezing and gives them heat
+ * stroke when Overheating.
  */
 public final class BodyTemperature {
-	private static final Identifier COLD_SPEED = Primordial.id("cold_speed");
-	private static final Identifier COLD_MINING = Primordial.id("cold_mining");
-	private static final Identifier HOT_ATTACK = Primordial.id("hot_attack");
+	private static final Identifier SPEED = Primordial.id("temperature_speed");
+	private static final Identifier MINING = Primordial.id("temperature_mining");
 	/** Endure quests count seconds the body stays Comfortable while the outside is at most this cold, or at least this hot. */
 	private static final double ENDURE_COLD = -10;
 	private static final double ENDURE_HOT = 32;
@@ -123,9 +123,12 @@ public final class BodyTemperature {
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
 		TemperatureState state = TemperatureState.of(body, config);
-		slow(player, Attributes.MOVEMENT_SPEED, COLD_SPEED, state.frigid() ? config.coldSlowness() : 0);
-		slow(player, Attributes.BLOCK_BREAK_SPEED, COLD_MINING, state.frigid() ? config.coldMiningSlowness() : 0);
-		slow(player, Attributes.ATTACK_SPEED, HOT_ATTACK, state.hot() ? config.hotAttackSlowness() : 0);
+		slow(player, Attributes.MOVEMENT_SPEED, SPEED, state.frigid() ? config.coldSlowness() : state.hot() ? config.hotSlowness() : 0);
+		slow(player, Attributes.BLOCK_BREAK_SPEED, MINING, state.frigid() ? config.coldMiningSlowness() : state.hot() ? config.hotMiningSlowness() : 0);
+		// this runs every 20 ticks, so exactly one run per interval starts a pulse
+		if (state == TemperatureState.HOT && config.hotDarknessSeconds() > 0 && player.tickCount % (config.hotDarknessInterval() * 20) < 20) {
+			player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, config.hotDarknessSeconds() * 20));
+		}
 		if (state == TemperatureState.COMFORTABLE) {
 			String extreme = environment <= ENDURE_COLD ? "cold" : environment >= ENDURE_HOT ? "hot" : null;
 			if (extreme != null) {

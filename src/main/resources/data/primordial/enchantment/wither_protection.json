@@ -17,5 +17,6 @@
 		"any"
 	],
 	"supported_items": "#primordial:modifiable",
-	"weight": 6
+	"weight": 6,
+	"exclusive_set": "#primordial:exclusive_set/armor"
 }

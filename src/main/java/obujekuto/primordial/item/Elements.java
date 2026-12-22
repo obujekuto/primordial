@@ -25,7 +25,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.Primordial;
@@ -165,8 +164,7 @@ public final class Elements {
 		if (element == null) {
 			return amount;
 		}
-		// players' Fire Protection already counts against fire in vanilla
-		float resisted = element == Element.FIRE && victim instanceof Player ? amount : (float) (amount * (1 - resistance(victim, element)));
+		float resisted = (float) (amount * (1 - resistance(victim, element)));
 		return source.is(Element.POISON.damageType) ? Math.max(0, Math.min(resisted, victim.getHealth() - 1)) : resisted;
 	}
 

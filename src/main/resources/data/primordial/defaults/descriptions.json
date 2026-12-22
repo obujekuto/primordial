@@ -379,10 +379,25 @@
 			"unit": "share",
 			"notes": "Share of mining speed lost while Frigid or Freezing (Cold costs only hunger)"
 		},
-		"hot_attack_slowness": {
-			"name": "Hot: slower attacks",
+		"hot_slowness": {
+			"name": "Hot: slower movement",
 			"unit": "share",
-			"notes": "Share of attack speed lost while Hot or Overheating"
+			"notes": "Share of speed lost while Hot or Overheating"
+		},
+		"hot_mining_slowness": {
+			"name": "Hot: slower mining",
+			"unit": "share",
+			"notes": "Share of mining speed lost while Hot or Overheating"
+		},
+		"hot_darkness_seconds": {
+			"name": "Hot: Darkness pulse",
+			"unit": "seconds",
+			"notes": "Seconds of Darkness in each pulse while Hot; 0 = none. Overheating has Blindness instead"
+		},
+		"hot_darkness_interval": {
+			"name": "Hot: Darkness every",
+			"unit": "seconds",
+			"notes": "Seconds from one pulse to the next"
 		},
 		"hunger_drain": {
 			"name": "Hunger drain",
@@ -397,7 +412,7 @@
 		"freezing_insulation": {
 			"name": "Insulation shortens Freezing",
 			"unit": "share",
-			"notes": "Freezing lasts × (1 − this × insulation / 50)"
+			"notes": "Freezing lasts × (1 − this × insulation / a full leather set, 40)"
 		},
 		"freezing_slows_warming": {
 			"name": "Freezing slows warming",
