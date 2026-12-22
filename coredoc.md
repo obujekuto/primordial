@@ -131,10 +131,11 @@ Mobs can spawn with random modifiers according to their rarity: 47 by default (M
 
 ### Nameplates
 
-A modified mob shows its modifiers and their ranks, then its name, on one line, using the mob's normal custom name:
+Rare, Epic and Legendary mobs have a nameplate. It shows the modifiers and their ranks, then the mob's name, on one line, using the mob's normal custom name:
 
 > Fiery X Ethereal III **Zombie**
 
+- Common and Uncommon mobs have no nameplate; Uncommon ones are told apart by their particles. The Killer Bunny always keeps vanilla's name.
 - The modifiers are white; "Zombie" uses the mob's rarity color. A modifier the mob's kind always has (a blaze's Fiery) isn't listed.
 - Uncommon and rarer mobs give off big dust particles in their rarity color, seen from 32 blocks: a faint mote for Uncommon, an aura for Rare, a denser one for Epic, and for Legendary an orange ring at its feet with rising sparks.
 - The modifier names shown must match the modifiers actually applied.
@@ -303,7 +304,7 @@ then:         feels like + wetness chill
 - Each insulation point keeps 1 °C of cold out, up to comfortable: a full leather set (40) keeps a −25 °C night comfortable.
 - In heat, insulation traps heat: nothing up to 25 °C, rising to 0.4 °C a point at 40 °C (`env_insulation_heat`). Leather in a summer desert means heat stroke; chainmail, gold or nothing is right there. Players change clothes for the climate, which is the reason insulation and armor are separate.
 - No armor has negative points. The Permeable enchantment takes points away, and below zero each point keeps 1 °C of heat out, down to comfortable.
-- The sidebar shows the outside temperature, the worn insulation, the wetness and the body's state (section 12).
+- The sidebar shows the body temperature with its state, the insulation and the wetness (section 12). `/primordial debug temperature` also shows the outside temperature.
 
 **Biome table** (`biomes.json`, the Biomes sheet), °C on an autumn day in clear weather:
 
@@ -392,7 +393,7 @@ Without the right gear, players help themselves: in the cold with campfires, fur
 
 ### Wetness
 
-Wetness (0–100%) is a separate player value. Each second it rises by 10 under water, 4 standing in water, 2 in powder snow and 1 in the rain. The Waterproof enchantment slows that, and speeds up drying.
+Wetness is a separate player value, a whole number from 0 to 100. A rate below 1 a second takes a full point that share of the time, so slow drying keeps its average speed. Each second it rises by 10 under water, 4 standing in water, 2 in powder snow and 1 in the rain. The Waterproof enchantment slows that, and speeds up drying.
 
 Wetness weakens insulation and chills the player:
 
@@ -457,7 +458,7 @@ Heat stroke is the hot-side mirror of Freezing, with the same timing. It starts 
 4. Damage starts at **1.5 HP** per hit at 42 °C and grows to **2 HP** at 50 °C.
 5. Heat stroke damage is never higher than fire damage (1 HP per second).
 6. While the player is on fire or in lava, heat stroke damage stops completely (section 11), but Blindness and the rising temperature continue.
-7. The warning is the sidebar's Warmth line: Hot (37 °C) in orange before Overheating in red (section 12).
+7. The warning is the sidebar's Temperature line: Hot (37 °C) in orange before Overheating in red (section 12).
 
 ---
 
@@ -474,22 +475,20 @@ One controller handles all temperature damage, so two systems never punish the s
 
 ## 12. Player HUD
 
-Temperature, insulation, wetness and the body's state are shown on the **scoreboard sidebar**, for example:
+Body temperature, insulation and wetness are shown on the **scoreboard sidebar**, for example:
 
 ```
  Primordial
- Temperature   −12°C
+ Temperature   3°C Cold
  Insulation    +40°C
  Wetness       Damp
- Warmth        Cold
  Season        Winter, day 3/24
 ```
 
 - The **title** is colored by the danger where the player stands (section 5): green when safe, through yellow, to red in the wild. It is gold when the danger system is off.
-- **Temperature** is the outside temperature, before clothing.
+- **Temperature** is the body's temperature and state, in blues from Cold to Freezing and orange to red from Warm to Overheating. The outside temperature isn't shown: next to the body's state it read as a contradiction (+20 °C but Cold).
 - **Insulation** is the worn points after wetness, in °C.
 - **Wetness** is the wetness state, white when Dry and a darker blue the wetter.
-- **Warmth** is the body's state, in blues from Cold to Freezing and orange to red from Warm to Overheating.
 - **Season** shows the season and day, in the Overworld only.
 - The vanilla sidebar shows one objective to everyone, listing every player's score, so each player would see everyone's values. To show each player only their own, the server sends each player their own sidebar through scoreboard packets. Vanilla clients support named lines with custom colored text on the right, so states like "Cold" can be shown instead of raw numbers.
 - The sidebar can only show one objective at a time, so this takes it over from vanilla `/scoreboard` and other server-side mods. `/primordial hud` hides or shows it per player.

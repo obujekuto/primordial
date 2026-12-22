@@ -53,6 +53,17 @@ class TemperatureModelTest {
 		assertMinutes(5.5, 1, toDry / TemperatureModel.drying(0, 6, 20, config), "furnace");
 	}
 
+	@Test
+	void wholeWetnessPointsKeepTheRate() {
+		for (double rate : new double[]{-0.08, -0.78, 0.8, 1, 10}) {
+			int total = 0;
+			for (int i = 0; i < 1000; i++) {
+				total += BodyTemperature.wholePoints(rate, (i + 0.5) / 1000);
+			}
+			assertEquals(rate * 1000, total, 1, "a thousand seconds at " + rate);
+		}
+	}
+
 	private static void assertMinutes(double expected, double tolerance, double seconds, String what) {
 		double minutes = seconds / 60;
 		assertTrue(Math.abs(minutes - expected) <= tolerance, what + ": " + minutes + " min");

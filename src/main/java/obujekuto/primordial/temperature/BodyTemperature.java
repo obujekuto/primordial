@@ -62,8 +62,6 @@ public final class BodyTemperature {
 	/** Pieces of the leather set: its insulation is where a Freezing hit is shortest. */
 	private static final List<String> LEATHER = List.of("minecraft:leather_helmet", "minecraft:leather_chestplate", "minecraft:leather_leggings",
 			"minecraft:leather_boots");
-	/** The outside temperature each player had at their last tick, for the sidebar. */
-	private static final Map<ServerPlayer, Double> ENVIRONMENT = new WeakHashMap<>();
 	/** heat_sources.json by block, rebuilt when the config is reloaded. Lava cauldrons warm like lava. */
 	private static Map<Block, HeatSource> heatBlocks = Map.of();
 	private static Map<String, HeatSource> heatBlocksFrom;
@@ -83,9 +81,15 @@ public final class BodyTemperature {
 				}
 			}
 		});
-		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> PrimordialConfig.get().systems().temperature()
-				? Optional.of(Component.literal(Math.round(ENVIRONMENT.computeIfAbsent(player, BodyTemperature::environment)) + "°C"))
-				: Optional.empty());
+		// the body's temperature, not the outside's: the number always agrees with the state next to it
+		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
+			if (!PrimordialConfig.get().systems().temperature()) {
+				return Optional.empty();
+			}
+			TemperatureState state = state(player);
+			long body = Math.round(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature());
+			return Optional.of(Component.literal(body + "°C " + state.label()).withColor(state.color()));
+		});
 		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
 				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
 				: Optional.empty());
@@ -95,13 +99,6 @@ public final class BodyTemperature {
 			}
 			WetnessState wet = WetnessState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).wetness(), PrimordialConfig.get().temperature());
 			return Optional.of(Component.literal(wet.label()).withColor(wet.color()));
-		});
-		Sidebar.addLine("warmth", Component.literal("Warmth"), player -> {
-			if (!PrimordialConfig.get().systems().temperature()) {
-				return Optional.empty();
-			}
-			TemperatureState state = state(player);
-			return Optional.of(Component.literal(state.label()).withColor(state.color()));
 		});
 	}
 
@@ -115,12 +112,11 @@ public final class BodyTemperature {
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 		double heat = heatSource(player);
 		double environment = environment(player, heat);
-		double wetness = Math.clamp(data.wetness() + wetnessChange(player, heat, environment), 0, 100);
+		int wetness = Math.clamp(data.wetness() + wholePoints(wetnessChange(player, heat, environment), player.getRandom().nextDouble()), 0, 100);
 		WetnessState wet = WetnessState.of(wetness, config);
 		double points = insulation(player);
 		double insulation = points < 0 ? points : points * wet.insulationMultiplier(config);
 		double feelsLike = TemperatureModel.feelsLike(environment, insulation, wet.chill(config), config);
-		ENVIRONMENT.put(player, environment);
 		double body = TemperatureModel.step(data.temperature(), feelsLike, config.temperatureSpeed() * (player.isInWater() ? config.waterSpeed() : 1));
 		if (body > data.temperature() && player.hasEffect(MobEffects.FREEZING)) {
 			body -= (body - data.temperature()) * config.freezingSlowsWarming();
@@ -202,7 +198,7 @@ public final class BodyTemperature {
 	/** Insulation points after the wetness multiplier; negative points (Permeable) are a heat shield and stay as they are. */
 	public static double effectiveInsulation(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
-		double wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
+		int wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
 		double points = insulation(player);
 		return points < 0 ? points : points * WetnessState.of(wetness, config).insulationMultiplier(config);
 	}
@@ -217,6 +213,14 @@ public final class BodyTemperature {
 
 	private static double wetnessChange(ServerPlayer player, double heatSource) {
 		return wetnessChange(player, heatSource, environment(player, heatSource));
+	}
+
+	/**
+	 * A wetness change as whole points: a fraction becomes a full point that share of the time, so drying by 0.08 a
+	 * second still takes 1 point off every 12.5 seconds on average. {@code roll} is random, from 0 to 1.
+	 */
+	public static int wholePoints(double change, double roll) {
+		return (int) Math.floor(change + roll);
 	}
 
 	/** {@link #wetnessChange(ServerPlayer)} with the heat source warmth and the environment already worked out. */

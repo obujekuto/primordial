@@ -27,7 +27,7 @@ public enum WetnessState {
 		return color;
 	}
 
-	public static WetnessState of(double wetness, TemperatureConfig config) {
+	public static WetnessState of(int wetness, TemperatureConfig config) {
 		if (wetness >= config.drenchedAt()) {
 			return DRENCHED;
 		}

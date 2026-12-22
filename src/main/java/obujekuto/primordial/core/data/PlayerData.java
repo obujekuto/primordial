@@ -6,17 +6,17 @@ import java.util.Optional;
 
 /**
  * Primordial state of a player. Temperature runs from -100 (lethal cold) to 100 (lethal heat),
- * wetness from 0 to 100. {@code sidebar} is the player's own choice to show or hide the sidebar; empty means the
+ * wetness from 0 to 100 in whole points. {@code sidebar} is the player's own choice to show or hide the sidebar; empty means the
  * server default. {@code ironman}: the player opted in to Ironman;
  * {@code ironmanSince}: their play time, in ticks, when they last started a life as one.
  */
-public record PlayerData(double temperature, double wetness, Optional<Boolean> sidebar, boolean ironman, long ironmanSince) {
+public record PlayerData(double temperature, int wetness, Optional<Boolean> sidebar, boolean ironman, long ironmanSince) {
 	/** New players start at a comfortable 15 °C. */
 	public static final PlayerData DEFAULT = new PlayerData(15, 0, Optional.empty(), false, 0);
 
 	public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.DOUBLE.optionalFieldOf("temperature", 15.0).forGetter(PlayerData::temperature),
-			Codec.DOUBLE.optionalFieldOf("wetness", 0.0).forGetter(PlayerData::wetness),
+			Codec.INT.optionalFieldOf("wetness", 0).forGetter(PlayerData::wetness),
 			Codec.BOOL.optionalFieldOf("sidebar").forGetter(PlayerData::sidebar),
 			Codec.BOOL.optionalFieldOf("ironman", false).forGetter(PlayerData::ironman),
 			Codec.LONG.optionalFieldOf("ironman_since", 0L).forGetter(PlayerData::ironmanSince)
@@ -26,7 +26,7 @@ public record PlayerData(double temperature, double wetness, Optional<Boolean> s
 		return new PlayerData(body, wetness, sidebar, ironman, ironmanSince);
 	}
 
-	public PlayerData withWetness(double wet) {
+	public PlayerData withWetness(int wet) {
 		return new PlayerData(temperature, wet, sidebar, ironman, ironmanSince);
 	}
 

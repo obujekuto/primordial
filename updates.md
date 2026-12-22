@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Climate and nameplates (2026-12-22):** the sidebar's Temperature is now the body's temperature with its state
+  ("3°C Cold"), replacing the outside temperature and the Warmth line; the climate itself plays the same. Wetness is a
+  whole number from 0 to 100. Only Rare and stronger mobs have nameplates. A day lasts 20 minutes, a night 10.
 - **Quest rework (2026-12-22):** Quest Books are readable written books with the green icon and a villager's request inside
   (Book text column); right-clicking no longer makes them vanish on the client. Task rewards rated 1–8 by difficulty and how
   easy they are to cheese, XP from `xp_base` (40) instead of the buyer's next level, emeralds base 2 (was 4). A fourth

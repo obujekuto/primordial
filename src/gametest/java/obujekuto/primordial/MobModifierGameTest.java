@@ -37,10 +37,14 @@ public class MobModifierGameTest {
 
 	@GameTest
 	public void nameplateListsModifiersInWhite(GameTestHelper helper) {
-		Zombie zombie = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
+		Zombie zombie = zombie(helper, Rarity.RARE, new ModifierRoll("hasted", 0.3), new ModifierRoll("vampiric", 0.4));
 		helper.assertValueEqual(zombie.getCustomName().getString(), "Hasted Vampiric Zombie", Component.literal("nameplate"));
-		Zombie ranked = zombie(helper, Rarity.UNCOMMON, new ModifierRoll("fiery", 0.7, 10), new ModifierRoll("ethereal", 10, 3));
+		Zombie ranked = zombie(helper, Rarity.RARE, new ModifierRoll("fiery", 0.7, 10), new ModifierRoll("ethereal", 10, 3));
 		helper.assertValueEqual(ranked.getCustomName().getString(), "Fiery X Ethereal III Zombie", Component.literal("ranks in the name"));
+		MobRarity.assign(ranked, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("fiery", 0.7, 10))));
+		helper.assertFalse(ranked.hasCustomName(), Component.literal("Uncommon has no nameplate"));
+		MobRarity.assign(zombie, MobData.COMMON);
+		helper.assertFalse(zombie.hasCustomName(), Component.literal("Common has no nameplate"));
 		helper.succeed();
 	}
 

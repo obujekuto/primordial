@@ -59,7 +59,7 @@ public final class MobRarity {
 		return mob instanceof Enemy || mob.typeHolder().is(ROLLS_RARITY) || KillerBunny.is(mob);
 	}
 
-	/** Stores the data and applies its health, modifiers and nameplate; a Legendary gets a name. Safe to call again on the same mob. */
+	/** Stores the data and applies its health and modifiers. Rare and stronger mobs get a nameplate; a Legendary gets its own name. Safe to call again on the same mob. */
 	public static void assign(Mob mob, MobData data) {
 		if (data.rarity() == Rarity.LEGENDARY && data.name().isEmpty()) {
 			data = data.withName(Legendary.name(mob.getRandom()));
@@ -67,6 +67,7 @@ public final class MobRarity {
 		MobData old = mob.getAttached(PrimordialData.MOB);
 		boolean ours = !mob.hasCustomName() || old != null && mob.getCustomName().equals(MobModifiers.nameplate(mob, old))
 				|| KillerBunny.is(mob) && mob.getCustomName().equals(KillerBunny.NAME);
+		boolean rare = data.rarity().compareTo(Rarity.RARE) >= 0;
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (maxHealth != null) {
@@ -78,11 +79,11 @@ public final class MobRarity {
 			}
 		}
 		MobModifiers.apply(mob, data);
-		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
+		if (rare) {
 			mob.setPersistenceRequired();
 		}
 		if (ours) {
-			mob.setCustomName(MobModifiers.nameplate(mob, data));
+			mob.setCustomName(rare ? MobModifiers.nameplate(mob, data) : KillerBunny.is(mob) ? KillerBunny.NAME : null);
 		}
 		if (data.rarity() == Rarity.LEGENDARY) {
 			Legendary.track(mob);

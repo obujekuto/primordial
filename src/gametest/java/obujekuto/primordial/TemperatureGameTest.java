@@ -155,6 +155,17 @@ public class TemperatureGameTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void wetnessRisesInWholePoints(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.isInPowderSnow = true;
+		for (int second = 0; second < 5; second++) {
+			BodyTemperature.tick(player);
+		}
+		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).wetness(), 10, Component.literal("5 seconds in powder snow"));
+		helper.succeed();
+	}
+
 	private static void setBody(ServerPlayer player, double body) {
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(body));
 	}
