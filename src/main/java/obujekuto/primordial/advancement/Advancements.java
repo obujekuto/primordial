@@ -178,7 +178,7 @@ public final class Advancements {
 		if (insulation >= 40) {
 			grant(player, "survival/dressed_warm");
 		}
-		if (insulation >= 50) {
+		if (insulation >= 70) {
 			grant(player, "survival/best_dressed");
 		}
 	}

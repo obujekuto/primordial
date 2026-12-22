@@ -767,7 +767,7 @@ Root: **Primordial: Survival** · "The world has weather now. Dress for it." · 
 | `survival/drenched` | Soaked to the Bone | Get Drenched. Soaked-through clothes keep no warmth in, and the wet chills you | Wetness state Drenched | task | wet |
 | `survival/dry_off` | Drip Dry | Dry off from Soaked to Dry | Wetness Soaked → Dry within one life | task | drenched |
 | `survival/dressed_warm` | Bundled Up | Wear 40 insulation. Leather insulates; most metal armor doesn't | Effective insulation ≥ 40 | goal | wet |
-| `survival/best_dressed` | Dressed for the End of the World | Wear 50 insulation. Leather alone gives 40; Insulated adds the rest | Effective insulation ≥ 50 | challenge | dressed_warm |
+| `survival/best_dressed` | Dressed for the End of the World | Wear 70 insulation. Leather alone gives 40; Insulated adds the rest | Effective insulation ≥ 70 | challenge | dressed_warm |
 | `survival/season_change` | The Turning Year | Live through a change of season | Online when the season changes | task | root |
 | `survival/first_winter` | Winter Is Here | Crops stop growing outside in winter. Hope you stocked up | First day of Winter while online | task | season_change |
 | `survival/greenhouse` | Greenhouse | Harvest a fully grown crop in winter. Crops grow under a roof with light and heat | Break a mature crop during Winter | goal | first_winter |
@@ -813,7 +813,7 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 
 ### Note on Best Dressed
 
-50 insulation needs full leather (40) plus 10 ranks of Insulated across the four pieces, or other armor with Insulated on every piece, dry. Full leather with Insulated X on all four pieces reaches 80, the most there is.
+70 insulation needs full leather (40) plus 30 ranks of Insulated across the four pieces, dry; no other set gets there. Full leather with Insulated X on all four pieces reaches 80, the most there is.
 
 ---
 

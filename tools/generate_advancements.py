@@ -35,7 +35,7 @@ ROWS = [
     ("survival/drenched", "Soaked to the Bone", "Get Drenched. Soaked-through clothes keep no warmth in, and the wet chills you", "kelp", "task", "survival/wet", False, None),
     ("survival/dry_off", "Drip Dry", "Dry off from Soaked to Dry", "sponge", "task", "survival/drenched", False, None),
     ("survival/dressed_warm", "Bundled Up", "Wear 40 insulation. Leather insulates; most metal armor doesn't", "leather_chestplate", "goal", "survival/wet", False, None),
-    ("survival/best_dressed", "Dressed for the End of the World", "Wear 50 insulation. Leather alone gives 40; Insulated adds the rest", "netherite_chestplate", "challenge", "survival/dressed_warm", False, None),
+    ("survival/best_dressed", "Dressed for the End of the World", "Wear 70 insulation. Leather alone gives 40; Insulated adds the rest", "netherite_chestplate", "challenge", "survival/dressed_warm", False, None),
     ("survival/season_change", "The Turning Year", "Live through a change of season", "clock", "task", "survival/root", False, None),
     ("survival/first_winter", "Winter Is Here", "Crops stop growing outside in winter. Hope you stocked up", "snow_block", "task", "survival/season_change", False, None),
     ("survival/greenhouse", "Greenhouse", "Harvest a fully grown crop in winter. Crops grow under a roof with light and heat", "wheat", "goal", "survival/first_winter", False, None),
