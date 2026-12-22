@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Insulated and windswept hills (2026-12-22):** Insulated adds 1 °C per rank on each piece (was 0.4), so X on a full set
+  matches leather's 40. Windswept Hills and Windswept Gravelly Hills −10 °C, colder than Windswept Forest (−9).
 - **Milder temperature, enchantability (2026-12-22):** caves go from halfway to 15 °C at Y 40 to all the way at Y 0; heat
   sources warm to at most 20 °C; heat hunger starts at 30 °C. Enchantability per item (`enchantability.json`): gold 40,
   chainmail 28, leather 24, copper 20, iron 12, diamond and netherite 4.

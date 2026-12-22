@@ -135,8 +135,8 @@
 	"insulated": {
 		"name": "Insulated",
 		"description": "+ insulation points",
-		"min": 0.4,
-		"max": 4,
+		"min": 1,
+		"max": 10,
 		"unit": "+{} Insulation",
 		"enabled": true,
 		"items": [

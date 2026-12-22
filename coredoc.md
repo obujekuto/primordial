@@ -370,12 +370,11 @@ then:         feels like + wetness chill
 | 5 | Deep Ocean |
 | 2 | Cold Ocean |
 | 0 | Deep Cold Ocean, The Void |
-| −2 | Windswept Gravelly Hills |
 | −4 | Stony Shore |
 | −5 | Old Growth Pine Taiga, Old Growth Spruce Taiga |
-| −7 | Windswept Hills |
 | −8 | Taiga |
 | −9 | Windswept Forest |
+| −10 | Windswept Hills, Windswept Gravelly Hills |
 | −11 | Snowy Beach |
 | −15 | Frozen River |
 | −18 | Snowy Plains, Frozen Ocean |
@@ -416,7 +415,7 @@ Each worn piece gives **insulation points**, set on the ARMOR REBALANCE sheet (`
 | Chainmail | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 | Gold | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 
-A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 0.4 points per rank (+4 at X) to a piece and Permeable takes the same away; a piece can have one of the two. Each piece's lore shows its total, for example "+12 Insulation".
+A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 1 point per rank (+10 at X) to a piece, so X on all four pieces gives the same 40 as a leather set, at the cost of an enchantment on each. Permeable takes 0.4 points per rank away; a piece can have one of the two. Each piece's lore shows its total, for example "+12 Insulation".
 
 The goal is that no armor is best everywhere and nobody swaps gear within a region:
 
@@ -814,7 +813,7 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 
 ### Note on Best Dressed
 
-50 insulation needs full leather (40) plus Insulated ranks adding up to at least 25 across the four pieces (+0.4 per rank, +4 at X, section 8), dry. That makes Dressed for the End of the World a real veteran challenge. Full leather with Insulated X on all four pieces reaches 56, the most there is.
+50 insulation needs full leather (40) plus 10 ranks of Insulated across the four pieces, or other armor with Insulated on every piece, dry. Full leather with Insulated X on all four pieces reaches 80, the most there is.
 
 ---
 
