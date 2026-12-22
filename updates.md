@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Multishot fix (2026-12-22):** the extra bolts bounced off a target the first bolt had just hit; now they hit it too.
 - **One element per weapon (2026-12-22):** Fire Aspect or Flame, Frostbitten, Venomous and Withering exclude each other.
   Leftover enchantments that were only kept for items from earlier builds are gone.
 - **Fewer tool enchantments, Permeable, recycling (2026-12-22):** Salvaging and Flinging removed, Breach back on the mace

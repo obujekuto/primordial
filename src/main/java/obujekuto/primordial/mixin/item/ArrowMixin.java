@@ -41,7 +41,7 @@ public class ArrowMixin {
 	@Inject(method = "onHitEntity", at = @At("HEAD"))
 	private void primordial$multishotThroughCooldown(EntityHitResult hit, CallbackInfo ci) {
 		if (((AbstractArrow) (Object) this).entityTags().contains(VanillaRanks.MULTISHOT_TAG) && hit.getEntity() instanceof LivingEntity target) {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 		}
 	}
 

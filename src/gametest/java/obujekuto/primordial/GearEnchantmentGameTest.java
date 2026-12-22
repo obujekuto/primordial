@@ -313,4 +313,19 @@ public class GearEnchantmentGameTest {
 					+ ", health " + target.getHealth());
 		});
 	}
+
+	@GameTest(maxTicks = 40)
+	public void multishotsExtraBoltsHitTheSameTarget(GameTestHelper helper) {
+		ItemStack crossbow = TestItems.enchanted(helper, Items.CROSSBOW, 10, "multishot");
+		ServerPlayer player = player(helper, crossbow);
+		var target = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(3, 1, 4));
+		target.setNoGravity(true);
+		target.setPos(player.position().add(0, 0.7, 3));
+		target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+		target.setHealth(100);
+		crossbow.set(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.ofNonEmpty(java.util.Collections.nCopies(3, new ItemStack(Items.ARROW))));
+		crossbow.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+		// 7 to 11 for the first bolt, 4 to 6 for each extra one
+		helper.succeedWhen(() -> helper.assertTrue(target.getHealth() <= 85, "three bolts did " + (100 - target.getHealth())));
+	}
 }
