@@ -20,7 +20,6 @@ import obujekuto.primordial.core.data.Settling;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.mob.Danger;
 import obujekuto.primordial.mob.MobRarity;
-import obujekuto.primordial.patrol.Patrols;
 import obujekuto.primordial.rarity.Rarity;
 
 public class DangerGameTest {
@@ -31,14 +30,52 @@ public class DangerGameTest {
 		var chunk = level.getChunkAt(pos);
 		long before = chunk.getInhabitedTime();
 		chunk.setInhabitedTime(0);
-		helper.assertValueEqual(Danger.at(level, pos), Danger.inSpawnArea(level, pos) ? 0.0 : 1.0, Component.literal("a fresh chunk is wild"));
+		helper.assertValueEqual(Danger.at(level, pos), Danger.wild(level, pos), Component.literal("a fresh chunk is wild"));
 		chunk.setInhabitedTime(5 * 72_000L);
-		helper.assertTrue(Danger.at(level, pos) <= 0.5 + 1e-9, Component.literal("five hours in, half settled: " + Danger.at(level, pos)));
+		helper.assertTrue(Danger.at(level, pos) <= 0.5 * Danger.wild(level, pos) + 1e-9, Component.literal("five hours in, half settled: " + Danger.at(level, pos)));
 		chunk.setInhabitedTime(100 * 72_000L);
 		helper.assertValueEqual(Danger.at(level, pos), 0.0, Component.literal("settled"));
 		chunk.setInhabitedTime(before);
 		helper.assertTrue(Danger.inSpawnArea(level, level.getRespawnData().pos()), Component.literal("world spawn is in the spawn area"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void dangerRisesWithDistanceFromSpawn(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos spawn = level.getRespawnData().pos();
+		// the safe area reaches 80 blocks; danger is 0.2 there and 1 another 5000 blocks out
+		for (var expected : java.util.Map.of(0, 0.0, 580, 0.28, 2580, 0.6, 5080, 1.0, 50_000, 1.0).entrySet()) {
+			helper.assertTrue(Math.abs(Danger.wild(level, spawn.east(expected.getKey())) - expected.getValue()) < 1e-9,
+					Component.literal(expected.getKey() + " blocks out: " + Danger.wild(level, spawn.east(expected.getKey()))));
+		}
+		var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+		BlockPos portal = new BlockPos((spawn.getX() + 2580) / 8, 64, spawn.getZ() / 8);
+		helper.assertTrue(Math.abs(Danger.wild(nether, portal) - 0.6) < 0.002, Component.literal("a Nether block counts as 8: " + Danger.wild(nether, portal)));
+		var end = level.getServer().getLevel(net.minecraft.world.level.Level.END);
+		helper.assertValueEqual(Danger.wild(end, BlockPos.ZERO), 1.0, Component.literal("the End is wild everywhere"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void regionalDifficultyFollowsDanger(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = level.getRespawnData().pos().east(20_000);
+		helper.assertValueEqual(level.getCurrentDifficultyAt(pos).getEffectiveDifficulty(), Danger.difficulty(level, pos, 1).getEffectiveDifficulty(),
+				Component.literal("an unloaded chunk counts as unsettled"));
+		level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+		helper.startSequence().thenExecuteAfter(60, () -> {
+			var chunk = level.getChunkAt(pos);
+			chunk.setInhabitedTime(0);
+			float wild = level.getCurrentDifficultyAt(pos).getEffectiveDifficulty();
+			chunk.setInhabitedTime(5 * 72_000L);
+			float half = level.getCurrentDifficultyAt(pos).getEffectiveDifficulty();
+			chunk.setInhabitedTime(100 * 72_000L);
+			float settled = level.getCurrentDifficultyAt(pos).getEffectiveDifficulty();
+			helper.assertTrue(wild > half && half > settled, Component.literal("falls as the chunk settles: " + wild + ", " + half + ", " + settled));
+			helper.assertValueEqual(settled, level.getDifficulty().getId() * 0.75f, Component.literal("settled land has vanilla's lowest"));
+			helper.assertValueEqual(level.getCurrentDifficultyAt(level.getRespawnData().pos()).getEffectiveDifficulty(), settled, Component.literal("so does spawn"));
+		}).thenExecute(() -> level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false)).thenSucceed();
 	}
 
 	@GameTest
@@ -96,8 +133,8 @@ public class DangerGameTest {
 	@GameTest(maxTicks = 200)
 	public void patrolsFollowDanger(GameTestHelper helper) {
 		var level = helper.getLevel();
-		// far from world spawn, which is always safe
-		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1)).offset(2000, 0, 0);
+		// far enough from world spawn to be fully wild
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1)).offset(6000, 0, 0);
 		level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
 		// entities load a little after the chunk
 		helper.startSequence().thenExecuteAfter(60, () -> patrolsFollowDanger(helper, pos))
@@ -110,13 +147,13 @@ public class DangerGameTest {
 		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 		level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		chunk.setInhabitedTime(100 * 72_000L);
-		float settled = Patrols.difficulty(level, pos).getEffectiveDifficulty();
+		float settled = level.getCurrentDifficultyAt(pos).getEffectiveDifficulty();
 		var members = patrol(helper, pos, 5);
 		helper.assertTrue(members.size() == 5 && members.stream().allMatch(mob -> mob.getType() == EntityTypes.PILLAGER),
 				Component.literal("settled land gets Pillagers: " + members));
 
 		chunk.setInhabitedTime(0);
-		helper.assertTrue(Patrols.difficulty(level, pos).getEffectiveDifficulty() > settled, Component.literal("bigger patrols in the wild"));
+		helper.assertTrue(level.getCurrentDifficultyAt(pos).getEffectiveDifficulty() > settled, Component.literal("bigger patrols in the wild"));
 		var seen = new java.util.HashSet<net.minecraft.world.entity.EntityType<?>>();
 		for (int i = 0; i < 100; i++) {
 			members = patrol(helper, pos, 5);

@@ -248,7 +248,7 @@ After M0–M22 the game dropped levels. What changed, in order:
 
 1. **Levels, zones and shards out.** Mob, player, item and pet levels, zones and zone names, shards, fragments and scrapping are gone; health, XP, enchanting and anvils are vanilla again. Old saves still load: unknown stored fields are ignored. Ironman keeps its dark red name, and now means half max health and losing all XP on death.
 2. **Books and rarity by rank sum.** Rare and stronger mobs drop enchanted books (sometimes); an item's or book's rarity follows the sum of its enchantment ranks.
-3. **Danger.** A chunk's danger falls as players spend time in it (vanilla's inhabited time); the spawn area is always safe. Danger drives rarity chances and modifier strength. Strict area fatigue, Rare and stronger mobs never despawn, and spawner, egg, bred and command mobs never roll a rarity.
+3. **Danger.** Danger rises with distance from world spawn and falls as players spend time in a chunk (vanilla's inhabited time); the spawn area is always safe. Vanilla's regional difficulty follows it. Danger drives rarity chances and modifier strength. Strict area fatigue, Rare and stronger mobs never despawn, and spawner, egg, bred and command mobs never roll a rarity.
 4. **Wolves.** Wolf armor takes enchantments that work on the wolf.
 5. **Legendary mobs.** A boss bar, a generated name, a guaranteed drop, and per-region limits so reloading chunks can't farm them.
 

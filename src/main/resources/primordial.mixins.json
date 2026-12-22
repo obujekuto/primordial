@@ -45,6 +45,7 @@
 		"mob.NaturalSpawnerMixin",
 		"mob.ProjectileMixin",
 		"mob.RabbitMixin",
+		"mob.RegionalDifficultyMixin",
 		"mob.ServerChunkCacheMixin",
 		"mob.SmallFireballMixin",
 		"patrol.PatrolSpawnerMixin",

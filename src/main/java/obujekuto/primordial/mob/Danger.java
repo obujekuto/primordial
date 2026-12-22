@@ -2,6 +2,7 @@ package obujekuto.primordial.mob;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -10,14 +11,19 @@ import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.core.data.Settling;
 
 /**
- * How dangerous a place is, from 0 (fully settled) to 1 (wild): the inverse of vanilla's regional difficulty. The more
- * time players have spent in a chunk (its inhabited time), the safer it is, and time without them brings the danger
- * back. The spawn area is always safe, and the Nether and End never get safer than their floor.
+ * How dangerous a place is, from 0 (safe) to 1 (the far wild). Land gets wilder with the distance from world spawn, and
+ * safer the more time players have spent in a chunk (its inhabited time); time without them brings the danger back.
+ * The spawn area is always safe, and the Nether and End never get safer than their floor. Vanilla's regional difficulty
+ * follows the danger too ({@link #difficulty}).
  */
 public final class Danger {
 	private static final double TICKS_PER_HOUR = 72_000;
 	/** A chunk's settling is recorded each time players have spent this many more ticks there. */
 	private static final int RECORD_TICKS = 12_000;
+	/** Vanilla's regional difficulty rises with the world's age between these ticks, and with a chunk's inhabited time up to the last. */
+	private static final long AGE_START = 72_000;
+	private static final long AGE_FULL = 1_512_000;
+	private static final long INHABITED_FULL = 3_600_000;
 
 	private Danger() {
 	}
@@ -29,7 +35,36 @@ public final class Danger {
 		}
 		double settled = settledHours(level, level.getChunkAt(pos)) / config.settleHours();
 		double floor = level.dimension() == Level.NETHER ? config.netherDangerFloor() : level.dimension() == Level.END ? config.endDangerFloor() : 0;
-		return Math.max(floor, Math.pow(1 - settled, config.settleCurve()));
+		return Math.max(floor, wild(level, pos) * Math.pow(1 - settled, config.settleCurve()));
+	}
+
+	/**
+	 * The danger of land nobody has lived in: 0 in the spawn area, gradient_start_danger at its edge, rising evenly to 1
+	 * over gradient_blocks. A block in the Nether counts as 8, like portals do. The End is wild everywhere. Doesn't
+	 * touch the chunk, so world generation can ask too.
+	 */
+	public static double wild(ServerLevel level, BlockPos pos) {
+		if (inSpawnArea(level, pos)) {
+			return 0;
+		}
+		if (level.dimension() == Level.END) {
+			return 1;
+		}
+		DangerConfig config = PrimordialConfig.get().danger();
+		BlockPos spawn = level.getRespawnData().pos();
+		double scale = level.dimensionType().coordinateScale();
+		double distance = Math.hypot(pos.getX() * scale - spawn.getX(), pos.getZ() * scale - spawn.getZ());
+		double out = Math.clamp((distance - config.spawnSafeRadiusChunks() * 16) / config.gradientBlocks(), 0, 1);
+		return config.gradientStartDanger() + (1 - config.gradientStartDanger()) * out;
+	}
+
+	/**
+	 * Vanilla's regional difficulty for this danger: danger stands in for both the world's age and the chunk's inhabited
+	 * time, and limits what the moon adds. Danger 0 is vanilla's lowest value for the world's difficulty, 1 its highest.
+	 */
+	public static DifficultyInstance difficulty(ServerLevel level, BlockPos pos, double danger) {
+		return new DifficultyInstance(level.getDifficulty(), AGE_START + Math.round(danger * (AGE_FULL - AGE_START)),
+				Math.round(danger * INHABITED_FULL), level.getMoonBrightness(pos));
 	}
 
 	/**

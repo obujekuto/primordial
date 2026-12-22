@@ -38,7 +38,7 @@ The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`
 - Common, Uncommon, Rare, Epic and Legendary are shared rarity tiers for items and mobs.
 - A mob's rarity decides how many modifiers it has. An item's rarity follows the sum of its enchantment ranks.
 - There are no levels. Health, XP and enchanting work as in vanilla.
-- The wild is dangerous, and it calms down where players spend time. Chunks players have lived in for hours spawn few modified mobs; the area around world spawn spawns none.
+- The wild is dangerous, more so the further it is from world spawn, and it calms down where players spend time. Chunks players have lived in for hours spawn few modified mobs; the area around world spawn spawns none.
 - Rare and stronger mobs are rare events with real rewards: enchanted books, and for Legendary mobs a guaranteed prize.
 - Equipment provides insulation points; each keeps 1 °C of cold out. There are no separate cold or heat resistance values, and no armor warms and cools at once.
 - Wetness weakens insulation, down to nothing when Drenched, and chills the player.
@@ -147,22 +147,51 @@ Uncommon and rarer mobs have a nameplate. It shows the modifiers and their ranks
 
 ## 5. Danger
 
-There are no mob levels. How dangerous an area is depends on how much time players have spent there.
+There are no mob levels. How dangerous an area is depends on how far it is from world spawn and how much time players have spent there. Vanilla's regional difficulty follows the same value, so there is one difficulty system.
 
 ### Settled and wild chunks
 
-Vanilla records for every chunk how long players have spent near it (its *inhabited time*, the same counter vanilla's regional difficulty uses), and saves it with the world. Primordial reads it the other way round: the more time players spend in a chunk, the **safer** it gets.
+Unsettled land gets wilder with its distance from world spawn. Vanilla also records for every chunk how long players have spent near it (its *inhabited time*) and saves it with the world. Vanilla's own regional difficulty rises with it; Primordial reads it the other way round: the more time players spend in a chunk, the **safer** it gets.
 
 ```
 settled = min(1, settled hours / settle_hours)           settle_hours default 10
-danger  = max(dimension floor, (1 − settled) ^ settle_curve)
+wild    = gradient_start_danger + (1 − gradient_start_danger)
+          × min(1, blocks past the spawn area / gradient_blocks)      defaults 0.2 and 5000
+danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 ```
 
-- A chunk nobody has visited has danger 1, the most dangerous.
+- **Distance.** A chunk nobody has visited is as dangerous as its distance makes it:
+
+| Blocks from world spawn | Danger | What starts there |
+|---|---:|---|
+| up to 80 | 0 | only Common mobs |
+| just past 80 | 0.20 | Uncommon and stronger mobs |
+| 400 | 0.25 | the Killer Bunny, Vindicators in patrols |
+| 1,000 | 0.35 | |
+| 2,000 | 0.51 | Evokers and Ravagers in patrols |
+| 3,600 | 0.76 | Illusioners in patrols |
+| 4,500 | 0.91 | Legendary mobs |
+| 5,080 and more | 1 | everything at full odds and rank |
+
 - After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
-- **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is back at danger 1 after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
+- **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is as wild as its distance makes it after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
 - **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
-- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75).
+- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75). A Nether block counts as 8, as with portals, so a portal leads to land about as wild as where it stands: the floor up to about 250 blocks from below world spawn, danger 1 from about 635. The End has no gradient: it is danger 1 everywhere until settled.
+
+### Vanilla's regional difficulty
+
+Vanilla scales some things by a chunk's regional difficulty (RD) and clamped regional difficulty (CRD): how often zombies and skeletons wear armor, carry enchanted gear or pick up loot, bigger slimes, spider effects on Hard, door-breaking and reinforcing zombies, skeleton horse traps, and patrol sizes. In vanilla it rises with the world's age and the chunk's inhabited time. Primordial puts danger in place of both and leaves vanilla's formula alone otherwise:
+
+| World difficulty | RD at danger 0 | RD at danger 1, new moon to full moon | CRD at danger 0 → 1 |
+|---|---:|---:|---:|
+| Easy | 0.75 | 1.38–1.5 | 0 → 0 |
+| Normal | 1.5 | 3.5–4 | 0 → 0.75–1 |
+| Hard | 2.25 | 6–6.75 | 0.13 → 1 |
+
+- The world's difficulty setting and the moon stay multipliers on vanilla's part. They don't change danger, so rarity, modifiers and the sidebar color mean the same on every setting and night. The moon adds nothing at danger 0.
+- The world's age no longer matters: going further out raises the difficulty, waiting doesn't.
+- Raid waves go by the world's difficulty alone, as in vanilla; raiders' enchanted gear follows danger.
+- With the danger system off, regional difficulty is vanilla's.
 
 ### Rarity chances
 
@@ -182,7 +211,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 - Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
 - Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had.
 - Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
-- **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula with danger in place of the chunk's inhabited time, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids stay vanilla.
+- **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula on the regional difficulty above, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids keep vanilla's waves.
 - **The Killer Bunny.** A rabbit spawning naturally where danger is at least 25% turns into vanilla's Killer Bunny 1% of the time (`world.json`), and rolls rarity and modifiers from its own column.
 - **Rare and stronger mobs never despawn.** Walking away to make them despawn and respawn as a new roll doesn't work.
 
@@ -611,7 +640,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | File | Contains |
 |---|---|
 | `primordial.json` | Which systems are on, config version |
-| `danger.json` | Settling, abandoned land, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
+| `danger.json` | Distance gradient, settling, abandoned land, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
 | `player.json` | Ironman health, elytra flight, path speed. An elytra is a building tool, an alternative to scaffolding: `elytra_flight_speed` 0.015 is 3.3 blocks a second forward (walking is 4.3) and 2.3 up. Sprint flying is no faster: the client doubles its flying speed when it sprints, so the server halves the speed it sends |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |

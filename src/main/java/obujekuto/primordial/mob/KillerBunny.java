@@ -29,12 +29,12 @@ public final class KillerBunny {
 
 	/**
 	 * Called for each rabbit spawning naturally or with a new chunk, before it rolls. A new chunk has never been
-	 * lived in, so its danger is full outside the spawn area.
+	 * lived in, so only its distance from spawn counts.
 	 */
 	public static void maybeTurn(Rabbit rabbit, ServerLevelAccessor level) {
 		WorldConfig config = PrimordialConfig.get().world();
 		BlockPos pos = rabbit.blockPosition();
-		double danger = level instanceof ServerLevel serverLevel ? Danger.at(serverLevel, pos) : Danger.inSpawnArea(level.getLevel(), pos) ? 0 : 1;
+		double danger = level instanceof ServerLevel serverLevel ? Danger.at(serverLevel, pos) : Danger.wild(level.getLevel(), pos);
 		if (rabbit.getRandom().nextDouble() < config.killerBunnyChance() && danger >= config.killerBunnyMinDanger()) {
 			rabbit.setComponent(DataComponents.RABBIT_VARIANT, Rabbit.Variant.EVIL);
 		}

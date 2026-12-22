@@ -23,10 +23,12 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Danger
 
-- There are no mob levels. A chunk's danger falls as players spend time near it: an unvisited chunk is fully dangerous, and after 10 hours of play nearby it spawns only plain mobs.
-- Leave it, and the danger comes back: a settled chunk is fully dangerous again after 96 hours without players nearby. Only hours the server is running count. Both times are set in `danger.json`.
-- The area within 5 chunks of world spawn is always safe.
-- The Nether and the End never fully settle.
+- There are no mob levels. The area within 5 chunks of world spawn is always safe. From its edge, danger rises evenly with distance: 20% just outside, about 35% at 1,000 blocks, 60% at 2,500 and 100% from about 5,000.
+- Living somewhere makes it safe, however far out: after 10 hours of play near a chunk, it spawns only plain mobs.
+- Leave it, and the danger comes back over 96 hours without players nearby. Only hours the server is running count.
+- A block in the Nether counts as 8, as with portals. The End is fully dangerous everywhere. Neither ever fully settles: the Nether stays at 50% or more, the End at 75%.
+- Vanilla's regional difficulty follows the same danger. Mobs wearing armor, enchanted mob gear, skeleton horse traps and patrol sizes grow with it, and no longer with the world's age or the time you've lived in a place. The world's difficulty setting and the moon still count.
+- The distances and times are set in `danger.json`.
 
 ### Mob rarity
 
@@ -158,7 +160,7 @@ Each system has its own file in `config/primordial/`:
 | File | Contains |
 |---|---|
 | `primordial.json` | Which systems are on: danger, temperature, seasons, loot |
-| `danger.json` | How fast chunks settle and turn wild again, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
+| `danger.json` | How danger rises with distance from spawn, how fast chunks settle and turn wild again, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
 | `rarity.json` | Rarity chances for mobs, item rarity by rank sum, XP multipliers |
 | `mob_modifiers.json` | Each mob modifier's values, weight, lowest danger and the mobs it rolls on. Values go from `min` at rank I to `max` at rank X |
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |

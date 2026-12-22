@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **One difficulty system (2026-12-22):** danger rises with distance from world spawn, 20% just outside the safe area to
+  100% another 5,000 blocks out (`gradient_start_danger`, `gradient_blocks`); a Nether block counts as 8, the End is wild
+  everywhere. Settling works as before on top. Vanilla's regional and clamped regional difficulty follow danger instead
+  of the world's age and inhabited time.
 - **Climate and nameplates (2026-12-22):** the sidebar's Temperature is now the body's temperature, colored by how
   cold or hot it is, replacing the outside temperature and the Warmth line; players no longer see state names. The hunger
   bar shakes while temperature costs hunger. Wetness is a whole number from 0 to 100. Common mobs have no nameplates. A day lasts 20 minutes, a night 10.

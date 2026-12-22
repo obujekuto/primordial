@@ -46,6 +46,16 @@
 			"unit": "chunks",
 			"notes": "Always settled: no modified mobs"
 		},
+		"gradient_start_danger": {
+			"name": "Danger just outside the safe area",
+			"unit": "%",
+			"notes": "Where nobody has lived. 100% turns the gradient off: wild everywhere"
+		},
+		"gradient_blocks": {
+			"name": "Distance to full danger",
+			"unit": "blocks",
+			"notes": "From the safe area's edge until unsettled land is fully dangerous, rising evenly. A Nether block counts as 8; the End is always fully dangerous until settled"
+		},
 		"nether_danger_floor": {
 			"name": "Nether danger floor",
 			"unit": "%",
