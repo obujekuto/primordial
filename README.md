@@ -108,7 +108,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 These can be turned off in `world.json` or `player.json`:
 
 - Right-click harvests and replants crops.
-- Day and night length in real minutes (10 each by default, as in vanilla).
+- Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each).
 - Anvil repairs cost no levels and add no prior-work penalty.
 - The anvil never says "Too expensive!": costs stop at 39 levels.
 - Double doors open together.

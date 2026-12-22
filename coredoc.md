@@ -502,8 +502,8 @@ Seasons are the main source of immersion and long-term planning.
 
 ### The year
 
-- Four seasons of at least 20 in-game days each. Default: **24 days**, three full moon cycles, so a season always changes on the same moon phase. A year is 96 days, at most 32 hours of play, and less in practice because players sleep through most nights. Season length is configurable, with a minimum of 20.
-- A 24-day winter is about 8 hours of play without outdoor crops, so greenhouses and food storage are essential, not optional.
+- Four seasons of at least 20 in-game days each. Default: **24 days**, three full moon cycles, so a season always changes on the same moon phase. A year is 96 days, at most 48 hours of play, and less in practice because players sleep through most nights. Season length is configurable, with a minimum of 20.
+- A 24-day winter is up to 12 hours of play without outdoor crops, so greenhouses and food storage are essential, not optional.
 - The season is shared by the whole server and shown on the scoreboard.
 - **Weather.** Spring and autumn rain more often: each clear spell between rains is drawn as in vanilla and then multiplied by `spring_autumn_clear_weather` (0.5), so it rains about 1.7 times as often. Summer and winter keep vanilla's cycle. The season also decides whether it rains or snows.
 
@@ -519,7 +519,7 @@ Seasons are the main source of immersion and long-term planning.
 
 - **Winter is the heart of it.** Crops stop growing outside, nights are cold, and more mobs spawn. Players who stocked food, fuel and warm clothes in autumn are fine; players who did not must improvise. This is the "deliberate" loop: plan, prepare, endure.
 - **Greenhouses.** Crops still grow in winter if they have a roof, light and a heat source nearby. This gives players a building project and a reason to understand the temperature model.
-- **Day length.** Day and night last `day_minutes` and `night_minutes` real minutes (default 10 each, as in vanilla). Seasonal day length (long summer days, long winter nights) scales them; it is a config option, **off by default**, because long dark nights are more annoying than immersive. Sleeping still skips the night.
+- **Day length.** Day and night last `day_minutes` and `night_minutes` real minutes (default 20 and 10; vanilla has 10 each). Seasonal day length (long summer days, long winter nights) scales them; it is a config option, **off by default**, because long dark nights are more annoying than immersive. Sleeping still skips the night.
 
 ### Showing seasons to vanilla clients
 
