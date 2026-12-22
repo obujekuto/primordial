@@ -14,7 +14,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Temperature, wetness and insulation
 
 - Temperature is in °C. Your body follows what you feel: the outside temperature (biome, season, time of day, weather, altitude, shelter, water and nearby heat sources) after your clothing and wetness.
-- Seven body states: Freezing, Frigid, Cold, Comfortable, Warm, Hot and Overheating. Away from Comfortable you get hungrier; Frigid and colder slow you, Hot and hotter slow your attacks. At −20 °C you get vanilla's Freezing effect and its cold damage; at 42 °C heat stroke blinds you and then hurts.
+- The sidebar shows your body temperature, white from 5 to 25 °C, bluer the colder and redder the hotter. Outside that range you get hungrier and the hunger bar shakes; from −10 °C down you move and mine slower, from 37 °C up you attack slower. At −20 °C you get vanilla's Freezing effect and its cold damage; at 42 °C heat stroke blinds you and then hurts.
 - Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and 40 °C in the Basalt Deltas. The End is 0 °C.
 - Armor has a climate role: each insulation point keeps 1 °C of cold out, and in the heat it traps warmth. Leather (40 points) is needed in the coldest places and gives heat stroke in the hottest; diamond and netherite (12) and iron and copper (8) give a little warmth; chainmail and gold (0) are best in the heat. No armor is best everywhere.
 - Roofs and caves pull the temperature toward comfortable. Campfires, furnaces, fire and lava warm you, but never past 25 °C; the soul campfire is the strongest.
@@ -31,7 +31,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Mob rarity
 
 - Naturally spawned mobs roll a rarity from the danger where they spawn: Common, Uncommon, Rare, Epic or Legendary. Mobs from spawners, eggs, breeding and commands stay Common.
-- Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Each modifier has a rank from I to X that rises with the danger. Rare and stronger mobs show them on a nameplate, for example Fiery X Ethereal III **Zombie**; Common and Uncommon mobs have none. Uncommon and rarer mobs give off particles in their rarity colour.
+- Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Each modifier has a rank from I to X that rises with the danger. The nameplate shows them, for example Fiery X Ethereal III **Zombie**; Common mobs have none. Uncommon and rarer mobs give off particles in their rarity colour.
 - Rare and stronger mobs have more health and damage, give more XP and never despawn.
 - 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged. On-death modifiers only go off when a player or their pet made the kill.
 - Hits can carry fire, frost, poison or wither damage on top of the physical hit, from mobs and from weapons. Fire, Frost, Poison and Wither Protection cut it.
@@ -142,7 +142,7 @@ These can be turned off in `world.json` or `player.json`:
 
 ### Sidebar
 
-- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild). Below it are your body temperature and state (such as "3°C Cold"), your insulation, your wetness and, in the Overworld, the season and day. Each player sees only their own values.
+- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild). Below it are your body temperature, your insulation, your wetness and, in the Overworld, the season and day. Each player sees only their own values.
 
 ## Install
 

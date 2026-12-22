@@ -131,11 +131,11 @@ Mobs can spawn with random modifiers according to their rarity: 47 by default (M
 
 ### Nameplates
 
-Rare, Epic and Legendary mobs have a nameplate. It shows the modifiers and their ranks, then the mob's name, on one line, using the mob's normal custom name:
+Uncommon and rarer mobs have a nameplate. It shows the modifiers and their ranks, then the mob's name, on one line, using the mob's normal custom name:
 
 > Fiery X Ethereal III **Zombie**
 
-- Common and Uncommon mobs have no nameplate; Uncommon ones are told apart by their particles. The Killer Bunny always keeps vanilla's name.
+- Common mobs have no nameplate. The Killer Bunny always keeps vanilla's name.
 - The modifiers are white; "Zombie" uses the mob's rarity color. A modifier the mob's kind always has (a blaze's Fiery) isn't listed.
 - Uncommon and rarer mobs give off big dust particles in their rarity color, seen from 32 blocks: a faint mote for Uncommon, an aura for Rare, a denser one for Epic, and for Legendary an orange ring at its feet with rising sparks.
 - The modifier names shown must match the modifiers actually applied.
@@ -304,7 +304,7 @@ then:         feels like + wetness chill
 - Each insulation point keeps 1 °C of cold out, up to comfortable: a full leather set (40) keeps a −25 °C night comfortable.
 - In heat, insulation traps heat: nothing up to 25 °C, rising to 0.4 °C a point at 40 °C (`env_insulation_heat`). Leather in a summer desert means heat stroke; chainmail, gold or nothing is right there. Players change clothes for the climate, which is the reason insulation and armor are separate.
 - No armor has negative points. The Permeable enchantment takes points away, and below zero each point keeps 1 °C of heat out, down to comfortable.
-- The sidebar shows the body temperature with its state, the insulation and the wetness (section 12). `/primordial debug temperature` also shows the outside temperature.
+- The sidebar shows the body temperature, colored by its state, the insulation and the wetness (section 12). `/primordial debug temperature` also shows the outside temperature.
 
 **Biome table** (`biomes.json`, the Biomes sheet), °C on an autumn day in clear weather:
 
@@ -351,7 +351,7 @@ then:         feels like + wetness chill
 
 **Rain and snow** follow temperature: a seasonal biome snows in a season whose night is 0 °C or colder (biome + season − 5), and rains otherwise. Only the temperate biomes that have seasonal variants (section 13) change. In winter all of them snow, Plains (14 °C) being the warmest; taigas and windswept hills also snow in spring and autumn. Snow melts where it rains.
 
-**Body states:**
+**Body states.** The names are only used in this document, the config and the code; players see the temperature, and its color changes where the effects do:
 
 | Body temperature | State | Effect |
 |---:|---|---|
@@ -363,7 +363,7 @@ then:         feels like + wetness chill
 | 37 to 42 °C | Hot | Slower attacks (15%); hunger +20% |
 | 42 °C or hotter | Overheating | Heat stroke: Blindness, then damage (section 10); slower attacks; hunger +20% |
 
-Hunger means the player's own exhaustion from moving, mining and fighting goes up by that share. Frigid and Hot are the warnings; Freezing and Overheating are where damage starts.
+Hunger means the player's own exhaustion from moving, mining and fighting goes up by that share, and the hunger bar shakes meanwhile: vanilla's client shakes it when saturation is 0, so the server reports 0 to the client while the real saturation stays as it is. Frigid and Hot are the warnings; Freezing and Overheating are where damage starts.
 
 ### Insulation points
 
@@ -479,14 +479,14 @@ Body temperature, insulation and wetness are shown on the **scoreboard sidebar**
 
 ```
  Primordial
- Temperature   3°C Cold
+ Temperature   3°C
  Insulation    +40°C
  Wetness       Damp
  Season        Winter, day 3/24
 ```
 
 - The **title** is colored by the danger where the player stands (section 5): green when safe, through yellow, to red in the wild. It is gold when the danger system is off.
-- **Temperature** is the body's temperature and state, in blues from Cold to Freezing and orange to red from Warm to Overheating. The outside temperature isn't shown: next to the body's state it read as a contradiction (+20 °C but Cold).
+- **Temperature** is the body's temperature. Its color is the state: white when Comfortable, darker blues from Cold to Freezing, yellow to red from Warm to Overheating. The outside temperature isn't shown.
 - **Insulation** is the worn points after wetness, in °C.
 - **Wetness** is the wetness state, white when Dry and a darker blue the wetter.
 - **Season** shows the season and day, in the Overworld only.
@@ -719,10 +719,10 @@ Root: **Primordial: Survival** · "The world has weather now. Dress for it." · 
 
 | ID | Title | Description | Trigger | Frame | Parent |
 |---|---|---|---|---|---|
-| `survival/chilly` | A Chill in the Air | Feel your body temperature drop to Cold. Watch the scoreboard. | Body state Cold or colder | task | root |
-| `survival/warm_up` | Warm Hands | Warm up from Cold next to a campfire, furnace or other heat source | Leave Cold while within 5 blocks of a heat source | task | chilly |
+| `survival/chilly` | A Chill in the Air | Let your body temperature drop to 5 °C. Watch the scoreboard. | Body state Cold or colder | task | root |
+| `survival/warm_up` | Warm Hands | Warm up from 5 °C or colder next to a campfire, furnace or other heat source | Leave Cold while within 5 blocks of a heat source | task | chilly |
 | `survival/frozen` | Frostbite | Get the Freezing effect, from cold or from a Frostbitten mob | Freezing effect applied | task | chilly |
-| `survival/warm` | Breaking a Sweat | Feel your body temperature rise to Hot | Body state Hot or Overheating | task | root |
+| `survival/warm` | Breaking a Sweat | Let your body temperature rise to 37 °C | Body state Hot or Overheating | task | root |
 | `survival/heat_stroke` | Heat Stroke | Overheat until heat stroke blinds you. Shade, water or lighter clothes help | Body at 42 °C or hotter (Overheating) | task | warm |
 | `survival/cave_shelter` | Cool Down Below | Shelter underground, where temperature stays mild all year | Go from Hot or Cold to Comfortable while below Y 40 | task | warm |
 | `survival/wet` | Caught in the Rain | Get Wet. Wet clothes keep you warm only half as well | Wetness state Wet | task | root |

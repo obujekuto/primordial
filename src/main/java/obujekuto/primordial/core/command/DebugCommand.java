@@ -88,8 +88,8 @@ public final class DebugCommand {
 					double insulation = BodyTemperature.effectiveInsulation(player);
 					var data = player.getAttachedOrCreate(PrimordialData.PLAYER);
 					c.getSource().sendSuccess(() -> Component.literal(String.format(
-							"Body %.1f°C (%s), environment %.1f°C, insulation %+d°C, wetness %d (%+.2f/s)", data.temperature(),
-							BodyTemperature.state(player).label(), BodyTemperature.environment(player), Math.round(insulation),
+							"Body %.1f°C, environment %.1f°C, insulation %+d°C, wetness %d (%+.2f/s)", data.temperature(),
+							BodyTemperature.environment(player), Math.round(insulation),
 							data.wetness(), BodyTemperature.wetnessChange(player))), false);
 					return 1;
 				}));

@@ -1,28 +1,22 @@
 package obujekuto.primordial.temperature;
 
 /**
- * Body temperature bands in °C, coldest first, with the sidebar color: blues when cold, darkest at Freezing; orange to
+ * Body temperature bands in °C, coldest first, with the sidebar color (players never see the names): blues when cold, darkest at Freezing; orange to
  * red when hot. Freezing and Overheating are where freeze damage and heat stroke start.
  */
 public enum TemperatureState {
-	FREEZING("Freezing", 0x3377EE),
-	FRIGID("Frigid", 0x66AAFF),
-	COLD("Cold", 0xAADDFF),
-	COMFORTABLE("Comfortable", 0xFFFFFF),
-	WARM("Warm", 0xFFDD99),
-	HOT("Hot", 0xFF9944),
-	OVERHEATING("Overheating", 0xFF4444);
+	FREEZING(0x3377EE),
+	FRIGID(0x66AAFF),
+	COLD(0xAADDFF),
+	COMFORTABLE(0xFFFFFF),
+	WARM(0xFFDD99),
+	HOT(0xFF9944),
+	OVERHEATING(0xFF4444);
 
-	private final String label;
 	private final int color;
 
-	TemperatureState(String label, int color) {
-		this.label = label;
+	TemperatureState(int color) {
 		this.color = color;
-	}
-
-	public String label() {
-		return label;
 	}
 
 	public int color() {

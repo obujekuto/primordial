@@ -15,9 +15,9 @@ Nothing open.
 
 ## Done
 
-- **Climate and nameplates (2026-12-22):** the sidebar's Temperature is now the body's temperature with its state
-  ("3°C Cold"), replacing the outside temperature and the Warmth line; the climate itself plays the same. Wetness is a
-  whole number from 0 to 100. Only Rare and stronger mobs have nameplates. A day lasts 20 minutes, a night 10.
+- **Climate and nameplates (2026-12-22):** the sidebar's Temperature is now the body's temperature, colored by how
+  cold or hot it is, replacing the outside temperature and the Warmth line; players no longer see state names. The hunger
+  bar shakes while temperature costs hunger. Wetness is a whole number from 0 to 100. Common mobs have no nameplates. A day lasts 20 minutes, a night 10.
 - **Quests, round two (2026-12-22):** favor, objectives and reward on one page; one verb per kind of task; 14 mixed tasks
   with two objectives; a chat message on turn-in. Rarity asks for less (×1.25/×1.5/×2), the easiest tasks for more.
 - **Quest rework (2026-12-22):** Quest Books are readable written books with the green icon and a villager's request inside

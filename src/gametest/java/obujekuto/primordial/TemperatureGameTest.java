@@ -260,6 +260,9 @@ public class TemperatureGameTest {
 		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.1f) < 1e-6, Component.literal("Cold +10%"));
 		setBody(player, 40);
 		helper.assertTrue(Math.abs(BodyTemperature.scaleExhaustion(player, 1) - 1.2f) < 1e-6, Component.literal("Hot +20%"));
+		helper.assertValueEqual(BodyTemperature.shownSaturation(player, 5), 0f, Component.literal("the hunger bar shakes"));
+		setBody(player, 15);
+		helper.assertValueEqual(BodyTemperature.shownSaturation(player, 5), 5f, Component.literal("and stops when comfortable"));
 		helper.succeed();
 	}
 }

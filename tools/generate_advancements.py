@@ -25,10 +25,10 @@ TABS = {
 
 ROWS = [
     # Survival
-    ("survival/chilly", "A Chill in the Air", "Feel your body temperature drop to Cold. Watch the scoreboard", "snowball", "task", "survival/root", False, None),
-    ("survival/warm_up", "Warm Hands", "Warm up from Cold next to a campfire, furnace or other heat source", "campfire", "task", "survival/chilly", False, None),
+    ("survival/chilly", "A Chill in the Air", "Let your body temperature drop to 5 °C. Watch the scoreboard", "snowball", "task", "survival/root", False, None),
+    ("survival/warm_up", "Warm Hands", "Warm up from 5 °C or colder next to a campfire, furnace or other heat source", "campfire", "task", "survival/chilly", False, None),
     ("survival/frozen", "Frostbite", "Get the Freezing effect, from cold or from a Frostbitten mob", "powder_snow_bucket", "task", "survival/chilly", False, None),
-    ("survival/warm", "Breaking a Sweat", "Feel your body temperature rise to Hot", "blaze_powder", "task", "survival/root", False, None),
+    ("survival/warm", "Breaking a Sweat", "Let your body temperature rise to 37 °C", "blaze_powder", "task", "survival/root", False, None),
     ("survival/heat_stroke", "Heat Stroke", "Overheat until heat stroke blinds you. Shade, water or lighter clothes help", "magma_block", "task", "survival/warm", False, None),
     ("survival/cave_shelter", "Cool Down Below", "Shelter underground, where temperature stays mild all year", "stone", "task", "survival/warm", False, None),
     ("survival/wet", "Caught in the Rain", "Get Wet. Wet clothes keep you warm only half as well", "water_bucket", "task", "survival/root", False, None),

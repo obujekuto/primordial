@@ -49,6 +49,7 @@
 		"mob.SmallFireballMixin",
 		"patrol.PatrolSpawnerMixin",
 		"player.FireworkRocketItemMixin",
+		"player.HungerShakeMixin",
 		"player.PlayerDeathItemsMixin",
 		"player.PlayerExhaustionMixin",
 		"player.PlayerFallDamageMixin",

@@ -81,14 +81,13 @@ public final class BodyTemperature {
 				}
 			}
 		});
-		// the body's temperature, not the outside's: the number always agrees with the state next to it
+		// the body's temperature, not the outside's, colored by its state: the color changes where the effects do
 		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
 				return Optional.empty();
 			}
-			TemperatureState state = state(player);
 			long body = Math.round(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature());
-			return Optional.of(Component.literal(body + "°C " + state.label()).withColor(state.color()));
+			return Optional.of(Component.literal(body + "°C").withColor(state(player).color()));
 		});
 		Sidebar.addLine("insulation", Component.literal("Insulation"), player -> PrimordialConfig.get().systems().temperature()
 				? Optional.of(Component.literal(String.format("%+d°C", Math.round(effectiveInsulation(player)))))
@@ -153,6 +152,14 @@ public final class BodyTemperature {
 			case FREEZING, FRIGID, HOT, OVERHEATING -> 2;
 		};
 		return (float) (exhaustion * (1 + away * PrimordialConfig.get().temperature().hungerDrain()));
+	}
+
+	/**
+	 * The saturation the client is told. Vanilla shakes the hunger bar at 0, its only use there, so it shakes while the
+	 * body's temperature costs extra hunger. The player's real saturation stays as it is.
+	 */
+	public static float shownSaturation(ServerPlayer player, float saturation) {
+		return scaleExhaustion(player, 1) > 1 ? 0 : saturation;
 	}
 
 	/**

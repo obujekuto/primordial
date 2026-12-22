@@ -10,7 +10,7 @@
 			"text": "Warm Hands"
 		},
 		"description": {
-			"text": "Warm up from Cold next to a campfire, furnace or other heat source"
+			"text": "Warm up from 5 \u00b0C or colder next to a campfire, furnace or other heat source"
 		},
 		"icon": {
 			"id": "minecraft:campfire"
