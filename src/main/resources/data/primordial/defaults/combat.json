@@ -1,5 +1,5 @@
 {
-	"element_damage_per_rank": 0.1,
+	"element_damage_per_rank": 0.05,
 	"mob_element_mult": 1,
 	"secondary_element_share": 0.33,
 	"physical_main_chance": 0.6,

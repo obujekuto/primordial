@@ -202,8 +202,8 @@
 	"frostbitten": {
 		"name": "Frostbitten",
 		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
-		"min": 0.1,
-		"max": 1,
+		"min": 0.05,
+		"max": 0.5,
 		"unit": "+{}% Frost Damage",
 		"enabled": true,
 		"items": [
@@ -239,8 +239,8 @@
 	"venomous": {
 		"name": "Venomous",
 		"description": "Adds Poison damage to hits and applies Poison",
-		"min": 0.1,
-		"max": 1,
+		"min": 0.05,
+		"max": 0.5,
 		"unit": "+{}% Poison Damage",
 		"enabled": true,
 		"items": [
@@ -257,8 +257,8 @@
 	"withering": {
 		"name": "Withering",
 		"description": "Adds Wither damage to hits and applies Wither",
-		"min": 0.1,
-		"max": 1,
+		"min": 0.05,
+		"max": 0.5,
 		"unit": "+{}% Wither Damage",
 		"enabled": true,
 		"items": [

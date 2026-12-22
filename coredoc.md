@@ -162,6 +162,8 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 Besides the physical hit there are four elements: fire, frost, poison and wither.
 
 - A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. A weapon holds only one of these enchantments. A mob's main element hits in full and a second one deals a third (`secondary_element_share`).
+- A weapon's element adds 5% of the hit per rank, 50% at X (frost half that, since it also slows).
+- Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by up to 75%.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
 - Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Physical, Projectile, Blast, Fire, Frost, Poison and Wither) give 2% per rank on each piece, 20% at X, so four pieces at X are exactly the 80% cap, and a piece can have only one of them.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
@@ -267,9 +269,9 @@ Common and Uncommon mobs have vanilla health and damage; their modifiers change 
 
 | Rarity | Health | At least | Damage |
 |---|---:|---:|---:|
-| Rare | ×2 | 80 | ×1.2 |
-| Epic | ×3 | 200 | ×1.4 |
-| Legendary | ×6 | 800 | ×1.6 |
+| Rare | ×2 | 60 | ×1.2 |
+| Epic | ×3 | 150 | ×1.4 |
+| Legendary | ×6 | 600 | ×1.6 |
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 

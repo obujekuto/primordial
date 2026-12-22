@@ -37,10 +37,10 @@ public class ElementsGameTest {
 		sword.enchant(enchantment(helper, Primordial.id("withering")), 10);
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(pig.getHealth(), 2f, Component.literal("a 4 damage hit and wither X's 4 more"));
+		helper.assertValueEqual(pig.getHealth(), 4f, Component.literal("a 4 damage hit and wither X's 2 more"));
 
 		var poisoned = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
-		poisoned.setHealth(6);
+		poisoned.setHealth(5.5f);
 		ItemStack dagger = new ItemStack(Items.IRON_SWORD);
 		dagger.enchant(enchantment(helper, Primordial.id("venomous")), 10);
 		player.setItemInHand(InteractionHand.MAIN_HAND, dagger);
@@ -138,6 +138,30 @@ public class ElementsGameTest {
 			helper.assertTrue(Math.abs(player.getHealth() - 18) < 1e-3, Component.literal("10 fire damage becomes 2, health " + player.getHealth()));
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void mobsAreImmuneToTheirKindsElement(GameTestHelper helper) {
+		for (var kind : java.util.Map.ofEntries(
+				java.util.Map.entry(EntityTypes.HUSK, Elements.Element.FIRE), java.util.Map.entry(EntityTypes.PARCHED, Elements.Element.FIRE),
+				java.util.Map.entry(EntityTypes.BLAZE, Elements.Element.FIRE), java.util.Map.entry(EntityTypes.MAGMA_CUBE, Elements.Element.FIRE),
+				java.util.Map.entry(EntityTypes.GHAST, Elements.Element.FIRE), java.util.Map.entry(EntityTypes.BOGGED, Elements.Element.POISON),
+				java.util.Map.entry(EntityTypes.CAVE_SPIDER, Elements.Element.POISON), java.util.Map.entry(EntityTypes.STRAY, Elements.Element.FROST),
+				java.util.Map.entry(EntityTypes.FROSTBITE, Elements.Element.FROST), java.util.Map.entry(EntityTypes.WITHER_SKELETON, Elements.Element.WITHER),
+				java.util.Map.entry(EntityTypes.WITHER, Elements.Element.WITHER)).entrySet()) {
+			var mob = (net.minecraft.world.entity.LivingEntity) kind.getKey().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			helper.assertValueEqual(Elements.resistance(mob, kind.getValue()), 1.0, Component.literal(kind.getKey() + " against " + kind.getValue()));
+		}
+		var player = helper.makeMockServerPlayerInLevel();
+		var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 2, 1));
+		obujekuto.primordial.mob.MobRarity.assign(husk, obujekuto.primordial.core.data.MobData.COMMON);
+		husk.getAttribute(Attributes.ARMOR).setBaseValue(0);
+		ItemStack sword = new ItemStack(Items.IRON_SWORD);
+		sword.enchant(enchantment(helper, Primordial.id("fire_aspect")), 10);
+		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+		husk.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
+		helper.assertValueEqual(husk.getHealth(), 16f, Component.literal("Fire Aspect adds nothing against a Husk"));
+		helper.succeed();
 	}
 
 	@GameTest

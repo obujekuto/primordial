@@ -39,6 +39,7 @@
 		"mob.CreeperAccessor",
 		"mob.CreeperMixin",
 		"mob.EndermanTakeBlockGoalMixin",
+		"mob.FireMobsMixin",
 		"mob.MobAccessor",
 		"mob.MobEffectChanceMixin",
 		"mob.MobMixin",

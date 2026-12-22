@@ -68,7 +68,7 @@ public class ItemEffectGameTest {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "venomous"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 48, Component.literal("2.4 seconds of Poison at rank I"));
+		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 44, Component.literal("2.2 seconds of Poison at rank I"));
 		helper.succeed();
 	}
 
@@ -154,7 +154,7 @@ public class ItemEffectGameTest {
 		pig.hurtServer(helper.getLevel(), marker.damageSources().playerAttack(marker), 1);
 		helper.runAfterDelay(20, () -> {
 			pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-			helper.assertTrue(Math.abs(pig.getMaxHealth() - pig.getHealth() - 1 - 5.2) < 1e-3, Component.literal("2 physical and 2 poison, both 30% higher, health " + pig.getHealth()));
+			helper.assertTrue(Math.abs(pig.getMaxHealth() - pig.getHealth() - 1 - 3.9) < 1e-3, Component.literal("2 physical and 1 poison, both 30% higher, health " + pig.getHealth()));
 			helper.succeed();
 		});
 	}
