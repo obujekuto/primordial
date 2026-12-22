@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface MobAccessor {
 	@Accessor("goalSelector")
 	GoalSelector primordial$goalSelector();
+
+	@Accessor("persistenceRequired")
+	void primordial$setPersistenceRequired(boolean required);
 }

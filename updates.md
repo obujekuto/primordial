@@ -15,7 +15,7 @@ Nothing open.
 
 ## Done
 
-- **Tougher rare mobs and bosses (2026-12-22):** minimum health of 80 for Rare, 200 for Epic and 800 for Legendary mobs; Ender Dragon 800, Wither 900, Warden 1,000.
+- **Tougher rare mobs and bosses (2026-12-22):** minimum health of 80 for Rare, 200 for Epic and 800 for Legendary mobs; Ender Dragon 300, Wither 400, Warden 1,000. Pieces of split slimes and magma cubes are Common.
 - **Quick Charge (2026-12-22):** ranks spread evenly and stop at a 0.5 s load at X, vanilla's best, instead of 0.2 s.
 - **Multishot fix (2026-12-22):** the extra bolts bounced off a target the first bolt had just hit; now they hit it too.
 - **One element per weapon (2026-12-22):** Fire Aspect or Flame, Frostbitten, Venomous and Withering exclude each other.

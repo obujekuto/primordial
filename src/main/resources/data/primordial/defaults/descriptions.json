@@ -82,7 +82,7 @@
 		"health_min_rare": {
 			"name": "Rare mob minimum health",
 			"unit": "HP",
-			"notes": "Applies when the multiplier gives less. Hulking adds on top. Smaller slimes and magma cubes get a share, tamed wolves none"
+			"notes": "Applies when the multiplier gives less. Hulking adds on top. Small slimes and magma cubes get a share, tamed wolves none"
 		},
 		"health_min_epic": {
 			"name": "Epic mob minimum health",

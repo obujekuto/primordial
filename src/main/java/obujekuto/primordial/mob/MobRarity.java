@@ -1,11 +1,14 @@
 package obujekuto.primordial.mob;
 
+import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ConversionType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityTypes;
@@ -21,6 +24,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.loot.KillRules;
+import obujekuto.primordial.mixin.mob.MobAccessor;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
@@ -58,9 +62,19 @@ public final class MobRarity {
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
 			MobData data = previous.getAttached(PrimordialData.MOB);
-			if (data != null) {
-				assign(converted, data);
+			if (data == null) {
+				return;
 			}
+			if (params.type() != ConversionType.SPLIT_ON_DEATH) {
+				assign(converted, data);
+				return;
+			}
+			// Pieces of a slime or magma cube are Common, without the nameplate and permanence vanilla copied over.
+			if (previous.hasCustomName() && previous.getCustomName().equals(MobModifiers.nameplate(previous, data))) {
+				converted.setCustomName(null);
+				((MobAccessor) converted).primordial$setPersistenceRequired(false);
+			}
+			assign(converted, new MobData(Rarity.COMMON, List.of(), false, data.spawn(), Optional.empty()));
 		});
 	}
 
@@ -85,7 +99,7 @@ public final class MobRarity {
 		}
 	}
 
-	/** The share of its rarity's minimum health a mob gets: less for small slimes, so splitting doesn't multiply it, and none for pets. */
+	/** The share of its rarity's minimum health a mob gets: less for small slimes and none for pets. */
 	private static double minHealthShare(Mob mob) {
 		if (mob instanceof AbstractCubeMob cube) {
 			return Math.min(1, Math.pow((double) cube.getSize() / FULL_CUBE_SIZE, 2));

@@ -240,7 +240,7 @@ public class DangerGameTest {
 	}
 
 	@GameTest
-	public void splitSlimesShareTheMinimumHealth(GameTestHelper helper) {
+	public void piecesOfASplitSlimeAreCommon(GameTestHelper helper) {
 		var slime = helper.spawn(EntityTypes.SLIME, new BlockPos(1, 2, 1));
 		slime.setSize(4, true);
 		MobRarity.assign(slime, new MobData(Rarity.LEGENDARY, List.of()));
@@ -250,7 +250,10 @@ public class DangerGameTest {
 		var pieces = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.cubemob.Slime.class, new AABB(slime.blockPosition()).inflate(3), piece -> piece != slime && piece.getSize() == 2);
 		helper.assertFalse(pieces.isEmpty(), Component.literal("split"));
 		for (var piece : pieces) {
-			helper.assertTrue(piece.getMaxHealth() <= 200.01f, Component.literal("piece has " + piece.getMaxHealth()));
+			helper.assertValueEqual(piece.getAttached(PrimordialData.MOB).rarity(), Rarity.COMMON, Component.literal("piece's rarity"));
+			helper.assertValueEqual(piece.getMaxHealth(), 4f, Component.literal("piece's health"));
+			helper.assertFalse(piece.hasCustomName(), Component.literal("piece has a nameplate"));
+			helper.assertFalse(piece.isPersistenceRequired(), Component.literal("piece never despawns"));
 			piece.discard();
 		}
 		helper.succeed();
@@ -258,7 +261,7 @@ public class DangerGameTest {
 
 	@GameTest
 	public void bossesHaveTheirOwnHealth(GameTestHelper helper) {
-		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 800f, EntityTypes.WITHER, 900f, EntityTypes.WARDEN, 1000f).entrySet()) {
+		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 300f, EntityTypes.WITHER, 400f, EntityTypes.WARDEN, 1000f).entrySet()) {
 			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);
 			boss.setAttached(PrimordialData.MOB, MobData.COMMON);
 			boss.setNoAi(true);

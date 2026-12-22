@@ -255,7 +255,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 ### Which mobs
 
 - Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
-- Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had.
+- Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had. The pieces of a split slime or magma cube are Common, so one Legendary gives one prize.
 - Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
 - **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula on the regional difficulty above, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids keep vanilla's waves.
 - **The Killer Bunny.** A rabbit spawning naturally where danger is at least 25% turns into vanilla's Killer Bunny 1% of the time (`world.json`), and rolls rarity and modifiers from its own column.
@@ -271,9 +271,9 @@ Common and Uncommon mobs have vanilla health and damage; their modifiers change 
 | Epic | ×3 | 200 | ×1.4 |
 | Legendary | ×6 | 800 | ×1.6 |
 
-The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth), so splitting doesn't multiply it. A tamed wolf loses it and keeps only the multiplier.
+The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 
-The bosses have more than vanilla's health, however they appear: the Ender Dragon 800 (vanilla 200), the Wither 900 (300) and the Warden 1,000 (500). Minecraft caps health at 1,024, so a Rare or stronger boss stops there.
+The bosses have more than vanilla's health, however they appear: the Ender Dragon 300 (vanilla 200), the Wither 400 (300) and the Warden 1,000 (500). The first two are raised less because they are hard to hit: the dragon flies, takes a quarter of the damage outside its head and neck and ignores arrows while perched, and the Wither flies and ignores arrows below half health. Minecraft caps health at 1,024, so a Rare or stronger boss stops there.
 
 Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for Rare, ×6 for Epic and ×10 for Legendary mobs, before area fatigue.
 
