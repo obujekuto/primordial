@@ -48,10 +48,11 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10.
-- 52 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Quick-drying, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- 51 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only, 3.2% per rank on each piece, so rank V matches vanilla's Protection IV.
 - The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.
+- Marking, on bows, crossbows and tridents, makes targets glow and take 10% more damage from everything. Waterproof keeps you drier and dries you faster.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
 

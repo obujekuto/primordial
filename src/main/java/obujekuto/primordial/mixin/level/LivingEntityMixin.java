@@ -73,7 +73,7 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		float scaled = ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(MobModifiers.sunproof(ItemEffects.cushioned(scaled, self, source), self, source), self, source);
-		return ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source);
+		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);
 	}
 
 	/** Grievous: no healing above half health near a Grievous mob. */

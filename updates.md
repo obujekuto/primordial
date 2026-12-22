@@ -16,6 +16,8 @@ Nothing open.
 ## Done
 
 - **Round of 2026-12-22 decisions:**
+  - Marked targets take 10% more damage (`marked_damage`), Quick-drying merged into Waterproof, Parrying's Weakness
+    doubled (5 s at rank X), Silk Touch weight 6.
   - All enchantment weights rebalanced in five steps: 20 basic, 10 common, 6 situational or weak, 3 rare, 2 very rare.
     The Vanilla enchants sheet has a Weight column now. Enchantment values stay off items (too much text).
   - Abandoned chunks turn wild again over `abandon_hours` (96) without players nearby; spawn stays safe.

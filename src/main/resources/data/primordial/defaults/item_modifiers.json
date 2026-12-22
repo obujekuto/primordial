@@ -148,28 +148,12 @@
 		],
 		"weight": 10
 	},
-	"quick_drying": {
-		"name": "Quick-drying",
-		"description": "+ drying speed",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "+{}% Drying Speed",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"elytra"
-		],
-		"weight": 6
-	},
 	"water_repellent": {
 		"name": "Waterproof",
-		"description": "− wetness gain",
+		"description": "Less wetness, and faster drying",
 		"min": 0.02,
 		"max": 0.2,
-		"unit": "-{}% Wetness",
+		"unit": "{}% Less Wetness, Faster Drying",
 		"enabled": true,
 		"items": [
 			"helmet",
@@ -388,8 +372,8 @@
 	"parrying": {
 		"name": "Parrying",
 		"description": "Blocking a melee hit gives the attacker Weakness",
-		"min": 0.25,
-		"max": 2.5,
+		"min": 0.5,
+		"max": 5,
 		"unit": "{}s Weakness on Block",
 		"enabled": true,
 		"items": [
@@ -621,10 +605,10 @@
 	},
 	"marking": {
 		"name": "Marking",
-		"description": "Hits make the target glow",
+		"description": "Hits make the target glow and take more damage",
 		"min": 1,
 		"max": 10,
-		"unit": "{}s Glowing on Hit",
+		"unit": "{}s Marked on Hit",
 		"enabled": true,
 		"items": [
 			"trident",

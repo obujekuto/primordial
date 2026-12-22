@@ -58,6 +58,8 @@ public final class ItemEffects {
 	private static final int REAPING_FOOD = 2;
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
 	private static final Map<LivingEntity, Long> LAST_FROZEN = new WeakHashMap<>();
+	/** Game time each entity's Marking runs out. */
+	private static final Map<LivingEntity, Long> MARKED_UNTIL = new WeakHashMap<>();
 	/** Vampiric healing per entity in the current second: [second, healed]. */
 	private static final Map<UUID, double[]> VAMPIRIC_HEALED = new HashMap<>();
 
@@ -122,6 +124,10 @@ public final class ItemEffects {
 				if (seconds > 0) {
 					victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20)), attacker);
 				}
+			}
+			double marking = value(weapon, "marking");
+			if (marking > 0) {
+				MARKED_UNTIL.merge(victim, victim.level().getGameTime() + Math.round(marking * 20), Math::max);
 			}
 		});
 	}
@@ -291,6 +297,12 @@ public final class ItemEffects {
 			return amount;
 		}
 		return (float) (amount * (1 + value(weapon, "executing")));
+	}
+
+	/** Marking: a marked target takes more damage from everything while it glows. */
+	public static float markedDamage(float amount, LivingEntity victim) {
+		return victim.hasEffect(MobEffects.GLOWING) && victim.level().getGameTime() < MARKED_UNTIL.getOrDefault(victim, 0L)
+				? (float) (amount * (1 + PrimordialConfig.get().combat().markedDamage())) : amount;
 	}
 
 	/** Resilient: harmful effects on the wearer are shorter by the summed value of its worn pieces. */

@@ -44,7 +44,7 @@ COPY_CHANGES = {
     "power": lambda e: e.update(supported_items="#primordial:launchers"),
     "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
 }
-RETIRED = ["breathable", "hasty"]
+RETIRED = ["breathable", "hasty", "quick_drying"]
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
 

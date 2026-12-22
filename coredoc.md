@@ -90,12 +90,13 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 52 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 51 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
-- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Quick-drying, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
+- Marking makes a target glow for the rank's seconds, and it takes 10% more damage from everything while marked (`marked_damage` in `combat.json`). Other glowing doesn't count.
 
 **How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:
 
@@ -103,8 +104,8 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 |---:|---|---|
 | 20 | Basic | Sharpness, Power, Efficiency, Density, Physical Protection |
 | 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge and the like |
-| 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Marking, Waterproof, Quick-drying, Velocity and the like |
-| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Multishot, Riptide, Silk Touch and the like |
+| 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity and the like |
+| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Infinity, Mending |
 
 **Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
@@ -391,7 +392,7 @@ Without the right gear, players help themselves: in the cold with campfires, fur
 
 ### Wetness
 
-Wetness (0–100%) is a separate player value. Each second it rises by 10 under water, 4 standing in water, 2 in powder snow and 1 in the rain. The Waterproof enchantment slows that.
+Wetness (0–100%) is a separate player value. Each second it rises by 10 under water, 4 standing in water, 2 in powder snow and 1 in the rain. The Waterproof enchantment slows that, and speeds up drying.
 
 Wetness weakens insulation and chills the player:
 
@@ -407,7 +408,7 @@ A Drenched player's clothes keep no warmth in, and the wet itself makes them col
 
 ### Drying
 
-With nothing wetting them, players dry by 0.08% a second, plus 0.025% for every 10 °C of outside temperature above 0, plus up to 0.7% next to a heat source (the soul campfire's full warmth; weaker sources dry slower). Quick-drying speeds it up. From Drenched to Dry takes about 20 minutes in the cold, 15 in temperate places, 10 in warm ones, and about 2 minutes next to a soul campfire.
+With nothing wetting them, players dry by 0.08% a second, plus 0.025% for every 10 °C of outside temperature above 0, plus up to 0.7% next to a heat source (the soul campfire's full warmth; weaker sources dry slower). Waterproof speeds it up, by its value on each piece. From Drenched to Dry takes about 20 minutes in the cold, 15 in temperate places, 10 in warm ones, and about 2 minutes next to a soul campfire.
 
 ### How it plays out
 

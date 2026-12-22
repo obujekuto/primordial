@@ -16,7 +16,7 @@ import obujekuto.primordial.Primordial;
 public final class ReferenceCheck {
 	/** Item modifiers read in code by id; each needs a config entry and a primordial: enchantment. */
 	private static final Set<String> ITEM_IDS = Set.of("bountiful", "crippling", "cushioned", "executing", "felling", "fire_protection", "frost_protection", "frostbitten", "harvesting", "hearty",
-			"insulated", "keen", "magnetic", "marking", "nightsight", "nimble", "parrying", "permeable", "poison_protection", "prospecting", "quick_drying",
+			"insulated", "keen", "magnetic", "marking", "nightsight", "nimble", "parrying", "permeable", "poison_protection", "prospecting",
 			"rallying", "reaping", "reeling", "reflective", "resilient", "savage", "sifting", "smelting", "spiked", "stunning", "sturdy", "tilling",
 			"vampiric", "veining", "velocity", "venomous", "water_repellent", "weakening", "wither_protection", "withering");
 	/** Mob modifiers read in code by id; each needs a config entry. */

@@ -134,6 +134,11 @@
 			"unit": "HP per second",
 			"notes": "Most a Vampiric weapon heals each second"
 		},
+		"marked_damage": {
+			"name": "Marked damage",
+			"unit": "%",
+			"notes": "Extra damage a target takes while marked by a Marking weapon"
+		},
 		"frost_attack_speed": {
 			"name": "Frost attack speed",
 			"unit": "%",

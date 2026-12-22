@@ -11,6 +11,7 @@ public record CombatConfig(
 		@Range(min = 0, max = 1) double resistanceCap,
 		@Range(min = 0, max = 1) double thornedMaxFraction,
 		@Range(min = 0, max = 1000) double vampiricMaxPerSecond,
+		@Range(min = 0, max = 10) double markedDamage,
 		@Range(min = 0, max = 1) double frostAttackSpeed,
 		@Range(min = 0, max = 60) double stunSeconds,
 		@Range(min = 0, max = 60) double playerStunSeconds,

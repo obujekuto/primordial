@@ -209,7 +209,7 @@ public final class BodyTemperature {
 
 	/**
 	 * Wetness gained this second from water, rain and powder snow, slowed by Waterproof; or, with nothing wetting
-	 * the player, lost to drying, faster by a heat source or in warmth and with Quick-drying.
+	 * the player, lost to drying, faster by a heat source or in warmth and with Waterproof.
 	 */
 	public static double wetnessChange(ServerPlayer player) {
 		return wetnessChange(player, heatSource(player));
@@ -237,8 +237,9 @@ public final class BodyTemperature {
 		double drying = 1;
 		for (EquipmentSlot slot : WORN) {
 			ItemStack stack = player.getItemBySlot(slot);
-			repellent *= 1 - ItemEffects.value(stack, "water_repellent");
-			drying += ItemEffects.value(stack, "quick_drying");
+			double waterproof = ItemEffects.value(stack, "water_repellent");
+			repellent *= 1 - waterproof;
+			drying += waterproof;
 		}
 		if (gain > 0) {
 			return gain * config.wetnessGain() * repellent;

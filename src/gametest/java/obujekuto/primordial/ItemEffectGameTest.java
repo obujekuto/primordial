@@ -126,6 +126,19 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
+	public void markedTargetsTakeMoreDamage(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.BOW, 10, "marking"));
+		Pig marked = pig(helper);
+		Pig glowing = pig(helper);
+		glowing.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.GLOWING, 100));
+		marked.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+		helper.assertTrue(marked.hasEffect(MobEffects.GLOWING), Component.literal("marked target glows"));
+		helper.assertValueEqual(ItemEffects.markedDamage(10, marked), 11f, Component.literal("marked target"));
+		helper.assertValueEqual(ItemEffects.markedDamage(10, glowing), 10f, Component.literal("a target that only glows"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void resilientShortensHarmfulEffects(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
 		player.setItemSlot(EquipmentSlot.CHEST, TestItems.enchanted(helper, Items.IRON_CHESTPLATE, 10, "resilient"));
