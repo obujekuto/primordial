@@ -15,6 +15,13 @@ Nothing open.
 
 ## Done
 
+- **Round of 2026-12-22 decisions:**
+  - Abandoned chunks turn wild again over `abandon_hours` (96) without players nearby; spawn stays safe.
+  - Physical Protection is the only Protection the game hands out: 3.2% per rank, V matching vanilla's IV.
+  - The sidebar title is colored by local danger, green to red.
+  - Structure chests roll loot by how dangerous the structure is (Chest loot sheet, `chest_danger.json`), not the area.
+  - Patrol size follows danger, and settled land only sends Pillagers. Fixed patrols never bringing anyone but
+    Pillagers.
 - **Protection is melee-only (2026-12-22):** it cuts melee hits and nothing else (`#primordial:melee`). Off wolf armor
   again, since wolf armor already takes melee hits whole and Protection had nothing left to cut.
 - **Round of 2026-12-21 decisions:**

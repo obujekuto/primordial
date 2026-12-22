@@ -5,13 +5,22 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.PatrolSpawner;
+import net.minecraft.world.phys.AABB;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.core.data.Settling;
+import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.mob.Danger;
 import obujekuto.primordial.mob.MobRarity;
+import obujekuto.primordial.patrol.Patrols;
 import obujekuto.primordial.rarity.Rarity;
 
 public class DangerGameTest {
@@ -30,6 +39,95 @@ public class DangerGameTest {
 		chunk.setInhabitedTime(before);
 		helper.assertTrue(Danger.inSpawnArea(level, level.getRespawnData().pos()), Component.literal("world spawn is in the spawn area"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void anAbandonedChunkTurnsWildAgain(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var chunk = level.getChunkAt(helper.absolutePos(new BlockPos(1, 2, 1)));
+		long hour = 72_000;
+		long now = level.getGameTime();
+		long lived = chunk.getInhabitedTime();
+		// settled 10 h, then left alone
+		for (var expected : java.util.Map.of(0, 10.0, 48, 5.0, 96, 0.0, 500, 0.0).entrySet()) {
+			chunk.setAttached(PrimordialData.SETTLING, new Settling(10 * hour, lived, now - expected.getKey() * hour));
+			helper.assertValueEqual(Danger.settledHours(level, chunk), expected.getValue(), Component.literal("after " + expected.getKey() + " empty hours"));
+		}
+		// 48 empty hours, then 2 with a player there
+		chunk.setAttached(PrimordialData.SETTLING, new Settling(10 * hour, lived, now - 50 * hour));
+		chunk.setInhabitedTime(lived + 2 * hour);
+		helper.assertValueEqual(Danger.settledHours(level, chunk), 7.0, Component.literal("settles again from what was left"));
+		// the record is renewed every ten minutes of play
+		chunk.setInhabitedTime(3 * hour);
+		chunk.setAttached(PrimordialData.SETTLING, new Settling(hour, 2 * hour, now - hour));
+		Danger.inhabited(level, chunk);
+		helper.assertValueEqual(chunk.getAttached(PrimordialData.SETTLING), new Settling(2 * hour, 3 * hour, now), Component.literal("recorded"));
+		chunk.removeAttached(PrimordialData.SETTLING);
+		chunk.setInhabitedTime(lived);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theSidebarTitleShowsDanger(GameTestHelper helper) {
+		helper.assertValueEqual(Sidebar.dangerColor(0), 0x55FF55, Component.literal("safe is green"));
+		helper.assertValueEqual(Sidebar.dangerColor(0.5), 0xFFFF55, Component.literal("halfway is yellow"));
+		helper.assertValueEqual(Sidebar.dangerColor(1), 0xFF5555, Component.literal("wild is red"));
+		helper.succeed();
+	}
+
+	/** Spawns a patrol of this size through vanilla's spawner. */
+	private static List<PatrollingMonster> patrol(GameTestHelper helper, BlockPos pos, int size) {
+		var level = helper.getLevel();
+		try {
+			var spawnMember = PatrolSpawner.class.getDeclaredMethod("spawnPatrolMember", ServerLevel.class, BlockPos.class, RandomSource.class, boolean.class);
+			spawnMember.setAccessible(true);
+			for (int i = 0; i < size; i++) {
+				spawnMember.invoke(new PatrolSpawner(), level, pos, level.getRandom(), i == 0);
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+		var members = level.getEntitiesOfClass(PatrollingMonster.class, new AABB(pos).inflate(4));
+		helper.assertTrue(members.stream().noneMatch(mob -> mob.getType() == EntityTypes.RAVAGER && !mob.isVehicle()), Component.literal("Ravagers are ridden"));
+		members.forEach(net.minecraft.world.entity.Entity::discard);
+		return members;
+	}
+
+	@GameTest(maxTicks = 200)
+	public void patrolsFollowDanger(GameTestHelper helper) {
+		var level = helper.getLevel();
+		// far from world spawn, which is always safe
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1)).offset(2000, 0, 0);
+		level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+		// entities load a little after the chunk
+		helper.startSequence().thenExecuteAfter(60, () -> patrolsFollowDanger(helper, pos))
+				.thenExecute(() -> level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false)).thenSucceed();
+	}
+
+	private static void patrolsFollowDanger(GameTestHelper helper, BlockPos pos) {
+		var level = helper.getLevel();
+		var chunk = level.getChunkAt(pos);
+		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+		chunk.setInhabitedTime(100 * 72_000L);
+		float settled = Patrols.difficulty(level, pos).getEffectiveDifficulty();
+		var members = patrol(helper, pos, 5);
+		helper.assertTrue(members.size() == 5 && members.stream().allMatch(mob -> mob.getType() == EntityTypes.PILLAGER),
+				Component.literal("settled land gets Pillagers: " + members));
+
+		chunk.setInhabitedTime(0);
+		helper.assertTrue(Patrols.difficulty(level, pos).getEffectiveDifficulty() > settled, Component.literal("bigger patrols in the wild"));
+		var seen = new java.util.HashSet<net.minecraft.world.entity.EntityType<?>>();
+		for (int i = 0; i < 100; i++) {
+			members = patrol(helper, pos, 5);
+			helper.assertValueEqual(members.size(), 5, Component.literal("members"));
+			members.forEach(mob -> seen.add(mob.getType()));
+			helper.assertTrue(members.stream().filter(mob -> mob.getType() == EntityTypes.RAVAGER).count() <= 1, Component.literal("one Ravager at most"));
+			helper.assertTrue(members.stream().filter(mob -> mob.getType() == EntityTypes.EVOKER || mob.getType() == EntityTypes.ILLUSIONER).count() <= 1,
+					Component.literal("one spellcaster at most"));
+		}
+		helper.assertTrue(seen.contains(EntityTypes.VINDICATOR) && seen.contains(EntityTypes.EVOKER) && seen.contains(EntityTypes.RAVAGER),
+				Component.literal("other illagers in the wild: " + seen));
 	}
 
 	@GameTest

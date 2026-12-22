@@ -85,8 +85,14 @@ public class ElementsGameTest {
 			piece.enchant(protection, 10);
 			pig.setItemSlot(slot, piece);
 		}
-		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(level, pig, hit), 20f,
-				Component.literal("four pieces of Physical Protection X: 20 points, the 80% cap"));
+		helper.assertTrue(EnchantmentHelper.getDamageProtection(level, pig, hit) >= 20,
+				Component.literal("four pieces of Physical Protection X reach vanilla's cap of 20 points, 80%"));
+		var solo = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
+		ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+		helmet.enchant(protection, 5);
+		solo.setItemSlot(EquipmentSlot.HEAD, helmet);
+		float points = EnchantmentHelper.getDamageProtection(level, solo, hit);
+		helper.assertTrue(Math.abs(points - 4) < 1e-4, Component.literal("one piece at V: vanilla Protection IV's 4 points, 16%, got " + points));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);

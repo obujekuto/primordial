@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.numbers.BlankFormat;
 import net.minecraft.network.chat.numbers.FixedFormat;
@@ -27,18 +26,17 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PlayerData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.mob.Danger;
 
 /**
  * Each player's own sidebar, sent straight to them as scoreboard packets so nobody sees anyone else's values
  * and the server's real scoreboard is untouched. This class owns every sidebar packet.
+ * The title's color shows how dangerous the player's spot is.
  * Systems add lines with {@link #addLine}; a line whose value is empty is left out. Long text belongs in the
  * label: vanilla clients size the sidebar by its labels, so a long value runs off the screen edge.
  */
 public final class Sidebar {
 	private static final String OBJECTIVE = "primordial_hud";
-	private static final Objective PACKET_OBJECTIVE = new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY,
-			Component.literal("Primordial").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-			ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
 
 	/** What one line shows: label on the left, value on the right. */
 	public record Entry(Component label, Component value) {
@@ -50,6 +48,9 @@ public final class Sidebar {
 	private static final List<Line> LINES = new ArrayList<>();
 	/** Per shown sidebar: the value last sent for each line id. */
 	private static final Map<UUID, Map<String, Entry>> SENT = new HashMap<>();
+
+	/** Per shown sidebar: the title color last sent. */
+	private static final Map<UUID, Integer> SENT_COLOR = new HashMap<>();
 
 	private Sidebar() {
 	}
@@ -66,7 +67,10 @@ public final class Sidebar {
 
 	public static void register() {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> refresh(handler.player));
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SENT.remove(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SENT.remove(handler.player.getUUID());
+			SENT_COLOR.remove(handler.player.getUUID());
+		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> refresh(newPlayer));
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> refresh(player));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -89,22 +93,49 @@ public final class Sidebar {
 	/** Sends the whole sidebar again, or removes it when hidden. */
 	public static void refresh(ServerPlayer player) {
 		if (SENT.remove(player.getUUID()) != null) {
-			player.connection.send(new ClientboundSetObjectivePacket(PACKET_OBJECTIVE, ClientboundSetObjectivePacket.METHOD_REMOVE));
+			player.connection.send(new ClientboundSetObjectivePacket(objective(0), ClientboundSetObjectivePacket.METHOD_REMOVE));
 		}
 		if (!isShown(player)) {
 			return;
 		}
-		player.connection.send(new ClientboundSetObjectivePacket(PACKET_OBJECTIVE, ClientboundSetObjectivePacket.METHOD_ADD));
-		player.connection.send(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, PACKET_OBJECTIVE));
+		int color = titleColor(player);
+		Objective objective = objective(color);
+		player.connection.send(new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_ADD));
+		player.connection.send(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, objective));
+		SENT_COLOR.put(player.getUUID(), color);
 		SENT.put(player.getUUID(), new HashMap<>());
 		update(player);
 	}
 
-	/** Sends only the lines whose value changed. */
+	private static Objective objective(int titleColor) {
+		return new Objective(new Scoreboard(), OBJECTIVE, ObjectiveCriteria.DUMMY,
+				Component.literal("Primordial").withStyle(style -> style.withColor(titleColor).withBold(true)),
+				ObjectiveCriteria.RenderType.INTEGER, false, BlankFormat.INSTANCE);
+	}
+
+	/** Gold with danger off. */
+	private static int titleColor(ServerPlayer player) {
+		return PrimordialConfig.get().systems().danger() ? dangerColor(Danger.at(player.level(), player.blockPosition()))
+				: 0xFFAA00;
+	}
+
+	/** Vanilla's green where it's safe through yellow to its red at full danger, in steps of 5%. */
+	public static int dangerColor(double danger) {
+		double step = Math.round(danger * 20) / 20.0;
+		int red = 0x55 + (int) (0xAA * Math.min(1, 2 * step));
+		int green = 0x55 + (int) (0xAA * Math.min(1, 2 * (1 - step)));
+		return red << 16 | green << 8 | 0x55;
+	}
+
+	/** Sends the title when its color changed, and the lines whose value did. */
 	private static void update(ServerPlayer player) {
 		Map<String, Entry> sent = SENT.get(player.getUUID());
 		if (sent == null) {
 			return;
+		}
+		int color = titleColor(player);
+		if (SENT_COLOR.put(player.getUUID(), color) != color) {
+			player.connection.send(new ClientboundSetObjectivePacket(objective(color), ClientboundSetObjectivePacket.METHOD_CHANGE));
 		}
 		for (int i = 0; i < LINES.size(); i++) {
 			Line line = LINES.get(i);

@@ -105,7 +105,7 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 - A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. Only the strongest element hits in full; the others deal a third (`secondary_element_share`).
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Protection only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place (3.2% per rank, V matching vanilla's IV), only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
 
 ---
@@ -142,12 +142,13 @@ There are no mob levels. How dangerous an area is depends on how much time playe
 Vanilla records for every chunk how long players have spent near it (its *inhabited time*, the same counter vanilla's regional difficulty uses), and saves it with the world. Primordial reads it the other way round: the more time players spend in a chunk, the **safer** it gets.
 
 ```
-settled = min(1, inhabited hours / settle_hours)         settle_hours default 10
+settled = min(1, settled hours / settle_hours)           settle_hours default 10
 danger  = max(dimension floor, (1 − settled) ^ settle_curve)
 ```
 
 - A chunk nobody has visited has danger 1, the most dangerous.
 - After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
+- **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is back at danger 1 after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
 - **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
 - **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75).
 
@@ -169,7 +170,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 - Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
 - Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had.
 - Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
-- **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. Patrol members roll a rarity like natural spawns; raids stay vanilla.
+- **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula with danger in place of the chunk's inhabited time, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids stay vanilla.
 - **The Killer Bunny.** A rabbit spawning naturally where danger is at least 25% turns into vanilla's Killer Bunny 1% of the time (`world.json`), and rolls rarity and modifiers from its own column.
 - **Rare and stronger mobs never despawn.** Walking away to make them despawn and respawn as a new roll doesn't work.
 
@@ -223,7 +224,7 @@ Rare and stronger mobs sometimes drop an enchanted book:
 
 ### Chest loot
 
-Chests can hold enchanted gear and books. Their rarity follows the danger where the chest is, so far, unvisited structures hold the best loot.
+Chests in generated structures can hold an enchanted item or book (`chest_item_chance`, 35%). A chest rolls its loot once, so its rarity follows how dangerous the structure is, not the area: the Chest loot sheet (`chest_danger.json`) gives each structure's chests a danger from 0 to 1. Ancient cities, end cities and bastion treasure are 1, villages 0; the rest lie between. Loot is Uncommon at 0 and Rare more often the higher it is; from 0.9, a quarter is Epic. An entry covers every chest loot table whose id starts with it, the longest match counting; structures not listed use `chest_danger_other` (0.5).
 
 ### Area fatigue
 
@@ -473,6 +474,7 @@ Temperature, insulation, wetness and the body's state are shown on the **scorebo
  Season        Winter, day 3/24
 ```
 
+- The **title** is colored by the danger where the player stands (section 5): green when safe, through yellow, to red in the wild. It is gold when the danger system is off.
 - **Temperature** is the outside temperature, before clothing.
 - **Insulation** is the worn points after wetness, in °C.
 - **Wetness** is the wetness state, white when Dry and a darker blue the wetter.
@@ -599,7 +601,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | File | Contains |
 |---|---|
 | `primordial.json` | Which systems are on, config version |
-| `danger.json` | Settling, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
+| `danger.json` | Settling, abandoned land, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
@@ -613,6 +615,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `armor.json` | Armor, toughness and durability per armor piece |
 | `seasons.json` | Season length, crops, breeding, spawns and rain per season, seasonal day length |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
+| `chest_danger.json` | Danger per structure chest loot table |
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny |
@@ -657,7 +660,7 @@ A small **web page** to edit config without writing JSON.
 - **One HTML file** in the repository (`tools/config-editor/index.html`). It opens in any browser, needs no install and no server, and works offline.
 - It reads the same JSON Schemas the mod generates, so every setting the mod adds shows up in the editor automatically, with its description, range and unit.
 - Changed values are highlighted, with the default shown next to them and a reset button.
-- **Tabs per system** (Danger, Player, Temperature...). The modifier tabs (item, vanilla and mob) show the compatibility grids as checkboxes, like the spreadsheet; insulation and biomes are lists of values; armor, heat sources, patrol members and food are tables. `quest_pool.json` is too nested for a table and is edited by hand.
+- **Tabs per system** (Danger, Player, Temperature...). The modifier tabs (item, vanilla and mob) show the compatibility grids as checkboxes, like the spreadsheet; insulation, biomes and chest danger are lists of values; armor, heat sources, patrol members and food are tables. `quest_pool.json` is too nested for a table and is edited by hand.
 - **Load** an existing `config/primordial` folder (drag and drop) and **export** only the files that differ from the defaults, as a zip, ready to drop into the server.
 - Later, the same page could be published as an artifact or GitHub Pages site so server owners can use it without cloning the repo.
 
@@ -805,7 +808,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Curse of Binding | Can't be sheared off in survival |
 | Curse of Vanishing | Gone when the owner dies holding it |
 
-The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the wolf armor x's on the Vanilla enchants sheet. Protection (wolf armor already takes melee hits whole), Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
+The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the wolf armor x's on the Vanilla enchants sheet. Physical Protection (wolf armor already takes melee hits whole), Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
 
 ---
 

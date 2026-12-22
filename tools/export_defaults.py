@@ -9,6 +9,7 @@ Writes src/main/resources/data/primordial/defaults/:
   (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
   biomes.json            the Biomes sheet: environment temperature per Overworld and Nether biome id
+  chest_danger.json      the Chest loot sheet: danger per structure chest loot table, 0 to 1
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
@@ -100,6 +101,7 @@ def main():
     export_modifiers("Vanilla enchants", "vanilla_enchants", "items", weighted=False)
     export_insulation()
     export_biomes()
+    export_chest_danger()
     export_heat_sources()
     export_patrol_members()
     export_armor()
@@ -240,6 +242,16 @@ def export_biomes():
                     if isinstance(row[0], str) and isinstance(row[column], (int, float))}
     write(OUT / "biomes.json", temperatures)
     print(f"Exported temperatures for {len(temperatures)} biomes")
+
+
+def export_chest_danger():
+    """Chest loot sheet: danger per chest loot table id, or the start of several ("chests/bastion")."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Chest loot"]
+    rows = list(sheet.iter_rows(max_col=2, values_only=True))
+    header = next(i for i, row in enumerate(rows) if row[0] == "Loot table")
+    danger = {minecraft(table): convert(float(value), None) for table, value in rows[header + 1:] if table}
+    write(OUT / "chest_danger.json", danger)
+    print(f"Exported danger for {len(danger)} chest loot tables")
 
 
 def export_armor():

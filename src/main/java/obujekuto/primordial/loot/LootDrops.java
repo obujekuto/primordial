@@ -1,27 +1,38 @@
 package obujekuto.primordial.loot;
 
+import java.util.Comparator;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.mob.Danger;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Enchanted books from Rare and stronger mobs a player killed, on the ground like any drop (Legendary mobs always drop
- * one, with an enchantment at rank X); enchanted gear and books in naturally generated chests, rarer where it's more
- * dangerous. Mobs drop gear only the vanilla way, from what they wear.
+ * one, with an enchantment at rank X); enchanted gear and books in naturally generated chests, rarer in more
+ * dangerous structures. Mobs drop gear only the vanilla way, from what they wear.
  */
 public final class LootDrops {
 	private LootDrops() {
+	}
+
+	/**
+	 * How dangerous the structure a chest loot table belongs to is, from chest_danger.json: the longest listed id the
+	 * table's id starts with, so chests/bastion covers every bastion chest but chests/bastion_treasure's own entry wins.
+	 */
+	public static double chestDanger(Identifier table) {
+		return PrimordialConfig.get().chestDanger().entrySet().stream().filter(entry -> table.toString().startsWith(entry.getKey()))
+				.max(Comparator.comparingInt(entry -> entry.getKey().length())).map(Map.Entry::getValue)
+				.orElse(PrimordialConfig.get().loot().chestDangerOther());
 	}
 
 	public static void register() {
@@ -50,14 +61,13 @@ public final class LootDrops {
 			obujekuto.primordial.advancement.Advancements.grant(player, "treasure/book");
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
-			Vec3 origin = context.getOptional(LootContextParams.ORIGIN);
-			boolean chest = table.unwrapKey().map(key -> key.identifier().getPath().startsWith("chests/")).orElse(false);
-			if (!chest || origin == null || !PrimordialConfig.get().systems().loot()
+			Identifier id = table.unwrapKey().map(ResourceKey::identifier).orElse(null);
+			if (id == null || !id.getPath().startsWith("chests/") || !context.hasParameter(LootContextParams.ORIGIN) || !PrimordialConfig.get().systems().loot()
 					|| context.getRandom().nextDouble() >= PrimordialConfig.get().loot().chestItemChance()) {
 				return;
 			}
-			// Uncommon in settled land, Rare more often the wilder it is, and Epic now and then in the wildest
-			double danger = Danger.at(context.getLevel(), BlockPos.containing(origin));
+			// Uncommon in safe structures, Rare more often the more dangerous it is, and Epic now and then in the worst
+			double danger = chestDanger(id);
 			ThreadLocalRandom random = ThreadLocalRandom.current();
 			Rarity rarity = danger >= 0.9 && random.nextDouble() < 0.25 ? Rarity.EPIC : random.nextDouble() < danger ? Rarity.RARE : Rarity.UNCOMMON;
 			var registries = context.getLevel().registryAccess();

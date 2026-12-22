@@ -36,6 +36,7 @@ public record PrimordialConfig(
 		Map<String, ModifierDefinition> vanillaEnchants,
 		Map<String, Integer> insulation,
 		Map<String, Double> biomes,
+		Map<String, Double> chestDanger,
 		Map<String, GearStats.Stats> armor,
 		Map<String, obujekuto.primordial.quest.QuestTask> questPool,
 		Map<String, obujekuto.primordial.food.FoodValues> food,

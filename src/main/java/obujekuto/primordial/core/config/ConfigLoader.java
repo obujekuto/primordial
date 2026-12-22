@@ -52,6 +52,7 @@ public final class ConfigLoader {
 	public static final String INSULATION = "insulation";
 	public static final String ARMOR = "armor";
 	public static final String BIOMES = "biomes";
+	public static final String CHEST_DANGER = "chest_danger";
 	public static final String QUEST_POOL = "quest_pool";
 	public static final String FOOD = "food";
 	public static final String HEAT_SOURCES = "heat_sources";
@@ -145,7 +146,8 @@ public final class ConfigLoader {
 		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
 		Map<String, ModifierDefinition> vanillaEnchants = ModifierPoolLoader.load(dir, VANILLA_ENCHANTS, "items", warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
-		Map<String, Double> biomes = readBiomes(dir, warnings);
+		Map<String, Double> biomes = readNumbers(dir, BIOMES, -100, 100, warnings);
+		Map<String, Double> chestDanger = readNumbers(dir, CHEST_DANGER, 0, 1, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		Map<String, QuestTask> questPool = readQuestPool(dir, warnings);
 		Map<String, FoodValues> food = readFood(dir, warnings);
@@ -171,6 +173,7 @@ public final class ConfigLoader {
 				vanillaEnchants,
 				insulation,
 				biomes,
+				chestDanger,
 				armor,
 				questPool,
 				food,
@@ -209,33 +212,33 @@ public final class ConfigLoader {
 	}
 
 	/**
-	 * biomes.json: environment temperature per biome id. The server's file changes or adds biomes; a value that isn't a
-	 * number from −100 to 100 is skipped with a warning.
+	 * A file of one number per id (biomes.json, chest_danger.json). The server's file changes or adds ids; a value that
+	 * isn't a number from {@code min} to {@code max} is skipped with a warning.
 	 */
-	private static Map<String, Double> readBiomes(Path dir, List<String> warnings) throws IOException {
-		Map<String, Double> temperatures = new LinkedHashMap<>();
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + BIOMES + ".json")) {
+	private static Map<String, Double> readNumbers(Path dir, String file, double min, double max, List<String> warnings) throws IOException {
+		Map<String, Double> numbers = new LinkedHashMap<>();
+		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + file + ".json")) {
 			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
-					.entrySet().forEach(entry -> temperatures.put(entry.getKey(), entry.getValue().getAsDouble()));
+					.entrySet().forEach(entry -> numbers.put(entry.getKey(), entry.getValue().getAsDouble()));
 		}
-		JsonObject server = readServerFile(dir, BIOMES, warnings);
+		JsonObject server = readServerFile(dir, file, warnings);
 		if (server == null) {
 			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(BIOMES));
-			write(dir.resolve(BIOMES + ".json"), server);
+			server.addProperty("$schema", schemaPath(file));
+			write(dir.resolve(file + ".json"), server);
 		}
 		for (var entry : server.entrySet()) {
 			if (entry.getKey().equals("$schema")) {
 				continue;
 			}
 			if (entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isNumber()
-					&& Math.abs(entry.getValue().getAsDouble()) <= 100) {
-				temperatures.put(entry.getKey(), entry.getValue().getAsDouble());
+					&& entry.getValue().getAsDouble() >= min && entry.getValue().getAsDouble() <= max) {
+				numbers.put(entry.getKey(), entry.getValue().getAsDouble());
 			} else {
-				warnings.add(BIOMES + ".json: '" + entry.getKey() + "' must be a temperature from -100 to 100, ignored");
+				warnings.add(file + ".json: '" + entry.getKey() + "' must be a number from " + min + " to " + max + ", ignored");
 			}
 		}
-		return Map.copyOf(temperatures);
+		return Map.copyOf(numbers);
 	}
 
 	/**

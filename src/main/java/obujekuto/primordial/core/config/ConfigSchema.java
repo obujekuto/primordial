@@ -45,16 +45,8 @@ public final class ConfigSchema {
 		insulationDefaults.remove("$schema");
 		insulation.add("default", insulationDefaults);
 		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
-		JsonObject biomes = type("object");
-		biomes.add("properties", new JsonObject());
-		biomes.getAsJsonObject("properties").add("$schema", type("string"));
-		JsonObject biomeTemperature = type("number");
-		biomeTemperature.addProperty("minimum", -100);
-		biomeTemperature.addProperty("maximum", 100);
-		biomeTemperature.addProperty("description", "Environment temperature of this biome before season, time of day and weather");
-		biomes.add("additionalProperties", biomeTemperature);
-		biomes.add("default", builtInFile(ConfigLoader.BIOMES));
-		ConfigLoader.write(dir.resolve(ConfigLoader.BIOMES + ".schema.json"), biomes);
+		writeNumbers(dir, ConfigLoader.BIOMES, -100, 100, "Environment temperature of this biome before season, time of day and weather");
+		writeNumbers(dir, ConfigLoader.CHEST_DANGER, 0, 1, "How dangerous the structure is: better loot in chests whose loot table id starts with this. The longest match counts");
 		JsonObject armor = type("object");
 		armor.add("properties", new JsonObject());
 		armor.getAsJsonObject("properties").add("$schema", type("string"));
@@ -231,5 +223,19 @@ public final class ConfigSchema {
 		try (InputStream stream = ConfigSchema.class.getResourceAsStream(ConfigLoader.DEFAULTS + name + ".json")) {
 			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
+	}
+
+	/** The schema of a file of one number per id. */
+	private static void writeNumbers(Path dir, String file, double min, double max, String description) throws IOException {
+		JsonObject numbers = type("object");
+		numbers.add("properties", new JsonObject());
+		numbers.getAsJsonObject("properties").add("$schema", type("string"));
+		JsonObject number = type("number");
+		number.addProperty("minimum", min);
+		number.addProperty("maximum", max);
+		number.addProperty("description", description);
+		numbers.add("additionalProperties", number);
+		numbers.add("default", builtInFile(file));
+		ConfigLoader.write(dir.resolve(file + ".schema.json"), numbers);
 	}
 }

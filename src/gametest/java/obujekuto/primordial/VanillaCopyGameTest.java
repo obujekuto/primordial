@@ -51,6 +51,11 @@ public class VanillaCopyGameTest {
 		helper.assertFalse(enchantment(helper, Enchantments.SHARPNESS).is(EnchantmentTags.IN_ENCHANTING_TABLE), Component.literal("vanilla not in enchanting tables"));
 		helper.assertFalse(enchantment(helper, Enchantments.MENDING).is(EnchantmentTags.ON_RANDOM_LOOT), Component.literal("vanilla Mending not in loot"));
 		helper.assertTrue(enchantment(helper, VanillaRanks.MENDING).is(EnchantmentTags.TRADEABLE), Component.literal("copy of Mending traded"));
+		for (var tag : java.util.List.of(EnchantmentTags.IN_ENCHANTING_TABLE, EnchantmentTags.ON_RANDOM_LOOT, EnchantmentTags.TRADEABLE,
+				EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT, EnchantmentTags.ON_TRADED_EQUIPMENT)) {
+			helper.assertFalse(enchantment(helper, Enchantments.PROTECTION).is(tag), Component.literal("vanilla Protection not in " + tag.location()));
+			helper.assertTrue(enchantment(helper, VanillaRanks.PROTECTION).is(tag), Component.literal("Physical Protection in " + tag.location()));
+		}
 		helper.assertFalse(enchantment(helper, Enchantments.FIRE_PROTECTION).is(EnchantmentTags.TRADEABLE), Component.literal("vanilla Fire Protection not traded"));
 		helper.succeed();
 	}
@@ -94,6 +99,9 @@ public class VanillaCopyGameTest {
 		VanillaRanks.convert(book, helper.getLevel().registryAccess());
 		helper.assertValueEqual(book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(enchantment(helper, VanillaRanks.FIRE_PROTECTION)), 10,
 				Component.literal("Fire Protection IV (32%) becomes Primordial's at X (20%), the closest"));
+		ItemStack helmet = enchanted(helper, Items.IRON_HELMET, Enchantments.PROTECTION, 4);
+		VanillaRanks.convert(helmet, helper.getLevel().registryAccess());
+		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.PROTECTION)), 5, Component.literal("Protection IV becomes Physical Protection V"));
 		ItemStack boots = enchanted(helper, Items.IRON_BOOTS, Enchantments.FEATHER_FALLING, 2);
 		VanillaRanks.convert(boots, helper.getLevel().registryAccess());
 		helper.assertValueEqual(boots.getEnchantments().getLevel(enchantment(helper, VanillaRanks.FEATHER_FALLING)), 4, Component.literal("Feather Falling II (24%) becomes IV"));

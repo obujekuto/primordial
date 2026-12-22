@@ -147,7 +147,8 @@ public final class DebugCommand {
 	private static int chunk(CommandContext<CommandSourceStack> c, BlockPos pos, CompoundTag patch) {
 		LevelChunk chunk = c.getSource().getLevel().getChunkAt(pos);
 		ChunkData data = chunk.getAttachedOrCreate(PrimordialData.CHUNK);
-		String label = String.format(java.util.Locale.ROOT, "Chunk %s, settled %.1f h, danger %.2f", chunk.getPos(), chunk.getInhabitedTime() / 72000.0,
+		String label = String.format(java.util.Locale.ROOT, "Chunk %s, settled %.1f h, danger %.2f", chunk.getPos(), 
+				obujekuto.primordial.mob.Danger.settledHours(c.getSource().getLevel(), chunk),
 				obujekuto.primordial.mob.Danger.at(c.getSource().getLevel(), pos));
 		return showOrSet(c, label, ChunkData.CODEC, data, patch, value -> chunk.setAttached(PrimordialData.CHUNK, value));
 	}

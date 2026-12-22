@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.PatrollingMonster;
@@ -30,9 +31,15 @@ import obujekuto.primordial.mob.Danger;
 public final class Patrols {
 	/** Entity tag on every patrol member, so their drops can be told from a raid's. */
 	public static final String TAG = "primordial_patrol";
+	/** Every vanilla {@link PatrollingMonster}; vanilla can't spawn anything else in a patrol. */
+	private static final Set<EntityType<?>> PATROLLING = Set.of(EntityTypes.PILLAGER, EntityTypes.VINDICATOR, EntityTypes.EVOKER,
+			EntityTypes.ILLUSIONER, EntityTypes.RAVAGER, EntityTypes.WITCH);
 	private static final Set<EntityType<?>> SPELLCASTERS = Set.of(EntityTypes.EVOKER, EntityTypes.ILLUSIONER);
 	private static final Set<EntityType<?>> HEAVY = Set.of(EntityTypes.EVOKER, EntityTypes.ILLUSIONER, EntityTypes.RAVAGER);
 	private static final Set<EntityType<?>> RIDERS = Set.of(EntityTypes.PILLAGER, EntityTypes.VINDICATOR);
+
+	/** The inhabited time at which vanilla's regional difficulty stops rising. */
+	private static final long FULL_INHABITED_TIME = 3_600_000;
 
 	/** The patrol being spawned: vanilla spawns a whole patrol in one go, captain first. */
 	private static Patrol current;
@@ -62,10 +69,10 @@ public final class Patrols {
 		});
 	}
 
-	/** The type of the next patrol member; the captain starts a new patrol of vanilla's size at its spot. */
+	/** The type of the next patrol member; the captain starts a new patrol at its spot. */
 	public static EntityType<? extends PatrollingMonster> next(ServerLevel level, BlockPos pos, RandomSource random, boolean captain) {
 		if (captain) {
-			int size = (int) Math.ceil(level.getCurrentDifficultyAt(pos).getEffectiveDifficulty()) + 1;
+			int size = (int) Math.ceil(difficulty(level, pos).getEffectiveDifficulty()) + 1;
 			current = new Patrol(size, Danger.at(level, pos));
 			return EntityTypes.PILLAGER;
 		}
@@ -97,9 +104,18 @@ public final class Patrols {
 		return EntityTypes.PILLAGER;
 	}
 
+	/**
+	 * What vanilla sizes a patrol by, with danger in place of the chunk's inhabited time: vanilla sends bigger patrols
+	 * the longer players have lived somewhere, Primordial the wilder it is.
+	 */
+	public static DifficultyInstance difficulty(ServerLevel level, BlockPos pos) {
+		return new DifficultyInstance(level.getDifficulty(), level.getOverworldClockTime(),
+				(long) (Danger.at(level, pos) * FULL_INHABITED_TIME), level.getMoonBrightness(pos));
+	}
+
 	private static boolean allowed(EntityType<?> type, PatrolMember member, Patrol patrol, PatrolsConfig config) {
 		if (member.weight() <= 0 || patrol.danger < member.fromDanger() || patrol.size < member.fromSize()
-				|| !PatrollingMonster.class.isAssignableFrom(type.getBaseClass())) {
+				|| !PATROLLING.contains(type)) {
 			return false;
 		}
 		if (member.max() > 0 && patrol.members.getOrDefault(type, 0) >= member.max()) {

@@ -1,9 +1,9 @@
 {
 	"protection": {
-		"name": "Protection",
+		"name": "Physical Protection",
 		"description": "Less melee damage",
-		"min": 0.02,
-		"max": 0.2,
+		"min": 0.032,
+		"max": 0.32,
 		"unit": "-{}% Melee Damage",
 		"enabled": true,
 		"items": [

@@ -1,5 +1,6 @@
 {
 	"settle_hours": 10,
+	"abandon_hours": 96,
 	"settle_curve": 1,
 	"spawn_safe_radius_chunks": 5,
 	"nether_danger_floor": 0.5,

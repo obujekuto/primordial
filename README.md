@@ -24,6 +24,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Danger
 
 - There are no mob levels. A chunk's danger falls as players spend time near it: an unvisited chunk is fully dangerous, and after 10 hours of play nearby it spawns only plain mobs.
+- Leave it, and the danger comes back: a settled chunk is fully dangerous again after 96 hours without players nearby. Only hours the server is running count. Both times are set in `danger.json`.
 - The area within 5 chunks of world spawn is always safe.
 - The Nether and the End never fully settle.
 
@@ -34,7 +35,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - Rare and stronger mobs have more health and damage, give more XP and never despawn.
 - 47 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged. On-death modifiers only go off when a player or their pet made the kill.
 - Hits can carry fire, frost, poison or wither damage on top of the physical hit, from mobs and from weapons. Fire, Frost, Poison and Wither Protection cut it.
-- Pillager patrols can bring every kind of illager, up to one Ravager (with a rider) and one Evoker or Illusioner. Patrol Evokers drop their Totem 25% of the time.
+- Pillager patrols follow the danger where they spawn. In settled land they're a few Pillagers; the wilder it is, the bigger they get, and Vindicators, Evokers, Ravagers and Illusioners join in, up to one Ravager (with a rider) and one Evoker or Illusioner. Patrol Evokers drop their Totem 25% of the time.
 - In dangerous places a wild rabbit may turn out to be the Killer Bunny.
 
 ### Legendary mobs
@@ -49,6 +50,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - Every enchantment goes up to rank X, and an item holds up to 10.
 - 52 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Quick-drying, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
+- Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only, 3.2% per rank on each piece, so rank V matches vanilla's Protection IV.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
 
@@ -56,7 +58,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 - Rare mobs drop an enchanted book 10% of the time, Epic mobs 35%, Legendary mobs always. The book drops on the ground like any other drop. A player or their wolf must have hurt the mob.
 - Mobs drop gear only the vanilla way, from what they wear. Vanilla drops are untouched, so gunpowder, bone and iron farms keep working.
-- Chests in generated structures hold enchanted gear and books, better where it's more dangerous.
+- Chests in generated structures can hold enchanted gear and books, better in more dangerous structures: best in ancient cities, end cities and bastions, plainest in villages. The danger of the area doesn't matter.
 
 ### Area fatigue
 
@@ -136,7 +138,7 @@ These can be turned off in `world.json` or `player.json`:
 
 ### Sidebar
 
-- The scoreboard sidebar shows the outside temperature, your insulation, wetness and body state (Warmth) and, in the Overworld, the season and day. Each player sees only their own values.
+- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild). Below it are the outside temperature, your insulation, wetness and body state (Warmth) and, in the Overworld, the season and day. Each player sees only their own values.
 
 ## Install
 
@@ -152,13 +154,14 @@ Each system has its own file in `config/primordial/`:
 | File | Contains |
 |---|---|
 | `primordial.json` | Which systems are on: danger, temperature, seasons, loot |
-| `danger.json` | How fast chunks settle, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
+| `danger.json` | How fast chunks settle and turn wild again, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
 | `rarity.json` | Rarity chances for mobs, item rarity by rank sum, XP multipliers |
 | `mob_modifiers.json` | Each mob modifier's values, weight, lowest danger and the mobs it rolls on. Values go from `min` at rank I to `max` at rank X |
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |
 | `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, on or off, and the items each goes on |
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
+| `chest_danger.json` | How dangerous each structure is, which decides its chests' loot |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `temperature.json`, `insulation.json`, `biomes.json`, `heat_sources.json` | Temperature, body states, wetness, Freezing, heat stroke, insulation points per item, temperature per biome, warmth and reach per heat source |
 | `armor.json` | Armor, toughness and durability per armor piece |

@@ -31,6 +31,11 @@
 			"unit": "hours",
 			"notes": "Time players spend near a chunk (vanilla's inhabited time) until its mobs are all Common"
 		},
+		"abandon_hours": {
+			"name": "Hours for an abandoned chunk to turn wild",
+			"unit": "hours",
+			"notes": "Time without players near until a fully settled chunk is fully dangerous again, falling evenly. Counts only while the server runs"
+		},
 		"settle_curve": {
 			"name": "Settling curve",
 			"unit": "power",
@@ -567,7 +572,12 @@
 		"chest_item_chance": {
 			"name": "Chest enchanted item chance",
 			"unit": "%",
-			"notes": "Naturally generated chests. Rarer where it's more dangerous"
+			"notes": "Naturally generated chests. Rarer in more dangerous structures (Chest loot sheet)"
+		},
+		"chest_danger_other": {
+			"name": "Danger of other structures' chests",
+			"unit": "%",
+			"notes": "Chests not on the Chest loot sheet, such as those of structures from other mods"
 		},
 		"ore_nuggets": {
 			"name": "Ores smelt into one nugget",

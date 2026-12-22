@@ -3,9 +3,10 @@ package obujekuto.primordial.mob;
 import obujekuto.primordial.core.config.Range;
 import obujekuto.primordial.rarity.Rarity;
 
-/** How settling makes an area safe, how much tougher Rare and stronger mobs are, and where Legendary mobs may appear. */
+/** How settling makes an area safe and abandoning it dangerous again, how much tougher Rare and stronger mobs are, and where Legendary mobs may appear. */
 public record DangerConfig(
 		@Range(min = 0.01, max = 1000) double settleHours,
+		@Range(min = 0.01, max = 100_000) double abandonHours,
 		@Range(min = 0.1, max = 10) double settleCurve,
 		@Range(min = 0, max = 64) int spawnSafeRadiusChunks,
 		@Range(min = 0, max = 1) double netherDangerFloor,
