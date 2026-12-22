@@ -276,6 +276,7 @@ public class GearEnchantmentGameTest {
 	@GameTest
 	public void wolfArmorAddsToTheBite(GameTestHelper helper) {
 		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 1, 1));
+		obujekuto.primordial.mob.MobRarity.assign(wolf, obujekuto.primordial.core.data.MobData.COMMON); // a rolled Venomous wolf would halve the poison
 		wolf.setItemSlot(EquipmentSlot.BODY, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "crippling", "weakening", "executing", "resilient"));
 		LivingEntity cow = helper.spawn(EntityTypes.COW, new BlockPos(3, 1, 3));
 		var bite = wolf.damageSources().mobAttack(wolf);
