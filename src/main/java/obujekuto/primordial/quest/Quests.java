@@ -304,7 +304,7 @@ public final class Quests {
 		// the client may have already moved the book it thought it bought
 		player.inventoryMenu.sendAllDataToRemote();
 		player.sendSystemMessage(Component.literal("Hrrrm! You already carry " + PrimordialConfig.get().quests().maxBooks()
-				+ " Quest Books. Finish one and bring it back to its villager, or drop one to give up on it."));
+				+ " Quest Books. Finish one and bring it back to its villager, or drop one to abandon it."));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1, 1);
 	}
 

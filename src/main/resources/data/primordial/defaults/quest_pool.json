@@ -2226,7 +2226,7 @@
 		"count": 8,
 		"scales": true,
 		"reward": 3,
-		"text": "Slay {target} in melee",
+		"text": "Slay {target} with melee",
 		"story": "Hrrrm. More {target} every night, and I can't sleep. I make swords. I do not swing them. You do the swinging. Up close, so I hear about it."
 	},
 	"weaponsmith_crits": {
@@ -2263,7 +2263,7 @@
 		"count": 4,
 		"scales": true,
 		"reward": 4,
-		"text": "Slay {target} in melee",
+		"text": "Slay {target} with melee",
 		"story": "Hrrm! Those {target} look like us. But they are gray and they never say sorry. Go cut some down. With a blade. Arrows are too polite."
 	},
 	"weaponsmith_rare": {
@@ -2309,7 +2309,7 @@
 		"count": 3,
 		"scales": true,
 		"reward": 5,
-		"text": "Slay {target} in melee",
+		"text": "Slay {target} with melee",
 		"story": "Hmm. A zombie is easy. My grandmother hit one with a pan. But {target}? She ran. Go cut some down. Then I will brag about you to her."
 	},
 	"weaponsmith_trial": {
@@ -2349,7 +2349,7 @@
 		"count": 1,
 		"scales": false,
 		"reward": 7,
-		"text": "Slay {target} in melee",
+		"text": "Slay {target} with melee",
 		"story": "Hrrrm! I heard an {target} laugh behind the hill. My sword fell over by itself. That is bad luck. Go and end it, up close. Please hurry."
 	},
 	"weaponsmith_epic": {
@@ -2716,7 +2716,7 @@
 		],
 		"scales": true,
 		"reward": 4,
-		"text": "Slay {target} in melee",
+		"text": "Slay {target} with melee",
 		"story": "Hrrm. At night the green ones knock and the bony ones shoot. I hide under the bed. There is a spider there. Go fix it."
 	},
 	"weaponsmith_fortress": {

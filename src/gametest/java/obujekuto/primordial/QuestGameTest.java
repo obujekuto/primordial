@@ -85,7 +85,7 @@ public class QuestGameTest {
 		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_common");
 		int expected = (int) Math.ceil(task.counts().getFirst() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
 		helper.assertValueEqual(quest.counts(), java.util.List.of(expected), Component.literal("count scales with level and rarity"));
-		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Slay zombies in melee 0/" + expected),
+		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Slay zombies with melee 0/" + expected),
 				Component.literal("lore " + book.get(DataComponents.LORE).lines()));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 2));
@@ -142,7 +142,7 @@ public class QuestGameTest {
 			helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 2)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		}
 		helper.assertValueEqual(book.get(DataComponents.LORE).lines().stream().map(Component::getString).toList(),
-				List.of("Slay zombies in melee 2/2", "Slay skeletons in melee 0/1", "10 XP, 1 Emerald"), Component.literal("lore"));
+				List.of("Slay zombies with melee 2/2", "Slay skeletons with melee 0/1", "10 XP, 1 Emerald"), Component.literal("lore"));
 		helper.assertFalse(QuestData.get(book).orElseThrow().done(), Component.literal("skeletons are still left"));
 		helper.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 2)).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		helper.assertTrue(QuestData.get(book).orElseThrow().done(), Component.literal("both met"));
