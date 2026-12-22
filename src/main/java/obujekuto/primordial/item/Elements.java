@@ -36,8 +36,8 @@ import obujekuto.primordial.mob.MobModifiers;
 /**
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
  * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
- * element, a share of the physical one; only the strongest counts in full. Physical Protection (vanilla Protection)
- * doesn't count against elements. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
+ * element, a share of the physical one; only the strongest counts in full. Physical Protection
+ * only counts against melee hits. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect. Poison never kills;
  * frost hits lightly but slows.
  */

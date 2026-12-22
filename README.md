@@ -80,7 +80,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Wolves
 
-- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric, the four element protections, and vanilla's Protection, Blast Protection, Thorns, Unbreaking, Mending and both curses.
+- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric, the four element protections, and vanilla's Blast Protection, Thorns, Unbreaking, Mending and both curses.
 
 ### Broken items
 

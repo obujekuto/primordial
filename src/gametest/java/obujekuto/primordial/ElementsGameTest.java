@@ -15,9 +15,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import obujekuto.primordial.item.Elements;
 
 public class ElementsGameTest {
@@ -46,7 +48,7 @@ public class ElementsGameTest {
 	}
 
 	@GameTest
-	public void physicalProtectionIgnoresElements(GameTestHelper helper) {
+	public void physicalProtectionCutsOnlyMelee(GameTestHelper helper) {
 		// pigs get no modifiers, so no resistances of their own
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		pig.setHealth(10);
@@ -58,12 +60,17 @@ public class ElementsGameTest {
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Primordial.id("wither"))));
 		pig.hurtServer(level, wither, 4);
 		helper.assertValueEqual(pig.getHealth(), 6f, Component.literal("a wither hit ignores armor and Physical Protection"));
-		var cactus = level.damageSources().cactus();
-		var fall = level.damageSources().fall();
-		helper.assertTrue(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, cactus) > 0,
-				Component.literal("Physical Protection counts against cactus"));
-		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, fall), 0f,
-				Component.literal("Physical Protection leaves falls to Feather Falling"));
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
+		var player = helper.makeMockServerPlayerInLevel();
+		var sources = level.damageSources();
+		for (var melee : List.of(sources.mobAttack(zombie), sources.playerAttack(player), sources.sting(zombie))) {
+			helper.assertTrue(EnchantmentHelper.getDamageProtection(level, pig, melee) > 0, Component.literal("counts against " + melee.getMsgId()));
+		}
+		var arrow = new Arrow(level, zombie, new ItemStack(Items.ARROW), null);
+		for (var other : List.of(sources.arrow(arrow, zombie), sources.explosion(zombie, zombie), sources.fall(), sources.cactus(), sources.lava(),
+				sources.magic(), sources.thorns(zombie), sources.drown())) {
+			helper.assertValueEqual(EnchantmentHelper.getDamageProtection(level, pig, other), 0f, Component.literal("nothing against " + other.getMsgId()));
+		}
 		helper.succeed();
 	}
 
@@ -72,17 +79,18 @@ public class ElementsGameTest {
 		var level = helper.getLevel();
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		var protection = enchantment(helper, Primordial.id("protection"));
+		var hit = level.damageSources().mobAttack(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3)));
 		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
 			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
 			piece.enchant(protection, 10);
 			pig.setItemSlot(slot, piece);
 		}
-		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().cactus()), 20f,
+		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(level, pig, hit), 20f,
 				Component.literal("four pieces of Physical Protection X: 20 points, the 80% cap"));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
-		helper.assertValueEqual(net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 15f,
+		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(level, pig, level.damageSources().fall()), 15f,
 				Component.literal("Feather Falling X boots: 60%"));
 		helper.succeed();
 	}

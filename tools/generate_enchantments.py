@@ -37,12 +37,10 @@ BEHAVIOUR_TAGS = ["prevents_bee_spawns_when_mining", "prevents_decorated_pot_sha
                   "prevents_infested_spawns", "smelts_loot"]
 # what Primordial's copies change from vanilla's own definitions
 COPY_CHANGES = {
-    # Physical Protection: melee and contact damage only; the other protections and Primordial's element
-    # protections cover the rest
+    # Physical Protection: melee hits only
     "protection": lambda e: (e.update(description={"text": "Physical Protection"}),
-                             e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"]["tags"].extend(
-                                 {"expected": False, "id": tag} for tag in
-                                 ["#primordial:not_physical", "#minecraft:is_projectile", "#minecraft:is_explosion", "#minecraft:is_fall"])),
+                             e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"].update(
+                                 tags=[{"expected": True, "id": "#primordial:melee"}])),
     "power": lambda e: e.update(supported_items="#primordial:launchers"),
     "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
 }

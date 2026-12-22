@@ -1,17 +1,16 @@
 {
 	"protection": {
 		"name": "Protection",
-		"description": "Less damage from most sources",
+		"description": "Less melee damage",
 		"min": 0.02,
 		"max": 0.2,
-		"unit": "-{}% Damage",
+		"unit": "-{}% Melee Damage",
 		"enabled": true,
 		"items": [
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots",
-			"wolf_armor"
+			"boots"
 		]
 	},
 	"blast_protection": {

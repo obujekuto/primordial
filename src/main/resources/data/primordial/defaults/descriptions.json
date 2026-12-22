@@ -308,17 +308,17 @@
 		"env_rain": {
 			"name": "Rain",
 			"unit": "°C",
-			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+			"notes": "DOES NOT AFFECT BIOME SNOW/RAIN THRESHOLD"
 		},
 		"env_snowfall": {
 			"name": "Snowfall",
 			"unit": "°C",
-			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+			"notes": "DOES NOT AFFECT BIOME SNOW/RAIN THRESHOLD"
 		},
 		"env_thunderstorm": {
 			"name": "Thunderstorm",
 			"unit": "°C",
-			"notes": "DOES NOT AFFECT SNOW/RAIN THRESHOLD"
+			"notes": "DOES NOT AFFECT BIOME SNOW/RAIN THRESHOLD"
 		},
 		"env_altitude": {
 			"name": "Per 8 blocks above Y 100",

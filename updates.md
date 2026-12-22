@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Protection is melee-only (2026-12-22):** it cuts melee hits and nothing else (`#primordial:melee`). Off wolf armor
+  again, since wolf armor already takes melee hits whole and Protection had nothing left to cut.
 - **Round of 2026-12-21 decisions:**
   - Wolf armor takes vanilla's Protection, Blast Protection, Thorns, Unbreaking and Mending (wolf armor x's on the
     Vanilla enchants sheet) and both curses.

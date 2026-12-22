@@ -30,10 +30,12 @@ public class WolfGameTest {
 		helper.assertFalse(armor.canBeEnchantedWith(TestItems.enchantment(helper, "keen"), EnchantingContext.ACCEPTABLE), Component.literal("no Keen"));
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		// the vanilla enchantments that do something on a wolf
-		for (var copy : List.of(VanillaRanks.PROTECTION, VanillaRanks.BLAST_PROTECTION, VanillaRanks.THORNS, VanillaRanks.UNBREAKING, VanillaRanks.MENDING,
+		for (var copy : List.of(VanillaRanks.BLAST_PROTECTION, VanillaRanks.THORNS, VanillaRanks.UNBREAKING, VanillaRanks.MENDING,
 				Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
 			helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(copy), EnchantingContext.ACCEPTABLE), Component.literal(copy.identifier().toString()));
 		}
+		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(VanillaRanks.PROTECTION), EnchantingContext.ACCEPTABLE),
+				Component.literal("no Protection: wolf armor takes melee hits whole"));
 		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(VanillaRanks.PROJECTILE_PROTECTION), EnchantingContext.ACCEPTABLE),
 				Component.literal("no Projectile Protection"));
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
@@ -62,13 +64,12 @@ public class WolfGameTest {
 	@GameTest
 	public void vanillaCopiesWorkOnWolfArmor(GameTestHelper helper) {
 		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
-		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
-		var bite = wolf.damageSources().mobAttack(zombie);
-		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, bite), 0f, Component.literal("no protection unenchanted"));
-		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 5, "protection", "thorns");
+		var blast = wolf.damageSources().explosion(null, null);
+		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, blast), 0f, Component.literal("no protection unenchanted"));
+		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 5, "blast_protection", "thorns");
 		wolf.setItemSlot(EquipmentSlot.BODY, armor);
-		helper.assertTrue(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, bite) > 0, Component.literal("Protection counts in the body slot"));
-		helper.assertValueEqual(armor.getEnchantments().size(), 2, Component.literal("Protection and Thorns stay on"));
+		helper.assertTrue(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, blast) > 0, Component.literal("Blast Protection counts in the body slot"));
+		helper.assertValueEqual(armor.getEnchantments().size(), 2, Component.literal("Blast Protection and Thorns stay on"));
 		helper.succeed();
 	}
 }
