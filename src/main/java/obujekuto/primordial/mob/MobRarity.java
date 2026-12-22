@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ConversionType;
@@ -25,12 +26,13 @@ import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.mixin.mob.MobAccessor;
+import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Rolls a rarity and modifiers for every mob that can hurt a player the first time it enters a world, stores them,
  * and makes Rare and stronger mobs tougher (max health through an attribute modifier, damage dealt through
- * {@link #scaleDamage}) and permanent: they never despawn. The Ender Dragon, Wither and Warden have their own health. Area fatigue lowers the chance of Rare and stronger.
+ * {@link #scaleDamage}) and permanent: they never despawn. The Ender Dragon, Wither and Warden are always Legendary. Area fatigue lowers the chance of Rare and stronger.
  * Mobs from spawners, spawn eggs, breeding and commands stay Common.
  */
 public final class MobRarity {
@@ -49,10 +51,9 @@ public final class MobRarity {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Mob mob && PrimordialConfig.get().systems().danger()) {
-				setBossHealth(mob);
-			}
-			if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {
+			if (entity instanceof Mob mob && isBoss(mob) && PrimordialConfig.get().systems().danger()) {
+				loadBoss(mob, level);
+			} else if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {
 				assign(mob, Legendary.roll(mob, level).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				ElementModels.match(mob, level);
@@ -78,24 +79,35 @@ public final class MobRarity {
 		});
 	}
 
-	/** The bosses' health from the config, however they appeared. A hurt boss keeps its share of health. */
-	private static void setBossHealth(Mob mob) {
+	/** The Ender Dragon, Wither and Warden: always Legendary, with their own name, health and damage. */
+	public static boolean isBoss(Mob mob) {
+		return mob.getType() == EntityTypes.ENDER_DRAGON || mob.getType() == EntityTypes.WITHER || mob.getType() == EntityTypes.WARDEN;
+	}
+
+	/** Gives a boss the config's health and, the first time, a Legendary's modifiers, however it appeared. A hurt boss keeps its share of health. */
+	private static void loadBoss(Mob mob, ServerLevel level) {
 		DangerConfig config = PrimordialConfig.get().danger();
 		double health;
 		if (mob.getType() == EntityTypes.ENDER_DRAGON) {
 			health = config.healthEnderDragon();
 		} else if (mob.getType() == EntityTypes.WITHER) {
 			health = config.healthWither();
-		} else if (mob.getType() == EntityTypes.WARDEN) {
-			health = config.healthWarden();
 		} else {
-			return;
+			health = config.healthWarden();
 		}
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
 		double old = maxHealth.getBaseValue();
 		if (old != health) {
 			maxHealth.setBaseValue(health);
 			mob.setHealth((float) (mob.getHealth() * health / old));
+		}
+		if (mob.hasAttached(PrimordialData.MOB) && mob.getAttached(PrimordialData.MOB).rarity() == Rarity.LEGENDARY) {
+			Legendary.track(mob);
+		} else {
+			// In settled land few modifiers can roll, but the boss is Legendary all the same.
+			List<ModifierRoll> modifiers = MobModifiers.roll(mob, Danger.at(level, mob.blockPosition()), Rarity.LEGENDARY).modifiers();
+			assign(mob, new MobData(Rarity.LEGENDARY, modifiers).withSpawn(mob.blockPosition()));
+			mob.setHealth(mob.getMaxHealth());
 		}
 	}
 
@@ -111,9 +123,10 @@ public final class MobRarity {
 		return mob instanceof Enemy || mob.typeHolder().is(ROLLS_RARITY) || KillerBunny.is(mob);
 	}
 
-	/** Stores the data and applies its health and modifiers. Uncommon and stronger mobs get a nameplate; a Legendary gets its own name. Safe to call again on the same mob. */
+	/** Stores the data and applies its health and modifiers. Uncommon and stronger mobs get a nameplate; a Legendary gets its own name, except bosses. Safe to call again on the same mob. */
 	public static void assign(Mob mob, MobData data) {
-		if (data.rarity() == Rarity.LEGENDARY && data.name().isEmpty()) {
+		boolean boss = isBoss(mob);
+		if (data.rarity() == Rarity.LEGENDARY && data.name().isEmpty() && !boss) {
 			data = data.withName(Legendary.name(mob.getRandom()));
 		}
 		MobData old = mob.getAttached(PrimordialData.MOB);
@@ -121,7 +134,7 @@ public final class MobRarity {
 				|| KillerBunny.is(mob) && mob.getCustomName().equals(KillerBunny.NAME);
 		mob.setAttached(PrimordialData.MOB, data);
 		AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
-		if (maxHealth != null) {
+		if (maxHealth != null && !boss) {
 			DangerConfig config = PrimordialConfig.get().danger();
 			double bonus = config.healthMult(data.rarity()) - 1;
 			// Raises the health the multiplier and Hulking work on, so the minimum comes out before Hulking.
@@ -138,7 +151,8 @@ public final class MobRarity {
 			}
 		}
 		MobModifiers.apply(mob, data);
-		if (data.rarity().compareTo(Rarity.RARE) >= 0) {
+		// A Warden that may not despawn never digs back into the ground.
+		if (data.rarity().compareTo(Rarity.RARE) >= 0 && !boss) {
 			mob.setPersistenceRequired();
 		}
 		if (ours) {
@@ -162,9 +176,9 @@ public final class MobRarity {
 		return (int) Math.round(experience * multiplier);
 	}
 
-	/** Damage of Rare and stronger attackers, for every kind of hit: melee, projectiles, explosions. */
+	/** Damage of Rare and stronger attackers except bosses, for every kind of hit: melee, projectiles, explosions. */
 	public static float scaleDamage(float amount, DamageSource source) {
-		if (!(source.getEntity() instanceof Mob attacker)) {
+		if (!(source.getEntity() instanceof Mob attacker) || isBoss(attacker)) {
 			return amount;
 		}
 		MobData data = attacker.getAttached(PrimordialData.MOB);

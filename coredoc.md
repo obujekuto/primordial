@@ -273,7 +273,7 @@ Common and Uncommon mobs have vanilla health and damage; their modifiers change 
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 
-The bosses have more than vanilla's health, however they appear: the Ender Dragon 300 (vanilla 200), the Wither 400 (300) and the Warden 1,000 (500). The first two are raised less because they are hard to hit: the dragon flies, takes a quarter of the damage outside its head and neck and ignores arrows while perched, and the Wither flies and ignores arrows below half health. Minecraft caps health at 1,024, so a Rare or stronger boss stops there.
+The Ender Dragon, Wither and Warden are always Legendary, however they appear. They have their own health instead of the multiplier and minimum: the Ender Dragon 350 (vanilla 200), the Wither 525 (300) and the Warden 875 (500). They keep vanilla's damage and their own names, and can still leave: a Warden digs back down. Their modifiers follow the danger where they appear, so one fought in settled land has few and weak ones. Their books don't wait for the region cooldown. The dragon and the Wither never roll Regenerating, since crystals and the Wither itself already heal them, and have less health because they are hard to hit: the dragon flies, takes a quarter of the damage outside its head and neck and ignores arrows while perched, and the Wither flies and ignores arrows below half health.
 
 Modifiers such as Hulking apply on top. Kill XP is ×1.5 for Uncommon, ×3 for Rare, ×6 for Epic and ×10 for Legendary mobs, before area fatigue.
 

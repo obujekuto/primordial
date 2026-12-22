@@ -5,12 +5,17 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -56,8 +61,14 @@ public final class LootDrops {
 			}
 			// a book a tier below the mob's or at it, half and half
 			Rarity rarity = random.nextBoolean() ? data.rarity() : Rarity.values()[data.rarity().ordinal() - 1];
-			mob.spawnAtLocation(level, data.rarity() == Rarity.LEGENDARY ? ModifiedGear.legendaryBook(rarity, level.registryAccess(), random)
+			ItemEntity book = mob.spawnAtLocation(level, data.rarity() == Rarity.LEGENDARY ? ModifiedGear.legendaryBook(rarity, level.registryAccess(), random)
 					: ModifiedGear.book(rarity, level.registryAccess(), random));
+			if (book != null && mob instanceof EnderDragon) {
+				// on the exit portal, where its elytra lands: the dragon may die over the void
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.ZERO);
+				book.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+				book.setDeltaMovement(Vec3.ZERO);
+			}
 			obujekuto.primordial.advancement.Advancements.grant(player, "treasure/book");
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {

@@ -96,7 +96,7 @@
 		"health_ender_dragon": {
 			"name": "Ender Dragon health",
 			"unit": "HP",
-			"notes": "Vanilla: 200"
+			"notes": "Vanilla: 200. The bosses are always Legendary, but the multipliers and minimums above and below don't change them"
 		},
 		"health_wither": {
 			"name": "Wither health",

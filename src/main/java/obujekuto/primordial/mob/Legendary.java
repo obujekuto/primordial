@@ -16,6 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
@@ -78,8 +80,11 @@ public final class Legendary {
 		return player.level() == mob.level() && player.isAlive() && player.distanceToSqr(mob) <= BAR_RANGE * BAR_RANGE && player.hasLineOfSight(mob);
 	}
 
-	/** Shows the mob's boss bar to players near it while it is loaded. */
+	/** Shows the mob's boss bar to players near it while it is loaded. The Ender Dragon and Wither have vanilla's. */
 	static void track(Mob mob) {
+		if (mob instanceof EnderDragon || mob instanceof WitherBoss) {
+			return;
+		}
 		ServerBossEvent bar = BARS.computeIfAbsent(mob, key -> new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(),
 				BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS));
 		bar.setName(mob.getDisplayName());

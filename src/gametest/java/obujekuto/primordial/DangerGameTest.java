@@ -260,8 +260,8 @@ public class DangerGameTest {
 	}
 
 	@GameTest
-	public void bossesHaveTheirOwnHealth(GameTestHelper helper) {
-		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 300f, EntityTypes.WITHER, 400f, EntityTypes.WARDEN, 1000f).entrySet()) {
+	public void bossesAreLegendaryWithTheirOwnHealth(GameTestHelper helper) {
+		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 350f, EntityTypes.WITHER, 525f, EntityTypes.WARDEN, 875f).entrySet()) {
 			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);
 			boss.setAttached(PrimordialData.MOB, MobData.COMMON);
 			boss.setNoAi(true);
@@ -269,6 +269,11 @@ public class DangerGameTest {
 			helper.getLevel().addFreshEntity(boss);
 			helper.assertValueEqual(boss.getMaxHealth(), expected.getValue(), Component.literal(boss.getType() + " max health"));
 			helper.assertValueEqual(boss.getHealth(), expected.getValue(), Component.literal(boss.getType() + " starts at full health"));
+			MobData data = boss.getAttached(PrimordialData.MOB);
+			helper.assertValueEqual(data.rarity(), Rarity.LEGENDARY, Component.literal(boss.getType() + " rarity"));
+			helper.assertTrue(data.name().isEmpty(), Component.literal(boss.getType() + " keeps its name"));
+			helper.assertFalse(boss.isPersistenceRequired(), Component.literal(boss.getType() + " may leave"));
+			helper.assertValueEqual(MobRarity.scaleDamage(10, boss.damageSources().mobAttack(boss)), 10f, Component.literal(boss.getType() + " damage"));
 			boss.discard();
 		}
 		helper.succeed();
