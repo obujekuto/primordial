@@ -112,7 +112,7 @@ These can be turned off in `world.json` or `player.json`:
 - Right-click harvests and replants crops.
 - Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each). Operators can change them in game with `/primordial time daylength` and `nightlength`.
 - Anvil repairs cost no levels and add no prior-work penalty.
-- The anvil never refuses an item as too expensive: costs stop at 40 levels. At exactly 40 the vanilla screen still says "Too Expensive!", but you can take the item.
+- The anvil never says "Too expensive!": costs stop at 39 levels.
 - Double doors open together.
 - Leaves decay instantly once no log holds them.
 - Leaf litter is less common.

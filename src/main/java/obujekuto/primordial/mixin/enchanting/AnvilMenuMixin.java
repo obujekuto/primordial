@@ -24,11 +24,11 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 /**
  * Anvil rules: no result has more than {@code max_enchantments} enchantments; with {@code anvil_free_repairs} a repair
  * that adds no enchantments costs no levels and adds no prior-work penalty; with {@code anvil_never_too_expensive} a
- * cost above 40 is capped at 40. A vanilla client writes "Too Expensive!" at 40 instead of the cost, but the item can be taken.
+ * cost of 40 or more is capped at 39, the most a vanilla client shows without "Too expensive!".
  */
 @Mixin(AnvilMenu.class)
 public class AnvilMenuMixin {
-	private static final int MAX_COST = 40;
+	private static final int CLIENT_MAX_COST = 39;
 
 	@Shadow
 	@Final
@@ -39,7 +39,7 @@ public class AnvilMenuMixin {
 		Advancements.repaired(player, List.of(((AnvilMenu) (Object) this).getSlot(0).getItem()), taken);
 	}
 
-	/** Vanilla empties the result at a cost of 40; the cost is capped at the end instead. */
+	/** Vanilla empties the result at a cost of 40; the cost is capped below that at the end instead. */
 	@ModifyConstant(method = "createResult", constant = @Constant(intValue = 40, ordinal = 2))
 	private int primordial$keepExpensiveResults(int tooExpensive) {
 		return PrimordialConfig.get().world().anvilNeverTooExpensive() ? Integer.MAX_VALUE : tooExpensive;
@@ -66,8 +66,8 @@ public class AnvilMenuMixin {
 			// a rename on top still costs its vanilla level
 			cost.set(Objects.equals(result.get(DataComponents.CUSTOM_NAME), left.get(DataComponents.CUSTOM_NAME)) ? 0 : 1);
 		}
-		if (cost.get() > MAX_COST && config.world().anvilNeverTooExpensive()) {
-			cost.set(MAX_COST);
+		if (cost.get() > CLIENT_MAX_COST && config.world().anvilNeverTooExpensive()) {
+			cost.set(CLIENT_MAX_COST);
 		}
 	}
 

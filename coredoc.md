@@ -588,7 +588,7 @@ Death works as in vanilla: items and some XP drop where you fell.
 
 ### XP and enchanting
 
-XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 40 levels and the item can always be taken (`anvil_never_too_expensive`). Vanilla's client writes "Too Expensive!" instead of the cost from 40 up, so it shows at exactly 40 although the item can be taken. The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
+XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 39 so the anvil never says "Too expensive!", which vanilla's client writes from 40 up (`anvil_never_too_expensive`). The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
 Villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
 

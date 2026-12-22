@@ -687,7 +687,7 @@
 		"anvil_never_too_expensive": {
 			"name": "Anvil never too expensive",
 			"unit": "1 = yes",
-			"notes": "Anvil costs stop at 40 levels and the item can always be taken; at exactly 40 the vanilla screen still says Too Expensive!"
+			"notes": "Anvil costs stop at 39 levels"
 		},
 		"killer_bunny_chance": {
 			"name": "Killer Bunny spawn chance",
