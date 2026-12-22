@@ -19,8 +19,8 @@ public final class ReferenceCheck {
 			"insulated", "keen", "magnetic", "marking", "nightsight", "nimble", "parrying", "permeable", "poison_protection", "prospecting",
 			"rallying", "reaping", "reeling", "reflective", "resilient", "savage", "sifting", "smelting", "spiked", "stunning", "sturdy", "tilling",
 			"vampiric", "veining", "velocity", "venomous", "water_repellent", "weakening", "wither_protection", "withering",
-			"aerial", "avenging", "barbed", "buoyant", "disarming", "discerning", "enriching", "excavating", "foraging", "grappling", "marching", "flinging", "invigorating", "pruning",
-			"ready", "repelling", "resonant", "salvaging", "shepherding", "sowing", "trailblazing", "tunneling", "unearthing", "verdant", "wide");
+			"aerial", "avenging", "barbed", "buoyant", "disarming", "discerning", "enriching", "excavating", "foraging", "grappling", "marching", "invigorating", "pruning",
+			"ready", "repelling", "resonant", "shepherding", "sowing", "trailblazing", "tunneling", "unearthing", "verdant", "wide");
 	/** Mob modifiers read in code by id; each needs a config entry. */
 	private static final Set<String> MOB_IDS = Set.of("armored", "blinding", "blinking", "bombardier", "brutal", "charged", "devouring", "elusive",
 			"enraging", "ethereal", "fiery", "fireproof", "frostbitten", "frostproof", "grievous", "hasted", "healer", "hindering", "hulking", "infested", "leaping",

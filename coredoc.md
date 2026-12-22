@@ -90,7 +90,7 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 75 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out.
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 73 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out, except the pickaxe and shovel with 15.
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
@@ -111,11 +111,8 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Avenging | Shield | The first melee hit within 3 s of a block deals 5–50% more |
 | Aerial | Elytra, pickaxe, axe, shovel, hoe | Takes away 5–50% of the slower mining off the ground; elytra and tool add up, to ground speed at most |
 | Buoyant | Elytra | Grounded 5–50% shorter after a hit |
-| Salvaging | Pickaxe, shovel | 10–100% chance that a block's drops survive lava, fire, cactus and explosions |
-| Enriching | Pickaxe, fishing rod | 10–100% more XP from ores or catches |
 | Invigorating | Pickaxe | Mining an ore heals 0.2–2 health; not with Silk Touch, which could mine the same ore again |
 | Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along, never below the feet |
-| Flinging | Shovel | Melee hits throw the target 0.4–4 blocks up; knockback resistance helps against it |
 | Resonant | Pickaxe | Breaking stone chimes when diamond, emerald or lapis ore is within 1–8 blocks. The sound comes from the player and is always the same, so it doesn't tell where |
 | Excavating | Shovel | Breaks 2–20 more of the same block, level with it or above |
 | Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 1 in 2,000 to 1 in 200 |
@@ -130,7 +127,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Barbed | Fishing rod | Bites last 20–200% longer |
 | Disarming | Fishing rod | 3–30% chance that a hooked mob loses its held item, which drops at its usual chance |
 
-Right-click harvesting (`right_click_harvest` in `world.json`) needs a hoe in the main hand, so Verdant, Bountiful and Sowing come into play. A pickaxe also takes Breach.
+Right-click harvesting (`right_click_harvest` in `world.json`) needs a hoe in the main hand, so Verdant, Bountiful and Sowing come into play.
 
 Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining and Shepherding stop while sneaking.
 
@@ -451,7 +448,7 @@ Each worn piece gives **insulation points**, set on the ARMOR REBALANCE sheet (`
 | Chainmail | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 | Gold | 0 / 0 / 0 / 0 | 0 | Best in the heat |
 
-A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 1 point per rank (+10 at X) to a piece, so X on all four pieces gives the same 40 as a leather set, at the cost of an enchantment on each. Permeable takes 0.4 points per rank away; a piece can have one of the two. Each piece's lore shows its total, for example "+12 Insulation".
+A Turtle Shell gives 2 and Elytra 1. The Insulated enchantment adds 1 point per rank (+10 at X) to a piece, so X on all four pieces gives the same 40 as a leather set, at the cost of an enchantment on each. Permeable takes 1 point per rank away, so X on all four pieces keeps up to 40 °C of heat out, never cooling below comfortable; a piece can have one of the two. Each piece's lore shows its total, for example "+12 Insulation".
 
 The goal is that no armor is best everywhere and nobody swaps gear within a region:
 
@@ -641,6 +638,7 @@ Items are **never destroyed** by running out of durability. At 0 durability an i
 
 - Its name shows a red **[Broken]** tag and its lore says it must be repaired.
 - It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; right-clicking with it does nothing (no paths, tilling, stripping, shearing or lighting); and all modifiers are inactive.
+- Metal gear can be smelted into a nugget instead, Broken or not: vanilla's recipes, plus shears and flint and steel (iron) and brushes (copper).
 - It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
 
 This makes gear something to maintain rather than replace. Nobody loses a perfected Legendary to bad luck, but neglect still has a cost: the item stops working when you need it.

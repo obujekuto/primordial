@@ -50,12 +50,12 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10.
-- 75 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
-- Every kind of gear can take at least 17 different ones, so no two pieces need to look alike:
+- 73 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- Every kind of gear can take at least 15 different ones, so no two pieces need to look alike:
   - **Shields** push attackers back, stun them, ready faster, cover a wider angle, let you walk faster while blocking, or strengthen your next hit after a block.
   - **Elytra** make up for slow mining in the air, all of it together with an Aerial tool, and let you fly again sooner after a hit. None protects against damage or makes you fly faster.
-  - **Pickaxes** dig tunnels two high, chime when diamonds, emeralds or lapis lazuli are near, heal you when you mine ores, keep drops safe from lava, and pierce armor.
-  - **Shovels** clear whole columns of gravel or sand, flatten long paths, dig up archaeology loot, and fling mobs into the air.
+  - **Pickaxes** dig tunnels two high, chime when diamonds, emeralds or lapis lazuli are near, and heal you when you mine ores.
+  - **Shovels** clear whole columns of gravel or sand, flatten long paths, and dig up archaeology loot.
   - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, give replanted crops a head start, and lead farm animals.
   - **Fishing rods** pull you to walls up to 10 blocks away (6 seconds of cooldown and 5 durability each time), disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
@@ -143,6 +143,7 @@ These can be turned off in `world.json` or `player.json`:
 - A Block of Quartz crafts back into 4 Nether Quartz.
 - Chainmail armor is crafted from iron nuggets.
 - Rotten flesh smelts into leather.
+- Shears and flint and steel smelt into an iron nugget and brushes into a copper nugget, Broken or not, like vanilla's metal tools and armor.
 - Ender chests drop as themselves with any tool, no Silk Touch needed.
 - Jungle leaves drop saplings twice as often.
 - Rotten flesh, raw and cooked meat and fish, eggs and poisonous potatoes can be composted.

@@ -21,7 +21,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -144,14 +143,6 @@ public final class ItemEffects {
 			double vampiric = value(weapon, "vampiric");
 			if (vampiric > 0) {
 				vampiricHeal(attacker, victim, damageTaken, vampiric);
-			}
-			double flinging = source.getDirectEntity() == attacker ? value(weapon, "flinging") : 0;
-			if (flinging > 0) {
-				Vec3 motion = victim.getDeltaMovement();
-				victim.setDeltaMovement(motion.x, Math.sqrt(0.18 * flinging) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), motion.z);
-				// knockback from the same hit would cap the height for a target on the ground
-				victim.setOnGround(false);
-				victim.syncVelocity = true;
 			}
 			hitEffects(attacker, victim, weapon);
 		});

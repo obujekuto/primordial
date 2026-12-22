@@ -56,12 +56,14 @@ public class GearEnchantmentGameTest {
 	}
 
 	@GameTest
-	public void everyItemTakesAtLeast17Enchantments(GameTestHelper helper) {
+	public void everyItemTakesPlentyOfEnchantments(GameTestHelper helper) {
 		var config = PrimordialConfig.get();
 		for (String type : ModifierDefinition.ITEM_TYPES) {
 			long count = Stream.concat(config.itemModifiers().values().stream(), config.vanillaEnchants().values().stream())
 					.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type)).count();
-			helper.assertTrue(count >= 17, type + " takes " + count);
+			// pickaxe and shovel lost some that played badly
+			int least = type.equals("pickaxe") || type.equals("shovel") ? 15 : 17;
+			helper.assertTrue(count >= least, type + " takes " + count);
 		}
 		helper.succeed();
 	}

@@ -37,6 +37,8 @@ class TemperatureModelTest {
 		assertEquals(45 + 40 * 0.4, TemperatureModel.feelsLike(45, 40, 0, config), 1e-9, "and no more past it");
 		assertEquals(30, TemperatureModel.feelsLike(40, -10, 0, config), 1e-9, "Permeable keeps heat out");
 		assertEquals(15, TemperatureModel.feelsLike(20, -10, 0, config), 1e-9, "down to comfortable");
+		assertEquals(15, TemperatureModel.feelsLike(40, -40, 0, config), 1e-9, "however much Permeable is worn");
+		assertEquals(10, TemperatureModel.feelsLike(10, -40, 0, config), 1e-9, "and mild weather gets no colder");
 		assertEquals(32, TemperatureModel.feelsLike(40, 0, -8, config), 1e-9, "getting drenched cools you");
 		assertEquals(14, TemperatureModel.step(15, -5, 1), 1e-9, "5% of the gap per second");
 	}

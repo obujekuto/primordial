@@ -86,20 +86,6 @@ public class ToolEnchantmentGameTest {
 	}
 
 
-	@GameTest(maxTicks = 40)
-	public void salvagedDropsSurviveLava(GameTestHelper helper) {
-		ServerPlayer player = player(helper, certain(helper, Items.IRON_PICKAXE, "salvaging"));
-		helper.setBlock(new BlockPos(4, 1, 4), Blocks.STONE);
-		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 1, 4)));
-		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
-		helper.setBlock(new BlockPos(6, 1, 6), Blocks.STONE);
-		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(6, 1, 6)));
-		helper.getEntities(EntityTypes.ITEM).forEach(item -> item.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 100));
-		helper.assertItemEntityCountIs(Items.COBBLESTONE, new BlockPos(4, 1, 4), 0.5, 1);
-		helper.assertItemEntityNotPresent(Items.COBBLESTONE, new BlockPos(6, 1, 6), 0.5);
-		helper.succeed();
-	}
-
 	@GameTest
 	public void invigoratingHealsForOres(GameTestHelper helper) {
 		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, 10, "invigorating");
@@ -117,16 +103,6 @@ public class ToolEnchantmentGameTest {
 		helper.assertValueEqual(player.getHealth(), 7f, "none with Silk Touch");
 		helper.succeed();
 	}
-
-	@GameTest
-	public void flingingThrowsTheTargetUp(GameTestHelper helper) {
-		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_SHOVEL, 10, "flinging"));
-		var cow = helper.spawn(EntityTypes.COW, new BlockPos(3, 1, 3));
-		cow.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertTrue(cow.getDeltaMovement().y > 0.8, "thrown up: " + cow.getDeltaMovement());
-		helper.succeed();
-	}
-
 
 	@GameTest
 	public void resonantHearsGemsWithinItsRange(GameTestHelper helper) {

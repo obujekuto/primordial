@@ -50,7 +50,8 @@ EXCLUSIVE = {
     "armor": ["fire_protection", "frost_protection", "poison_protection", "wither_protection"],
     "insulation": ["insulated", "permeable"],
 }
-RETIRED = ["breathable", "hasty", "quick_drying", "cushioned", "momentum", "torchbearing", "quenching"]
+RETIRED = ["breathable", "hasty", "quick_drying", "cushioned", "momentum", "torchbearing", "quenching",
+           "salvaging", "flinging"]
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
 

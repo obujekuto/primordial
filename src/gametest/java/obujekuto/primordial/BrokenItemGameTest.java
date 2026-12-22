@@ -134,4 +134,17 @@ public class BrokenItemGameTest {
 		helper.assertFalse(menu.getSlot(2).getItem().isEmpty(), Component.literal("two working swords combine"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void smallToolsSmeltIntoNuggets(GameTestHelper helper) {
+		for (var tool : java.util.Map.of(Items.SHEARS, Items.IRON_NUGGET, Items.FLINT_AND_STEEL, Items.IRON_NUGGET, Items.BRUSH, Items.COPPER_NUGGET).entrySet()) {
+			for (ItemStack stack : new ItemStack[] {new ItemStack(tool.getKey()), brokenAfterOneHit(helper, new ItemStack(tool.getKey()))}) {
+				var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack);
+				ItemStack smelted = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
+				ItemStack blasted = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, input, helper.getLevel()).orElseThrow().value().assemble(input);
+				helper.assertTrue(smelted.is(tool.getValue()) && blasted.is(tool.getValue()), Component.literal(stack.getHoverName().getString() + " gives " + smelted + ", " + blasted));
+			}
+		}
+		helper.succeed();
+	}
 }
