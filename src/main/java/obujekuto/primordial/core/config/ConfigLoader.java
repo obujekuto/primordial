@@ -93,6 +93,22 @@ public final class ConfigLoader {
 		return config;
 	}
 
+	/** Writes one value to the server's own file, keeping the rest of it, and loads the config again. Refuses to touch a broken file. */
+	public static PrimordialConfig change(Path dir, String file, String key, JsonElement value) throws IOException {
+		List<String> problems = new ArrayList<>();
+		JsonObject server = readServerFile(dir, file, problems);
+		if (!problems.isEmpty()) {
+			throw new IOException(problems.getFirst());
+		}
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(file));
+		}
+		server.add(key, value);
+		write(dir.resolve(file + ".json"), server);
+		return load(dir);
+	}
+
 	static PrimordialConfig read(Path dir) throws IOException {
 		Files.createDirectories(dir);
 		List<String> warnings = new ArrayList<>();

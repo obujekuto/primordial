@@ -1,5 +1,7 @@
 package obujekuto.primordial.core.command;
 
+import com.google.gson.JsonPrimitive;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
@@ -8,11 +10,15 @@ import java.io.IOException;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
 import java.util.function.IntFunction;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -68,6 +74,8 @@ public final class PrimordialCommand {
 				.then(give())
 				.then(InspectCommand.build())
 				.then(Commands.literal("time").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(length("daylength", "Day", "day_minutes", () -> PrimordialConfig.get().world().dayMinutes()))
+						.then(length("nightlength", "Night", "night_minutes", () -> PrimordialConfig.get().world().nightMinutes()))
 						.then(Commands.literal("rate")
 								.executes(c -> {
 									float rate = obujekuto.primordial.season.Seasons.rateMultiplier();
@@ -81,6 +89,25 @@ public final class PrimordialCommand {
 									return 1;
 								}))))
 				.then(DebugCommand.build()));
+	}
+
+	/** {@code time daylength|nightlength [<minutes>]}: shows it, or saves it to world.json; the clock follows within a second. */
+	private static LiteralArgumentBuilder<CommandSourceStack> length(String literal, String name, String key, DoubleSupplier minutes) {
+		Command<CommandSourceStack> show = c -> {
+			c.getSource().sendSuccess(() -> Component.literal(name + " length: " + new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT))
+					.format(minutes.getAsDouble()) + " minutes"), false);
+			return 1;
+		};
+		return Commands.literal(literal).executes(show)
+				.then(Commands.argument("minutes", IntegerArgument.integer(1, 1440)).executes(c -> {
+					try {
+						ConfigLoader.change(Primordial.configDir(), "world", key, new JsonPrimitive(IntegerArgument.getInteger(c, "minutes")));
+					} catch (IOException e) {
+						c.getSource().sendFailure(Component.literal("Can't save it: " + e.getMessage()));
+						return 0;
+					}
+					return show.run(c);
+				}));
 	}
 
 	/** What a modifier does, and its value at each rank. */

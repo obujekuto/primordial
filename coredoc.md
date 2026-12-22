@@ -548,7 +548,7 @@ Seasons are the main source of immersion and long-term planning.
 
 - **Winter is the heart of it.** Crops stop growing outside, nights are cold, and more mobs spawn. Players who stocked food, fuel and warm clothes in autumn are fine; players who did not must improvise. This is the "deliberate" loop: plan, prepare, endure.
 - **Greenhouses.** Crops still grow in winter if they have a roof, light and a heat source nearby. This gives players a building project and a reason to understand the temperature model.
-- **Day length.** Day and night last `day_minutes` and `night_minutes` real minutes (default 20 and 10; vanilla has 10 each). Seasonal day length (long summer days, long winter nights) scales them; it is a config option, **off by default**, because long dark nights are more annoying than immersive. Sleeping still skips the night.
+- **Day length.** Day and night last `day_minutes` and `night_minutes` real minutes (default 20 and 10; vanilla has 10 each). `/primordial time daylength` and `nightlength` change them in game and save them to `world.json`. Seasonal day length (long summer days, long winter nights) scales them; it is a config option, **off by default**, because long dark nights are more annoying than immersive. Sleeping still skips the night.
 
 ### Showing seasons to vanilla clients
 
@@ -588,7 +588,7 @@ Death works as in vanilla: items and some XP drop where you fell.
 
 ### XP and enchanting
 
-XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 39 so the anvil never says "Too expensive!" (`anvil_never_too_expensive`). The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
+XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 40 levels and the item can always be taken (`anvil_never_too_expensive`). Vanilla's client writes "Too Expensive!" instead of the cost from 40 up, so it shows at exactly 40 although the item can be taken. The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
 Villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
 

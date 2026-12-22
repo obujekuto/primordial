@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Time commands and anvil (2026-12-22):** `/primordial time daylength` and `nightlength` set the minutes and save them
+  to `world.json`. Anvil costs stop at 40 levels (was 39).
 - **One difficulty system (2026-12-22):** danger rises with distance from world spawn, 20% just outside the safe area to
   100% at 1,000 blocks (`gradient_start_danger`, `gradient_blocks`); a Nether block counts as 8, the End is wild
   everywhere. The sidebar's first line shows it as a percentage. Settling works as before on top. Vanilla's regional and clamped regional difficulty follow danger instead

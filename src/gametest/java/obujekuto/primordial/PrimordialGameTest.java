@@ -56,6 +56,24 @@ public class PrimordialGameTest {
 	}
 
 	@GameTest
+	public void dayAndNightLengthAreSaved(GameTestHelper helper) throws java.io.IOException {
+		var file = Primordial.configDir().resolve("world.json");
+		String before = java.nio.file.Files.readString(file);
+		List<String> day = run(helper, "primordial time daylength 35");
+		List<String> night = run(helper, "primordial time nightlength 5");
+		List<String> shown = run(helper, "primordial time daylength");
+		var saved = obujekuto.primordial.core.config.ConfigLoader.load(Primordial.configDir()).world();
+		java.nio.file.Files.writeString(file, before);
+		obujekuto.primordial.core.config.ConfigLoader.load(Primordial.configDir());
+		helper.assertValueEqual(day, List.of("Day length: 35 minutes"), Component.literal("set day"));
+		helper.assertValueEqual(night, List.of("Night length: 5 minutes"), Component.literal("set night"));
+		helper.assertValueEqual(shown, day, Component.literal("show day"));
+		helper.assertValueEqual(saved.dayMinutes(), 35.0, Component.literal("day in world.json"));
+		helper.assertValueEqual(saved.nightMinutes(), 5.0, Component.literal("night in world.json"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void inspectShowsEnchantmentsAndMobModifiers(GameTestHelper helper) {
 		var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
 		var registry = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);

@@ -43,13 +43,20 @@ public class AnvilGameTest {
 	}
 
 	@GameTest
-	public void costsStopBelowTooExpensive(GameTestHelper helper) {
+	public void costsStopAtFortyLevels(GameTestHelper helper) {
 		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(VanillaRanks.SHARPNESS);
 		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
 		sword.set(DataComponents.REPAIR_COST, 100);
 		AnvilMenu menu = anvil(helper, sword, EnchantmentHelper.createBook(new EnchantmentInstance(sharpness, 5)));
 		helper.assertFalse(menu.getSlot(2).getItem().isEmpty(), Component.literal("a result"));
-		helper.assertValueEqual(menu.getCost(), 39, Component.literal("capped cost"));
+		helper.assertValueEqual(menu.getCost(), 40, Component.literal("capped cost"));
+		// a FakePlayer is in survival; mock players are creative and could take anything
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel());
+		player.experienceLevel = 39;
+		helper.assertFalse(menu.getSlot(2).mayPickup(player), Component.literal("39 levels aren't enough"));
+		player.experienceLevel = 40;
+		helper.assertTrue(menu.getSlot(2).mayPickup(player), Component.literal("40 levels are"));
+		player.experienceLevel = 0;
 		helper.succeed();
 	}
 }

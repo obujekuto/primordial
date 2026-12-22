@@ -110,9 +110,9 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 These can be turned off in `world.json` or `player.json`:
 
 - Right-click harvests and replants crops.
-- Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each).
+- Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each). Operators can change them in game with `/primordial time daylength` and `nightlength`.
 - Anvil repairs cost no levels and add no prior-work penalty.
-- The anvil never says "Too expensive!": costs stop at 39 levels.
+- The anvil never refuses an item as too expensive: costs stop at 40 levels. At exactly 40 the vanilla screen still says "Too Expensive!", but you can take the item.
 - Double doors open together.
 - Leaves decay instantly once no log holds them.
 - Leaf litter is less common.
@@ -207,6 +207,8 @@ Open [`tools/config-editor/index.html`](tools/config-editor/index.html) in a bro
 | `/primordial give <players> diamond_nugget [count]` | Operators | Give Diamond Nuggets, which `/give` can't make |
 | `/primordial reload` | Operators | Reload config |
 | `/primordial config` | Operators | Show changed values |
+| `/primordial time daylength [minutes]` | Operators | Show or set how long a day lasts, saved to `world.json` |
+| `/primordial time nightlength [minutes]` | Operators | The same for the night |
 | `/primordial time rate [multiplier]` | Operators | Show or set how fast in-game time runs, for testing seasons |
 | `/primordial debug ...` | Admins (level 3) | Inspect and set seasons, temperature, chunks, items and mobs |
 
