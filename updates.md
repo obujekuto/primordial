@@ -16,7 +16,7 @@ Nothing open.
 ## Done
 
 - **Fewer tool enchantments, Permeable, recycling (2026-12-22):** Salvaging and Flinging removed, Breach back on the mace
-  only; pickaxe and shovel take 15. Permeable takes 1 °C per rank (was 0.4). Shears, flint and steel and brushes smelt into nuggets.
+  only; pickaxe and shovel take 15. Permeable takes 1 °C per rank (was 0.4). Shears, flint and steel, brushes, shields and crossbows smelt into nuggets.
 - **Playtest fixes for the new enchantments (2026-12-22):** Momentum, Torchbearing and Quenching removed; Salvaging,
   Invigorating and Flinging added, Breach on pickaxes. Aerial on all tools, 50% at X, ground speed at most with an elytra.
   Resonant hears lapis instead of ancient debris and no longer gives a direction. Tunneling never digs below the feet.

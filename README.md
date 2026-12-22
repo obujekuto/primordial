@@ -143,7 +143,7 @@ These can be turned off in `world.json` or `player.json`:
 - A Block of Quartz crafts back into 4 Nether Quartz.
 - Chainmail armor is crafted from iron nuggets.
 - Rotten flesh smelts into leather.
-- Shears and flint and steel smelt into an iron nugget and brushes into a copper nugget, Broken or not, like vanilla's metal tools and armor.
+- Shears, flint and steel, shields and crossbows smelt into an iron nugget and brushes into a copper nugget, Broken or not, like vanilla's metal tools and armor.
 - Ender chests drop as themselves with any tool, no Silk Touch needed.
 - Jungle leaves drop saplings twice as often.
 - Rotten flesh, raw and cooked meat and fish, eggs and poisonous potatoes can be composted.

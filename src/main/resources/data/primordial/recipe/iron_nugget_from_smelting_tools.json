@@ -5,7 +5,9 @@
 	"experience": 0.1,
 	"ingredient": [
 		"minecraft:shears",
-		"minecraft:flint_and_steel"
+		"minecraft:flint_and_steel",
+		"minecraft:shield",
+		"minecraft:crossbow"
 	],
 	"result": {
 		"id": "minecraft:iron_nugget"

@@ -136,8 +136,9 @@ public class BrokenItemGameTest {
 	}
 
 	@GameTest
-	public void smallToolsSmeltIntoNuggets(GameTestHelper helper) {
-		for (var tool : java.util.Map.of(Items.SHEARS, Items.IRON_NUGGET, Items.FLINT_AND_STEEL, Items.IRON_NUGGET, Items.BRUSH, Items.COPPER_NUGGET).entrySet()) {
+	public void smallMetalGearSmeltsIntoNuggets(GameTestHelper helper) {
+		for (var tool : java.util.Map.of(Items.SHEARS, Items.IRON_NUGGET, Items.FLINT_AND_STEEL, Items.IRON_NUGGET, Items.BRUSH, Items.COPPER_NUGGET,
+				Items.SHIELD, Items.IRON_NUGGET, Items.CROSSBOW, Items.IRON_NUGGET).entrySet()) {
 			for (ItemStack stack : new ItemStack[] {new ItemStack(tool.getKey()), brokenAfterOneHit(helper, new ItemStack(tool.getKey()))}) {
 				var input = new net.minecraft.world.item.crafting.SingleRecipeInput(stack);
 				ItemStack smelted = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, input, helper.getLevel()).orElseThrow().value().assemble(input);

@@ -638,7 +638,7 @@ Items are **never destroyed** by running out of durability. At 0 durability an i
 
 - Its name shows a red **[Broken]** tag and its lore says it must be repaired.
 - It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; right-clicking with it does nothing (no paths, tilling, stripping, shearing or lighting); and all modifiers are inactive.
-- Metal gear can be smelted into a nugget instead, Broken or not: vanilla's recipes, plus shears and flint and steel (iron) and brushes (copper).
+- Metal gear can be smelted into a nugget instead, Broken or not: vanilla's recipes, plus shears, flint and steel, shields and crossbows (iron) and brushes (copper).
 - It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
 
 This makes gear something to maintain rather than replace. Nobody loses a perfected Legendary to bad luck, but neglect still has a cost: the item stops working when you need it.
