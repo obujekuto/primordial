@@ -57,7 +57,9 @@
 		"items": [
 			"chestplate",
 			"leggings",
-			"shield"
+			"elytra",
+			"shield",
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -73,6 +75,7 @@
 			"chestplate",
 			"leggings",
 			"boots",
+			"elytra",
 			"shield",
 			"wolf_armor"
 		],
@@ -91,6 +94,7 @@
 			"leggings",
 			"boots",
 			"elytra",
+			"shield",
 			"wolf_armor"
 		],
 		"weight": 6
@@ -188,6 +192,7 @@
 		"unit": "+{} Block Reach",
 		"enabled": true,
 		"items": [
+			"elytra",
 			"pickaxe",
 			"shovel",
 			"hoe"
@@ -281,7 +286,9 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"fishing_rod",
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -299,7 +306,9 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"fishing_rod",
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -350,26 +359,31 @@
 	},
 	"smelting": {
 		"name": "Smelting",
-		"description": "Chance for broken blocks to drop smelted",
+		"description": "Chance for broken blocks to drop smelted, and catches to come out cooked",
 		"min": 0.06,
 		"max": 0.6,
 		"unit": "{}% Auto-smelt",
 		"enabled": true,
 		"items": [
 			"pickaxe",
-			"shovel"
+			"shovel",
+			"fishing_rod"
 		],
 		"weight": 3
 	},
 	"magnetic": {
 		"name": "Magnetic",
-		"description": "Pulls nearby dropped items to you while worn",
+		"description": "Pulls nearby dropped items to you while worn or held",
 		"min": 0.5,
 		"max": 5,
 		"unit": "+{} Pickup Radius",
 		"enabled": true,
 		"items": [
-			"chestplate"
+			"chestplate",
+			"elytra",
+			"pickaxe",
+			"shovel",
+			"hoe"
 		],
 		"weight": 3
 	},
@@ -399,12 +413,13 @@
 	},
 	"bountiful": {
 		"name": "Bountiful",
-		"description": "Chance of an extra catch",
+		"description": "Chance of an extra catch, or of a double crop harvest",
 		"min": 0.04,
 		"max": 0.4,
-		"unit": "{}% Extra Catch",
+		"unit": "{}% Double Catch or Crops",
 		"enabled": true,
 		"items": [
+			"hoe",
 			"fishing_rod"
 		],
 		"weight": 10
@@ -423,7 +438,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"wolf_armor"
 		],
 		"weight": 10
 	},
@@ -435,7 +451,10 @@
 		"unit": "-{}% Harmful Effect Duration",
 		"enabled": true,
 		"items": [
-			"leggings"
+			"leggings",
+			"elytra",
+			"shield",
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -517,29 +536,33 @@
 	},
 	"velocity": {
 		"name": "Velocity",
-		"description": "Arrows fly faster and farther, with the same damage",
+		"description": "Arrows and fishing hooks fly faster and farther, with the same damage",
 		"min": 0.05,
 		"max": 0.5,
 		"unit": "+{}% Projectile Speed",
 		"enabled": true,
 		"items": [
 			"bow",
-			"crossbow"
+			"crossbow",
+			"fishing_rod"
 		],
 		"weight": 6
 	},
 	"stunning": {
 		"name": "Stunning",
-		"description": "Chance to stun on hit",
+		"description": "Chance to stun on hit, on a blocked melee hit or with a fishing hook",
 		"min": 0.015,
 		"max": 0.15,
 		"unit": "{}% Stun Chance",
 		"enabled": true,
 		"items": [
+			"shield",
 			"axe",
 			"mace",
 			"trident",
-			"crossbow"
+			"crossbow",
+			"shovel",
+			"fishing_rod"
 		],
 		"weight": 2
 	},
@@ -563,7 +586,8 @@
 		"unit": "{}s Rallying",
 		"enabled": true,
 		"items": [
-			"chestplate"
+			"chestplate",
+			"elytra"
 		],
 		"weight": 2
 	},
@@ -601,7 +625,8 @@
 		"items": [
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"fishing_rod"
 		],
 		"weight": 6
 	},
@@ -619,7 +644,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"hoe"
 		],
 		"weight": 6
 	},
@@ -718,5 +744,311 @@
 			"hoe"
 		],
 		"weight": 3
+	},
+	"repelling": {
+		"name": "Repelling",
+		"description": "Blocking a melee hit knocks the attacker back",
+		"min": 0.15,
+		"max": 1.5,
+		"unit": "+{} Knockback on Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"marching": {
+		"name": "Marching",
+		"description": "Walk faster while blocking",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "+{}% Speed while Blocking",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"ready": {
+		"name": "Ready",
+		"description": "Shield blocks sooner after you raise it",
+		"min": 0.1,
+		"max": 1,
+		"unit": "-{}% Raise Time",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"wide": {
+		"name": "Wide",
+		"description": "Shield also blocks hits from the sides and behind",
+		"min": 6,
+		"max": 60,
+		"unit": "+{}° Block Angle per Side",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"avenging": {
+		"name": "Avenging",
+		"description": "Your next melee hit within 3 s of a block deals more damage",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Damage after a Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"aerial": {
+		"name": "Aerial",
+		"description": "Less mining slowdown while off the ground: flying, jumping or on a ladder",
+		"min": 0.1,
+		"max": 1,
+		"unit": "-{}% Mining Slowdown in Air",
+		"enabled": true,
+		"items": [
+			"elytra",
+			"pickaxe",
+			"shovel"
+		],
+		"weight": 6
+	},
+	"buoyant": {
+		"name": "Buoyant",
+		"description": "Fly again sooner after a hit knocks you out of the air",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "-{}% Grounded Time",
+		"enabled": true,
+		"items": [
+			"elytra"
+		],
+		"weight": 6
+	},
+	"momentum": {
+		"name": "Momentum",
+		"description": "Each block broken in a row speeds up mining, in full after 10; ends 3 s after the last one",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Mining Speed in a Row",
+		"enabled": true,
+		"items": [
+			"pickaxe",
+			"shovel",
+			"hoe"
+		],
+		"weight": 10
+	},
+	"enriching": {
+		"name": "Enriching",
+		"description": "More XP from ores and fishing",
+		"min": 0.1,
+		"max": 1,
+		"unit": "+{}% XP",
+		"enabled": true,
+		"items": [
+			"pickaxe",
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"torchbearing": {
+		"name": "Torchbearing",
+		"description": "Right-click places a torch from your inventory, with a chance not to use it up",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "Places Torches, {}% Free",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 6
+	},
+	"tunneling": {
+		"name": "Tunneling",
+		"description": "Mining stone above your feet can also mine the stone below it",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Mine Stone Below Too",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 3
+	},
+	"quenching": {
+		"name": "Quenching",
+		"description": "Lava next to a block you break can harden to cobblestone",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Harden Lava",
+		"enabled": true,
+		"items": [
+			"pickaxe",
+			"shovel"
+		],
+		"weight": 3
+	},
+	"resonant": {
+		"name": "Resonant",
+		"description": "Mining stone chimes near hidden diamonds, emeralds or ancient debris, higher the closer they are",
+		"min": 1,
+		"max": 8,
+		"unit": "Chimes near Gems within {} Blocks",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 2
+	},
+	"excavating": {
+		"name": "Excavating",
+		"description": "Digging also digs connected blocks of the same kind, never below the first",
+		"min": 2,
+		"max": 20,
+		"unit": "Digs up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 2
+	},
+	"unearthing": {
+		"name": "Unearthing",
+		"description": "Digging dirt, sand or gravel rarely turns up an archaeology find",
+		"min": 2000,
+		"max": 200,
+		"unit": "Old Find in 1 of {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 3
+	},
+	"trailblazing": {
+		"name": "Trailblazing",
+		"description": "Making a path also makes paths around it",
+		"min": 2,
+		"max": 20,
+		"unit": "Paths up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 3
+	},
+	"pruning": {
+		"name": "Pruning",
+		"description": "Breaking leaves breaks the leaves around them",
+		"min": 4,
+		"max": 40,
+		"unit": "Prunes up to {} Leaves",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 3
+	},
+	"sowing": {
+		"name": "Sowing",
+		"description": "Right-clicking farmland plants seeds from your inventory on it and around it",
+		"min": 2,
+		"max": 20,
+		"unit": "Sows up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 3
+	},
+	"verdant": {
+		"name": "Verdant",
+		"description": "Chance for a replanted crop to start half grown",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "{}% Half-grown Replant",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 6
+	},
+	"foraging": {
+		"name": "Foraging",
+		"description": "Chance to find fruit in leaves and vegetables in grass",
+		"min": 0.01,
+		"max": 0.05,
+		"unit": "{}% Foraging",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 6
+	},
+	"shepherding": {
+		"name": "Shepherding",
+		"description": "Farm animals nearby follow you while you hold it",
+		"min": 3,
+		"max": 12,
+		"unit": "Animals Follow within {} Blocks",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 3
+	},
+	"grappling": {
+		"name": "Grappling",
+		"description": "Reeling in a hook caught on a block pulls you to it",
+		"min": 3,
+		"max": 30,
+		"unit": "Pulls You up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 3
+	},
+	"discerning": {
+		"name": "Discerning",
+		"description": "Chance to catch a fish instead of junk",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Junk to Fish",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"barbed": {
+		"name": "Barbed",
+		"description": "Fish stay on the hook longer",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{}% Bite Time",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 10
+	},
+	"disarming": {
+		"name": "Disarming",
+		"description": "Reeling in a mob can tear its weapon away; it drops as often as on a kill",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "{}% Disarm",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 6
 	}
 }

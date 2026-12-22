@@ -49,6 +49,7 @@ public class ItemStackMixin {
 			ItemModifiers.refresh(self);
 			obujekuto.primordial.loot.DiamondNuggets.refresh(self);
 			GearStats.apply(self);
+			obujekuto.primordial.item.ShieldEffects.apply(self);
 		}
 	}
 }

@@ -9,13 +9,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Tilling hoes till around the block. */
+/** Tools with a right-click enchantment: Tilling, Trailblazing, Sowing and Torchbearing. */
 @Mixin(Item.class)
-public class TillingMixin {
-	@Inject(method = "useOn", at = @At("RETURN"))
-	private void primordial$tilling(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
+public class ToolUseMixin {
+	@Inject(method = "useOn", at = @At("RETURN"), cancellable = true)
+	private void primordial$toolUse(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
 		if (cir.getReturnValue().consumesAction()) {
-			ToolEffects.till(context);
+			ToolEffects.spreadUse(context);
+		} else if (cir.getReturnValue() == InteractionResult.PASS) {
+			cir.setReturnValue(ToolEffects.use(context));
 		}
 	}
 }

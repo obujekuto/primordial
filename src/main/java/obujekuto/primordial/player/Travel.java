@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
+import obujekuto.primordial.item.ItemEffects;
 
 /**
  * Elytra flight and path speed. With {@code elytra_flight}, a working elytra lets its wearer fly like creative
@@ -72,7 +73,8 @@ public final class Travel {
 	/** Takes an elytra flier out of the air for a while. */
 	private static void ground(ServerPlayer player) {
 		if (elytraFlier(player) && player.getAbilities().flying) {
-			GROUNDED_UNTIL.put(player.getUUID(), player.level().getGameTime() + Math.round(PrimordialConfig.get().player().elytraGroundedSeconds() * 20));
+			GROUNDED_UNTIL.put(player.getUUID(), player.level().getGameTime() + Math.round(PrimordialConfig.get().player().elytraGroundedSeconds() * 20
+					* (1 - ItemEffects.value(player.getItemBySlot(EquipmentSlot.CHEST), "buoyant"))));
 			Abilities abilities = player.getAbilities();
 			abilities.flying = false;
 			abilities.mayfly = false;

@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **At least 17 enchantments per item (2026-12-22):** 25 new Primordial enchantments, 75 in all, and existing ones spread to
+  more items. Shield, elytra, pickaxe, shovel, hoe and fishing rod take 17 each, crossbow 18, wolf armor 19. No protections
+  on the elytra. Stunning now also works on crossbow bolts and thrown tridents, where it did nothing.
 - **Insulated and windswept hills (2026-12-22):** Insulated adds 1 °C per rank on each piece (was 0.4), so X on a full set
   matches leather's 40, and Dressed for the End of the World needs 70 (was 50). Windswept Hills and Windswept Gravelly Hills −10 °C, colder than Windswept Forest (−9).
 - **Milder temperature, enchantability (2026-12-22):** caves go from halfway to 15 °C at Y 40 to all the way at Y 0; heat

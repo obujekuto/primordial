@@ -71,7 +71,7 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);
 		}
-		float scaled = ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source);
+		float scaled = ItemEffects.avengingDamage(ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(MobModifiers.sunproof(scaled, self, source), self, source);
 		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);

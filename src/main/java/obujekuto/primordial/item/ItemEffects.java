@@ -12,6 +12,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
@@ -38,6 +39,7 @@ import obujekuto.primordial.temperature.BodyTemperature;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectCategory;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.mob.Stun;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /** The item modifiers that need code: on-hit effects, crits, blocking, block drops, pickup and fishing. */
@@ -69,6 +71,10 @@ public final class ItemEffects {
 	/** Vampiric healing per entity in the current second: [second, healed]. */
 	private static final Map<UUID, double[]> VAMPIRIC_HEALED = new HashMap<>();
 
+	/** Avenging: how long the stronger hit waits after a block, and the game time each blocker's runs out. */
+	private static final int AVENGING_TICKS = 60;
+	private static final Map<UUID, Long> AVENGING_UNTIL = new HashMap<>();
+
 	private ItemEffects() {
 	}
 
@@ -77,6 +83,7 @@ public final class ItemEffects {
 			VAMPIRIC_HEALED.clear();
 			LAST_RALLY.clear();
 			MARKS.clear();
+			AVENGING_UNTIL.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 1200 == 0) {
@@ -114,6 +121,17 @@ public final class ItemEffects {
 				if (parrying > 0) {
 					attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) Math.round(parrying * 20)), victim);
 				}
+				double repelling = shield == null ? 0 : value(shield, "repelling");
+				if (repelling > 0) {
+					attacker.knockback(repelling, victim.getX() - attacker.getX(), victim.getZ() - attacker.getZ(), source, baseDamage);
+					attacker.syncVelocity = true;
+				}
+				if (shield != null && level.getRandom().nextDouble() < value(shield, "stunning")) {
+					Stun.apply(attacker);
+				}
+				if (shield != null && value(shield, "avenging") > 0) {
+					AVENGING_UNTIL.put(victim.getUUID(), level.getGameTime() + AVENGING_TICKS);
+				}
 			}
 			if (blocked || damageTaken <= 0) {
 				return;
@@ -126,17 +144,40 @@ public final class ItemEffects {
 			if (vampiric > 0) {
 				vampiricHeal(attacker, victim, damageTaken, vampiric);
 			}
-			for (var effect : HIT_EFFECTS.entrySet()) {
-				double seconds = value(weapon, effect.getKey());
-				if (seconds > 0) {
-					victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20)), attacker);
-				}
-			}
-			double marking = value(weapon, "marking");
-			if (marking > 0) {
-				mark(attacker, victim, marking);
-			}
+			hitEffects(attacker, victim, weapon);
 		});
+	}
+
+	/** Crippling, Weakening and Marking, from a hit or a fishing hook. */
+	private static void hitEffects(LivingEntity attacker, LivingEntity victim, ItemStack weapon) {
+		for (var effect : HIT_EFFECTS.entrySet()) {
+			double seconds = value(weapon, effect.getKey());
+			if (seconds > 0) {
+				victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20)), attacker);
+			}
+		}
+		double marking = value(weapon, "marking");
+		if (marking > 0) {
+			mark(attacker, victim, marking);
+		}
+	}
+
+	/** What a fishing hook does to the target it catches: the rod's on-hit enchantments. */
+	static void hooked(LivingEntity target, Player angler, ItemStack rod) {
+		hitEffects(angler, target, rod);
+		if (angler.getRandom().nextDouble() < value(rod, "stunning")) {
+			Stun.apply(target);
+		}
+	}
+
+	/** Avenging shields: the first melee hit within 3 s of a block deals more damage. */
+	public static float avengingDamage(float amount, DamageSource source) {
+		if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker) {
+			return amount;
+		}
+		Long until = AVENGING_UNTIL.remove(attacker.getUUID());
+		return until == null || until < attacker.level().getGameTime() ? amount
+				: (float) (amount * (1 + Math.max(value(attacker.getMainHandItem(), "avenging"), value(attacker.getOffhandItem(), "avenging"))));
 	}
 
 	/**
@@ -205,15 +246,6 @@ public final class ItemEffects {
 		return (float) (seconds * (1 - value(shield, "sturdy")));
 	}
 
-	/** Reeling rods pull hooked mobs harder. */
-	public static Vec3 reeling(Vec3 pull, Entity owner) {
-		if (!(owner instanceof Player player)) {
-			return pull;
-		}
-		ItemStack rod = player.getMainHandItem().is(Items.FISHING_ROD) ? player.getMainHandItem() : player.getOffhandItem();
-		return pull.scale(1 + value(rod, "reeling"));
-	}
-
 	/** Nimble bows draw faster: the time held counts for more. */
 	public static int nimble(int ticksHeld, ItemStack bow) {
 		double nimble = value(bow, "nimble");
@@ -239,16 +271,22 @@ public final class ItemEffects {
 		}
 		List<ItemStack> result = new ArrayList<>(drops);
 		if (level.getRandom().nextDouble() < value(tool, "smelting")) {
-			result.replaceAll(stack -> level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
-					.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)))
-					.map(smelted -> smelted.copyWithCount(smelted.getCount() * stack.getCount())).orElse(stack));
+			result.replaceAll(stack -> smelted(stack, level));
 		}
 		return result;
 	}
 
-	/** Magnetic: items within the radius of a worn Magnetic chestplate drift to the player. */
+	/** The stack as a furnace would turn it out, or itself when it doesn't smelt. */
+	static ItemStack smelted(ItemStack stack, ServerLevel level) {
+		return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level)
+				.map(recipe -> recipe.value().assemble(new SingleRecipeInput(stack)))
+				.map(smelted -> smelted.copyWithCount(smelted.getCount() * stack.getCount())).orElse(stack);
+	}
+
+	/** Magnetic: items within the radius of a worn Magnetic chestplate or elytra, or a held Magnetic tool, drift to the player. */
 	static void pullItems(ServerPlayer player) {
-		double radius = value(player.getItemBySlot(EquipmentSlot.CHEST), "magnetic");
+		ItemStack held = player.getMainHandItem();
+		double radius = Math.max(value(player.getItemBySlot(EquipmentSlot.CHEST), "magnetic"), held.has(DataComponents.TOOL) ? value(held, "magnetic") : 0);
 		if (radius <= 0) {
 			return;
 		}
@@ -258,11 +296,17 @@ public final class ItemEffects {
 		}
 	}
 
-	/** Bountiful: a chance to catch everything twice. */
-	public static void extraCatch(List<ItemStack> catches, ItemStack rod, RandomSource random) {
-		if (random.nextDouble() < value(rod, "bountiful")) {
-			List.copyOf(catches).forEach(stack -> catches.add(stack.copy()));
+	/** Bountiful: a chance to get a catch or a crop harvest twice. */
+	static void bountiful(List<ItemStack> items, ItemStack tool, RandomSource random) {
+		if (random.nextDouble() < value(tool, "bountiful")) {
+			List.copyOf(items).forEach(stack -> items.add(stack.copy()));
 		}
+	}
+
+	/** Enriching: more XP, a fraction of a point as a chance of one more. */
+	public static int enriching(int xp, ItemStack tool, RandomSource random) {
+		double more = xp * value(tool, "enriching");
+		return xp + (int) more + (random.nextDouble() < more - (int) more ? 1 : 0);
 	}
 
 	/** A modifier's value at its rank on a working item, or 0 when the item lacks it, it is turned off, or the item is Broken. */
@@ -294,7 +338,7 @@ public final class ItemEffects {
 
 	/** Executing: more damage to targets below 30% health. */
 	public static float executeDamage(float amount, LivingEntity victim, DamageSource source) {
-		ItemStack weapon = source.getWeaponItem();
+		ItemStack weapon = weapon(source);
 		if (weapon == null || victim.getHealth() >= victim.getMaxHealth() * 0.3f) {
 			return amount;
 		}
@@ -318,15 +362,16 @@ public final class ItemEffects {
 		return (float) Math.min(Float.MAX_VALUE, amount * (1 + bonus));
 	}
 
-	/** Resilient: harmful effects on the wearer are shorter by the summed value of its worn pieces. */
+	/** Resilient: harmful effects are shorter by the summed value of the worn pieces and a held shield. */
 	public static MobEffectInstance resilient(MobEffectInstance effect, LivingEntity target) {
 		if (effect.isInfiniteDuration() || effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
 			return effect;
 		}
 		double shorter = 0;
 		for (EquipmentSlot slot : EquipmentSlot.values()) {
-			if (slot.isArmor()) {
-				shorter += value(target.getItemBySlot(slot), "resilient");
+			ItemStack stack = target.getItemBySlot(slot);
+			if (slot.isArmor() || stack.is(Items.SHIELD)) {
+				shorter += value(stack, "resilient");
 			}
 		}
 		if (shorter <= 0) {

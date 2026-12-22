@@ -90,23 +90,57 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 50 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 75 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out.
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
-- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
+- Elytra take no protections, and nothing that makes flight faster or longer: they are for building, not travel. Buoyant only shortens the 3 seconds a flier is grounded after a hit.
+- Stunning works on every hit with the weapon that has it, crossbow bolts and thrown tridents included, on a blocked melee hit with a shield, and on what a fishing hook catches.
 - Marking marks one target per attacker for 10 seconds (`mark_seconds` in `combat.json`), or until it dies. A marked target glows and takes 3% (I) to 30% (X) more damage from everything. The hit that marks gets no bonus, hitting the target again with the Marking weapon starts the time over, and hitting another one moves the mark. Marks from several players don't add up: the strongest counts.
+
+**Shield, tool and rod enchantments** (value at rank I to X):
+
+| Enchantment | On | What it does |
+|---|---|---|
+| Repelling | Shield | A blocked melee attacker is knocked back, strength 0.15–1.5 |
+| Marching | Shield | 6–60% faster walking while blocking |
+| Ready | Shield | Blocks 10–100% sooner after raising it (vanilla takes 0.25 s) |
+| Wide | Shield | Blocks 6–60° further to each side (vanilla covers 90°) |
+| Avenging | Shield | The first melee hit within 3 s of a block deals 5–50% more |
+| Aerial | Elytra, pickaxe, shovel | Takes away 10–100% of the slower mining off the ground; elytra and tool add up |
+| Buoyant | Elytra | Grounded 5–50% shorter after a hit |
+| Momentum | Pickaxe, shovel, hoe | Up to 5–50% faster mining after 10 blocks in a row, lost after 3 s without one |
+| Enriching | Pickaxe, fishing rod | 10–100% more XP from ores or catches |
+| Torchbearing | Pickaxe | Right-click places a torch from the inventory, free 5–50% of the time |
+| Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along |
+| Quenching | Pickaxe, shovel | 10–100% chance that lava touching the broken block turns to cobblestone |
+| Resonant | Pickaxe | Breaking stone chimes when diamonds, emeralds or ancient debris are within 1–8 blocks, higher when closer |
+| Excavating | Shovel | Breaks 2–20 more of the same block, level with it or above |
+| Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 1 in 2,000 to 1 in 200 |
+| Trailblazing | Shovel | Turns 2–20 more blocks to path |
+| Pruning | Hoe | Breaks 4–40 more leaves |
+| Sowing | Hoe | Right-click on farmland plants 2–20 seeds, the other hand's first |
+| Verdant | Hoe | 5–50% chance that a harvested crop comes back half grown |
+| Foraging | Hoe | 1–5% chance of fruit in leaves or vegetables in grass |
+| Shepherding | Hoe | Cows, pigs, sheep, chickens and goats within 3–12 blocks follow |
+| Grappling | Fishing rod | The hook holds on to walls and reels the angler in, up to 3–30 blocks; not in elytra flight |
+| Discerning | Fishing rod | 10–100% chance that junk is a fish instead |
+| Barbed | Fishing rod | Bites last 20–200% longer |
+| Disarming | Fishing rod | 3–30% chance that a hooked mob loses its held item, which drops at its usual chance |
+
+Tilling, Trailblazing, Sowing, Torchbearing, Tunneling, Excavating, Pruning, Felling, Veining and Shepherding stop while sneaking.
 
 **How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:
 
 | Weight | Kind | Enchantments |
 |---:|---|---|
 | 20 | Basic | Sharpness, Power, Efficiency, Density, Physical Protection |
-| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge and the like |
-| 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity and the like |
-| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Multishot, Riptide and the like |
-| 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Infinity, Mending |
+| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Momentum, Barbed and the like |
+| 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity, the shield ones, Aerial, Enriching, Foraging and the like |
+| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
+| 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Resonant, Excavating, Infinity, Mending |
 
 **Enchantability** (`enchantability.json`, the ARMOR REBALANCE sheet) decides how good the enchanting table's results are. Weaker materials get more, so players keep them longer. Vanilla only counts every 4 points, so all values are multiples of 4:
 
@@ -846,7 +880,11 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Reinforced | More armor |
 | Tough | More armor toughness |
 | Fleet | Moves faster |
+| Steadfast | Knocked back less |
+| Resilient | Harmful effects end sooner |
 | Savage | Stronger bite |
+| Executing | Stronger bite on targets low on health |
+| Crippling, Weakening | The bite slows or weakens |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
 | Blast Protection | Less explosion knockback |

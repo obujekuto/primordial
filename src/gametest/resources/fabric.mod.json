@@ -26,6 +26,8 @@
 			"obujekuto.primordial.VanillaCopyGameTest",
 			"obujekuto.primordial.WolfGameTest",
 			"obujekuto.primordial.WorldGameTest",
+			"obujekuto.primordial.ToolEnchantmentGameTest",
+			"obujekuto.primordial.GearEnchantmentGameTest",
 			"obujekuto.primordial.ElementsGameTest",
 			"obujekuto.primordial.IronmanGameTest",
 			"obujekuto.primordial.LauncherGameTest",

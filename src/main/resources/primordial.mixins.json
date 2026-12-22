@@ -26,7 +26,7 @@
 		"item.PlayerAttackMixin",
 		"item.ProjectileWeaponMixin",
 		"item.ShieldDisableMixin",
-		"item.TillingMixin",
+		"item.ToolUseMixin",
 		"level.LivingEntityMixin",
 		"loot.ApplyBonusCountMixin",
 		"loot.BonusLevelTableMixin",

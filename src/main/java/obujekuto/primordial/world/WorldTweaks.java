@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.item.ItemEffects;
+import obujekuto.primordial.item.ToolEffects;
 
 /**
  * World tweaks from world.json: right-click harvest, the dragon's elytra, more compostables and natural phantoms.
@@ -95,7 +97,7 @@ public final class WorldTweaks {
 		return null;
 	}
 
-	/** Harvests a ripe crop and plants it again, one seed fewer in the drops. False when it isn't ripe. */
+	/** Harvests a ripe crop and plants it again, one seed fewer in the drops, half grown by chance with a Verdant hoe. False when it isn't ripe. */
 	public static boolean harvest(ServerLevel level, BlockPos pos, Player player) {
 		BlockState state = level.getBlockState(pos);
 		BlockState replanted = replanted(state);
@@ -103,9 +105,15 @@ public final class WorldTweaks {
 			return false;
 		}
 		List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, player.getMainHandItem());
+		ToolEffects.finds(drops, level, pos, state, player, player.getMainHandItem());
 		Item seed = state.getBlock().asItem();
 		drops.stream().filter(stack -> stack.is(seed)).findFirst().ifPresent(stack -> stack.shrink(1));
 		drops.forEach(stack -> Block.popResource(level, pos, stack));
+		if (level.getRandom().nextDouble() < ItemEffects.value(player.getMainHandItem(), "verdant")) {
+			replanted = replanted.getBlock() instanceof CropBlock crop ? crop.getStateForAge(crop.getMaxAge() / 2)
+					: replanted.hasProperty(NetherWartBlock.AGE) ? replanted.setValue(NetherWartBlock.AGE, NetherWartBlock.MAX_AGE / 2)
+					: replanted.setValue(CocoaBlock.AGE, CocoaBlock.MAX_AGE / 2);
+		}
 		level.setBlockAndUpdate(pos, replanted);
 		level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1, 1);
 		return true;

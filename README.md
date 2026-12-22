@@ -50,7 +50,14 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10.
-- 50 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- 75 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- Every kind of gear can take at least 17 different ones, so no two pieces need to look alike:
+  - **Shields** push attackers back, stun them, ready faster, cover a wider angle, let you walk faster while blocking, or strengthen your next hit after a block.
+  - **Elytra** let you mine at full speed in the air and fly again sooner after a hit. None protects against damage or makes you fly faster.
+  - **Pickaxes** dig tunnels two high, place torches, turn lava next to the block to cobblestone, chime near diamonds, emeralds and ancient debris, and speed up as you keep mining.
+  - **Shovels** clear whole columns of gravel or sand, flatten long paths, and dig up archaeology loot.
+  - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, regrow crops halfway, and lead farm animals.
+  - **Fishing rods** pull you to walls, disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too.
 - Insulated adds 1 °C of insulation per rank on each piece, so a full set at X is as warm as leather.
@@ -90,7 +97,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 
 ### Wolves
 
-- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Fleet, Savage, Vampiric, the four element protections, and vanilla's Blast Protection, Thorns, Unbreaking, Mending and both curses.
+- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Steadfast, Resilient, Fleet, Savage, Executing, Crippling, Weakening, Vampiric, the four element protections, and vanilla's Blast Protection, Thorns, Unbreaking, Mending and both curses.
 
 ### Broken items
 
@@ -122,7 +129,7 @@ These can be turned off in `world.json` or `player.json`:
 - Sleeping doesn't clear the weather.
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.
-- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds. Creative mode flies as in vanilla.
+- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds, less with Buoyant. Creative mode flies as in vanilla.
 - Dirt paths make you move 10% faster.
 
 ### Recipes and drops

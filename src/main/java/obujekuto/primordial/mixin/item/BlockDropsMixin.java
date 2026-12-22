@@ -14,14 +14,15 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Smelting, Sifting and Prospecting tools change what a broken block drops. */
+/** Smelting tools, and those that find things, change what a broken block drops. */
 @Mixin(Block.class)
 public class BlockDropsMixin {
 	@ModifyExpressionValue(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemInstance;)Ljava/util/List;"))
 	private static List<ItemStack> primordial$toolDrops(List<ItemStack> drops, @Local(argsOnly = true) Entity breaker, @Local(argsOnly = true) ItemStack tool,
-			@Local(argsOnly = true) net.minecraft.world.level.Level level, @Local(argsOnly = true) net.minecraft.world.level.block.state.BlockState state) {
-		return obujekuto.primordial.item.ToolEffects.finds(ItemEffects.blockDrops(drops, (ServerLevel) level, breaker, tool), (ServerLevel) level, state, tool);
+			@Local(argsOnly = true) net.minecraft.world.level.Level level, @Local(argsOnly = true) net.minecraft.world.level.block.state.BlockState state,
+			@Local(argsOnly = true) net.minecraft.core.BlockPos pos) {
+		return obujekuto.primordial.item.ToolEffects.finds(ItemEffects.blockDrops(drops, (ServerLevel) level, breaker, tool), (ServerLevel) level, pos, state, breaker, tool);
 	}
 
 	@ModifyArg(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
