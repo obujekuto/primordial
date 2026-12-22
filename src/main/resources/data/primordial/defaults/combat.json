@@ -6,7 +6,7 @@
 	"resistance_cap": 0.8,
 	"thorned_max_fraction": 0.25,
 	"vampiric_max_per_second": 4,
-	"marked_damage": 0.1,
+	"mark_seconds": 10,
 	"frost_attack_speed": 0.3,
 	"stun_seconds": 1,
 	"player_stun_seconds": 0.75,

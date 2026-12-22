@@ -16,7 +16,9 @@ Nothing open.
 ## Done
 
 - **Round of 2026-12-22 decisions:**
-  - Marked targets take 10% more damage (`marked_damage`), Quick-drying merged into Waterproof, Parrying's Weakness
+  - Marking marks one target per player for 10 s (`mark_seconds`): 3–30% more damage from everything.
+  - Elytra flight at 0.015 (was 0.03) with no gain from sprinting; Cushioned removed, since nobody glides any more.
+  - Quick-drying merged into Waterproof, Parrying's Weakness
     doubled (5 s at rank X), Silk Touch weight 6.
   - All enchantment weights rebalanced in five steps: 20 basic, 10 common, 6 situational or weak, 3 rare, 2 very rare.
     The Vanilla enchants sheet has a Weight column now. Enchantment values stay off items (too much text).

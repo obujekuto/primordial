@@ -125,17 +125,52 @@ public class ItemEffectGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
-	public void markedTargetsTakeMoreDamage(GameTestHelper helper) {
+	@GameTest(maxTicks = 40)
+	public void markingMarksOneTargetAtATime(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.BOW, 10, "marking"));
-		Pig marked = pig(helper);
-		Pig glowing = pig(helper);
-		glowing.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.GLOWING, 100));
-		marked.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertTrue(marked.hasEffect(MobEffects.GLOWING), Component.literal("marked target glows"));
-		helper.assertValueEqual(ItemEffects.markedDamage(10, marked), 11f, Component.literal("marked target"));
-		helper.assertValueEqual(ItemEffects.markedDamage(10, glowing), 10f, Component.literal("a target that only glows"));
-		helper.succeed();
+		var arrow = player.damageSources().playerAttack(player);
+		Pig first = pig(helper);
+		Pig second = pig(helper);
+		first.hurtServer(helper.getLevel(), arrow, 1);
+		helper.assertValueEqual(first.getHealth(), first.getMaxHealth() - 1, Component.literal("health after the hit that marks"));
+		helper.assertValueEqual(first.getEffect(MobEffects.GLOWING).getDuration(), 200, Component.literal("glows for 10 s"));
+		// past the hit cooldown
+		helper.runAfterDelay(20, () -> {
+			first.hurtServer(helper.getLevel(), helper.getLevel().damageSources().thorns(second), 1);
+			helper.assertTrue(Math.abs(first.getMaxHealth() - first.getHealth() - 2.3) < 1e-4, Component.literal("reflected damage counts too, health " + first.getHealth()));
+			second.hurtServer(helper.getLevel(), arrow, 1);
+			helper.assertFalse(first.hasEffect(MobEffects.GLOWING), Component.literal("the first target stops glowing"));
+			helper.assertValueEqual(ItemEffects.markedDamage(10, first), 10f, Component.literal("the first target's damage"));
+			helper.assertValueEqual(ItemEffects.markedDamage(10, second), 13f, Component.literal("the second target's damage"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void marksCountOnceForElementHits(GameTestHelper helper) {
+		ServerPlayer marker = playerHolding(helper, TestItems.enchanted(helper, Items.BOW, 10, "marking"));
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "venomous"));
+		Pig pig = pig(helper);
+		pig.hurtServer(helper.getLevel(), marker.damageSources().playerAttack(marker), 1);
+		helper.runAfterDelay(20, () -> {
+			pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+			helper.assertTrue(Math.abs(pig.getMaxHealth() - pig.getHealth() - 1 - 5.2) < 1e-3, Component.literal("2 physical and 2 poison, both 30% higher, health " + pig.getHealth()));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 260)
+	public void marksRunOutAfterTenSeconds(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.BOW, 1, "marking"));
+		Pig pig = pig(helper);
+		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+		helper.runAfterDelay(100, () -> {
+			helper.assertValueEqual(ItemEffects.markedDamage(100, pig), 103f, Component.literal("marked at rank I"));
+			helper.runAfterDelay(110, () -> {
+				helper.assertValueEqual(ItemEffects.markedDamage(100, pig), 100f, Component.literal("mark over"));
+				helper.succeed();
+			});
+		});
 	}
 
 	@GameTest

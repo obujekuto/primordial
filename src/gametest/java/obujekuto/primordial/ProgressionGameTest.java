@@ -157,7 +157,25 @@ public class ProgressionGameTest {
 		helper.succeed();
 	}
 
-	/** Elytra flight needs a survival player, which mock players in a level never are; it is checked by hand. */
+	@GameTest
+	public void sprintingAddsNothingToElytraFlight(GameTestHelper helper) {
+		// mock players in a level always count as creative
+		var player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "flier"));
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+		float speed = (float) obujekuto.primordial.core.config.PrimordialConfig.get().player().elytraFlightSpeed();
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertTrue(player.getAbilities().mayfly, Component.literal("an elytra lets a survival player fly"));
+		player.getAbilities().flying = true;
+		player.setSprinting(true);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), speed / 2, Component.literal("speed the client doubles while sprinting"));
+		player.setSprinting(false);
+		obujekuto.primordial.player.Travel.tick(player);
+		helper.assertValueEqual(player.getAbilities().getFlyingSpeed(), speed, Component.literal("speed without sprinting"));
+		helper.succeed();
+	}
+
 	@GameTest
 	public void pathsAreFaster(GameTestHelper helper) {
 		var player = helper.makeMockServerPlayerInLevel();

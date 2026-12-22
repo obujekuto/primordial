@@ -30,7 +30,7 @@ import obujekuto.primordial.core.data.ItemData;
 
 /**
  * Elytra flight and path speed. With {@code elytra_flight}, a working elytra lets its wearer fly like creative
- * mode at {@code elytra_flight_speed} (double-jump to start) instead of gliding; flying wears it a point a second
+ * mode at {@code elytra_flight_speed} (double-jump to start) instead of gliding, no faster when sprinting; flying wears it a point a second
  * (Unbreaking helps) and stops underwater. Flight is no safe perch: taking damage or attacking drops the flier out of
  * the air for {@code elytra_grounded_seconds}, gliding or falling, and bows, crossbows and tridents don't work in
  * flight. Walking on dirt paths adds {@code path_speed} to movement speed.
@@ -109,6 +109,10 @@ public final class Travel {
 		}
 		if (elytraFlier(player)) {
 			float speed = (float) PrimordialConfig.get().player().elytraFlightSpeed();
+			if (abilities.flying && player.isSprinting()) {
+				// the client decides when it sprints, and doubles its flying speed then
+				speed /= 2;
+			}
 			if (!abilities.mayfly || abilities.getFlyingSpeed() != speed) {
 				abilities.mayfly = true;
 				abilities.setFlyingSpeed(speed);
@@ -119,7 +123,6 @@ public final class Travel {
 				changed = true;
 			}
 			if (abilities.flying) {
-				player.setSprinting(false);
 				player.fallDistance = 0;
 				if (player.tickCount % 20 == 0) {
 					player.getItemBySlot(EquipmentSlot.CHEST).hurtAndBreak(1, player, EquipmentSlot.CHEST);

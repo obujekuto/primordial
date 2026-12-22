@@ -197,6 +197,8 @@ public class MobModifierGameTest {
 		MobRarity.assign(creeper, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 3, 10))));
 		helper.assertTrue(creeper.isPowered(), Component.literal("Charged X"));
 		Creeper weaker = helper.spawn(EntityTypes.CREEPER, new BlockPos(3, 2, 1));
+		// its own roll at spawn may have been Charged X
+		weaker.getEntityData().set(obujekuto.primordial.mixin.mob.CreeperAccessor.primordial$poweredData(), false);
 		MobRarity.assign(weaker, new MobData(Rarity.UNCOMMON, List.of(new ModifierRoll("charged", 1.5, 5))));
 		helper.assertFalse(weaker.isPowered(), Component.literal("Charged V adds blast power instead"));
 		helper.succeed();

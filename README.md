@@ -48,11 +48,11 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Enchantments
 
 - Every enchantment goes up to rank X, and an item holds up to 10.
-- 51 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
+- 50 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only, 3.2% per rank on each piece, so rank V matches vanilla's Protection IV.
 - The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.
-- Marking, on bows, crossbows and tridents, makes targets glow and take 10% more damage from everything. Waterproof keeps you drier and dries you faster.
+- Marking, on bows, crossbows and tridents, marks one target at a time for 10 seconds: it glows and takes 3% more damage per rank from everything. Hitting another target moves the mark. Waterproof keeps you drier and dries you faster.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
 
@@ -116,7 +116,7 @@ These can be turned off in `world.json` or `player.json`:
 - Sleeping doesn't clear the weather.
 - Phantoms spawn in the night sky instead of from not sleeping.
 - The Ender Dragon always drops an elytra.
-- Elytra fly like creative mode: double-jump to fly. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds.
+- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds.
 - Dirt paths make you move 10% faster.
 
 ### Recipes and drops

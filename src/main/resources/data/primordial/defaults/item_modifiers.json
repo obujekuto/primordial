@@ -567,18 +567,6 @@
 		],
 		"weight": 2
 	},
-	"cushioned": {
-		"name": "Cushioned",
-		"description": "Less damage from flying into walls",
-		"min": 0.06,
-		"max": 0.6,
-		"unit": "-{}% Collision Damage",
-		"enabled": true,
-		"items": [
-			"elytra"
-		],
-		"weight": 6
-	},
 	"reflective": {
 		"name": "Reflective",
 		"description": "Chance to send a blocked projectile back at the shooter",
@@ -605,10 +593,10 @@
 	},
 	"marking": {
 		"name": "Marking",
-		"description": "Hits make the target glow and take more damage",
-		"min": 1,
-		"max": 10,
-		"unit": "{}s Marked on Hit",
+		"description": "Hits mark one target at a time: it glows and takes more damage from everything",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "+{}% Damage to Marked Target",
 		"enabled": true,
 		"items": [
 			"trident",

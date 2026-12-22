@@ -90,13 +90,13 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 51 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 50 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Magnetic only on chestplates).
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
-- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
-- Marking makes a target glow for the rank's seconds, and it takes 10% more damage from everything while marked (`marked_damage` in `combat.json`). Other glowing doesn't count.
+- Marking marks one target per attacker for 10 seconds (`mark_seconds` in `combat.json`), or until it dies. A marked target glows and takes 3% (I) to 30% (X) more damage from everything. The hit that marks gets no bonus, hitting the target again with the Marking weapon starts the time over, and hitting another one moves the mark. Marks from several players don't add up: the strongest counts.
 
 **How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:
 
@@ -613,7 +613,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 |---|---|
 | `primordial.json` | Which systems are on, config version |
 | `danger.json` | Settling, abandoned land, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
-| `player.json` | Ironman health, elytra flight, path speed |
+| `player.json` | Ironman health, elytra flight, path speed. An elytra is a building tool, an alternative to scaffolding: `elytra_flight_speed` 0.015 is 3.3 blocks a second forward (walking is 4.3) and 2.3 up. Sprint flying is no faster: the client doubles its flying speed when it sprints, so the server halves the speed it sends |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every Primordial enchantment: Rank I and X, weight, allowed items |

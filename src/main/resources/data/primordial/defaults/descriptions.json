@@ -13,7 +13,7 @@
 		"elytra_flight_speed": {
 			"name": "Elytra flying speed",
 			"unit": "speed",
-			"notes": "Creative flight is 0.05"
+			"notes": "0.015 is 3.3 blocks a second forward (walking is 4.3) and 2.3 up. Creative flight is 0.05. Sprinting adds nothing"
 		},
 		"elytra_grounded_seconds": {
 			"name": "Elytra grounded after a hit",
@@ -134,10 +134,10 @@
 			"unit": "HP per second",
 			"notes": "Most a Vampiric weapon heals each second"
 		},
-		"marked_damage": {
-			"name": "Marked damage",
-			"unit": "%",
-			"notes": "Extra damage a target takes while marked by a Marking weapon"
+		"mark_seconds": {
+			"name": "Mark duration",
+			"unit": "sec",
+			"notes": "How long a Marking hit marks its target; hitting it again starts over"
 		},
 		"frost_attack_speed": {
 			"name": "Frost attack speed",

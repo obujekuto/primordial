@@ -30,7 +30,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.food.FoodProperties;
@@ -46,8 +45,7 @@ public final class ItemEffects {
 	/** On-hit modifiers that apply a vanilla effect for the rolled number of seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"crippling", MobEffects.SLOWNESS,
-			"weakening", MobEffects.WEAKNESS,
-			"marking", MobEffects.GLOWING);
+			"weakening", MobEffects.WEAKNESS);
 	private static final int NIGHTSIGHT_TICKS = 260;
 	/** Rallying starts below this share of max health, then waits out the cooldown. */
 	private static final double RALLYING_BELOW = 0.3;
@@ -58,8 +56,16 @@ public final class ItemEffects {
 	private static final int REAPING_FOOD = 2;
 	/** Game time of each entity's last Freezing hit, for the cooldown. */
 	private static final Map<LivingEntity, Long> LAST_FROZEN = new WeakHashMap<>();
-	/** Game time each entity's Marking runs out. */
-	private static final Map<LivingEntity, Long> MARKED_UNTIL = new WeakHashMap<>();
+	/** The one target each attacker has marked. */
+	private static final Map<UUID, Mark> MARKS = new HashMap<>();
+
+	/** A Marking weapon's mark: who carries it, until which game time, and the share of extra damage it adds. */
+	private record Mark(LivingEntity target, long until, double bonus) {
+		boolean on(LivingEntity entity) {
+			return target == entity && entity.level().getGameTime() < until;
+		}
+	}
+
 	/** Vampiric healing per entity in the current second: [second, healed]. */
 	private static final Map<UUID, double[]> VAMPIRIC_HEALED = new HashMap<>();
 
@@ -70,6 +76,7 @@ public final class ItemEffects {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			VAMPIRIC_HEALED.clear();
 			LAST_RALLY.clear();
+			MARKS.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 1200 == 0) {
@@ -127,7 +134,7 @@ public final class ItemEffects {
 			}
 			double marking = value(weapon, "marking");
 			if (marking > 0) {
-				MARKED_UNTIL.merge(victim, victim.level().getGameTime() + Math.round(marking * 20), Math::max);
+				mark(attacker, victim, marking);
 			}
 		});
 	}
@@ -191,11 +198,6 @@ public final class ItemEffects {
 	public static FoodProperties hearty(FoodProperties food, Player player) {
 		double hearty = value(player.getItemBySlot(EquipmentSlot.HEAD), "hearty");
 		return hearty > 0 ? new FoodProperties(food.nutrition(), (float) (food.saturation() * (1 + hearty)), food.canAlwaysEat()) : food;
-	}
-
-	/** Cushioned elytra: less damage from flying into walls. */
-	public static float cushioned(float amount, LivingEntity victim, DamageSource source) {
-		return source.is(DamageTypes.FLY_INTO_WALL) ? (float) (amount * (1 - value(victim.getItemBySlot(EquipmentSlot.CHEST), "cushioned"))) : amount;
 	}
 
 	/** Sturdy shields are disabled for less time by axes and maces. */
@@ -299,10 +301,21 @@ public final class ItemEffects {
 		return (float) (amount * (1 + value(weapon, "executing")));
 	}
 
-	/** Marking: a marked target takes more damage from everything while it glows. */
+	/** Marking: moves the attacker's mark to this target, or starts its time over. */
+	private static void mark(LivingEntity attacker, LivingEntity victim, double bonus) {
+		long ticks = Math.round(PrimordialConfig.get().combat().markSeconds() * 20);
+		Mark old = MARKS.put(attacker.getUUID(), new Mark(victim, victim.level().getGameTime() + ticks, bonus));
+		if (old != null && old.target != victim && old.on(old.target) && MARKS.values().stream().noneMatch(mark -> mark.on(old.target))) {
+			old.target.removeEffect(MobEffects.GLOWING);
+		}
+		victim.addEffect(new MobEffectInstance(MobEffects.GLOWING, (int) ticks), attacker);
+	}
+
+	/** A marked target takes more damage from everything; of several players' marks the strongest counts. */
 	public static float markedDamage(float amount, LivingEntity victim) {
-		return victim.hasEffect(MobEffects.GLOWING) && victim.level().getGameTime() < MARKED_UNTIL.getOrDefault(victim, 0L)
-				? (float) (amount * (1 + PrimordialConfig.get().combat().markedDamage())) : amount;
+		double bonus = MARKS.values().stream().filter(mark -> mark.on(victim)).mapToDouble(Mark::bonus).max().orElse(0);
+		// /kill deals the highest float there is
+		return (float) Math.min(Float.MAX_VALUE, amount * (1 + bonus));
 	}
 
 	/** Resilient: harmful effects on the wearer are shorter by the summed value of its worn pieces. */

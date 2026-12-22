@@ -59,20 +59,21 @@ public class LivingEntityMixin implements HealthBeforeHit {
 
 	/**
 	 * No Fabric event can change damage, so Rare and stronger, and Brutal attackers scale it here.
-	 * Reflected damage (Thorned, Spiked, Thorns) is already a share of a scaled hit, so it isn't scaled again.
+	 * Reflected damage (Thorned, Spiked, Thorns) is already a share of a scaled hit, so only a mark on its target adds
+	 * to it. An element hit is a share of a physical one that has the mark's bonus in it.
 	 */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		if (source.is(DamageTypes.THORNS)) {
-			return amount;
+			return ItemEffects.markedDamage(amount, self);
 		}
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);
 		}
 		float scaled = ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
-		scaled = Elements.resisted(MobModifiers.sunproof(ItemEffects.cushioned(scaled, self, source), self, source), self, source);
+		scaled = Elements.resisted(MobModifiers.sunproof(scaled, self, source), self, source);
 		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);
 	}
 
