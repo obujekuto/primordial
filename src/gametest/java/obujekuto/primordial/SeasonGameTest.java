@@ -51,7 +51,7 @@ public class SeasonGameTest {
 		Registry<Biome> biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
 		int variants = 0;
 		for (Holder.Reference<Biome> variant : biomes.listElements().toList()) {
-			Holder<Biome> base = SeasonalBiomes.base(helper.getLevel(), variant);
+			Holder<Biome> base = SeasonalBiomes.base(variant);
 			if (base == variant) {
 				continue;
 			}
@@ -69,14 +69,14 @@ public class SeasonGameTest {
 		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
 		LevelChunk chunk = helper.getLevel().getChunkAt(pos);
 		Holder<Biome> before = helper.getLevel().getBiome(pos);
-		Holder<Biome> base = SeasonalBiomes.base(helper.getLevel(), before);
+		Holder<Biome> base = SeasonalBiomes.base(before);
 		Season season = Seasons.current(helper.getLevel());
-		SeasonalBiomes.convert(helper.getLevel(), chunk, Season.WINTER);
+		SeasonalBiomes.convert(chunk, Season.WINTER);
 		Holder<Biome> winter = helper.getLevel().getBiome(pos);
-		helper.assertTrue(SeasonalBiomes.base(helper.getLevel(), winter).equals(base), Component.literal("winter keeps the base biome"));
-		SeasonalBiomes.convert(helper.getLevel(), chunk, Season.SUMMER);
+		helper.assertTrue(SeasonalBiomes.base(winter).equals(base), Component.literal("winter keeps the base biome"));
+		SeasonalBiomes.convert(chunk, Season.SUMMER);
 		helper.assertTrue(helper.getLevel().getBiome(pos).equals(base), Component.literal("summer is the base biome"));
-		SeasonalBiomes.convert(helper.getLevel(), chunk, season);
+		SeasonalBiomes.convert(chunk, season);
 		helper.succeed();
 	}
 
@@ -98,6 +98,28 @@ public class SeasonGameTest {
 		SeasonalSnow.thaw(level, placed);
 		helper.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 1));
 		helper.assertBlockPresent(Blocks.SNOW, new BlockPos(1, 2, 3));
+		helper.succeed();
+	}
+	@GameTest
+	public void onlySeasonalBiomesOfAMixedChunkConvert(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		LevelChunk chunk = level.getChunkAt(pos);
+		Holder<Biome> before = level.getBiome(pos);
+		Registry<Biome> biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		Holder<Biome> forest = biomes.getOrThrow(Biomes.FOREST);
+		Holder<Biome> desert = biomes.getOrThrow(Biomes.DESERT);
+		int x0 = chunk.getPos().getMinBlockX();
+		int z0 = chunk.getPos().getMinBlockZ();
+		chunk.fillBiomes((x, y, z) -> x - x0 < 5 ? desert : forest);
+		helper.assertTrue(SeasonalBiomes.convert(chunk, Season.AUTUMN), Component.literal("a chunk with forest changes"));
+		for (int x = 0; x < 16; x++) {
+			String expected = x < 5 ? "minecraft:desert" : "primordial:forest_autumn";
+			helper.assertValueEqual(chunk.getBiome(x0 + x, pos.getY(), z0 + 3).getRegisteredName(), expected, Component.literal("biome at x " + x));
+		}
+		chunk.fillBiomes((x, y, z) -> desert);
+		helper.assertFalse(SeasonalBiomes.convert(chunk, Season.WINTER), Component.literal("a desert chunk doesn't change"));
+		chunk.fillBiomes((x, y, z) -> before);
 		helper.succeed();
 	}
 }

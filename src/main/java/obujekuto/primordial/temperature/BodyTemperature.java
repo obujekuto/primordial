@@ -292,7 +292,7 @@ public final class BodyTemperature {
 		Holder<Biome> here = level.getBiome(pos);
 		Biome biome = here.value();
 		// the base biome's temperature; the season's offset is added separately
-		Holder<Biome> base = SeasonalBiomes.base(level, here);
+		Holder<Biome> base = SeasonalBiomes.base(here);
 		float baseTemperature = base.value().getBaseTemperature();
 		boolean sky = level.canSeeSky(pos);
 		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;

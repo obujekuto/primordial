@@ -29,6 +29,15 @@ SEASONS = {
     "autumn": ("env_spring_autumn", {"grass_color": "#a8a24e", "foliage_color": "#d4882c"}),
     "winter": ("env_winter", {"grass_color": "#9fab98", "foliage_color": "#8a977f"}),
 }
+# Biomes whose own look a season's colors would clash with. Vanilla's swamp grass modifier ignores grass_color, so
+# seasons that recolor swamp grass turn it off
+COLD_SPRING = {"grass_color": "#83c16a", "foliage_color": "#64b151"}
+OVERRIDES = {
+    **{f"{biome}_spring": COLD_SPRING for biome in BIOMES if "taiga" in biome or "windswept" in biome},
+    "swamp_spring": {"foliage_color": "#6b8238"},
+    "swamp_autumn": {"grass_color": "#857a3c", "foliage_color": "#a0702c", "grass_color_modifier": "none"},
+    "swamp_winter": {"grass_color": "#8b907a", "foliage_color": "#7d8068", "grass_color_modifier": "none"},
+}
 # A vanilla temperature this low makes snow fall, settle and freeze water
 SNOWING = -0.5
 
@@ -48,7 +57,7 @@ def main():
             base = read(f"data/minecraft/worldgen/biome/{biome}.json")
             for season, (offset, colors) in SEASONS.items():
                 variant = copy.deepcopy(base)
-                variant["effects"].update(colors)
+                variant["effects"].update(OVERRIDES.get(f"{biome}_{season}", colors))
                 if celsius[f"minecraft:{biome}"] + temperature[offset] + temperature["env_night"] <= 0:
                     variant["temperature"] = SNOWING
                     variant["has_precipitation"] = True

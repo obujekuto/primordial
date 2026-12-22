@@ -105,7 +105,7 @@ public final class Quests {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			ItemStack stack = player.getItemInHand(hand);
 			if (stack.is(Items.MAP) && player instanceof ServerPlayer serverPlayer) {
-				String biome = SeasonalBiomes.base((ServerLevel) level, level.getBiome(player.blockPosition())).getRegisteredName();
+				String biome = SeasonalBiomes.base(level.getBiome(player.blockPosition())).getRegisteredName();
 				progress(serverPlayer, QuestTask.Type.MAP, task -> task.has(biome), 1);
 			}
 			return InteractionResult.PASS;

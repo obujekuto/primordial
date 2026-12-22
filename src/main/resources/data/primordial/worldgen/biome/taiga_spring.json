@@ -127,8 +127,8 @@
 	"downfall": 0.8,
 	"effects": {
 		"water_color": "#3f76e4",
-		"grass_color": "#7fcc4f",
-		"foliage_color": "#5fbf3a"
+		"grass_color": "#83c16a",
+		"foliage_color": "#64b151"
 	},
 	"features": [
 		[],

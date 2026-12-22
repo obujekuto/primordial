@@ -9,7 +9,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - Four seasons of 24 in-game days each, shared by the whole server and shown on the sidebar in the Overworld.
 - Winter: −10 °C, outdoor crops stop growing, animals don't breed and more monsters spawn at night. Crops under a roof with light and heat nearby still grow.
 - Spring grows crops faster and sometimes gives twins when animals breed; summer is +10 °C; autumn gives a harvest bonus. Spring and autumn rain more often.
-- Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
+- Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Taigas and windswept hills green up less in spring, and swamps stay murky. Spruce and birch leaves keep one color all year, since the client fixes it. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
 
 ### Temperature, wetness and insulation
 

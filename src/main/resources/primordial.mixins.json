@@ -91,6 +91,7 @@
 		"season.AnimalMixin",
 		"season.BlockItemMixin",
 		"season.CropGrowthMixin",
+		"season.LevelChunkSectionAccessor",
 		"world.DoorBlockMixin",
 		"world.LeavesBlockMixin",
 		"world.PhantomSpawnMixin",
