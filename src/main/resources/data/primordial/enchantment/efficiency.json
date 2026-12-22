@@ -29,6 +29,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/mining",
-	"weight": 10,
+	"weight": 20,
 	"exclusive_set": "minecraft:efficiency"
 }

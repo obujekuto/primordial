@@ -18,7 +18,7 @@ import java.util.Set;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
- * Loads a modifier pool file (item_modifiers.json, mob_modifiers.json, vanilla_enchants.json, which has no weights): the built-in rows exported from
+ * Loads a modifier pool file (item_modifiers.json, mob_modifiers.json, vanilla_enchants.json): the built-in rows exported from
  * modifiers.xlsx, then the server's file, which may change any field of an existing modifier. A bad field is
  * skipped with a warning. {@code rollsOnField} names the list of item types or mobs a modifier rolls on.
  */

@@ -250,6 +250,6 @@
 		"feet"
 	],
 	"supported_items": "#minecraft:enchantable/foot_armor",
-	"weight": 1,
+	"weight": 3,
 	"exclusive_set": "minecraft:soul_speed"
 }

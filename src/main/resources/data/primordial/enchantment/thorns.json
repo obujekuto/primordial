@@ -51,6 +51,6 @@
 		"any"
 	],
 	"supported_items": "#minecraft:enchantable/armor",
-	"weight": 1,
+	"weight": 3,
 	"exclusive_set": "minecraft:thorns"
 }

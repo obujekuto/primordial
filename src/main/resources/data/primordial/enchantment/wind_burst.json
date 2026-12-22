@@ -64,6 +64,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/mace",
-	"weight": 2,
+	"weight": 3,
 	"exclusive_set": "minecraft:wind_burst"
 }

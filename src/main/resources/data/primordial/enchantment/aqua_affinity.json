@@ -30,6 +30,6 @@
 		"head"
 	],
 	"supported_items": "#minecraft:enchantable/head_armor",
-	"weight": 2,
+	"weight": 6,
 	"exclusive_set": "minecraft:aqua_affinity"
 }

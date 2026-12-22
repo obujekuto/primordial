@@ -41,6 +41,6 @@
 		"offhand"
 	],
 	"supported_items": "#minecraft:enchantable/crossbow",
-	"weight": 5,
+	"weight": 10,
 	"exclusive_set": "minecraft:quick_charge"
 }

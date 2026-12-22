@@ -37,6 +37,6 @@
 		"mainhand"
 	],
 	"supported_items": "#primordial:launchers",
-	"weight": 10,
+	"weight": 20,
 	"exclusive_set": "minecraft:power"
 }

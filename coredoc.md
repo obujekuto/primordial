@@ -97,6 +97,16 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 - Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Cushioned, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted), climate (Insulated, Permeable, Quick-drying, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 
+**How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:
+
+| Weight | Kind | Enchantments |
+|---:|---|---|
+| 20 | Basic | Sharpness, Power, Efficiency, Density, Physical Protection |
+| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge and the like |
+| 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Marking, Waterproof, Quick-drying, Velocity and the like |
+| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Multishot, Riptide, Silk Touch and the like |
+| 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Infinity, Mending |
+
 **Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
 
 ### Elements
@@ -606,7 +616,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every Primordial enchantment: Rank I and X, weight, allowed items |
-| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: Rank I and X, on or off, allowed items |
+| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: Rank I and X, weight, on or off, allowed items |
 | `mob_modifiers.json` | Every mob modifier: Rank I and X, weight, lowest danger, allowed mobs |
 | `temperature.json` | Temperature model, body states, wetness, Freezing, heat stroke |
 | `insulation.json` | Insulation points per wearable item |

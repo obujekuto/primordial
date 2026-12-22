@@ -30,6 +30,6 @@
 		"head"
 	],
 	"supported_items": "#minecraft:enchantable/head_armor",
-	"weight": 2,
+	"weight": 10,
 	"exclusive_set": "minecraft:respiration"
 }

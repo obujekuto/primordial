@@ -11,7 +11,7 @@
 			"spear",
 			"trident"
 		],
-		"weight": 10
+		"weight": 3
 	},
 	"swift_strike": {
 		"name": "Swift",
@@ -59,7 +59,7 @@
 			"leggings",
 			"shield"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"tough": {
 		"name": "Tough",
@@ -93,7 +93,7 @@
 			"elytra",
 			"wolf_armor"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"fleet": {
 		"name": "Fleet",
@@ -106,7 +106,7 @@
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 10
+		"weight": 3
 	},
 	"springy": {
 		"name": "Springy",
@@ -118,7 +118,7 @@
 		"items": [
 			"leggings"
 		],
-		"weight": 10
+		"weight": 3
 	},
 	"stepping": {
 		"name": "Striding",
@@ -130,7 +130,7 @@
 		"items": [
 			"boots"
 		],
-		"weight": 5
+		"weight": 3
 	},
 	"insulated": {
 		"name": "Insulated",
@@ -162,7 +162,7 @@
 			"boots",
 			"elytra"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"water_repellent": {
 		"name": "Waterproof",
@@ -178,7 +178,7 @@
 			"boots",
 			"elytra"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"far_reach": {
 		"name": "Long-armed",
@@ -192,7 +192,7 @@
 			"shovel",
 			"hoe"
 		],
-		"weight": 10
+		"weight": 3
 	},
 	"frostbitten": {
 		"name": "Frostbitten",
@@ -210,7 +210,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 5
+		"weight": 3
 	},
 	"vampiric": {
 		"name": "Vampiric",
@@ -229,7 +229,7 @@
 			"crossbow",
 			"wolf_armor"
 		],
-		"weight": 5
+		"weight": 2
 	},
 	"venomous": {
 		"name": "Venomous",
@@ -247,7 +247,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 5
+		"weight": 3
 	},
 	"withering": {
 		"name": "Withering",
@@ -265,7 +265,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 3
+		"weight": 2
 	},
 	"crippling": {
 		"name": "Crippling",
@@ -283,7 +283,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"weakening": {
 		"name": "Weakening",
@@ -301,7 +301,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"surefooted": {
 		"name": "Surefooted",
@@ -313,7 +313,7 @@
 		"items": [
 			"boots"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"keen": {
 		"name": "Keen",
@@ -359,7 +359,7 @@
 			"pickaxe",
 			"shovel"
 		],
-		"weight": 5
+		"weight": 3
 	},
 	"magnetic": {
 		"name": "Magnetic",
@@ -371,7 +371,7 @@
 		"items": [
 			"chestplate"
 		],
-		"weight": 5
+		"weight": 3
 	},
 	"spiked": {
 		"name": "Spiked",
@@ -395,7 +395,7 @@
 		"items": [
 			"shield"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"bountiful": {
 		"name": "Bountiful",
@@ -437,7 +437,7 @@
 		"items": [
 			"leggings"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"nightsight": {
 		"name": "Nightsight",
@@ -465,7 +465,7 @@
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"wither_protection": {
 		"name": "Wither Protection",
@@ -481,7 +481,7 @@
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"frost_protection": {
 		"name": "Frost Protection",
@@ -497,7 +497,7 @@
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"velocity": {
 		"name": "Velocity",
@@ -510,7 +510,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"stunning": {
 		"name": "Stunning",
@@ -525,7 +525,7 @@
 			"trident",
 			"crossbow"
 		],
-		"weight": 8
+		"weight": 2
 	},
 	"permeable": {
 		"name": "Permeable",
@@ -541,7 +541,7 @@
 			"boots",
 			"elytra"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"fire_protection": {
 		"name": "Fire Protection",
@@ -557,7 +557,7 @@
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 5
+		"weight": 6
 	},
 	"hearty": {
 		"name": "Hearty",
@@ -569,7 +569,7 @@
 		"items": [
 			"helmet"
 		],
-		"weight": 8
+		"weight": 6
 	},
 	"rallying": {
 		"name": "Rallying",
@@ -581,7 +581,7 @@
 		"items": [
 			"chestplate"
 		],
-		"weight": 5
+		"weight": 2
 	},
 	"cushioned": {
 		"name": "Cushioned",
@@ -593,7 +593,7 @@
 		"items": [
 			"elytra"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"reflective": {
 		"name": "Reflective",
@@ -605,7 +605,7 @@
 		"items": [
 			"shield"
 		],
-		"weight": 8
+		"weight": 3
 	},
 	"sturdy": {
 		"name": "Sturdy",
@@ -617,7 +617,7 @@
 		"items": [
 			"shield"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"marking": {
 		"name": "Marking",
@@ -631,7 +631,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 8
+		"weight": 6
 	},
 	"reaping": {
 		"name": "Reaping",
@@ -649,7 +649,7 @@
 			"bow",
 			"crossbow"
 		],
-		"weight": 8
+		"weight": 6
 	},
 	"reeling": {
 		"name": "Reeling",
@@ -661,7 +661,7 @@
 		"items": [
 			"fishing_rod"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"harvesting": {
 		"name": "Harvesting",
@@ -673,7 +673,7 @@
 		"items": [
 			"hoe"
 		],
-		"weight": 8
+		"weight": 3
 	},
 	"felling": {
 		"name": "Felling",
@@ -685,7 +685,7 @@
 		"items": [
 			"axe"
 		],
-		"weight": 5
+		"weight": 2
 	},
 	"veining": {
 		"name": "Veining",
@@ -697,7 +697,7 @@
 		"items": [
 			"pickaxe"
 		],
-		"weight": 3
+		"weight": 2
 	},
 	"sifting": {
 		"name": "Sifting",
@@ -709,7 +709,7 @@
 		"items": [
 			"shovel"
 		],
-		"weight": 10
+		"weight": 6
 	},
 	"nimble": {
 		"name": "Nimble",
@@ -721,7 +721,7 @@
 		"items": [
 			"bow"
 		],
-		"weight": 8
+		"weight": 10
 	},
 	"prospecting": {
 		"name": "Prospecting",
@@ -733,7 +733,7 @@
 		"items": [
 			"pickaxe"
 		],
-		"weight": 8
+		"weight": 6
 	},
 	"tilling": {
 		"name": "Tilling",
@@ -745,6 +745,6 @@
 		"items": [
 			"hoe"
 		],
-		"weight": 8
+		"weight": 3
 	}
 }

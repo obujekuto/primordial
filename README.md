@@ -51,6 +51,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - 52 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Quick-drying, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only, 3.2% per rank on each piece, so rank V matches vanilla's Protection IV.
+- The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
 - Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
 
@@ -158,7 +159,7 @@ Each system has its own file in `config/primordial/`:
 | `rarity.json` | Rarity chances for mobs, item rarity by rank sum, XP multipliers |
 | `mob_modifiers.json` | Each mob modifier's values, weight, lowest danger and the mobs it rolls on. Values go from `min` at rank I to `max` at rank X |
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |
-| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, on or off, and the items each goes on |
+| `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, weight, on or off, and the items each goes on |
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `chest_danger.json` | How dangerous each structure is, which decides its chests' loot |

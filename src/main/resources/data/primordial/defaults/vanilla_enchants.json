@@ -11,7 +11,8 @@
 			"chestplate",
 			"leggings",
 			"boots"
-		]
+		],
+		"weight": 20
 	},
 	"blast_protection": {
 		"name": "Blast Protection",
@@ -26,7 +27,8 @@
 			"leggings",
 			"boots",
 			"wolf_armor"
-		]
+		],
+		"weight": 6
 	},
 	"projectile_protection": {
 		"name": "Projectile Protection",
@@ -40,7 +42,8 @@
 			"chestplate",
 			"leggings",
 			"boots"
-		]
+		],
+		"weight": 10
 	},
 	"feather_falling": {
 		"name": "Feather Falling",
@@ -51,7 +54,8 @@
 		"enabled": true,
 		"items": [
 			"boots"
-		]
+		],
+		"weight": 10
 	},
 	"thorns": {
 		"name": "Thorns",
@@ -63,7 +67,8 @@
 		"items": [
 			"chestplate",
 			"wolf_armor"
-		]
+		],
+		"weight": 3
 	},
 	"respiration": {
 		"name": "Respiration",
@@ -74,7 +79,8 @@
 		"enabled": true,
 		"items": [
 			"helmet"
-		]
+		],
+		"weight": 10
 	},
 	"aqua_affinity": {
 		"name": "Aqua Affinity",
@@ -85,7 +91,8 @@
 		"enabled": true,
 		"items": [
 			"helmet"
-		]
+		],
+		"weight": 6
 	},
 	"depth_strider": {
 		"name": "Depth Strider",
@@ -96,7 +103,8 @@
 		"enabled": true,
 		"items": [
 			"boots"
-		]
+		],
+		"weight": 6
 	},
 	"frost_walker": {
 		"name": "Frost Walker",
@@ -107,7 +115,8 @@
 		"enabled": true,
 		"items": [
 			"boots"
-		]
+		],
+		"weight": 3
 	},
 	"soul_speed": {
 		"name": "Soul Speed",
@@ -118,7 +127,8 @@
 		"enabled": true,
 		"items": [
 			"boots"
-		]
+		],
+		"weight": 3
 	},
 	"swift_sneak": {
 		"name": "Swift Sneak",
@@ -129,7 +139,8 @@
 		"enabled": true,
 		"items": [
 			"leggings"
-		]
+		],
+		"weight": 3
 	},
 	"sharpness": {
 		"name": "Sharpness",
@@ -142,7 +153,8 @@
 			"sword",
 			"axe",
 			"spear"
-		]
+		],
+		"weight": 20
 	},
 	"smite": {
 		"name": "Smite",
@@ -156,7 +168,8 @@
 			"axe",
 			"spear",
 			"mace"
-		]
+		],
+		"weight": 6
 	},
 	"bane_of_arthropods": {
 		"name": "Bane of Arthropods",
@@ -170,7 +183,8 @@
 			"axe",
 			"spear",
 			"mace"
-		]
+		],
+		"weight": 6
 	},
 	"knockback": {
 		"name": "Knockback",
@@ -182,7 +196,8 @@
 		"items": [
 			"sword",
 			"spear"
-		]
+		],
+		"weight": 6
 	},
 	"fire_aspect": {
 		"name": "Fire Aspect",
@@ -195,7 +210,8 @@
 			"sword",
 			"spear",
 			"mace"
-		]
+		],
+		"weight": 3
 	},
 	"looting": {
 		"name": "Looting",
@@ -207,7 +223,8 @@
 		"items": [
 			"sword",
 			"spear"
-		]
+		],
+		"weight": 6
 	},
 	"sweeping_edge": {
 		"name": "Sweeping Edge",
@@ -218,7 +235,8 @@
 		"enabled": true,
 		"items": [
 			"sword"
-		]
+		],
+		"weight": 6
 	},
 	"lunge": {
 		"name": "Lunge",
@@ -229,7 +247,8 @@
 		"enabled": true,
 		"items": [
 			"spear"
-		]
+		],
+		"weight": 10
 	},
 	"density": {
 		"name": "Density",
@@ -240,7 +259,8 @@
 		"enabled": true,
 		"items": [
 			"mace"
-		]
+		],
+		"weight": 20
 	},
 	"breach": {
 		"name": "Breach",
@@ -251,7 +271,8 @@
 		"enabled": true,
 		"items": [
 			"mace"
-		]
+		],
+		"weight": 6
 	},
 	"wind_burst": {
 		"name": "Wind Burst",
@@ -262,7 +283,8 @@
 		"enabled": true,
 		"items": [
 			"mace"
-		]
+		],
+		"weight": 3
 	},
 	"impaling": {
 		"name": "Impaling",
@@ -273,7 +295,8 @@
 		"enabled": true,
 		"items": [
 			"trident"
-		]
+		],
+		"weight": 10
 	},
 	"loyalty": {
 		"name": "Loyalty",
@@ -284,7 +307,8 @@
 		"enabled": true,
 		"items": [
 			"trident"
-		]
+		],
+		"weight": 10
 	},
 	"riptide": {
 		"name": "Riptide",
@@ -295,7 +319,8 @@
 		"enabled": true,
 		"items": [
 			"trident"
-		]
+		],
+		"weight": 3
 	},
 	"channeling": {
 		"name": "Channeling",
@@ -306,7 +331,8 @@
 		"enabled": true,
 		"items": [
 			"trident"
-		]
+		],
+		"weight": 3
 	},
 	"power": {
 		"name": "Power",
@@ -317,7 +343,8 @@
 		"enabled": true,
 		"items": [
 			"bow"
-		]
+		],
+		"weight": 20
 	},
 	"punch": {
 		"name": "Punch",
@@ -328,7 +355,8 @@
 		"enabled": true,
 		"items": [
 			"bow"
-		]
+		],
+		"weight": 6
 	},
 	"flame": {
 		"name": "Flame",
@@ -339,7 +367,8 @@
 		"enabled": true,
 		"items": [
 			"bow"
-		]
+		],
+		"weight": 3
 	},
 	"infinity": {
 		"name": "Infinity",
@@ -350,7 +379,8 @@
 		"enabled": true,
 		"items": [
 			"bow"
-		]
+		],
+		"weight": 2
 	},
 	"multishot": {
 		"name": "Multishot",
@@ -361,7 +391,8 @@
 		"enabled": true,
 		"items": [
 			"crossbow"
-		]
+		],
+		"weight": 3
 	},
 	"quick_charge": {
 		"name": "Quick Charge",
@@ -372,7 +403,8 @@
 		"enabled": true,
 		"items": [
 			"crossbow"
-		]
+		],
+		"weight": 10
 	},
 	"piercing": {
 		"name": "Piercing",
@@ -383,7 +415,8 @@
 		"enabled": true,
 		"items": [
 			"crossbow"
-		]
+		],
+		"weight": 10
 	},
 	"efficiency": {
 		"name": "Efficiency",
@@ -397,7 +430,8 @@
 			"pickaxe",
 			"shovel",
 			"hoe"
-		]
+		],
+		"weight": 20
 	},
 	"fortune": {
 		"name": "Fortune",
@@ -411,7 +445,8 @@
 			"pickaxe",
 			"shovel",
 			"hoe"
-		]
+		],
+		"weight": 6
 	},
 	"silk_touch": {
 		"name": "Silk Touch",
@@ -425,7 +460,8 @@
 			"pickaxe",
 			"shovel",
 			"hoe"
-		]
+		],
+		"weight": 3
 	},
 	"luck_of_the_sea": {
 		"name": "Luck of the Sea",
@@ -436,7 +472,8 @@
 		"enabled": true,
 		"items": [
 			"fishing_rod"
-		]
+		],
+		"weight": 10
 	},
 	"lure": {
 		"name": "Lure",
@@ -447,7 +484,8 @@
 		"enabled": true,
 		"items": [
 			"fishing_rod"
-		]
+		],
+		"weight": 10
 	},
 	"unbreaking": {
 		"name": "Unbreaking",
@@ -475,7 +513,8 @@
 			"hoe",
 			"fishing_rod",
 			"wolf_armor"
-		]
+		],
+		"weight": 10
 	},
 	"mending": {
 		"name": "Mending",
@@ -503,6 +542,7 @@
 			"hoe",
 			"fishing_rod",
 			"wolf_armor"
-		]
+		],
+		"weight": 2
 	}
 }

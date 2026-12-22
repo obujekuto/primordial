@@ -30,6 +30,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/fishing",
-	"weight": 2,
+	"weight": 10,
 	"exclusive_set": "minecraft:lure"
 }

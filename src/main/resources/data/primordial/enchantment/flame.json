@@ -26,6 +26,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/bow",
-	"weight": 2,
+	"weight": 3,
 	"exclusive_set": "minecraft:flame"
 }

@@ -51,7 +51,7 @@ TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword
 
 def main():
     modifiers = json.loads((DEFAULTS / "item_modifiers.json").read_text(encoding="utf-8"))
-    copies = list(json.loads((DEFAULTS / "vanilla_enchants.json").read_text(encoding="utf-8")))
+    copies = json.loads((DEFAULTS / "vanilla_enchants.json").read_text(encoding="utf-8"))
     shutil.rmtree(ENCHANTMENTS, ignore_errors=True)
     shutil.rmtree(EXCLUSIVE_SETS, ignore_errors=True)
     shutil.rmtree(RESOURCES / "data/primordial/tags/item/enchantable", ignore_errors=True)
@@ -70,7 +70,7 @@ def main():
         return out
 
     exclusive_sets = {}
-    for id_ in copies:
+    for id_, copy in copies.items():
         enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{id_}.json"))
         vanilla_set = enchantment.get("exclusive_set")
         if isinstance(vanilla_set, str) and vanilla_set.startswith("#minecraft:"):
@@ -80,6 +80,7 @@ def main():
         else:
             # no set of its own: only exclusive with the vanilla original
             enchantment["exclusive_set"] = f"minecraft:{id_}"
+        enchantment["weight"] = copy["weight"]
         COPY_CHANGES.get(id_, lambda e: None)(enchantment)
         write(ENCHANTMENTS / f"{id_}.json", enchantment)
     for name, vanilla_set in exclusive_sets.items():

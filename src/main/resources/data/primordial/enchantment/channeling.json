@@ -108,6 +108,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/trident",
-	"weight": 1,
+	"weight": 3,
 	"exclusive_set": "minecraft:channeling"
 }

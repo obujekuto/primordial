@@ -112,7 +112,7 @@ public final class ItemModifiers {
 				VANILLA_TOP.put(key, old.maxLevel());
 			}
 			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
-			int weight = modifier != null ? Math.max(1, modifier.weight()) : vanilla.weight() > 0 ? vanilla.weight() : old.weight();
+			int weight = Math.max(1, (modifier == null ? vanilla : modifier).weight());
 			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
 			// One-level vanilla enchantments get costs that rise with rank, so enchanting tables offer their low ranks.
 			boolean singleLevel = modifier == null && old.maxLevel() == 1;
@@ -149,7 +149,7 @@ public final class ItemModifiers {
 			if (vanilla == null || type == null) {
 				return TriState.DEFAULT;
 			}
-			return vanilla.enabled() && vanilla.rollsOn().contains(type) ? TriState.TRUE : TriState.FALSE;
+			return vanilla.enabled() && vanilla.weight() > 0 && vanilla.rollsOn().contains(type) ? TriState.TRUE : TriState.FALSE;
 		});
 	}
 
