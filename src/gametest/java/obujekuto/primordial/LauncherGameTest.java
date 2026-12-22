@@ -27,11 +27,11 @@ public class LauncherGameTest {
 	}
 
 	@GameTest
-	public void quickChargeTopRankStillLoads(GameTestHelper helper) {
+	public void quickChargeTopRankLoadsInHalfASecond(GameTestHelper helper) {
 		ItemStack crossbow = new ItemStack(Items.CROSSBOW);
 		crossbow.enchant(enchantment(helper, VanillaRanks.QUICK_CHARGE), 10);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), 4, Component.literal("Quick Charge X charge ticks"));
+		helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), 10, Component.literal("Quick Charge X charge ticks"));
 		helper.succeed();
 	}
 

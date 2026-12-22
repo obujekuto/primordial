@@ -125,9 +125,6 @@ public final class ItemModifiers {
 			if (vanilla != null) {
 				VanillaRanks.rankEffects(key, builder, accessor, vanilla, old.maxLevel());
 			}
-			if (key.equals(VanillaRanks.QUICK_CHARGE)) {
-				builder.withSpecialEffect(EnchantmentEffectComponents.CROSSBOW_CHARGE_TIME, new AddValue(LevelBasedValue.lookup(VanillaRanks.QUICK_CHARGE_STEPS, LevelBasedValue.constant(VanillaRanks.QUICK_CHARGE_STEPS.getLast()))));
-			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
 		});

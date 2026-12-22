@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Quick Charge (2026-12-22):** ranks spread evenly and stop at a 0.5 s load at X, vanilla's best, instead of 0.2 s.
 - **Multishot fix (2026-12-22):** the extra bolts bounced off a target the first bolt had just hit; now they hit it too.
 - **One element per weapon (2026-12-22):** Fire Aspect or Flame, Frostbitten, Venomous and Withering exclude each other.
   Leftover enchantments that were only kept for items from earlier builds are gone.

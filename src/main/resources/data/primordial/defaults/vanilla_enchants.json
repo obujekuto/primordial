@@ -403,7 +403,7 @@
 		"name": "Quick Charge",
 		"description": "Faster crossbow loading",
 		"min": 0.25,
-		"max": 1.05,
+		"max": 0.75,
 		"unit": "-{}s Charge Time",
 		"enabled": true,
 		"items": [

@@ -54,7 +54,7 @@ import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
  * (vanilla_enchants.json): every value a copy's effects compute from its level is replaced by one that follows the
  * sheet's Rank I to Rank X, scaled the way vanilla's own top level relates to the sheet's value at that level.
  * Multishot, Flame, Infinity, Channeling, Silk Touch's drops and the extra levels of Fortune, Looting and Luck of the Sea
- * are handled in code; Quick Charge and Silk Touch's block XP follow tables. Vanilla's own enchantments stay as they
+ * are handled in code; Silk Touch's block XP follows a table. Vanilla's own enchantments stay as they
  * are: items that have them get the copies instead ({@link #convert}), and vanilla code that asks for a vanilla
  * enchantment's level (loot tables' Fortune and Looting, Silk Touch checks) gets the copy's rank.
  */
@@ -117,7 +117,7 @@ public final class VanillaRanks {
 			Map.entry(SWEEPING_EDGE, 0.75), Map.entry(LUNGE, 3.0), Map.entry(DENSITY, 2.5),
 			Map.entry(BREACH, 0.6), Map.entry(WIND_BURST, 16.0), Map.entry(IMPALING, 12.5),
 			Map.entry(LOYALTY, 3.0), Map.entry(RIPTIDE, 3.0), Map.entry(POWER, 1.5),
-			Map.entry(PUNCH, 2.0), Map.entry(PIERCING, 4.0), Map.entry(EFFICIENCY, 26.0),
+			Map.entry(PUNCH, 2.0), Map.entry(PIERCING, 4.0), Map.entry(QUICK_CHARGE, 0.75), Map.entry(EFFICIENCY, 26.0),
 			Map.entry(LUCK_OF_THE_SEA, 3.0), Map.entry(LURE, 15.0), Map.entry(MENDING, 2.0));
 	/** Enchantments whose rank is a level plus a chance of one more: 0.3 Fortune per rank, so Fortune V is II and a 50% chance of III. */
 	private static final Set<ResourceKey<Enchantment>> FRACTIONAL = Set.of(FORTUNE, LOOTING, LUCK_OF_THE_SEA);
@@ -127,11 +127,6 @@ public final class VanillaRanks {
 	private static final double MULTISHOT_DAMAGE = 0.5;
 	/** Tag of Multishot's extra arrows: they hit through the target's hurt cooldown. */
 	public static final String MULTISHOT_TAG = "primordial.multishot";
-	/**
-	 * Quick Charge's change to the 1.25 s crossbow charge by rank: vanilla's steps up to III, then smaller ones down to
-	 * 0.2 s at X. Vanilla's own step at V would load instantly, and past V never.
-	 */
-	static final List<Float> QUICK_CHARGE_STEPS = List.of(-0.25f, -0.5f, -0.75f, -0.8f, -0.85f, -0.9f, -0.94f, -0.98f, -1.02f, -1.05f);
 	/** Share of a block's XP kept by Silk Touch by rank: none up to V, all at X. */
 	private static final List<Float> SILK_TOUCH_XP = List.of(0f, 0f, 0f, 0f, 0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f);
 	/** Silk Touch below this rank works by chance, a fifth per rank. */
@@ -298,9 +293,6 @@ public final class VanillaRanks {
 		int top = vanilla.value().getMaxLevel();
 		if (top == 1) {
 			return 5;
-		}
-		if (id.equals("quick_charge")) {
-			return Math.clamp(level, 1, QUICK_CHARGE_STEPS.size());
 		}
 		var config = PrimordialConfig.get();
 		int maxRank = config.enchanting().maxRank();
