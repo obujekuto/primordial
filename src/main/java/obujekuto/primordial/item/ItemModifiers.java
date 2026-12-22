@@ -14,8 +14,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
@@ -132,6 +134,9 @@ public final class ItemModifiers {
 		// wolf armor takes enchantments from the enchanting table, like the armor it is
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(List.of(Items.WOLF_ARMOR),
 				(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(10))));
+		DefaultItemComponentEvents.MODIFY.register(context -> PrimordialConfig.get().enchantability().forEach((id, value) ->
+				BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).ifPresent(listed -> context.modify(List.of(listed),
+						(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(value.intValue()))))));
 		// Primordial enchantments support every modifiable item, and the config decides which types each one takes;
 		// the Vanilla enchants sheet decides it for the copies of vanilla's on the item types it knows.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {

@@ -14,10 +14,10 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Temperature, wetness and insulation
 
 - Temperature is in °C. Your body follows what you feel: the outside temperature (biome, season, time of day, weather, altitude, shelter, water and nearby heat sources) after your clothing and wetness.
-- The sidebar shows your body temperature, white from 0 to 25 °C, bluer the colder and redder the hotter. Outside that range you get hungrier and the hunger bar shakes; from −15 °C down and from 41 °C up you move and mine slower, and the heat brings pulses of Darkness. At −20 °C you get vanilla's Freezing effect and its cold damage; at 45 °C heat stroke blinds you and then hurts.
+- The sidebar shows your body temperature, white from 0 to 30 °C, bluer the colder and redder the hotter. Outside that range you get hungrier and the hunger bar shakes; from −15 °C down and from 41 °C up you move and mine slower, and the heat brings pulses of Darkness. At −20 °C you get vanilla's Freezing effect and its cold damage; at 45 °C heat stroke blinds you and then hurts.
 - Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and savannas (40 °C in summer) and 40 °C in the Nether, except the mild Soul Sand Valley. The End is 0 °C.
 - Armor has a climate role: each insulation point keeps 1 °C of cold out, and in the heat it traps warmth. Leather (40 points) is needed in the coldest places and gives heat stroke in the hottest; copper (20), iron (10) and diamond (6) give some warmth; netherite, chainmail and gold (0) are best in the heat. No armor is best everywhere.
-- Roofs and caves pull the temperature toward comfortable. Campfires, furnaces, fire and lava warm you, but never past 25 °C; the soul campfire is the strongest.
+- Roofs and caves pull the temperature toward comfortable, and below Y 0 it is always comfortable. Campfires, furnaces, fire and lava warm you, but never past 20 °C; the soul campfire is the strongest.
 - Rain, swimming and powder snow make you wet. Wet clothes insulate less, Drenched ones not at all, and being wet chills you. Heat and shelter dry you off: about 20 minutes in the cold, 2 next to a soul campfire.
 - Leather no longer cancels Freezing; insulation decides how long a Freezing hit lasts.
 
@@ -53,6 +53,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 - 50 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
 - Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
 - Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too.
+- Weaker materials enchant better: gold best, then chainmail, leather, copper and iron, with diamond and netherite last.
 - The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.
 - Marking, on bows, crossbows and tridents, marks one target at a time for 10 seconds: it glows and takes 3% more damage per rank from everything. Hitting another target moves the mark. Waterproof keeps you drier and dries you faster.
 - An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
@@ -171,6 +172,7 @@ Each system has its own file in `config/primordial/`:
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `temperature.json`, `insulation.json`, `biomes.json`, `heat_sources.json` | Temperature, body states, wetness, Freezing, heat stroke, insulation points per item, temperature per biome, warmth and reach per heat source |
 | `armor.json` | Armor, toughness and durability per armor piece |
+| `enchantability.json` | How good each item's enchanting table results are |
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |

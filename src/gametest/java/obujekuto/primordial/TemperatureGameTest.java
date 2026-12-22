@@ -35,7 +35,7 @@ public class TemperatureGameTest {
 		double warm = BodyTemperature.environment(player);
 		double near = BodyTemperature.heatSource(player);
 		helper.assertValueEqual(near, 16.0, Component.literal("a campfire next to you is +16"));
-		helper.assertValueEqual(warm, Math.max(cold, Math.min(cold + near, 25)), Component.literal("but warms only up to 25 °C"));
+		helper.assertValueEqual(warm, Math.max(cold, Math.min(cold + near, 20)), Component.literal("but warms only up to 20 °C"));
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.AIR);
 		helper.setBlock(new BlockPos(5, 2, 1), Blocks.CAMPFIRE);
 		double far = BodyTemperature.heatSource(player);

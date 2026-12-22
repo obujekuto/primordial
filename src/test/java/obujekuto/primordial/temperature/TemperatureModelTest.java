@@ -31,7 +31,7 @@ class TemperatureModelTest {
 	@Test
 	void heatTrapRisesWithTheHeat(@TempDir Path dir) throws IOException {
 		TemperatureConfig config = ConfigLoader.load(dir).temperature();
-		assertEquals(25, TemperatureModel.feelsLike(25, 40, 0, config), 1e-9, "nothing trapped at warm_at");
+		assertEquals(25, TemperatureModel.feelsLike(25, 40, 0, config), 1e-9, "nothing trapped at 25 °C");
 		assertEquals(32.5 + 40 * 0.4 * 0.5, TemperatureModel.feelsLike(32.5, 40, 0, config), 1e-9, "half way to 40 °C traps half");
 		assertEquals(40 + 40 * 0.4, TemperatureModel.feelsLike(40, 40, 0, config), 1e-9, "full trap from 40 °C");
 		assertEquals(45 + 40 * 0.4, TemperatureModel.feelsLike(45, 40, 0, config), 1e-9, "and no more past it");
@@ -39,6 +39,15 @@ class TemperatureModelTest {
 		assertEquals(15, TemperatureModel.feelsLike(20, -10, 0, config), 1e-9, "down to comfortable");
 		assertEquals(32, TemperatureModel.feelsLike(40, 0, -8, config), 1e-9, "getting drenched cools you");
 		assertEquals(14, TemperatureModel.step(15, -5, 1), 1e-9, "5% of the gap per second");
+	}
+
+	@Test
+	void cavesGetMilderWithDepth(@TempDir Path dir) throws IOException {
+		TemperatureConfig config = ConfigLoader.load(dir).temperature();
+		assertEquals(0.25, TemperatureModel.shelterPull(64, config), 1e-9, "a roof");
+		assertEquals(0.75, TemperatureModel.shelterPull(20, config), 1e-9, "half way down");
+		assertEquals(1, TemperatureModel.shelterPull(0, config), 1e-9, "fully mild at Y 0");
+		assertEquals(1, TemperatureModel.shelterPull(-60, config), 1e-9, "and below");
 	}
 
 	@Test
@@ -73,11 +82,12 @@ class TemperatureModelTest {
 	void statesFromTheSheet(@TempDir Path dir) throws IOException {
 		TemperatureConfig config = ConfigLoader.load(dir).temperature();
 		assertEquals(TemperatureState.COMFORTABLE, TemperatureState.of(15, config));
+		assertEquals(TemperatureState.COMFORTABLE, TemperatureState.of(29.9, config));
 		assertEquals(TemperatureState.COLD, TemperatureState.of(0, config));
 		assertEquals(TemperatureState.COLD, TemperatureState.of(-14.9, config));
 		assertEquals(TemperatureState.WARM, TemperatureState.of(40, config), "a 40 °C place is fine without insulation");
 		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-15, config));
-		assertEquals(TemperatureState.WARM, TemperatureState.of(28, config));
+		assertEquals(TemperatureState.WARM, TemperatureState.of(30, config));
 		assertEquals(TemperatureState.HOT, TemperatureState.of(41, config));
 		assertEquals(TemperatureState.FRIGID, TemperatureState.of(-19.9, config));
 		assertEquals(TemperatureState.FREEZING, TemperatureState.of(-20, config), "freeze damage starts at -20");

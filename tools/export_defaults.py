@@ -13,6 +13,7 @@ Writes src/main/resources/data/primordial/defaults/:
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
+  enchantability.json    the ARMOR REBALANCE sheet, the Primordial Enchantability list: per item
   vanilla_enchants.json  the Vanilla enchants sheet and those three protections: Rank I/Rank X and the item types per vanilla enchantment
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
                          except killer_bunny (a rabbit of the evil variant)
@@ -111,6 +112,7 @@ def main():
     export_heat_sources()
     export_patrol_members()
     export_armor()
+    export_enchantability()
     export_quest_pool()
     export_food()
 
@@ -280,6 +282,25 @@ def export_armor():
         sys.exit(f"ARMOR REBALANCE: expected 7 armor sets, found {len(stats) // 4}")
     write(OUT / "armor.json", stats)
     print(f"Exported armor for {len(stats)} items")
+
+
+def export_enchantability():
+    """ARMOR REBALANCE sheet, the Primordial Enchantability list (columns E-F): one value per kind of gear, written out per item."""
+    rows = list(openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"].iter_rows(min_col=5, max_col=6, values_only=True))
+    start = next(i for i, row in enumerate(rows) if row[1] == "Primordial Enchantability") + 1
+    values = {}
+    for name, value in rows[start:]:
+        if not name:
+            break
+        if name.endswith(" Weapons and Tools"):
+            items = [f"{name.split()[0].lower()}_{tool}" for tool in ("sword", "spear", "axe", "pickaxe", "shovel", "hoe")]
+        elif name.endswith(" Armor"):
+            items = [f"{name.split()[0].lower()}_{piece}" for piece in ("helmet", "chestplate", "leggings", "boots")]
+        else:
+            items = ["turtle_helmet" if name == "Turtle Shell" else name.lower().replace(" ", "_")]
+        values.update({f"minecraft:{item}": int(value) for item in items})
+    write(OUT / "enchantability.json", values)
+    print(f"Exported enchantability for {len(values)} items")
 
 
 def read_modifiers(sheet_name, field):

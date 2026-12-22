@@ -47,6 +47,7 @@ public final class ConfigSchema {
 		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
 		writeNumbers(dir, ConfigLoader.BIOMES, -100, 100, "Environment temperature of this biome before season, time of day and weather");
 		writeNumbers(dir, ConfigLoader.CHEST_DANGER, 0, 1, "How dangerous the structure is: better loot in chests whose loot table id starts with this. The longest match counts");
+		writeNumbers(dir, ConfigLoader.ENCHANTABILITY, 1, 1000, "How good this item's enchantments are from the enchanting table. Only every 4 points count: 4 to 7 are the same. Needs a restart");
 		JsonObject armor = type("object");
 		armor.add("properties", new JsonObject());
 		armor.getAsJsonObject("properties").add("$schema", type("string"));

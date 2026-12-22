@@ -348,12 +348,12 @@
 		"env_underground_pull": {
 			"name": "Underground pull toward Comfortable",
 			"unit": "share",
-			"notes": "Below Y 40 with no sky; share of the gap closed"
+			"notes": "At Y 40 with no sky, share of the gap closed; rises to all of it at Y 0, so deep caves are always Comfortable"
 		},
 		"heat_source_max_c": {
 			"name": "Heat sources warm up to",
 			"unit": "°C",
-			"notes": "Heat sources never warm the air past this (the top of Comfortable), so a fire can't make you Warm or Hot"
+			"notes": "Heat sources never warm the air past this, so a fire can't make you Warm or Hot"
 		},
 		"env_water": {
 			"name": "Standing in water",

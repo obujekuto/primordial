@@ -4,6 +4,8 @@ package obujekuto.primordial.temperature;
 public final class TemperatureModel {
 	/** Share of the gap to the felt temperature the body closes per second, before temperature_speed. */
 	static final double BASE_RATE = 0.05;
+	/** Insulation traps no heat up to this temperature. */
+	static final double HEAT_TRAP_FROM = 25;
 	/** Insulation traps its full env_insulation_heat per point from this temperature up. */
 	static final double FULL_HEAT_TRAP_AT = 40;
 	/** Vanilla base temperatures: snowy biomes, plains (comfortable), deserts. */
@@ -31,7 +33,7 @@ public final class TemperatureModel {
 	/**
 	 * The temperature the player feels: the environment after their insulation (points already weakened by wetness),
 	 * then the wetness chill. In the cold each point keeps 1 °C out, up to comfortable. In the heat each point traps
-	 * heat: nothing at warm_at, rising to env_insulation_heat per point at 40 °C. Negative points (Permeable) keep 1 °C
+	 * heat: nothing at 25 °C, rising to env_insulation_heat per point at 40 °C. Negative points (Permeable) keep 1 °C
 	 * of heat out each, down to comfortable.
 	 */
 	public static double feelsLike(double environment, double insulation, double chill, TemperatureConfig config) {
@@ -42,10 +44,18 @@ public final class TemperatureModel {
 		} else if (insulation < 0) {
 			felt = Math.max(comfortable, environment + insulation);
 		} else {
-			double trap = Math.clamp((environment - config.warmAt()) / (FULL_HEAT_TRAP_AT - config.warmAt()), 0, 1);
+			double trap = Math.clamp((environment - HEAT_TRAP_FROM) / (FULL_HEAT_TRAP_AT - HEAT_TRAP_FROM), 0, 1);
 			felt = environment + insulation * config.envInsulationHeat() * trap;
 		}
 		return felt + chill;
+	}
+
+	/**
+	 * With no sky above, the share of the gap to comfortable that shelter closes: env_shelter_pull from Y 40 up, and
+	 * below it from env_underground_pull at Y 40 to all of it at Y 0.
+	 */
+	public static double shelterPull(int y, TemperatureConfig config) {
+		return y >= 40 ? config.envShelterPull() : config.envUndergroundPull() + (1 - config.envUndergroundPull()) * Math.min(1, (40 - y) / 40.0);
 	}
 
 	/**

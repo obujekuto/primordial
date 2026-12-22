@@ -53,6 +53,7 @@ public final class ConfigLoader {
 	public static final String ARMOR = "armor";
 	public static final String BIOMES = "biomes";
 	public static final String CHEST_DANGER = "chest_danger";
+	public static final String ENCHANTABILITY = "enchantability";
 	public static final String QUEST_POOL = "quest_pool";
 	public static final String FOOD = "food";
 	public static final String HEAT_SOURCES = "heat_sources";
@@ -164,6 +165,7 @@ public final class ConfigLoader {
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		Map<String, Double> biomes = readNumbers(dir, BIOMES, -100, 100, warnings);
 		Map<String, Double> chestDanger = readNumbers(dir, CHEST_DANGER, 0, 1, warnings);
+		Map<String, Double> enchantability = readNumbers(dir, ENCHANTABILITY, 1, 1000, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		Map<String, QuestTask> questPool = readQuestPool(dir, warnings);
 		Map<String, FoodValues> food = readFood(dir, warnings);
@@ -190,6 +192,7 @@ public final class ConfigLoader {
 				insulation,
 				biomes,
 				chestDanger,
+				enchantability,
 				armor,
 				questPool,
 				food,
@@ -228,7 +231,7 @@ public final class ConfigLoader {
 	}
 
 	/**
-	 * A file of one number per id (biomes.json, chest_danger.json). The server's file changes or adds ids; a value that
+	 * A file of one number per id (biomes.json, chest_danger.json, enchantability.json). The server's file changes or adds ids; a value that
 	 * isn't a number from {@code min} to {@code max} is skipped with a warning.
 	 */
 	private static Map<String, Double> readNumbers(Path dir, String file, double min, double max, List<String> warnings) throws IOException {

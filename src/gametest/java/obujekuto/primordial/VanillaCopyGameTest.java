@@ -117,6 +117,17 @@ public class VanillaCopyGameTest {
 	}
 
 	@GameTest
+	public void gearHasTheConfiguredEnchantability(GameTestHelper helper) {
+		obujekuto.primordial.core.config.PrimordialConfig.get().enchantability().forEach((id, value) -> {
+			var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.parse(id));
+			helper.assertTrue(item.isPresent(), Component.literal(id + " exists"));
+			helper.assertValueEqual(new ItemStack(item.get()).get(DataComponents.ENCHANTABLE).value(), value.intValue(), Component.literal(id));
+		});
+		helper.assertValueEqual(new ItemStack(Items.GOLDEN_CHESTPLATE).get(DataComponents.ENCHANTABLE).value(), 40, Component.literal("gold"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void multishotXGoesOnACrossbow(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);

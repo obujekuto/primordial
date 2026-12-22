@@ -318,7 +318,7 @@ public final class BodyTemperature {
 			temperature += (pos.getY() - 100) / 8.0 * config.envAltitude();
 		}
 		if (!sky && level.dimension() == Level.OVERWORLD) {
-			temperature += (config.comfortable() - temperature) * (pos.getY() < 40 ? config.envUndergroundPull() : config.envShelterPull());
+			temperature += (config.comfortable() - temperature) * TemperatureModel.shelterPull(pos.getY(), config);
 		}
 		temperature = Math.max(temperature, Math.min(temperature + heatSource, config.heatSourceMaxC()));
 		if (player.isInWater()) {

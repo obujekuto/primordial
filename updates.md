@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Milder temperature, enchantability (2026-12-22):** caves go from halfway to 15 °C at Y 40 to all the way at Y 0; heat
+  sources warm to at most 20 °C; heat hunger starts at 30 °C. Enchantability per item (`enchantability.json`): gold 40,
+  chainmail 28, leather 24, copper 20, iron 12, diamond and netherite 4.
 - **Climate and protections (2026-12-22):** new body temperature steps (−20, −15, 0, 25, 41, 45). Hot slows movement and
   mining and pulses Darkness instead of slowing attacks. Set insulation: leather 40, copper 20, iron 10, diamond 6, the
   rest 0. Savannas 30 °C (40 in summer), the Nether 40 except Soul Sand Valley. All seven protections 2% per rank and

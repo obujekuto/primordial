@@ -108,6 +108,20 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Infinity, Mending |
 
+**Enchantability** (`enchantability.json`, the ARMOR REBALANCE sheet) decides how good the enchanting table's results are. Weaker materials get more, so players keep them longer. Vanilla only counts every 4 points, so all values are multiples of 4:
+
+| Enchantability | Gear |
+|---:|---|
+| 40 | Gold gear, Turtle Shell |
+| 28 | Chainmail armor |
+| 24 | Leather armor |
+| 20 | Copper gear |
+| 16 | Wooden tools, Bow, Crossbow, Trident, Mace, Fishing Rod |
+| 12 | Iron gear |
+| 8 | Stone tools |
+| 4 | Diamond and netherite gear |
+| 1 | Book |
+
 **Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
 
 ### Elements
@@ -300,8 +314,8 @@ Temperature is in °C, for both the environment and the player's body. 15 °C is
 | Time of day | Night −5 under the sky; deserts, badlands and other dry hot biomes −15 at night |
 | Weather | Rain −2, snowfall −5, thunderstorm −3 |
 | Altitude | −0.27 per 8 blocks above Y 100: Jagged Peaks at Y 250 on a winter night is −50 |
-| Shelter | With no sky above, in the Overworld, the temperature moves toward 15: a quarter of the way under a roof, halfway below Y 40. Caves and houses are shelter from both cold and heat |
-| Heat sources | The warmest lit heat source in reach (`heat_sources.json`) adds its warmth, fading to nothing at its reach, but never warms the outside past 25 °C (`heat_source_max_c`). Where it's already hotter, it adds nothing |
+| Shelter | With no sky above, in the Overworld, the temperature moves toward 15: a quarter of the way under a roof, and in caves from halfway at Y 40 to all the way at Y 0, so deep caves are always comfortable. Caves and houses are shelter from both cold and heat |
+| Heat sources | The warmest lit heat source in reach (`heat_sources.json`) adds its warmth, fading to nothing at its reach, but never warms the outside past 20 °C (`heat_source_max_c`). Where it's already hotter, it adds nothing |
 | Water | Standing in water −5, and wetness rises |
 
 Heat sources, warmth and reach in blocks:
@@ -381,8 +395,8 @@ then:         feels like + wetness chill
 | −20 °C or colder | Freezing | Vanilla's Freezing effect and its cold damage (section 9); slower movement, mining and attacks; hunger +20% |
 | −20 to −15 °C | Frigid | Slower movement (15%) and mining (20%); hunger +20% |
 | −15 to 0 °C | Cold | Hunger +10% |
-| 0 to 25 °C | Comfortable | None |
-| 25 to 41 °C | Warm | Hunger +10% |
+| 0 to 30 °C | Comfortable | None |
+| 30 to 41 °C | Warm | Hunger +10% |
 | 41 to 45 °C | Hot | Slower movement (15%) and mining (20%); hunger +20%; 5 seconds of Darkness every 20 seconds (`hot_darkness_seconds`, `hot_darkness_interval`) |
 | 45 °C or hotter | Overheating | Heat stroke: Blindness, then damage (section 10); slower movement and mining; hunger +20% |
 
@@ -647,6 +661,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `biomes.json` | Temperature per Overworld and Nether biome |
 | `heat_sources.json` | Warmth and reach per heat source block |
 | `armor.json` | Armor, toughness and durability per armor piece |
+| `enchantability.json` | Enchantability per item: how good its enchanting table results are |
 | `seasons.json` | Season length, crops, breeding, spawns and rain per season, seasonal day length |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `chest_danger.json` | Danger per structure chest loot table |
