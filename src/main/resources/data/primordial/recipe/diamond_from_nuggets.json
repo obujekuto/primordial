@@ -3,49 +3,211 @@
 	"category": "misc",
 	"ingredients": [
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		},
 		{
-			"fabric:type": "fabric:custom_data",
+			"fabric:type": "fabric:components",
 			"base": "minecraft:firework_star",
-			"nbt": "{primordial:{marker:\"diamond_nugget\"}}"
+			"components": {
+				"minecraft:custom_data": {
+					"primordial": {
+						"marker": "diamond_nugget"
+					}
+				},
+				"minecraft:firework_explosion": {
+					"shape": "small_ball",
+					"colors": [
+						9437183
+					]
+				},
+				"minecraft:item_name": "Diamond Nugget",
+				"minecraft:tooltip_display": {
+					"hidden_components": [
+						"minecraft:firework_explosion"
+					]
+				}
+			}
 		}
 	],
 	"result": {

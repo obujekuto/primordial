@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:diamond"
+	],
+	"result": {
+		"id": "minecraft:firework_star",
+		"count": 9,
+		"components": {
+			"minecraft:custom_data": {
+				"primordial": {
+					"marker": "diamond_nugget"
+				}
+			},
+			"minecraft:firework_explosion": {
+				"shape": "small_ball",
+				"colors": [
+					9437183
+				]
+			},
+			"minecraft:item_name": "Diamond Nugget",
+			"minecraft:tooltip_display": {
+				"hidden_components": [
+					"minecraft:firework_explosion"
+				]
+			}
+		}
+	}
+}

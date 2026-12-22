@@ -1,0 +1,20 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:quartz_block"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:quartz_from_quartz_block"
+		]
+	}
+}

@@ -28,6 +28,7 @@
 		"item.ShieldDisableMixin",
 		"item.ToolUseMixin",
 		"level.LivingEntityMixin",
+		"loot.AbstractCookingRecipeMixin",
 		"loot.ApplyBonusCountMixin",
 		"loot.BonusLevelTableMixin",
 		"loot.EnchantedChanceMixin",

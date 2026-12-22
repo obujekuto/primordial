@@ -1,0 +1,21 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:brush"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:copper_nugget_from_smelting_tools",
+			"primordial:copper_nugget_from_blasting_tools"
+		]
+	}
+}

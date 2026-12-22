@@ -1,8 +1,9 @@
-"""Writes the three Primordial advancement tabs (coredoc section 19).
+"""Writes the three Primordial advancement tabs (coredoc section 19), and the hidden advancements that put
+Primordial's recipes in the recipe book.
 
 Each row: id, title, description, icon item, frame, parent, hidden, trigger. A trigger of None is an
 `impossible` criterion that the mod grants from code (obujekuto.primordial.advancement.Advancements).
-Run after editing the table:
+Run after editing a table:
 
     python tools/generate_advancements.py
 """
@@ -66,6 +67,34 @@ ROWS = [
     ("treasure/ten", "Overloaded", "Have ten enchantments on one item", "enchanting_table", "challenge", "treasure/rank_x", False, None),
 ]
 
+COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",
+          "brown", "green", "red", "black"]
+DIAMOND_NUGGET = {"items": "minecraft:firework_star", "predicates": {"minecraft:custom_data": {"primordial": {"marker": "diamond_nugget"}}}}
+
+
+def dyed(material):
+    return [f"minecraft:{color}_{material}" for color in COLORS]
+
+
+# Recipe book: having any of the items (ids, a #tag or an item predicate) unlocks the recipes. The stonecutter needs none.
+RECIPES = {
+    "diamond_from_nuggets": (DIAMOND_NUGGET, ["diamond_from_nuggets"]),
+    "diamond_nuggets_from_diamond": ("minecraft:diamond", ["diamond_nuggets_from_diamond"]),
+    "chainmail": ("minecraft:iron_nugget", [f"chainmail_{piece}" for piece in ("helmet", "chestplate", "leggings", "boots")]),
+    "string": ("#minecraft:wool", ["string_from_wool"]),
+    "ice": ("minecraft:packed_ice", ["ice_from_packed_ice"]),
+    "packed_ice": ("minecraft:blue_ice", ["packed_ice_from_blue_ice"]),
+    "quartz": ("minecraft:quartz_block", ["quartz_from_quartz_block"]),
+    "leather": ("minecraft:rotten_flesh", ["leather_from_smelting_rotten_flesh"]),
+    "iron_nugget": (["minecraft:shears", "minecraft:flint_and_steel", "minecraft:shield", "minecraft:crossbow"],
+                    ["iron_nugget_from_smelting_tools", "iron_nugget_from_blasting_tools"]),
+    "copper_nugget": ("minecraft:brush", ["copper_nugget_from_smelting_tools", "copper_nugget_from_blasting_tools"]),
+    "concrete_powder": ("#minecraft:concrete_powders", [f"dye_{one}{color}_concrete_powder" for one in ("", "one_") for color in COLORS]),
+    "stained_glass": (["minecraft:glass", *dyed("stained_glass")], [f"dye_one_{color}_stained_glass" for color in COLORS]),
+    "stained_glass_pane": (["minecraft:glass_pane", *dyed("stained_glass_pane")], [f"dye_one_{color}_stained_glass_pane" for color in COLORS]),
+    "terracotta": ("#minecraft:terracotta", [f"dye_one_{color}_terracotta" for color in COLORS]),
+}
+
 
 def advancement(parent, title, description, icon, frame, hidden, trigger, background=None, root=False):
     criterion = trigger if isinstance(trigger, dict) else {"trigger": "minecraft:impossible"}
@@ -94,7 +123,14 @@ def main():
         write(OUT / tab / "root.json", advancement(None, title, description, icon, "task", False, trigger, background, root=True))
     for id_, title, description, icon, frame, parent, hidden, trigger in ROWS:
         write(OUT / f"{id_}.json", advancement(parent, title, description, icon, frame, hidden, trigger))
-    print(f"{len(TABS) + len(ROWS)} advancements")
+    for name, (items, recipes) in RECIPES.items():
+        write(OUT / f"recipes/{name}.json", {
+            "parent": "minecraft:recipes/root",
+            "criteria": {"has_item": {"trigger": "minecraft:inventory_changed",
+                                      "conditions": {"items": [items if isinstance(items, dict) else {"items": items}]}}},
+            "rewards": {"recipes": [f"primordial:{recipe}" for recipe in recipes]},
+        })
+    print(f"{len(TABS) + len(ROWS)} advancements, {len(RECIPES)} recipe unlocks")
 
 
 def write(path, data):

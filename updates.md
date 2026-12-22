@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Recipe book (2026-12-22):** a diamond crafts back into nine Diamond Nuggets. Every Primordial recipe unlocks in the recipe book
+  when you get an ingredient, dyeing recipes share vanilla's groups, and the furnace's book shows nuggets instead of ingots.
 - **Counters for every damage type (2026-12-22):** the Hardened mob modifier, 7.5–75% less physical damage; Fireproof, Frostproof, Poisonproof and Witherproof mobs never get their element's effect.
 - **Weaker weapon elements (2026-12-22):** 5% of the hit per rank instead of 10%. Husks and Parched are immune to fire.
 - **Tougher rare mobs and bosses (2026-12-22):** minimum health of 60 for Rare, 150 for Epic and 600 for Legendary mobs; Ender Dragon 350, Wither 525, Warden 875, all always Legendary. Pieces of split slimes and magma cubes are Common.

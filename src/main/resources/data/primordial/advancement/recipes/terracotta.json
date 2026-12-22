@@ -1,0 +1,35 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "#minecraft:terracotta"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:dye_one_white_terracotta",
+			"primordial:dye_one_orange_terracotta",
+			"primordial:dye_one_magenta_terracotta",
+			"primordial:dye_one_light_blue_terracotta",
+			"primordial:dye_one_yellow_terracotta",
+			"primordial:dye_one_lime_terracotta",
+			"primordial:dye_one_pink_terracotta",
+			"primordial:dye_one_gray_terracotta",
+			"primordial:dye_one_light_gray_terracotta",
+			"primordial:dye_one_cyan_terracotta",
+			"primordial:dye_one_purple_terracotta",
+			"primordial:dye_one_blue_terracotta",
+			"primordial:dye_one_brown_terracotta",
+			"primordial:dye_one_green_terracotta",
+			"primordial:dye_one_red_terracotta",
+			"primordial:dye_one_black_terracotta"
+		]
+	}
+}

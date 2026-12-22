@@ -1,0 +1,20 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:rotten_flesh"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:leather_from_smelting_rotten_flesh"
+		]
+	}
+}

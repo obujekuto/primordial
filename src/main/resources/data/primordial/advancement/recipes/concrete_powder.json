@@ -1,0 +1,51 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "#minecraft:concrete_powders"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:dye_white_concrete_powder",
+			"primordial:dye_orange_concrete_powder",
+			"primordial:dye_magenta_concrete_powder",
+			"primordial:dye_light_blue_concrete_powder",
+			"primordial:dye_yellow_concrete_powder",
+			"primordial:dye_lime_concrete_powder",
+			"primordial:dye_pink_concrete_powder",
+			"primordial:dye_gray_concrete_powder",
+			"primordial:dye_light_gray_concrete_powder",
+			"primordial:dye_cyan_concrete_powder",
+			"primordial:dye_purple_concrete_powder",
+			"primordial:dye_blue_concrete_powder",
+			"primordial:dye_brown_concrete_powder",
+			"primordial:dye_green_concrete_powder",
+			"primordial:dye_red_concrete_powder",
+			"primordial:dye_black_concrete_powder",
+			"primordial:dye_one_white_concrete_powder",
+			"primordial:dye_one_orange_concrete_powder",
+			"primordial:dye_one_magenta_concrete_powder",
+			"primordial:dye_one_light_blue_concrete_powder",
+			"primordial:dye_one_yellow_concrete_powder",
+			"primordial:dye_one_lime_concrete_powder",
+			"primordial:dye_one_pink_concrete_powder",
+			"primordial:dye_one_gray_concrete_powder",
+			"primordial:dye_one_light_gray_concrete_powder",
+			"primordial:dye_one_cyan_concrete_powder",
+			"primordial:dye_one_purple_concrete_powder",
+			"primordial:dye_one_blue_concrete_powder",
+			"primordial:dye_one_brown_concrete_powder",
+			"primordial:dye_one_green_concrete_powder",
+			"primordial:dye_one_red_concrete_powder",
+			"primordial:dye_one_black_concrete_powder"
+		]
+	}
+}

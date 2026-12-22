@@ -62,7 +62,7 @@ src/main/resources/
     ├── defaults/                built-in default values (exported from modifiers.xlsx)
     ├── worldgen/biome/          seasonal biome variants (generated)
     ├── tags/                    biome and item tags, including the variants
-    ├── advancement/             the three advancement tabs (generated)
+    ├── advancement/             the three advancement tabs and recipe book unlocks (generated)
     ├── loot_table/              loot injections
     └── recipe/                  chainmail and Diamond Nugget recipes
 ```

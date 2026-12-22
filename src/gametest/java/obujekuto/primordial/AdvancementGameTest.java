@@ -12,7 +12,8 @@ public class AdvancementGameTest {
 	@GameTest
 	public void allTabsLoad(GameTestHelper helper) {
 		ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
-		long count = manager.getAllAdvancements().stream().filter(holder -> holder.id().getNamespace().equals(Primordial.MOD_ID)).count();
+		long count = manager.getAllAdvancements().stream().filter(holder -> holder.id().getNamespace().equals(Primordial.MOD_ID)
+				&& !holder.id().getPath().startsWith("recipes/")).count();
 		helper.assertValueEqual(count, 38L, Component.literal("advancements"));
 		helper.succeed();
 	}

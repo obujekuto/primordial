@@ -62,6 +62,49 @@ public class ProgressionGameTest {
 	}
 
 	@GameTest
+	public void aDiamondCraftsBackIntoNuggets(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var diamond = net.minecraft.world.item.crafting.CraftingInput.of(1, 1, java.util.List.of(new ItemStack(Items.DIAMOND)));
+		ItemStack result = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, diamond, level).orElseThrow().value().assemble(diamond);
+		helper.assertTrue(result.getCount() == 9 && ItemStack.isSameItemSameComponents(result, DiamondNuggets.nugget(9)), Component.literal("a diamond gives " + result));
+		// an inventory redraws stacks, which must still craft and stack
+		result.inventoryTick(level, helper.makeMockServerPlayerInLevel(), null);
+		helper.assertTrue(ItemStack.isSameItemSameComponents(result, DiamondNuggets.nugget(9)), Component.literal("nuggets carried around: " + result.getComponentsPatch()));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void everyRecipeReachesTheRecipeBook(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var unlocked = server.getAdvancements().getAllAdvancements().stream()
+				.flatMap(holder -> holder.value().rewards().recipes().stream()).collect(java.util.stream.Collectors.toSet());
+		var missing = server.getRecipeManager().getRecipes().stream()
+				.filter(recipe -> recipe.id().identifier().getNamespace().equals(Primordial.MOD_ID) && recipe.value().getType() != RecipeType.STONECUTTING)
+				.map(recipe -> recipe.id().identifier()).filter(id -> !unlocked.contains(ResourceKey.create(Registries.RECIPE, id))).toList();
+		helper.assertTrue(missing.isEmpty(), Component.literal("no advancement unlocks " + missing));
+
+		var player = helper.makeMockServerPlayerInLevel();
+		player.getInventory().add(DiamondNuggets.nugget(1));
+		player.inventoryMenu.broadcastChanges();
+		helper.assertTrue(player.getRecipeBook().contains(ResourceKey.create(Registries.RECIPE, Primordial.id("diamond_from_nuggets"))),
+				Component.literal("a Diamond Nugget unlocks the diamond recipe"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void furnaceRecipeBookShowsNuggets(GameTestHelper helper) {
+		var shown = new java.util.ArrayList<ItemStack>();
+		for (String id : new String[] {"iron_ingot_from_smelting_raw_iron", "diamond_from_smelting_diamond_ore"}) {
+			helper.getLevel().getServer().getRecipeManager().listDisplaysForRecipe(
+					ResourceKey.create(Registries.RECIPE, net.minecraft.resources.Identifier.withDefaultNamespace(id)),
+					entry -> shown.add(entry.display().result().resolveForFirstStack(
+							net.minecraft.world.item.crafting.display.SlotDisplayContext.fromLevel(helper.getLevel()))));
+		}
+		helper.assertTrue(shown.size() == 2 && shown.get(0).is(Items.IRON_NUGGET) && DiamondNuggets.is(shown.get(1)), Component.literal("shown: " + shown));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void chainmailFromIronNuggets(GameTestHelper helper) {
 		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Primordial.id("chainmail_chestplate"));
 		helper.assertTrue(helper.getLevel().recipeAccess().byKey(key).isPresent(), Component.literal("chainmail chestplate recipe"));

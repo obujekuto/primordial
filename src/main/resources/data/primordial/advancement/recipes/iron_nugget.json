@@ -1,0 +1,26 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": [
+							"minecraft:shears",
+							"minecraft:flint_and_steel",
+							"minecraft:shield",
+							"minecraft:crossbow"
+						]
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:iron_nugget_from_smelting_tools",
+			"primordial:iron_nugget_from_blasting_tools"
+		]
+	}
+}

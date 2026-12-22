@@ -112,7 +112,7 @@ A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature a
 ### Ores and Diamond Nuggets
 
 - Furnaces turn ores and raw iron, gold and copper into one nugget instead of an ingot.
-- Diamonds from ores and loot drop as Diamond Nuggets; nine craft into a diamond.
+- Diamonds from ores and loot drop as Diamond Nuggets; nine craft into a diamond, and a diamond crafts back into nine.
 - Iron golems drop nuggets, smiths buy nuggets, iron gear costs three times the emeralds and enchanted diamond gear also costs diamonds (fewer than crafting it).
 - The netherite upgrade takes a netherite block instead of an ingot.
 
@@ -136,6 +136,7 @@ These can be turned off in `world.json` or `player.json`:
 
 ### Recipes and drops
 
+- Primordial's recipes show up in the recipe book once you have an ingredient, and the furnace's book shows the nuggets you get.
 - Crafting stairs gives 6 instead of 4.
 - The stonecutter cuts every wood type: logs into planks, planks into stairs, slabs and fences, one for one.
 - Logs craft into 4 wood instead of 3.
@@ -247,5 +248,5 @@ Back up the world before installing.
 - `./gradlew build` builds the jar into `build/libs/` and runs the unit and game tests.
 - Balance values live in `modifiers.xlsx`. `python tools/export_defaults.py` exports them to the built-in config in `src/main/resources/data/primordial/defaults/`; then `./gradlew build` (the game tests write the schemas) and `python tools/config-editor/bundle.py` so the editor's schemas match.
 - `python tools/generate_enchantments.py` writes an enchantment for each item modifier; run it after adding or renaming one.
-- `python tools/generate_advancements.py` and `python tools/generate_season_biomes.py` write the advancement and seasonal biome data files.
+- `python tools/generate_advancements.py` and `python tools/generate_season_biomes.py` write the advancement (recipe book unlocks included) and seasonal biome data files.
 - [`coredoc.md`](coredoc.md) is the full design document.

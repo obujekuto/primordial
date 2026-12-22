@@ -1,0 +1,27 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:firework_star",
+						"predicates": {
+							"minecraft:custom_data": {
+								"primordial": {
+									"marker": "diamond_nugget"
+								}
+							}
+						}
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:diamond_from_nuggets"
+		]
+	}
+}

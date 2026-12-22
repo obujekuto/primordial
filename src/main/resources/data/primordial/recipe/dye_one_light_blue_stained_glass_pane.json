@@ -1,6 +1,7 @@
 {
 	"type": "minecraft:crafting_shapeless",
 	"category": "building",
+	"group": "stained_glass_pane",
 	"ingredients": [
 		"minecraft:light_blue_dye",
 		[

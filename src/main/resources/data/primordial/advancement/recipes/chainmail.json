@@ -1,0 +1,23 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_item": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "minecraft:iron_nugget"
+					}
+				]
+			}
+		}
+	},
+	"rewards": {
+		"recipes": [
+			"primordial:chainmail_helmet",
+			"primordial:chainmail_chestplate",
+			"primordial:chainmail_leggings",
+			"primordial:chainmail_boots"
+		]
+	}
+}
