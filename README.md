@@ -1,163 +1,156 @@
+<p align="center"><img src="logo.png" alt="Primordial" width="360"></p>
+
 # Primordial
 
-A server-side Fabric mod for Minecraft 26.4. It adds seasons, body temperature and clothing, a wild that grows safer the longer you live in it, rare mobs worth hunting, and enchantments up to rank X. Players join with an unmodded vanilla client: no client mod or resource pack.
+Winter stops your crops. The far wild hides monsters with names and boss bars. The land you live in slowly becomes safe. And a long list of small vanilla annoyances is gone.
 
-## What's in it
+Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a plain vanilla client**: no client mod, no resource pack.
 
-### Seasons
+- **Four seasons** that change the colors, the weather and the farming
+- **Body temperature**, with armor that works as clothing
+- **A wild that gets more dangerous** the farther you go, and settles where you live
+- **Five mob rarities and 48 modifiers**, up to named Legendaries
+- **113 enchantments**, 73 of them new, all with ten ranks
+- **Villager quests**: 127 tasks, all things to do instead of items to hand in
+- **[Quality of life](#quality-of-life)**: free repairs, gear that never breaks, double doors, one-click harvests and more
 
-- Four seasons of 24 in-game days each, shared by the whole server and shown on the sidebar in the Overworld.
-- Winter: −10 °C, outdoor crops stop growing, animals don't breed and more monsters spawn at night. Crops under a roof with light and heat nearby still grow.
-- Spring grows crops faster and sometimes gives twins when animals breed; summer is +10 °C; autumn gives a harvest bonus. Spring and autumn rain more often.
-- Temperate biomes swap to seasonal variants (autumn leaves, snowfall, green spring grass) that vanilla clients render as is. Taigas and windswept hills green up less in spring, and swamps stay murky. Spruce and birch leaves keep one color all year, since the client fixes it. Where a season's night reaches 0 °C it snows, lays snow and freezes still water; where it rains, snow players didn't place melts.
+[Install](#install) · [Config](#config) · [Commands](#commands) · [Compatibility](#compatibility)
 
-### Temperature, wetness and insulation
+## Seasons
 
-- Temperature is in °C. Your body follows what you feel: the outside temperature (biome, season, time of day, weather, altitude, shelter, water and nearby heat sources) after your clothing and wetness.
-- The sidebar shows your body temperature, white from 0 to 30 °C, bluer the colder and redder the hotter. Outside that range you get hungrier and the hunger bar shakes; from −15 °C down and from 41 °C up you move and mine slower, and the heat brings pulses of Darkness. At −20 °C you get vanilla's Freezing effect and its cold damage; at 45 °C heat stroke blinds you and then hurts.
-- Every biome has its own temperature, from −30 °C on Frozen Peaks to 30 °C in deserts and savannas (40 °C in summer) and 40 °C in the Nether, except the mild Soul Sand Valley. The End is 0 °C.
-- Armor has a climate role: each insulation point keeps 1 °C of cold out, and in the heat it traps warmth. Leather (40 points) is needed in the coldest places and gives heat stroke in the hottest; copper (20), iron (10) and diamond (6) give some warmth; netherite, chainmail and gold (0) are best in the heat. No armor is best everywhere.
-- Roofs and caves pull the temperature toward comfortable, and below Y 0 it is always comfortable. Campfires, furnaces, fire and lava warm you, but never past 20 °C; the soul campfire is the strongest.
-- Rain, swimming and powder snow make you wet. Wet clothes insulate less, Drenched ones not at all, and being wet chills you. Heat and shelter dry you off: about 20 minutes in the cold, 2 next to a soul campfire.
-- Leather no longer cancels Freezing; insulation decides how long a Freezing hit lasts.
+A year has four seasons of 24 in-game days, shared by the whole server. Sixteen temperate biomes, from plains and forests to taigas and swamps, change with them, and vanilla clients show it all.
 
-### Danger
+| Season | What changes |
+|---|---|
+| **Spring** | Crops grow 50% faster, animals sometimes have twins, and it rains more often |
+| **Summer** | 10 °C hotter |
+| **Autumn** | Leaves turn, ripe crops often give one extra, and it rains more often |
+| **Winter** | 10 °C colder, with snow and ice in the colder biomes. Outdoor crops stop, animals don't breed, and more monsters come out at night |
 
-- There are no mob levels. The area within 5 chunks of world spawn is always safe. From its edge, danger rises evenly with distance: 20% just outside, about 55% at 500 blocks and 100% from 1,000.
-- Living somewhere makes it safe, however far out: after 10 hours of play near a chunk, it spawns only plain mobs.
-- Leave it, and the danger comes back over 96 hours without players nearby. Only hours the server is running count.
-- A block in the Nether counts as 8, as with portals. The End is fully dangerous everywhere. Neither ever fully settles: the Nether stays at 50% or more, the End at 75%.
-- Vanilla's regional difficulty follows the same danger. Mobs wearing armor, enchanted mob gear, skeleton horse traps and patrol sizes grow with it, and no longer with the world's age or the time you've lived in a place. The world's difficulty setting and the moon still count.
-- The distances and times are set in `danger.json`.
+Build a greenhouse, a solid roof with a campfire near the crops, and they grow at spring speed all year. Snow melts when the season turns, but never the snow you placed yourself.
 
-### Mob rarity
+## Temperature
 
-- Naturally spawned mobs roll a rarity from the danger where they spawn: Common, Uncommon, Rare, Epic or Legendary. Mobs from spawners, eggs, breeding and commands stay Common.
-- Rarity sets how many modifiers a mob has (Uncommon 1–2, Rare 3–4, Epic 5, Legendary 6). Each modifier has a rank from I to X that rises with the danger. The nameplate shows them, for example Fiery X Ethereal III **Zombie**; Common mobs have none. Uncommon and rarer mobs give off particles in their rarity colour.
-- Rare and stronger mobs have more health and damage, give more XP and never despawn. A Rare mob has at least 60 health, an Epic one 150 and a Legendary one 600.
-- The Ender Dragon (350 health), the Wither (525) and the Warden (875) are always Legendary: they get modifiers by the danger where they appear and drop a rank X book.
-- 48 mob modifiers, including Brutal, Rapid, Sharpshooter, Fiery, Frostbitten, Vampiric, Venomous, Withering, Armored, Hardened, Hulking, Regenerating, Shielded, Sunproof, Thorned, Blinking, Hasted, Leaping, Shrouded, Summoner, Volatile, Stunning, Rallying, Grievous, Warding, Enraging, Ethereal, Sundering, Healer, Volley, Bombardier, Stormcaller, Charged (a vanilla charged creeper), and vanilla's Infested, Oozing, Weaving and Wind Charged. On-death modifiers only go off when a player or their pet made the kill.
-- Hits can carry fire, frost, poison or wither damage on top of the physical hit, from mobs and from weapons. A weapon's element adds up to 50% at rank X, but mobs of that element are immune: fire does nothing to Husks and blazes, frost and poison nothing to undead, wither nothing to wither skeletons.
-- Every damage type has a mob modifier against it, up to 75% at rank X: Hardened for physical hits, and Fireproof, Frostproof, Poisonproof and Witherproof, which also keep burning, freezing, Poison and Wither off the mob at any rank. Fire, Frost, Poison and Wither Protection cut it.
-- Pillager patrols follow the danger where they spawn. In settled land they're a few Pillagers; the wilder it is, the bigger they get, and Vindicators, Evokers, Ravagers and Illusioners join in, up to one Ravager (with a rider) and one Evoker or Illusioner. Patrol Evokers drop their Totem 25% of the time.
-- In dangerous places a wild rabbit may turn out to be the Killer Bunny.
+Every biome has its own temperature, from −30 °C on frozen peaks to 40 °C in most of the Nether. Season, night, weather, altitude and water shift it, and your body follows.
 
-### Legendary mobs
+- **Dress for the trip.** Leather is the warmest armor, then copper, iron and diamond. Netherite, gold and chainmail add no warmth, which makes them best in the heat. No armor is best everywhere.
+- **Find shelter.** Roofs and caves pull the temperature toward comfortable, and below Y 0 it always is. Campfires, furnaces, fire and lava warm you up.
+- **Stay dry.** Rain and swimming soak your clothes, and wet clothes barely insulate. A soul campfire dries you in about 2 minutes.
+- **Know the limits.** Being too cold or too hot first makes you hungrier, then slower. At −20 °C you freeze, and at 45 °C you get heat stroke.
 
-- Six modifiers, six times the health and at least 600, a boss bar for players within 32 blocks who can see it, and a generated name such as **Gorefang, the Hollow Maw**.
-- They spawn only in the most dangerous chunks, at most one per 8×8-chunk region every 3 in-game days.
-- A region holds at most 4 living Rare or stronger mobs.
-- A Legendary always drops a book with at least one enchantment at rank X. A slime or magma cube that splits leaves Common pieces.
+## A wild you can settle
 
-### Enchantments
+Danger decides which mobs you meet. The area around world spawn is always safe. Beyond it danger starts at 20% and rises to 100% at 1,000 blocks from spawn.
 
-- Every enchantment goes up to rank X, and an item holds up to 10.
-- 73 Primordial enchantments come from the enchanting table, villagers, books and loot. They include Reaching, Swift, Keen, Savage, Executing, Reinforced, Tough, Vital, Hearty, Fleet, Springy, Insulated, Permeable, Waterproof, Vampiric, Venomous, Smelting, Magnetic, Felling, Veining, Harvesting, Parrying, Reflective, Nightsight, Velocity, Nimble, Stunning, and Fire Protection, which replaces vanilla's. `/primordial enchantment <name>` shows what each one does at every rank.
-- Every kind of gear can take at least 15 different ones, so no two pieces need to look alike:
-  - **Shields** push attackers back, stun them, ready faster, cover a wider angle, let you walk faster while blocking, or strengthen your next hit after a block.
-  - **Elytra** make up for slow mining in the air, all of it together with an Aerial tool, and let you fly again sooner after a hit. None protects against damage or makes you fly faster.
-  - **Pickaxes** dig tunnels two high, chime when diamonds, emeralds or lapis lazuli are near, and heal you when you mine ores.
-  - **Shovels** clear whole columns of gravel or sand, flatten long paths, and dig up archaeology loot.
-  - **Hoes** sow whole fields, clear leaves, find food in leaves and grass, give replanted crops a head start, and lead farm animals.
-  - **Fishing rods** pull you to walls up to 10 blocks away (6 seconds of cooldown and 5 durability each time), disarm mobs, cook the catch, skip junk, and hold a bite longer. Their hooks can slow, weaken, mark or stun.
-- Vanilla enchantments are ranked I to X too, through `primordial:` copies; rank V works about like vanilla's best. Vanilla enchantments found on items turn into their copies.
-- Physical Protection replaces vanilla's Protection everywhere. It cuts melee hits only. Each of the seven protections gives 2% per rank on a piece, 80% for a full set at X, and a piece can have only one of them. Insulated and Permeable exclude each other too, and a weapon holds one element: Fire Aspect or Flame, Frostbitten, Venomous or Withering.
-- Insulated adds 1 °C of insulation per rank on each piece, so a full set at X is as warm as leather.
-- Weaker materials enchant better: gold best, then chainmail, leather, copper and iron, with diamond and netherite last.
-- The basics turn up most: Sharpness, Power, Efficiency, Density and Physical Protection. Unique ones such as Reaching, Fleet, Smelting and Magnetic are rare, and Vampiric, Veining, Felling, Stunning and Nightsight rarer still. The odds are the same in the enchanting table, chests and book drops.
-- Marking, on bows, crossbows and tridents, marks one target at a time for 10 seconds: it glows and takes 3% more damage per rank from everything. Hitting another target moves the mark. Waterproof keeps you drier and dries you faster.
-- An item's name colour shows its rarity, from the sum of its enchantment ranks: Uncommon from 1, Rare from 10, Epic from 20, Legendary from 35. Books follow the same rule.
-- Item lore shows what each Primordial enchantment does that the tooltip doesn't. `/primordial inspect` lists the held item's enchantments with their values.
+**Living somewhere makes it safe**, however far out. After 10 hours of play near a chunk, only plain mobs spawn there. Leave, and over 96 hours the wild takes it back. The Nether and the End never fully settle.
 
-### Loot
+The sidebar shows the danger where you stand, from green to red.
 
-- Rare mobs drop an enchanted book 10% of the time, Epic mobs 35%, Legendary mobs always. The book drops on the ground like any other drop. A player or their wolf must have hurt the mob.
-- Mobs drop gear only the vanilla way, from what they wear. Vanilla drops are untouched, so gunpowder, bone and iron farms keep working.
-- Chests in generated structures can hold enchanted gear and books, better in more dangerous structures: best in ancient cities, end cities and bastions, plainest in villages. The danger of the area doesn't matter.
+## Mobs worth hunting
 
-### Area fatigue
+Naturally spawned monsters can be Common, Uncommon, Rare, Epic or Legendary. The nameplate tells you what you're facing, such as Fiery X Ethereal III **Zombie**, and a glow of particles shows its rarity from a distance.
 
-- Every kill lowers mob XP, Rare-and-stronger spawn chances and book drops by 10% within 32 blocks of where the mob spawned, for an hour. Ten kills in one spot bring them to zero.
-- XP farms and Rare-mob farms stop paying, but farms still work for regular mob drops.
+- **48 modifiers.** Mobs blink toward you, summon copies, call lightning, reflect damage, turn invisible, heal their friends or explode when they die.
+- **Elements.** Fire, frost, poison and wither damage, on mobs and on your weapons. Some mobs are immune, so what you bring matters.
+- **Legendary mobs.** Six modifiers, at least 600 health, a boss bar and a name of their own, like **Gorefang, the Hollow Maw**. They live only in the most dangerous places, and always drop a book with a rank X enchantment.
+- **Bigger bosses.** The Ender Dragon (350 health), the Wither (525) and the Warden (875) are always Legendary.
+- **Patrols that grow with the danger**, up to Vindicators, Evokers, Illusioners and a Ravager with a rider.
+- And one wild rabbit in a hundred, away from safe land, is the Killer Bunny.
 
-### Villager trades
+Farming one spot wears it out: each kill lowers mob XP, rare spawns and book drops nearby by 10% for an hour. Regular drops are untouched, so gunpowder and bone farms keep working.
 
-- Villagers and wandering traders sell enchantments up to rank III, or lower where vanilla's top rank is lower. Higher ranks come from strong mobs, the enchanting table, chests and the anvil.
+## Enchantments
 
-### Villager quests
+Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ranked too, with rank V about as good as vanilla's best. Every kind of gear has at least 15 to choose from. A few, at rank X:
 
-- Every villager with a profession sells a Quest Book for 4 emeralds. It rolls a task from that profession when you carry it: a fletcher wants skeletons shot down, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, a fisherman wants tropical fish. 123 tasks across the 13 professions, plus a few rare special ones (the Warden, the Wither, a Legendary mob), all things to do rather than items to hand in.
-- Right-click to read it: one page has the villager's favor in their own words, the task, your progress and the reward. Some quests have two objectives, such as slaying both zombies and skeletons. The lore tracks progress too.
-- A done book rings a bell and glows. Right-click a villager of the same profession with it to turn it in, with a cheer and a fanfare, for XP and emeralds; a chat message says what you got.
-- Harder tasks pay more, up to 8 times as much. Anything you could finish from a full chest (planting saplings, crafting arrows, composting) pays least; raids, ores, elder guardians and bosses pay most. Quests are the way to earn XP now that mob farms stop paying.
-- Tasks get bigger and harder as your XP level rises, and each rolls Common, Uncommon, Rare or Epic for bigger counts and rewards.
-- At most three books at once; picking a fourth closes the trades and tells you why. A book is gone when it leaves your inventory: dropped, put in a chest or any other slot, or when you die.
+| Gear | Highlights |
+|---|---|
+| **Weapons** | **Vampiric** heals you, **Executing** finishes weakened targets, **Reaching** hits from farther away, **Reaping** kills can feed you |
+| **Bows and crossbows** | **Marking** makes a target glow and take 30% more damage from everyone, **Velocity** shoots faster and farther |
+| **Armor** | **Nightsight** lets you see in the dark, **Magnetic** pulls in items, **Fleet** and **Springy** make you run faster and jump higher, **Insulated** and **Permeable** tune your clothing |
+| **Shields** | **Reflective** returns arrows, **Repelling** shoves attackers back, **Avenging** strengthens your next hit |
+| **Axes** | **Felling** takes down up to 80 logs |
+| **Pickaxes** | **Veining** mines up to 20 connected ores, **Tunneling** digs two high, **Smelting** drops ores already smelted, **Resonant** chimes near gems |
+| **Shovels** | **Excavating** digs up to 20 blocks, **Trailblazing** lays wide paths, **Unearthing** turns up archaeology finds |
+| **Hoes** | **Sowing**, **Tilling** and **Harvesting** work up to 20 blocks at once, **Pruning** clears leaves, **Shepherding** leads farm animals |
+| **Fishing rods** | **Grappling** pulls you up to 10 blocks, **Disarming** tears weapons from mobs, **Smelting** cooks the catch |
+| **Elytra** | **Aerial** mines at closer to full speed in the air, **Buoyant** gets you flying again sooner |
+| **Wolf armor** | 19 enchantments that work on your wolf, such as **Vital**, **Savage** and **Vampiric** |
 
-### Food
+Weaker materials enchant better, gold best of all, so early gear stays worth wearing. An item's name color shows its rarity, from Uncommon to Legendary, by the sum of its ranks.
 
-- Effort feeds more. Self-farming food (cooked chicken, golden carrots, melons, honey, baked potatoes) restores less; stews, pumpkin pie and cake restore more and add a few seconds of Regeneration. Rabbit stew is the best food.
+**Where to find them:** the enchanting table, structure chests (better in more dangerous structures), books from Rare and stronger mobs, and villagers, who sell up to rank III.
 
-### Wolves
+## Villager quests
 
-- Wolf armor takes enchantments that work on the wolf: Vital, Reinforced, Tough, Steadfast, Resilient, Fleet, Savage, Executing, Crippling, Weakening, Vampiric, the four element protections, and vanilla's Blast Protection, Thorns, Unbreaking, Mending and both curses.
+Every villager with a profession sells a Quest Book for 4 emeralds. Open it to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
 
-### Broken items
+A finished book rings a bell and glows. Bring it to any villager of the same profession for XP and emeralds. Harder quests pay up to 8 times as much, and quests grow with your level. You can carry three at once, and a book is gone if it leaves your inventory or you die.
 
-- Items never break. At 0 durability they become **Broken**: they do nothing until repaired, right-clicks included, and the grindstone refuses them.
+## Quality of life
 
-### Ironman
+Most of these have a switch in `world.json` or `player.json`.
 
-- `/primordial ironman` (at level 1 or below, then `/primordial ironman confirm` within 30 seconds) halves your max health. When you die, all your items are destroyed and all your XP is lost, and the server hears how long you lasted once it's over an hour. Your name shows dark red. Only an operator can turn it off.
+### Gear and anvils
 
-### Ores and Diamond Nuggets
+- **Items never break.** At 0 durability they stop working until you repair them.
+- **Repairs are free**: no levels and no growing repair cost.
+- **"Too Expensive!" is gone.** Anvil costs stop at 39 levels.
 
-- Furnaces turn ores and raw iron, gold and copper into one nugget instead of an ingot.
-- Diamonds from ores and loot drop as Diamond Nuggets; nine craft into a diamond, and a diamond crafts back into nine.
-- Iron golems drop nuggets, smiths buy nuggets, iron gear costs three times the emeralds and enchanted diamond gear also costs diamonds (fewer than crafting it).
-- The netherite upgrade takes a netherite block instead of an ingot.
-
-### Quality of life
-
-These can be turned off in `world.json` or `player.json`:
+### Farming and trees
 
 - Right-click a ripe crop with a hoe to harvest and replant it.
-- Day and night length in real minutes: a 20-minute day and a 10-minute night by default (vanilla has 10 each). Operators can change them in game with `/primordial time daylength` and `nightlength`.
-- Anvil repairs cost no levels and add no prior-work penalty.
-- The anvil never says "Too expensive!": costs stop at 39 levels.
-- Double doors open together.
-- Leaves decay instantly once no log holds them.
-- Leaf litter is less common.
-- Endermen don't pick up blocks, and sweet berry bushes don't hurt players.
-- Sleeping doesn't clear the weather.
-- Phantoms spawn in the night sky instead of from not sleeping.
-- The Ender Dragon always drops an elytra.
-- Elytra are for building, not travel: double-jump to fly like creative mode, slower than walking, and sprinting doesn't speed it up. Rockets, bows, crossbows and tridents don't work in flight, and taking damage or attacking grounds you for 3 seconds, less with Buoyant. Creative mode flies as in vanilla.
-- Dirt paths make you move 10% faster.
+- Leaves disappear at once when the tree is cut.
+- Jungle leaves drop twice as many saplings.
+- Meat, fish, eggs, rotten flesh and poisonous potatoes go in the composter.
+- Sweet berry bushes don't hurt.
 
-### Recipes and drops
+### Building and getting around
 
-- Primordial's recipes show up in the recipe book once you have an ingredient, and the furnace's book shows the nuggets you get.
-- Crafting stairs gives 6 instead of 4.
-- The stonecutter cuts every wood type: logs into planks, planks into stairs, slabs and fences, one for one.
-- Logs craft into 4 wood instead of 3.
-- Any stained glass, glass pane, terracotta, candle or concrete powder can be dyed another colour, one block at a time.
-- Wool crafts into 4 string.
-- Packed Ice crafts into 9 Ice, and Blue Ice into 9 Packed Ice.
-- A Block of Quartz crafts back into 4 Nether Quartz.
-- Chainmail armor is crafted from iron nuggets.
-- Rotten flesh smelts into leather.
-- Shears, flint and steel, shields and crossbows smelt into an iron nugget and brushes into a copper nugget, Broken or not, like vanilla's metal tools and armor.
-- Ender chests drop as themselves with any tool, no Silk Touch needed.
-- Jungle leaves drop saplings twice as often.
-- Rotten flesh, raw and cooked meat and fish, eggs and poisonous potatoes can be composted.
+- **Creative-style flight with an elytra.** Double-jump to hover and build. It's slower than walking, and getting hit or attacking grounds you, so it's a building tool and not a way to travel or fight. Rockets don't work with it.
+- Both halves of a double door open together.
+- Dirt paths make you 10% faster.
+- Ender chests drop as themselves with any tool.
 
-### Advancements
+### World
 
-- 38 advancements in three new tabs (Survival, Frontier, Treasure), shown in the normal advancements screen. They teach each system as you meet it.
+- Days last 20 minutes and nights 10. Operators can change both in game.
+- Endermen leave your blocks alone.
+- Phantoms are ordinary night monsters, no longer a punishment for not sleeping.
+- Sleeping doesn't end the rain.
+- Every Ender Dragon drops an elytra, not only the End ships.
+- New chunks have far less leaf litter.
 
-### Sidebar
+### Crafting
 
-- The scoreboard sidebar's title is coloured by the danger where you stand, from green (safe) to red (wild), and the first line gives it as a percentage. Below it are your body temperature, your insulation, your wetness and, in the Overworld, the season and day. Each player sees only their own values.
+| Recipe | Result |
+|---|---|
+| Stairs | 6 instead of 4 |
+| 4 logs | 4 wood instead of 3 |
+| Any wood in the stonecutter | Planks, stairs, slabs and fences |
+| Stained glass, panes, terracotta, candles or concrete powder + a dye | The new color, one at a time if you like |
+| Wool | 4 string |
+| Packed Ice, Blue Ice | 9 Ice, 9 Packed Ice |
+| Block of Quartz | 4 Nether Quartz |
+| Iron nuggets | Chainmail armor |
+| Rotten flesh in a furnace | Leather |
+| Shears, flint and steel, shields or crossbows in a furnace | An iron nugget (brushes give a copper nugget) |
+
+Primordial's recipes show up in the recipe book.
+
+### On screen
+
+- The **sidebar** shows danger, temperature, insulation, wetness and the season. Everyone sees their own, and `/primordial hud` hides it.
+- `/primordial inspect` explains the item you hold or the mob you look at, and `/primordial enchantment <name>` lists what an enchantment does at every rank.
+- **38 advancements** in three tabs teach each system as you meet it.
+
+## More changes
+
+- **Metal is precious.** Furnaces turn raw iron, gold and copper into a nugget instead of an ingot, and diamonds drop as Diamond Nuggets, nine to a diamond. Villager prices and iron golems follow, and the netherite upgrade takes a netherite block.
+- **Cooking pays off.** Stews, pumpkin pie and cake fill you more and add Regeneration, while the easiest farm foods fill you less. Rabbit stew is the best food in the game.
+- **Ironman.** Players can opt in with `/primordial ironman`: half health, a dark red name, and all items and XP destroyed when they die.
+
+Almost everything here can be tuned in the [config](#config), and danger, temperature, seasons and loot can each be switched off. The exact rules and numbers are in the [design document](coredoc.md).
 
 ## Install
 
