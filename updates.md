@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Summoner and Illusory apart (2026-12-25):** Summoner calls 3 real copies (`value`), 70% size with half the health and damage. Illusory is
+  the Illusioner's mirror spell: the mob is invisible among 4 decoys that move with it and scatter when it is hit. Borrowed attacks
+  now have the vanilla wind-ups, sounds and particles a client can show. Endermites, Silverfish, Iron Golems, Polar Bears and Goats
+  are always Common.
 - **Mob modifiers without ranks (2026-12-25):** a mob has a modifier or it doesn't, at the old rank X value, and nameplates show no numerals.
   Rarity decides how many a mob has. The Mob modifiers sheet has one Value column to tune, `value` in `mob_modifiers.json`.
 - **Borrowed attacks (2026-12-25):** 12 new mob modifiers, 60 in all, use vanilla mobs' special attacks: Fanged, Vexing, Illusory, Booming,

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -17,11 +18,13 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.mixin.mob.CreeperAccessor;
@@ -35,8 +38,10 @@ import obujekuto.primordial.mixin.mob.MobAccessor;
 public final class MobBehaviours {
 	/** Shrouded turns invisible again this long after it reappears. */
 	private static final int SHROUD_COOLDOWN_TICKS = 200;
-	/** How many copies a Summoner calls. */
-	private static final int SUMMONED_COPIES = 2;
+	/** On a Summoner's copies, saved with them: they are smaller, with this share of the health and damage. */
+	static final String COPY_TAG = "primordial_copy";
+	static final double COPY_STRENGTH = 0.5;
+	private static final double COPY_SIZE = 0.7;
 	/** Blinking only jumps to targets this far away, landing next to them. */
 	private static final double BLINK_MIN_DISTANCE = 5;
 	private static final double BLINK_MAX_DISTANCE = 16;
@@ -118,31 +123,34 @@ public final class MobBehaviours {
 		}
 	}
 
-	/** Summoner: once, below half health, by chance, calls copies at half its level with no modifiers. */
+	/** Summoner: once, below half health, calls small copies of its kind with no modifiers, with the evoker's summoning sound. */
 	private static void summon(Mob mob, LivingEntity attacker) {
 		MobData data = mob.getAttached(PrimordialData.MOB);
-		double chance = MobModifiers.value(mob, "summoner");
-		if (data == null || data.summoned() || chance <= 0 || !(mob.level() instanceof ServerLevel level)) {
+		int copies = (int) MobModifiers.value(mob, "summoner");
+		if (data == null || data.summoned() || copies <= 0 || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
 		mob.setAttached(PrimordialData.MOB, data.withSummoned());
-		if (mob.getRandom().nextDouble() >= chance) {
-			return;
-		}
-		int count = SUMMONED_COPIES;
-		for (int i = 0; i < count; i++) {
+		mob.playSound(SoundEvents.EVOKER_PREPARE_SUMMON);
+		for (int i = 0; i < copies; i++) {
 			Mob copy = (Mob) mob.getType().create(level, EntitySpawnReason.MOB_SUMMONED);
-			if (copy == null) {
-				return;
-			}
 			copy.snapTo(mob.getX() + mob.getRandom().nextInt(-2, 3), mob.getY(), mob.getZ() + mob.getRandom().nextInt(-2, 3), mob.getYRot(), 0);
 			copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
 			MobRarity.assign(copy, MobData.COMMON);
+			copy.addTag(COPY_TAG);
+			// a zombie may come out as a vanilla leader, with several times the health
+			copy.getAttribute(Attributes.MAX_HEALTH).removeModifier(Identifier.withDefaultNamespace("leader_zombie_bonus"));
+			copy.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Primordial.id("copy"), COPY_STRENGTH - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			copy.getAttribute(Attributes.SCALE).addPermanentModifier(new AttributeModifier(Primordial.id("copy"), COPY_SIZE - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			if (!level.noCollision(copy)) {
+				copy.snapTo(mob.position());
+			}
 			copy.setHealth(copy.getMaxHealth());
 			if (attacker != null) {
 				copy.setTarget(attacker);
 			}
 			level.addFreshEntityWithPassengers(copy);
+			MobAttacks.cloud(copy, level);
 		}
 	}
 }

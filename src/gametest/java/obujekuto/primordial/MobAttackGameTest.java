@@ -9,12 +9,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.data.MobData;
@@ -87,8 +90,8 @@ public class MobAttackGameTest {
 		var bystander = plain(helper, EntityTypes.PIG, 3, 1);
 		Zombie zombie = caster(helper, "fanged", target);
 		MobAbilities.tick(zombie);
-		helper.assertEntityPresent(EntityTypes.EVOKER_FANGS);
-		helper.runAfterDelay(40, () -> {
+		helper.assertEntityNotPresent(EntityTypes.EVOKER_FANGS);
+		helper.runAfterDelay(60, () -> {
 			check(helper, Math.abs(target.getMaxHealth() - target.getHealth() - 6) < 0.01, "6 damage, took " + (target.getMaxHealth() - target.getHealth()));
 			check(helper, !Stun.stunned(target), "fangs don't stun");
 			check(helper, bystander.getHealth() == bystander.getMaxHealth(), "bystander spared");
@@ -134,54 +137,94 @@ public class MobAttackGameTest {
 		var target = plain(helper, EntityTypes.IRON_GOLEM, 5, 5);
 		Zombie zombie = caster(helper, "vexing", target);
 		MobAbilities.tick(zombie);
-		List<Vex> vexes = helper.getLevel().getEntitiesOfClass(Vex.class, zombie.getBoundingBox().inflate(6));
-		helper.assertValueEqual(vexes.size(), 2, Component.literal("vexes"));
-		var player = helper.makeMockServerPlayerInLevel();
-		vexes.forEach(vex -> {
-			check(helper, MobAttacks.isSummon(vex), "marked");
-			vex.setLastHurtByPlayer(player, 100);
-			vex.kill(helper.getLevel());
-		});
-		helper.runAfterDelay(5, () -> {
-			helper.assertEntityNotPresent(EntityTypes.ITEM);
-			check(helper, helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, zombie.getBoundingBox().inflate(8)).isEmpty(), "no XP");
-			helper.succeed();
+		helper.runAfterDelay(25, () -> {
+			List<Vex> vexes = helper.getLevel().getEntitiesOfClass(Vex.class, zombie.getBoundingBox().inflate(16), vex -> vex.getOwner() == zombie);
+			helper.assertValueEqual(vexes.size(), 2, Component.literal("vexes"));
+			var player = helper.makeMockServerPlayerInLevel();
+			vexes.forEach(vex -> {
+				check(helper, MobAttacks.isSummon(vex), "marked");
+				vex.setLastHurtByPlayer(player, 100);
+				vex.kill(helper.getLevel());
+			});
+			helper.runAfterDelay(5, () -> {
+				helper.assertEntityNotPresent(EntityTypes.ITEM);
+				check(helper, helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, zombie.getBoundingBox().inflate(8)).isEmpty(), "no XP");
+				helper.succeed();
+			});
 		});
 	}
 
-	@GameTest(maxTicks = 500)
-	public void decoysBurstAndNeverHurt(GameTestHelper helper) {
+	@GameTest(maxTicks = 700)
+	public void illusoryHidesAmongFourDecoys(GameTestHelper helper) {
 		floor(helper);
 		var target = plain(helper, EntityTypes.IRON_GOLEM, 6, 6);
 		Zombie zombie = caster(helper, "illusory", target);
 		// the wait is long enough to burn in daylight
 		zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+		zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 		MobAbilities.tick(zombie);
-		List<Zombie> decoys = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(8), MobAttacks::isDecoy);
-		helper.assertValueEqual(decoys.size(), 3, Component.literal("decoys"));
-		check(helper, !MobAttacks.isDecoy(zombie), "the mob itself is real");
-		Zombie first = decoys.getFirst();
-		check(helper, first.getCustomName().equals(zombie.getCustomName()), "same nameplate");
-		check(helper, !first.shouldBeSaved() && zombie.shouldBeSaved(), "only the mob is saved");
-		first.doHurtTarget(helper.getLevel(), target);
-		check(helper, target.getHealth() == target.getMaxHealth(), "a decoy's hit does nothing");
-		first.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(target), 1);
-		check(helper, first.isRemoved(), "bursts when hit");
-		helper.runAfterDelay((long) (value("illusory") * 20) + 10, () -> {
-			check(helper, decoys.stream().allMatch(Mob::isRemoved), "gone after their time");
-			check(helper, zombie.isAlive(), "the mob stays");
-			helper.assertEntityNotPresent(EntityTypes.ITEM);
-			helper.succeed();
+		check(helper, !zombie.isInvisible(), "casts first");
+		helper.runAfterDelay(25, () -> {
+			List<Zombie> decoys = decoys(helper, zombie);
+			helper.assertValueEqual(decoys.size(), 4, Component.literal("decoys"));
+			check(helper, zombie.isInvisible() && MobAttacks.hidesEquipment(zombie), "the mob is hidden, sword too");
+			Zombie first = decoys.getFirst();
+			check(helper, !first.isInvisible() && first.getMainHandItem().is(Items.IRON_SWORD), "a decoy shows it");
+			check(helper, first.getCustomName().equals(zombie.getCustomName()), "same nameplate");
+			check(helper, !first.shouldBeSaved() && zombie.shouldBeSaved(), "only the mob is saved");
+			check(helper, !first.canBeHitByProjectile(), "arrows pass");
+			first.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(target), 5);
+			check(helper, first.getHealth() == first.getMaxHealth() && !first.isRemoved(), "can't be hurt");
+			zombie.setYRot(90);
+			zombie.setPos(zombie.position().add(1, 0, 0));
+			zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(target), 1);
+			helper.runAfterDelay(3, () -> check(helper, decoys.stream().allMatch(decoy -> decoy.distanceTo(zombie) < 0.6), "a hit pulls them in"));
+			helper.runAfterDelay(20, () -> check(helper, decoys.stream().anyMatch(decoy -> decoy.distanceTo(zombie) > 0.6), "and they spread out again"));
+			helper.runAfterDelay((long) (value("illusory") * 20) + 10, () -> {
+				check(helper, decoys.stream().allMatch(Mob::isRemoved), "gone after their time");
+				check(helper, zombie.isAlive() && !zombie.isInvisible() && !MobAttacks.hidesEquipment(zombie), "the mob is back");
+				helper.assertEntityNotPresent(EntityTypes.ITEM);
+				helper.succeed();
+			});
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 60)
+	public void decoysGoWithTheMob(GameTestHelper helper) {
+		floor(helper);
+		var target = plain(helper, EntityTypes.IRON_GOLEM, 6, 6);
+		Zombie zombie = caster(helper, "illusory", target);
+		MobAbilities.tick(zombie);
+		helper.runAfterDelay(25, () -> {
+			List<Zombie> decoys = decoys(helper, zombie);
+			helper.assertValueEqual(decoys.size(), 4, Component.literal("decoys"));
+			zombie.kill(helper.getLevel());
+			helper.runAfterDelay(3, () -> {
+				check(helper, decoys.stream().allMatch(Mob::isRemoved), "gone with it");
+				helper.succeed();
+			});
+		});
+	}
+
+	private static List<Zombie> decoys(GameTestHelper helper, Zombie zombie) {
+		return helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(8),
+				other -> MobAttacks.isDecoy(other) && other.getCustomName().equals(zombie.getCustomName()));
+	}
+
+	@GameTest(maxTicks = 900)
 	public void homingBulletLiftsForItsTime(GameTestHelper helper) {
 		floor(helper);
 		var target = plain(helper, EntityTypes.COW, 5, 4);
 		Zombie zombie = caster(helper, "homing", target);
 		MobAbilities.tick(zombie);
 		helper.assertEntityPresent(EntityTypes.SHULKER_BULLET);
+		// a bullet may break on a block on its way: the mob then shoots again
+		zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+		helper.onEachTick(() -> {
+			if (helper.getTick() % 20 == 0) {
+				MobAbilities.tick(zombie);
+			}
+		});
 		helper.succeedWhen(() -> {
 			var levitation = target.getEffect(MobEffects.LEVITATION);
 			check(helper, levitation != null && levitation.getDuration() <= value("homing") * 20, "Levitation");

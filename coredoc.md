@@ -183,7 +183,7 @@ Mobs can spawn with random modifiers according to their rarity: 60 by default (M
 |---|---|---|---|---:|
 | **Fanged** | Evoker | A line of fangs toward you, or two rings when you are within 3 blocks. 6 damage, every 8 s | 16 fangs, 1.25 blocks apart | 0.5 |
 | **Vexing** | Evoker | Calls 2 vexes with 4 health, at most every 40 s and never while its last ones live. No loot, XP or area fatigue from them | last 30 s | 0.75 |
-| **Illusory** | Illusioner | 3 copies that look and move like the mob, do no damage and burst at the first hit; the mob trades places with one. Every 30 s, never saved, no loot or XP | last 20 s | 0.5 |
+| **Illusory** | Illusioner | The mob turns invisible, gear and nameplate too, among 4 decoys that face and move as it does, up to 3 blocks away. Only the mob can hurt or be hurt; arrows fly through decoys, and a swing at one hits the mob if it stands behind. A hit on the mob pulls the decoys into it, then they spread out anew. Every 30 s | last 20 s | 0.5 |
 | **Booming** | Warden | A sonic boom after a 1.7 s charge you can hear, within 15 blocks, every 10 s. Blocks stop it, unlike the Warden's. Never at a stunned or levitating target | 8 damage | 0.75 |
 | **Gusting** | Breeze | Wind charges: 1 damage and a strong push | 6 a minute | 0.25 |
 | **Homing** | Shulker | One homing bullet at a time, at most every 12 s: 4 damage and Levitation. Hitting it destroys it | 10 s of Levitation | 0.5 |
@@ -194,6 +194,8 @@ Mobs can spawn with random modifiers according to their rarity: 60 by default (M
 | **Famishing** | Husk | Hits give Hunger V | 10 s | 0 |
 | **Fatiguing** | Elder Guardian | Players nearby have Mining Fatigue II | 10 blocks | 0.25 |
 
+- **Wind-ups** match the vanilla mob's sounds and particles. Fanged, Vexing and Illusory cast for 1 s like an illager: the mob stands still with the spell's colored swirls at its sides, and a stun stops the spell. Gusting inhales for 0.75 s first, Ramming lowers the head, Launching sounds like an Iron Golem's hit, and Fatiguing shows the Elder Guardian's ghost, at most once a minute per player. Raised arms, the Warden's glowing chest and the Breeze's spin are drawn only on those mobs.
+- **Summoner** calls 3 copies of the mob, once, when hurt below half health, with the Evoker's summoning sound. Unlike decoys they are real: 70% size, half the health and half the damage, no modifiers. The value is how many come.
 - **Not borrowed:** the Guardian's laser, because a vanilla client only draws the beam from a real Guardian; the Ravager's roar; and what other modifiers already do (Wither skulls and fireballs: Withering and Bombardier; the Illusioner's Blindness: Blinding; poison bites and arrows: Venomous; the Guardian's spikes: Thorned).
 - **Stunning** puts its target in the state a Ravager falls into when a shield blocks it: it stands still with the Ravager's sound and gray swirls, and a mob's head hangs and sways. There is no roar at the end. A stun lasts 1 s on mobs and 0.75 s on players, who also can't attack, mine or use items; then mobs are immune for 3 s and players for 5 s (`combat.json`). A stunned creeper stops its fuse. Bosses and Unstoppable mobs can't be stunned.
 - **On-death modifiers** (Oozing, Infested, Volatile and the like) only go off when a player, their arrow or their pet killed the mob, so mob farms can't trigger them.
@@ -276,7 +278,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 
 ### Which mobs
 
-- Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish) stay Common.
+- Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish), Iron Golems, Polar Bears, Goats, Silverfish and Endermites stay Common, without modifiers (`primordial:always_common` tag); ones from before lose theirs when they load.
 - Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had. The pieces of a split slime or magma cube are Common, so one Legendary gives one prize.
 - Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
 - **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula on the regional difficulty above, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids keep vanilla's waves.

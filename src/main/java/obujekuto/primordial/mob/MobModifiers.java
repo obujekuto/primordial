@@ -14,6 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -103,10 +104,10 @@ public final class MobModifiers {
 
 	/**
 	 * Rarity by {@code danger} (0 to 1), with Rare and stronger chances also times {@code rareOdds} (area fatigue), then
-	 * that many modifiers from the pool allowed for the mob's type. Harmless mobs get none.
+	 * that many modifiers from the pool allowed for the mob's type. Always-Common mobs get none.
 	 */
 	public static MobData roll(Mob mob, double danger, double rareOdds, boolean legendary) {
-		if (mob.typeHolder().is(MobRarity.HARMLESS)) {
+		if (mob.typeHolder().is(MobRarity.ALWAYS_COMMON)) {
 			return MobData.COMMON;
 		}
 		Rarity rarity = PrimordialConfig.get().rarity().rarity(danger, rareOdds, legendary, mob.getRandom().nextDouble());
@@ -175,7 +176,7 @@ public final class MobModifiers {
 	 */
 	private static void rarityParticles(Mob mob) {
 		MobData data = MobAttacks.original(mob).getAttached(PrimordialData.MOB);
-		if (data == null || data.rarity() == Rarity.COMMON || mob.isInvisible() || !(mob.level() instanceof ServerLevel level)) {
+		if (data == null || data.rarity() == Rarity.COMMON || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
 		double width = mob.getBbWidth();
@@ -304,13 +305,14 @@ public final class MobModifiers {
 		return data != null && data.modifiers().contains(modifier);
 	}
 
-	/** Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. */
+	/** Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. A Summoner's copies deal half. */
 	public static float scaleDamage(float amount, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob attacker)) {
 			return amount;
 		}
 		double sharpshooter = source.getDirectEntity() instanceof Projectile ? value(attacker, "sharpshooter") : 0;
-		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter));
+		double copy = attacker.entityTags().contains(MobBehaviours.COPY_TAG) ? MobBehaviours.COPY_STRENGTH : 1;
+		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * copy);
 	}
 
 	/** Once a second: Regenerating heals, Shielded refills 1 HP out of combat, then the behaviours. */
@@ -323,10 +325,17 @@ public final class MobModifiers {
 		if (shielded > 0 && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFILL_AFTER_TICKS) {
 			mob.setAbsorptionAmount((float) Math.min(shielded * mob.getMaxHealth(), mob.getAbsorptionAmount() + 1));
 		}
-		elementParticles(mob);
-		rarityParticles(mob);
+		particles(mob);
 		MobBehaviours.tick(mob);
 		MobAbilities.tick(mob);
+	}
+
+	/** Once a second: the element's and the rarity's particles, none while invisible. */
+	static void particles(Mob mob) {
+		if (!mob.isInvisible()) {
+			elementParticles(mob);
+			rarityParticles(mob);
+		}
 	}
 
 	private static void onHit(Mob attacker, LivingEntity victim, float damage) {
@@ -348,6 +357,7 @@ public final class MobModifiers {
 					// the speed that reaches the height against gravity
 					victim.push(0, Math.sqrt(0.18 * value) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0);
 					victim.syncVelocity = true;
+					attacker.playSound(SoundEvents.IRON_GOLEM_ATTACK);
 				}
 				default -> {
 				}

@@ -53,6 +53,8 @@
 		"mob.RabbitMixin",
 		"mob.RegionalDifficultyMixin",
 		"mob.ServerChunkCacheMixin",
+		"mob.ServerEntityMixin",
+		"mob.ServerLevelDecoyMixin",
 		"mob.ShulkerBulletMixin",
 		"mob.SmallFireballMixin",
 		"mob.WolfMixin",

@@ -198,7 +198,46 @@ public class MobModifierGameTest {
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 12);
 		helper.assertTrue(zombie.getAttached(PrimordialData.MOB).summoned(), Component.literal("marked as summoned"));
 		var zombies = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(5));
-		helper.assertValueEqual(zombies.size(), 3, Component.literal("zombie and two copies"));
+		int copies = (int) obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get("summoner").value();
+		helper.assertValueEqual(zombies.size(), 1 + copies, Component.literal("zombie and its copies"));
+		for (Zombie copy : zombies) {
+			if (copy != zombie) {
+				helper.assertTrue(copy.getHealth() == 10 && copy.getMaxHealth() == 10, Component.literal("half health, has " + copy.getHealth()));
+				helper.assertTrue(copy.getScale() < 0.8, Component.literal("smaller"));
+				helper.assertTrue(copy.getAttached(PrimordialData.MOB).equals(MobData.COMMON), Component.literal("plain"));
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void summonedCopiesDealHalfDamage(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "summoner");
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 12);
+		Zombie copy = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(5), other -> other != zombie).getFirst();
+		float[] lost = new float[2];
+		Zombie[] attackers = {copy, helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1))};
+		MobRarity.assign(attackers[1], MobData.COMMON);
+		for (int i = 0; i < 2; i++) {
+			var pig = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(2, 2, 2));
+			pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(attackers[i]), 6);
+			lost[i] = pig.getMaxHealth() - pig.getHealth();
+		}
+		helper.assertTrue(Math.abs(lost[0] * 2 - lost[1]) < 0.01, Component.literal("half damage: " + lost[0] + " of " + lost[1]));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void someMobsAreAlwaysCommon(GameTestHelper helper) {
+		for (var type : List.of(EntityTypes.ENDERMITE, EntityTypes.SILVERFISH, EntityTypes.IRON_GOLEM, EntityTypes.POLAR_BEAR, EntityTypes.GOAT)) {
+			net.minecraft.world.entity.Mob mob = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			helper.assertTrue(obujekuto.primordial.mob.MobModifiers.roll(mob, 1, 1, true).equals(MobData.COMMON), Component.literal(type + " rolls nothing"));
+			// one from a world saved before
+			MobRarity.assign(mob, new MobData(Rarity.EPIC, List.of("brutal")));
+			mob.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)));
+			helper.getLevel().addFreshEntity(mob);
+			helper.assertTrue(mob.getAttached(PrimordialData.MOB).equals(MobData.COMMON) && !mob.hasCustomName(), Component.literal(type + " is plain again"));
+		}
 		helper.succeed();
 	}
 

@@ -89,6 +89,21 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		return immobile || Stun.stunned((LivingEntity) (Object) this);
 	}
 
+	/** An Illusory mob among its decoys: only they show what it wears and holds. */
+	@Inject(method = "updatePlayersWithNewEquipment", at = @At("HEAD"), cancellable = true)
+	private void primordial$hideEquipment(ServerLevel level, java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>> items, CallbackInfo ci) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (MobAttacks.hidesEquipment(self)) {
+			MobAttacks.decoyEquipment(self, level, items);
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z", at = @At("HEAD"))
+	private void primordial$decoysSwing(net.minecraft.world.InteractionHand hand, net.minecraft.world.item.component.SwingAnimation animation, boolean self, CallbackInfoReturnable<Boolean> cir) {
+		MobAttacks.decoySwing((LivingEntity) (Object) this, hand, animation);
+	}
+
 	/** Vexes a Vexing mob called drop nothing and give no XP. */
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
 	private void primordial$summonsDropNothing(ServerLevel level, DamageSource source, CallbackInfo ci) {

@@ -37,8 +37,8 @@ import obujekuto.primordial.rarity.Rarity;
 public final class MobRarity {
 	/** Non-hostile mobs that still roll a rarity. Hostile mobs ({@link Enemy}) always do. */
 	public static final TagKey<EntityType<?>> ROLLS_RARITY = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("rolls_rarity"));
-	/** Harmless neutral mobs: always Common, no modifiers. */
-	public static final TagKey<EntityType<?>> HARMLESS = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("harmless"));
+	/** Always Common, no modifiers. */
+	public static final TagKey<EntityType<?>> ALWAYS_COMMON = TagKey.create(Registries.ENTITY_TYPE, Primordial.id("always_common"));
 
 	private static final Identifier HEALTH_MODIFIER = Primordial.id("rarity_health");
 	private static final Identifier MIN_HEALTH_MODIFIER = Primordial.id("rarity_min_health");
@@ -56,8 +56,12 @@ public final class MobRarity {
 				assign(mob, Legendary.roll(mob, level).withSpawn(mob.blockPosition()));
 				mob.setHealth(mob.getMaxHealth());
 				ElementModels.match(mob, level);
-			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.getAttached(PrimordialData.MOB).rarity() == Rarity.LEGENDARY) {
-				Legendary.track(mob);
+			} else if (entity instanceof Mob mob && mob.hasAttached(PrimordialData.MOB) && mob.getAttached(PrimordialData.MOB).rarity() != Rarity.COMMON) {
+				if (mob.typeHolder().is(ALWAYS_COMMON)) {
+					clear(mob);
+				} else if (mob.getAttached(PrimordialData.MOB).rarity() == Rarity.LEGENDARY) {
+					Legendary.track(mob);
+				}
 			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
@@ -76,6 +80,16 @@ public final class MobRarity {
 			}
 			assign(converted, new MobData(Rarity.COMMON, List.of(), false, data.spawn(), Optional.empty()));
 		});
+	}
+
+	/** Makes a mob that got a rarity before its kind became always Common a plain one. A player's own name for it stays. */
+	private static void clear(Mob mob) {
+		// nameplates are colored, name tags aren't
+		if (mob.hasCustomName() && mob.getCustomName().getStyle().getColor() != null) {
+			mob.setCustomName(null);
+			((MobAccessor) mob).primordial$setPersistenceRequired(false);
+		}
+		assign(mob, MobData.COMMON);
 	}
 
 	/** The Ender Dragon, Wither and Warden: always Legendary, with their own name, health and damage. */

@@ -12,7 +12,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -62,6 +64,9 @@ public final class MobAbilities {
 	private static final Map<Mob, Integer> SOULS = new WeakHashMap<>();
 	/** Game time until which a player can't heal above half health. */
 	private static final Map<Player, Long> GRIEVED = new WeakHashMap<>();
+	/** When each player last saw the elder guardian's ghost from a Fatiguing mob. */
+	private static final Map<ServerPlayer, Long> GHOST_SEEN = new WeakHashMap<>();
+	private static final int GHOST_EVERY_TICKS = 1200;
 	private static final List<Strike> STRIKES = new ArrayList<>();
 	/** Game time of a Precise crit, shown once the hit lands. */
 	private static final Map<LivingEntity, Long> PRECISE_AT = new WeakHashMap<>();
@@ -146,6 +151,11 @@ public final class MobAbilities {
 		if (fatiguing > 0) {
 			for (Player player : level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(fatiguing))) {
 				player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 1, true, true), mob);
+				// the elder guardian's ghost and its sound, as often as one shows it
+				if (player instanceof ServerPlayer seen && now - GHOST_SEEN.getOrDefault(seen, Long.MIN_VALUE / 2) >= GHOST_EVERY_TICKS) {
+					GHOST_SEEN.put(seen, now);
+					seen.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.GUARDIAN_ELDER_EFFECT, 1));
+				}
 			}
 		}
 		double grievous = MobModifiers.value(mob, "grievous");
