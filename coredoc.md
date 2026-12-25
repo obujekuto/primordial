@@ -927,7 +927,7 @@ Villagers give quests: actions to do in the world, not items to hand over.
 - A villager offers the hardest difficulty its level sells and the one below it, as two trades, so the buyer picks.
 - The buyer's XP level never matters: not for what is offered, which task a book holds, its count or its reward.
 - Villagers level at 10, 70, 150 and 250 experience as in vanilla, so about 11 quests take a Novice to Master. Chat says when one levels up.
-- Every profession has at least two tasks per difficulty. A game test checks it.
+- Every profession has at least two tasks per difficulty. Easy ones never need the Nether, diamonds or obsidian. A game test checks it.
 
 ### Rewards
 
@@ -959,7 +959,7 @@ XP is the reward; emeralds pay the book back, with a tip for rarer quests. Level
 
 ### Tasks
 
-The tasks come from the Quests sheet (`quest_pool.json`): 134 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, a chance, a count, a reward multiplier and the villager's words.
+The tasks come from the Quests sheet (`quest_pool.json`): 138 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, a chance, a count, a reward multiplier and the villager's words.
 
 - **Picks.** A task can list several target groups and pick some when the book rolls: "Slay {target}" becomes "Slay pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
 - **Mixed tasks** give a count per choice (`8|6`, a list in `quest_pool.json`) instead of one for all: each picked choice is its own objective, such as 6 zombies and 4 skeletons. 16 tasks do.
@@ -973,8 +973,8 @@ The tasks come from the Quests sheet (`quest_pool.json`): 134 of them, 7 to 14 p
 | Armorer | 10 | Smelt iron helmets, Block attacks with a shield, Repair armor at an anvil |
 | Butcher | 9 | Slay chickens, Cook raw beef, Slay rabbits |
 | Cartographer | 11 | Map the desert, Find a plains village, Find a ruined portal |
-| Cleric | 9 | Splash zombies with Healing, Splash spiders with Slowness, Brew potions of strength |
-| Farmer | 12 | Harvest wheat, Harvest melon, Use bone meal on crops |
+| Cleric | 12 | Craft glass bottles, Splash zombies with Healing, Brew potions of strength |
+| Farmer | 13 | Harvest wheat, Harvest melon, Use bone meal on crops |
 | Fisherman | 14 | Catch cod, Catch junk, Catch tropical fish |
 | Fletcher | 7 | Craft arrows, Hit bullseyes, Slay skeletons with arrows |
 | Leatherworker | 10 | Breed cows, Tame a wolf, Dye leather armor |
@@ -991,14 +991,14 @@ How each type counts (the Quest types sheet):
 |---|---|---:|
 | `smelt` | Items smelted | 2 |
 | `summon` | Golems built or mobs summoned | 2 |
-| `kill` | Kills | 29 |
+| `kill` | Kills | 30 |
 | `kill_melee` | Melee kills | 5 |
 | `kill_bow` | Bow or crossbow kills | 4 |
 | `map` | Biomes visited | 4 |
 | `splash` | Mobs hit by a splash potion | 2 |
 | `brew` | Potions brewed | 1 |
 | `cure` | Zombie villagers cured | 1 |
-| `break` | Blocks broken (crops fully grown) | 16 |
+| `break` | Blocks broken (crops fully grown) | 17 |
 | `fish` | Fish or loot category caught | 8 |
 | `bucket` | Mobs caught in a bucket | 1 |
 | `breed` | Animals bred | 6 |
@@ -1017,7 +1017,7 @@ How each type counts (the Quest types sheet):
 | `reach_y` | Reach a Y level (target = Y) | 1 |
 | `kill_bow_distance` | Bow kills from far away | 1 |
 | `hit_target` | Target block bullseyes | 1 |
-| `place` | Blocks placed | 3 |
+| `place` | Blocks placed | 4 |
 | `brush` | Suspicious blocks brushed | 1 |
 | `open` | Vaults opened | 1 |
 | `trial` | Trial spawner waves cleared | 1 |
@@ -1028,7 +1028,7 @@ How each type counts (the Quest types sheet):
 | `trim` | Armor trims applied at a smithing table | 1 |
 | `smith` | Smithing table upgrades made | 1 |
 | `compost` | Items put in a composter | 1 |
-| `craft` | Items crafted | 2 |
+| `craft` | Items crafted | 3 |
 | `dye` | Items or sheep dyed | 2 |
 | `loom` | Banner patterns made at a loom | 1 |
 | `stonecut` | Items made at a stonecutter | 1 |

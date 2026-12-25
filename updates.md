@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Easy quests stay early (2026-12-25):** Easy quests that needed the Nether, diamonds or obsidian are Medium (reward 3), nether wart is
+  its own Medium Farmer quest, and the Cleric has three new Easy ones: glass bottles, candles and zombies.
 - **Quest chances (2026-12-25):** quests ignore the buyer's XP level. Each task has a Chance on the Quests sheet, harder ones rarer, and
   the special tasks use it too (5 of 100 Hard books together). From XP level, Scales with level, `count_per_level` and
   `count_max_scale` are gone; tasks that scaled have fixed counts, Easy about 1.3 and Medium and Hard about 1.5 times the old base.

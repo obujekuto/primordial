@@ -11,7 +11,7 @@ Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a
 - **A wild that gets more dangerous** the farther you go, and settles where you live
 - **Five mob rarities and 48 modifiers**, up to named Legendaries
 - **113 enchantments**, 73 of them new, all with ten ranks
-- **Villager quests**: 138 tasks, all things to do instead of items to hand in
+- **Villager quests**: 142 tasks, all things to do instead of items to hand in
 - **[Quality of life](#quality-of-life)**: free repairs, gear that never breaks, double doors, one-click harvests and more
 
 [Install](#install) · [Config](#config) · [Commands](#commands) · [Compatibility](#compatibility)
