@@ -43,10 +43,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.ConditionalEffect;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.AddValue;
-import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import net.minecraft.world.item.enchantment.effects.MultiplyValue;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
 
@@ -142,13 +139,7 @@ public final class VanillaRanks {
 			int vanillaTop) {
 		int maxRank = PrimordialConfig.get().enchanting().maxRank();
 		float step = (float) ((ranks.max() - ranks.min()) / Math.max(1, maxRank - 1));
-		if (key.equals(AQUA_AFFINITY)) {
-			// underwater mining runs at 0.2 × (1 + amount) of the land speed, so the amount is 5 × the sheet's share − 1;
-			// a rank below the 20% everyone has changes nothing
-			accessor.primordial$effects(EnchantmentEffectComponents.ATTRIBUTES).clear();
-			builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Primordial.id("enchantment.aqua_affinity"),
-					Attributes.SUBMERGED_MINING_SPEED, new LevelBasedValue.Clamped(LevelBasedValue.perLevel((float) (ranks.min() * 5 - 1), step * 5), 0, 1024), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		} else if (key.equals(UNBREAKING)) {
+		if (key.equals(UNBREAKING)) {
 			// one chance for armor and tools alike
 			rescale(accessor, value -> LevelBasedValue.perLevel((float) ranks.min(), step), true);
 		} else if (key.equals(MULTISHOT)) {

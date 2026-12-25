@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Aqua Affinity and clearer tooltips (2026-12-25):** Aqua Affinity X mines underwater at exactly land speed. Aqua Affinity, Blast Protection,
+  Depth Strider, Respiration, Sweeping Edge, Swift Sneak, Steadfast and Surefooted show the sheet's text in tooltips, and small
+  percentages keep a decimal.
 - **Surefooted X slows nowhere (2026-12-25):** ice, slime, soul sand and honey get better by rank and are like ordinary ground at X, where
   cobwebs and berry bushes let go too (`Surefooted.java`).
   Aqua Affinity starts at 25%, Unearthing ends at 1%.

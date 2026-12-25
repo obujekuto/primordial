@@ -102,7 +102,7 @@ public final class InspectCommand {
 	private static Component line(Component name, ModifierDefinition modifier, double value) {
 		MutableComponent line = name.copy().withStyle(ChatFormatting.WHITE);
 		if (modifier.unit() != null && !modifier.unit().isEmpty()) {
-			line.append(Component.literal("  " + ModifierRolls.format(round(value), modifier.unit())).withStyle(ChatFormatting.YELLOW));
+			line.append(Component.literal("  " + ModifierRolls.format(value, modifier.unit())).withStyle(ChatFormatting.YELLOW));
 		}
 		return line.append(Component.literal("  " + modifier.description()).withStyle(ChatFormatting.GRAY));
 	}

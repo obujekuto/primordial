@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.random.RandomGenerator;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
@@ -62,23 +63,39 @@ public final class ItemModifiers {
 	private static final List<TagKey<Item>> TYPE_TAGS = TYPES.stream()
 			.map(type -> TagKey.create(Registries.ITEM, Primordial.id("modifier_types/" + type))).toList();
 
-	private record AttributeEffect(Holder<Attribute> attribute, Operation operation, double sign) {
+	/**
+	 * The attribute and what the enchantment's value adds to it. With {@code sheetText} the tooltip line is the sheet's
+	 * unit, for attributes whose own number means little: +0.8 Submerged Mining Speed is 100% Underwater Mining.
+	 */
+	private record AttributeEffect(Holder<Attribute> attribute, Operation operation, DoubleUnaryOperator amount, boolean sheetText) {
 	}
 
-	/** Modifiers backed by a vanilla attribute. Every other modifier is read in code through {@link ItemEffects#value}. */
+	/**
+	 * Enchantments backed by a vanilla attribute, copies of vanilla's included where the sheet's text is the better
+	 * tooltip. Every other modifier is read in code through {@link ItemEffects#value}.
+	 */
 	private static final Map<String, AttributeEffect> ATTRIBUTES = Map.ofEntries(
-			Map.entry("long_reach", new AttributeEffect(Attributes.ENTITY_INTERACTION_RANGE, Operation.ADD_VALUE, 1)),
-			Map.entry("swift_strike", new AttributeEffect(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("reinforced", new AttributeEffect(Attributes.ARMOR, Operation.ADD_VALUE, 1)),
-			Map.entry("steadfast", new AttributeEffect(Attributes.KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, 1)),
-			Map.entry("tough", new AttributeEffect(Attributes.ARMOR_TOUGHNESS, Operation.ADD_VALUE, 1)),
-			Map.entry("vital", new AttributeEffect(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 1)),
-			Map.entry("surefooted", new AttributeEffect(Attributes.MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, 1)),
-			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("brisk", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, 1)),
-			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
-			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));
+			Map.entry("long_reach", new AttributeEffect(Attributes.ENTITY_INTERACTION_RANGE, Operation.ADD_VALUE, value -> value, false)),
+			Map.entry("swift_strike", new AttributeEffect(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),
+			Map.entry("reinforced", new AttributeEffect(Attributes.ARMOR, Operation.ADD_VALUE, value -> value, false)),
+			Map.entry("steadfast", new AttributeEffect(Attributes.KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, value -> value, true)),
+			Map.entry("tough", new AttributeEffect(Attributes.ARMOR_TOUGHNESS, Operation.ADD_VALUE, value -> value, false)),
+			Map.entry("vital", new AttributeEffect(Attributes.MAX_HEALTH, Operation.ADD_VALUE, value -> value, false)),
+			Map.entry("surefooted", new AttributeEffect(Attributes.MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, value -> value, true)),
+			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),
+			Map.entry("brisk", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),
+			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),
+			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, value -> value, false)),
+			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, value -> value, false)),
+			// players mine at 20% underwater without it
+			Map.entry("aqua_affinity", new AttributeEffect(Attributes.SUBMERGED_MINING_SPEED, Operation.ADD_VALUE, value -> value - 0.2, true)),
+			// vanilla's Blast Protection IV: 32% less damage, 60% less knockback
+			Map.entry("blast_protection", new AttributeEffect(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, value -> value * 1.875, true)),
+			Map.entry("depth_strider", new AttributeEffect(Attributes.WATER_MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, value -> value, true)),
+			// each point is 15 seconds
+			Map.entry("respiration", new AttributeEffect(Attributes.OXYGEN_BONUS, Operation.ADD_VALUE, value -> value / 15, true)),
+			Map.entry("sweeping_edge", new AttributeEffect(Attributes.SWEEPING_DAMAGE_RATIO, Operation.ADD_VALUE, value -> value, true)),
+			Map.entry("swift_sneak", new AttributeEffect(Attributes.SNEAKING_SPEED, Operation.ADD_VALUE, value -> value, true)));
 
 	/** Each vanilla enchantment copy's vanilla top rank. */
 	private static final Map<ResourceKey<Enchantment>, Integer> VANILLA_TOP = new java.util.concurrent.ConcurrentHashMap<>();
@@ -125,6 +142,10 @@ public final class ItemModifiers {
 					minCost, maxCost, old.anvilCost(), slots));
 			if (vanilla != null) {
 				VanillaRanks.rankEffects(key, builder, accessor, vanilla, old.maxLevel());
+				if (ATTRIBUTES.containsKey(key.identifier().getPath())) {
+					// written on the item instead, where the tooltip line can have its own text
+					accessor.primordial$effects(EnchantmentEffectComponents.ATTRIBUTES).clear();
+				}
 			}
 			// Fabric only keeps the rebuilt enchantment when a builder method ran.
 			builder.exclusiveWith(accessor.primordial$exclusiveSet());
@@ -164,11 +185,15 @@ public final class ItemModifiers {
 		List<ItemAttributeModifiers.Entry> entries = new ArrayList<>();
 		EquipmentSlotGroup slots = ownSlots(stack);
 		ATTRIBUTES.forEach((id, effect) -> {
-			double value = effect.sign() * ItemEffects.value(stack, id);
+			double value = ItemEffects.value(stack, id);
 			if (value != 0) {
+				var config = PrimordialConfig.get();
+				String unit = config.itemModifiers().getOrDefault(id, config.vanillaEnchants().get(id)).unit();
 				// one id per slot, or the same bonus on two worn pieces would count once
 				entries.add(new ItemAttributeModifiers.Entry(effect.attribute(),
-						new AttributeModifier(Primordial.id("enchantment." + id + "." + slots.getSerializedName()), value, effect.operation()), slots));
+						new AttributeModifier(Primordial.id("enchantment." + id + "." + slots.getSerializedName()), effect.amount().applyAsDouble(value), effect.operation()), slots,
+						effect.sheetText() ? ItemAttributeModifiers.Display.override(Component.literal(ModifierRolls.format(value, unit)).withStyle(ChatFormatting.BLUE))
+								: ItemAttributeModifiers.Display.attributeModifiers()));
 			}
 		});
 		return entries;

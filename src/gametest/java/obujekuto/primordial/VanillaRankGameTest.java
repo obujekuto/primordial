@@ -44,6 +44,32 @@ public class VanillaRankGameTest {
 	}
 
 	@GameTest
+	public void aquaAffinityReachesLandSpeed(GameTestHelper helper) {
+		String[] line = {"", ""};
+		double[] speed = {0, 0};
+		int[] ranks = {1, 10};
+		for (int i = 0; i < 2; i++) {
+			var player = helper.makeMockServerPlayerInLevel();
+			ItemStack helmet = enchanted(helper, Items.IRON_HELMET, VanillaRanks.AQUA_AFFINITY, ranks[i]);
+			obujekuto.primordial.item.GearStats.apply(helmet);
+			for (var entry : helmet.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS).modifiers()) {
+				if (entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.SUBMERGED_MINING_SPEED)) {
+					int index = i;
+					entry.display().apply(text -> line[index] = text.getString(), player, entry.attribute(), entry.modifier());
+					player.getAttribute(entry.attribute()).addTransientModifier(entry.modifier());
+				}
+			}
+			// the enchantment itself must not add to it, or show a second line
+			EnchantmentHelper.forEachModifier(helmet, net.minecraft.world.entity.EquipmentSlot.HEAD, (attribute, modifier) -> player.getAttribute(attribute).addTransientModifier(modifier));
+			speed[i] = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SUBMERGED_MINING_SPEED);
+		}
+		helper.assertValueEqual(line[0], "25% Underwater Mining", Component.literal("tooltip at I"));
+		helper.assertValueEqual(line[1], "100% Underwater Mining", Component.literal("tooltip at X"));
+		helper.assertTrue(Math.abs(speed[0] - 0.25) < 1e-9 && speed[1] == 1, Component.literal("a quarter of land speed at I, all of it at X: " + speed[0] + ", " + speed[1]));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void multishotIsAChance(GameTestHelper helper) {
 		var random = helper.getLevel().getRandom();
 		ItemStack crossbow = enchanted(helper, Items.CROSSBOW, VanillaRanks.MULTISHOT, 5);

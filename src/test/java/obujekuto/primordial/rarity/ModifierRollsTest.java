@@ -62,6 +62,8 @@ class ModifierRollsTest {
 	@Test
 	void loreValues() {
 		assertEquals("12% Lifesteal", ModifierRolls.format(0.12, "{}% Lifesteal"));
+		assertEquals("0.2% per Block", ModifierRolls.format(0.002, "{}% per Block"));
+		assertEquals("Light 3.6", ModifierRolls.format(3.6000000000000005, "Light {}"));
 		assertEquals("3s Burn on Hit", ModifierRolls.format(3, "{}s Burn on Hit"));
 		assertEquals("+1.5 Armor Toughness", ModifierRolls.format(1.5, "+{} Armor Toughness"));
 	}

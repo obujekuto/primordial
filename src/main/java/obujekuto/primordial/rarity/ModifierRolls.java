@@ -33,11 +33,11 @@ public final class ModifierRolls {
 
 	/**
 	 * A modifier's lore phrase: its unit template with {@code {}} replaced by the value, as a percentage when the
-	 * template has {@code {}%}: "+{}% Attack Speed" and 0.12 give "+12% Attack Speed".
+	 * template has {@code {}%}: "+{}% Attack Speed" and 0.12 give "+12% Attack Speed". At most one decimal
+	 * on percentages, two on the rest.
 	 */
 	public static String format(double value, String template) {
-		String number = template.contains("{}%") ? String.valueOf(Math.round(value * 100))
-				: value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
-		return template.replace("{}", number);
+		double shown = template.contains("{}%") ? Math.round(value * 1000) / 10.0 : Math.round(value * 100) / 100.0;
+		return template.replace("{}", shown == Math.rint(shown) ? String.valueOf((long) shown) : String.valueOf(shown));
 	}
 }
