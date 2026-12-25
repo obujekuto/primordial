@@ -98,6 +98,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 - Elytra take no protections, and nothing that makes flight faster or longer: they are for building, not travel. Buoyant only shortens the 3 seconds a flier is grounded after a hit.
 - **Swift** gives 2–20% attack speed. A sword with it makes no sweeping attacks and can't hold Sweeping Edge; axes, spears, maces and tridents never sweep, so they only gain.
+- **Surefooted** boots take 10–100% off the slowdown on soul sand and honey, and off the slide on every kind of ice, so at X ice walks like ordinary ground (and gives no extra speed when jumping along it). Slime block grips the same way, but keeps part of its slowdown: about 60% of normal speed at X instead of under 30%. The game moves the player on their own client, so cobwebs, berry bushes and powder snow can't be changed by rank.
 - **Brisk** leggings walk 1–10% faster everywhere. With Fleet boots (15% at X) that is 25%, half of what Soul Speed X gives on soul blocks.
 - **Beheading** axes have a 0.5–5% chance that a mob they kill drops its head: zombies, skeletons, wither skeletons, creepers and piglins, the mobs whose head is an item. Area fatigue lowers it, and summoned copies drop none.
 - **Resilient** shortens harmful effects by 2.5–25% per piece, at most 80% (`resistance_cap`). It never lowers a hit's damage, and a piece holds either it or a protection.
@@ -120,7 +121,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along, never below the feet |
 | Resonant | Pickaxe | Breaking stone chimes when diamond, emerald or lapis ore is within 1–10 blocks. The sound comes from the player and is always the same, so it doesn't tell where |
 | Excavating | Shovel | Breaks 1–10 more of the same block, level with it or above |
-| Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 0.2–2% per block |
+| Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 0.2–1% per block |
 | Trailblazing | Shovel | Turns 2–20 more blocks to path |
 | Pruning | Hoe | Breaks 2–20 more leaves |
 | Sowing | Hoe | Right-click on farmland plants 1–10 seeds, the other hand's first |

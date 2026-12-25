@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Surefooted grips ice (2026-12-25):** less sliding on ice and slime by rank, none at X, through the synced friction attribute.
+  Aqua Affinity starts at 25%, Unearthing ends at 1%.
 - **Four enchantments and Aleksi's sheet pass (2026-12-25):** new are Gathering (tools, mined blocks go into the inventory), Beheading
   (axes, mob heads) and Brisk (leggings, speed); Swift swords no longer sweep and can't have Sweeping Edge. IDs on the sheet carry
   `primordial:`. Many values are lower at rank I, one-level vanilla enchantments work like vanilla's at VII or X, Melee and Projectile

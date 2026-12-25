@@ -350,7 +350,7 @@
 	"aqua_affinity": {
 		"name": "Aqua Affinity",
 		"description": "Faster mining underwater",
-		"min": 0.15,
+		"min": 0.25,
 		"max": 1.5,
 		"unit": "{}% Underwater Mining",
 		"enabled": true,

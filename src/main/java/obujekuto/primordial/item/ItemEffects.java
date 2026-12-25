@@ -15,6 +15,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -88,6 +93,9 @@ public final class ItemEffects {
 	private static final int AVENGING_TICKS = 60;
 	private static final Map<UUID, Long> AVENGING_UNTIL = new HashMap<>();
 
+	private static final Identifier SUREFOOTED = Primordial.id("surefooted_grip");
+	/** Friction of most blocks; ice has 0.98 and slime 0.8. */
+	private static final float ORDINARY_FRICTION = 0.6f;
 	private static final TagKey<DamageType> MELEE = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("melee"));
 	/** What Beheading axes can take: the mobs whose head is an item. The dragon doesn't die like other mobs. */
 	private static final Map<EntityType<?>, Item> HEADS = Map.of(EntityTypes.ZOMBIE, Items.ZOMBIE_HEAD, EntityTypes.SKELETON, Items.SKELETON_SKULL,
@@ -108,6 +116,7 @@ public final class ItemEffects {
 				long second = server.overworld().getGameTime() / 20;
 				VAMPIRIC_HEALED.values().removeIf(healed -> healed[0] < second - 1);
 			}
+			server.getPlayerList().getPlayers().forEach(ItemEffects::surefooted);
 			if (server.getTickCount() % 2 == 0) {
 				server.getPlayerList().getPlayers().forEach(ItemEffects::pullItems);
 			}
@@ -341,6 +350,47 @@ public final class ItemEffects {
 		for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(radius), item -> !item.hasPickUpDelay())) {
 			item.setDeltaMovement(target.subtract(item.position()).normalize().scale(0.35));
 		}
+	}
+
+	/**
+	 * Surefooted on ice and slime: brings slippery blocks closer to ordinary friction, all the way at a value of 1. The
+	 * client moves the player, so this sets the synced friction attribute for the block underfoot. That attribute would
+	 * make ordinary ground sticky, so it lets go as early as the player's ping needs before they step off.
+	 */
+	private static void surefooted(ServerPlayer player) {
+		AttributeInstance friction = player.getAttribute(Attributes.FRICTION_MODIFIER);
+		double value = value(player.getItemBySlot(EquipmentSlot.FEET), "surefooted");
+		double grip = 0;
+		if (value > 0) {
+			BlockPos below = player.getBlockPosBelowThatAffectsMyMovement();
+			Vec3 ahead = player.getKnownMovement().scale(2 + player.connection.latency() / 50.0);
+			BlockState next = ground(player.level(), BlockPos.containing(player.getX() + ahead.x, below.getY(), player.getZ() + ahead.z));
+			grip = grip(ground(player.level(), below), value);
+			if (!next.isAir()) {
+				grip = Math.min(grip, grip(next, value));
+			}
+		}
+		AttributeModifier current = friction.getModifier(SUREFOOTED);
+		if (grip == 0) {
+			friction.removeModifier(SUREFOOTED);
+		} else if (current == null || current.amount() != grip) {
+			friction.addOrUpdateTransientModifier(new AttributeModifier(SUREFOOTED, grip, Operation.ADD_VALUE));
+		}
+	}
+
+	/** The block at the position or up to two below it, so a jump keeps its grip. Air when there is none. */
+	private static BlockState ground(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		for (int down = 1; down <= 2 && state.isAir(); down++) {
+			state = level.getBlockState(pos.below(down));
+		}
+		return state;
+	}
+
+	/** What to add to the friction attribute to move the block's friction by the share towards ordinary ground's. */
+	private static double grip(BlockState state, double share) {
+		double slip = state.getBlock().getFriction();
+		return slip <= ORDINARY_FRICTION ? 0 : (slip - ORDINARY_FRICTION) * share / (1 - slip);
 	}
 
 	/** Bountiful: a chance to get a catch or a crop harvest twice. */

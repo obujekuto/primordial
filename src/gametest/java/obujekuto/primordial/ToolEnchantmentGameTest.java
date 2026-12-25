@@ -234,7 +234,7 @@ public class ToolEnchantmentGameTest {
 	public void unearthingFindsArchaeologyLoot(GameTestHelper helper) {
 		for (Block block : List.of(Blocks.GRAVEL, Blocks.SAND, Blocks.DIRT)) {
 			int found = finds(helper, Items.IRON_SHOVEL, "unearthing", block, 8000).size();
-			helper.assertTrue(found >= 90 && found <= 240, "about 160 finds in 8000 " + block + ": " + found);
+			helper.assertTrue(found >= 45 && found <= 120, "about 80 finds in 8000 " + block + ": " + found);
 		}
 		helper.succeed();
 	}

@@ -217,6 +217,34 @@ public class ItemEffectGameTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 60)
+	public void surefootedBootsGripIceOnly(GameTestHelper helper) {
+		var friction = net.minecraft.world.entity.ai.attributes.Attributes.FRICTION_MODIFIER;
+		for (int x = 0; x < 6; x++) {
+			for (int z = 0; z < 3; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), x < 3 ? net.minecraft.world.level.block.Blocks.ICE : net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
+		player.setItemSlot(EquipmentSlot.FEET, TestItems.enchanted(helper, Items.IRON_BOOTS, 10, "surefooted"));
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+		helper.runAfterDelay(3, () -> {
+			// vanilla's formula: 1 - (1 - block friction) x modifier
+			double slip = 1 - (1 - 0.98) * player.getAttributeValue(friction);
+			helper.assertTrue(Math.abs(slip - 0.6) < 1e-3, Component.literal("ice like ordinary ground at rank X: " + slip));
+			player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 1.5)));
+			helper.runAfterDelay(3, () -> {
+				helper.assertValueEqual(player.getAttributeValue(friction), 1.0, Component.literal("stone untouched"));
+				player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 1.5)));
+				player.setKnownMovement(new net.minecraft.world.phys.Vec3(0.28, 0, 0));
+				helper.runAfterDelay(1, () -> {
+					helper.assertValueEqual(player.getAttributeValue(friction), 1.0, Component.literal("lets go before stepping off"));
+					helper.succeed();
+				});
+			});
+		});
+	}
+
 	@GameTest(maxTicks = 40)
 	public void nightsightHelmetsGiveNightVision(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);

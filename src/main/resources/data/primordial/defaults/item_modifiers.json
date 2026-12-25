@@ -579,7 +579,7 @@
 	},
 	"surefooted": {
 		"name": "Surefooted",
-		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey, slime block, sweet berry bush, cobweb)",
+		"description": "Less sliding on ice and slime, less slowdown on soul sand and honey",
 		"min": 0.1,
 		"max": 1,
 		"unit": "+{}% Surefooted",
@@ -1048,7 +1048,7 @@
 		"name": "Unearthing",
 		"description": "Digging dirt, sand or gravel rarely turns up an archaeology find",
 		"min": 0.002,
-		"max": 0.02,
+		"max": 0.01,
 		"unit": "{}% per Block",
 		"enabled": true,
 		"items": [
