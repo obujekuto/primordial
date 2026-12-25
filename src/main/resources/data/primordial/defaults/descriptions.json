@@ -664,6 +664,46 @@
 			"name": "Highest rank villagers sell",
 			"unit": "rank",
 			"notes": "For every enchantment; ones whose vanilla top rank is lower stop there"
+		},
+		"table_levels_per_rank": {
+			"name": "Enchanting table price per rank",
+			"unit": "levels",
+			"notes": "The green number is the price. 30 levels buy about 20 ranks, split over a few enchantments"
+		},
+		"table_top_rank": {
+			"name": "Highest rank, top row",
+			"unit": "rank",
+			"notes": "For one enchantment"
+		},
+		"table_middle_rank": {
+			"name": "Highest rank, middle row",
+			"unit": "rank",
+			"notes": "For one enchantment"
+		},
+		"table_bottom_rank": {
+			"name": "Highest rank, bottom row",
+			"unit": "rank",
+			"notes": "For one enchantment"
+		},
+		"table_enchantability_bonus": {
+			"name": "Bonus ranks per enchantability point",
+			"unit": "%",
+			"notes": "For the same price. Gold gear has 40 points, diamond 4 (ARMOR REBALANCE sheet)"
+		},
+		"anvil_combine_levels": {
+			"name": "Anvil: make rank II to V",
+			"unit": "levels",
+			"notes": "From two equal ranks, on books and gear"
+		},
+		"anvil_high_rank_levels": {
+			"name": "Anvil: make rank VI and up",
+			"unit": "levels",
+			"notes": "For each rank above V: VI costs 5, VII 10, X 25"
+		},
+		"anvil_move_levels": {
+			"name": "Anvil: move an enchantment onto gear",
+			"unit": "levels",
+			"notes": "For each rank the gear gains. Merging different enchantments between books is free"
 		}
 	},
 	"hud": {
@@ -731,7 +771,7 @@
 		"anvil_free_repairs": {
 			"name": "Free anvil repairs",
 			"unit": "1 = yes",
-			"notes": "Repairs that add no enchantments cost no levels and add no prior-work penalty"
+			"notes": "Repairs cost no levels, also when two damaged items are combined"
 		},
 		"anvil_never_too_expensive": {
 			"name": "Anvil never too expensive",

@@ -1,5 +1,13 @@
 {
 	"max_rank": 10,
 	"max_enchantments": 10,
-	"trade_rank": 3
+	"trade_rank": 3,
+	"table_levels_per_rank": 1.5,
+	"table_top_rank": 3,
+	"table_middle_rank": 5,
+	"table_bottom_rank": 6,
+	"table_enchantability_bonus": 0.01,
+	"anvil_combine_levels": 1,
+	"anvil_high_rank_levels": 5,
+	"anvil_move_levels": 1
 }

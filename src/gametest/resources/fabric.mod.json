@@ -29,6 +29,7 @@
 			"obujekuto.primordial.ToolEnchantmentGameTest",
 			"obujekuto.primordial.GearEnchantmentGameTest",
 			"obujekuto.primordial.ElementsGameTest",
+			"obujekuto.primordial.EnchantingTableGameTest",
 			"obujekuto.primordial.IronmanGameTest",
 			"obujekuto.primordial.LauncherGameTest",
 			"obujekuto.primordial.MobAbilityGameTest"

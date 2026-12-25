@@ -37,7 +37,7 @@ The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`
 
 - Common, Uncommon, Rare, Epic and Legendary are shared rarity tiers for items and mobs.
 - A mob's rarity decides how many modifiers it has. An item's rarity follows the sum of its enchantment ranks.
-- There are no levels. Health, XP and enchanting work as in vanilla.
+- There are no levels. Health and XP work as in vanilla.
 - The wild is dangerous, more so the further it is from world spawn, and it calms down where players spend time. Chunks players have lived in for hours spawn few modified mobs; the area around world spawn spawns none.
 - Rare and stronger mobs are rare events with real rewards: enchanted books, and for Legendary mobs a guaranteed prize.
 - Equipment provides insulation points; each keeps 1 °C of cold out. There are no separate cold or heat resistance values, and no armor warms and cools at once.
@@ -141,7 +141,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Resonant, Excavating, Infinity, Mending |
 
-**Enchantability** (`enchantability.json`, the ARMOR REBALANCE sheet) decides how good the enchanting table's results are. Weaker materials get more, so players keep them longer. Vanilla only counts every 4 points, so all values are multiples of 4:
+**Enchantability** (`enchantability.json`, the ARMOR REBALANCE sheet) decides how many bonus ranks the enchanting table gives for the same price, 1% per point, and how good enchanted chest gear is. Weaker materials get more, so players keep them longer. Chests use vanilla's rule, which only counts every 4 points, so all values are multiples of 4:
 
 | Enchantability | Gear |
 |---:|---|
@@ -294,7 +294,7 @@ A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players
 
 ## 6. Player health
 
-Players have vanilla health: 20 HP. XP is the vanilla XP bar, earned and spent as in vanilla, but every level costs the same 50 XP (`xp_per_level`). Vanilla asks 7 for the first level, 112 at level 30 and 292 at level 50, so early levels flew by and later ones crawled. Level 30 takes 1,500 XP in all (vanilla 1,395), level 50 takes 2,500 (vanilla 5,345). Dying still drops 7 XP per level, at most 100, which is now two levels' worth. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
+Players have vanilla health: 20 HP. XP is the vanilla XP bar, earned as in vanilla, but every level costs the same 50 XP (`xp_per_level`). Vanilla asks 7 for the first level, 112 at level 30 and 292 at level 50, so early levels flew by and later ones crawled. Level 30 takes 1,500 XP in all (vanilla 1,395), level 50 takes 2,500 (vanilla 5,345). Dying still drops 7 XP per level, at most 100, which is now two levels' worth. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
 
 ---
 
@@ -635,7 +635,35 @@ Death works as in vanilla: items and some XP drop where you fell.
 
 ### XP and enchanting
 
-XP, the enchanting table and the anvil work as in vanilla: levels and Lapis. Two anvil exceptions (`world.json`): a repair that adds no enchantments costs no levels and adds no prior-work penalty (`anvil_free_repairs`; a rename on top still costs 1), and costs stop at 39 so the anvil never says "Too expensive!", which vanilla's client writes from 40 up (`anvil_never_too_expensive`). The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3), at their usual ranks; ranks above that come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
+Prices are settings in `enchanting.json`.
+
+**Enchanting table.** The green number is the price: a 30 costs 30 levels, not vanilla's 3. Lapis stays 1 to 3 by row, and an item can be enchanted once. The price buys ranks, 1 per 1.5 levels (`table_levels_per_rank`), give or take 15%. The ranks are split over random enchantments, no more than the row's highest rank on one:
+
+| Row | Price with 15 bookshelves | Ranks on diamond gear | Highest rank |
+|---|---:|---:|---:|
+| Top | 2–10 | 1–8, average 4 | III |
+| Middle | 6–21 | 4–17, average 9 | V |
+| Bottom | 30 | 18–24, average 21 | VI |
+
+- Each point of enchantability adds 1% more ranks for the same price (`table_enchantability_bonus`). For 30 levels, gold gear gets about 28 ranks, iron 22, diamond 21 and a book 20.
+- Offers change each in-game morning and after enchanting. A table that is open at sunrise keeps its offers until it's closed.
+- Vanilla's client says in a row's tooltip that it costs 1 to 3 levels, which a server can't change, so the screen's title says that green is the level cost.
+
+**Anvil.** Only ranks that an item gains cost levels, and there is no prior-work penalty:
+
+| Combining | Levels |
+|---|---:|
+| Two equal ranks into rank II–V | 1 (`anvil_combine_levels`) |
+| Two equal ranks into VI, VII, VIII, IX, X | 5, 10, 15, 20, 25 (`anvil_high_rank_levels` for each rank above V) |
+| An enchantment onto gear, from a book or other gear | 1 per rank gained (`anvil_move_levels`) |
+| Different enchantments or ranks between books | Free |
+| Conflicting, lower or already maxed enchantments | Free |
+| Repairs, also two damaged items | Free (`anvil_free_repairs` in `world.json`) |
+| Renaming | 1 |
+
+Costs stop at 39, because vanilla's client writes "Too expensive!" from 40 up (`anvil_never_too_expensive`). A combination that would change nothing gives no result, so it can't eat the second item.
+
+The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3). Higher ranks come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
 Villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
 
@@ -701,7 +729,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `biomes.json` | Temperature per Overworld and Nether biome |
 | `heat_sources.json` | Warmth and reach per heat source block |
 | `armor.json` | Armor, toughness and durability per armor piece |
-| `enchantability.json` | Enchantability per item: how good its enchanting table results are |
+| `enchantability.json` | Enchantability per item: bonus ranks from the enchanting table |
 | `seasons.json` | Season length, crops, breeding, spawns and rain per season, seasonal day length |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `chest_danger.json` | Danger per structure chest loot table |

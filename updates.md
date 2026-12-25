@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Enchanting and anvil prices (2026-12-25):** the enchanting table charges the green number and gives about 2 ranks per 3 levels, books as many
+  as gear, with new offers each morning. Anvils only charge for ranks gained, with no prior-work penalty. All prices are on the Settings sheet.
 - **Easy quests stay early (2026-12-25):** Easy quests that needed the Nether, diamonds or obsidian are Medium (reward 3), nether wart is
   its own Medium Farmer quest, and the Cleric has three new Easy ones: glass bottles, candles and zombies.
 - **Quest chances (2026-12-25):** quests ignore the buyer's XP level. Each task has a Chance on the Quests sheet, harder ones rarer, and

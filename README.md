@@ -79,6 +79,8 @@ Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ran
 
 Weaker materials enchant better, gold best of all, so early gear stays worth wearing. An item's name color shows its rarity, from Uncommon to Legendary, by the sum of its ranks.
 
+**At the enchanting table, the green number is the price in levels**, and the more you pay, the more you get: 30 levels buy about 20 ranks, split over around four enchantments up to rank VI. Books get as much as gear. Offers change every morning.
+
 **Where to find them:** the enchanting table, structure chests (better in more dangerous structures), books from Rare and stronger mobs, and villagers, who sell up to rank III.
 
 ## Villager quests
@@ -95,7 +97,8 @@ Most of these have a switch in `world.json` or `player.json`.
 
 - **Items never break.** At 0 durability they stop working until you repair them.
 - **Every level costs the same**: 50 XP, so level 50 is no slower to reach than level 5.
-- **Repairs are free**: no levels and no growing repair cost.
+- **Repairs are free**: no levels, and no anvil cost grows with use.
+- **Anvils only charge for ranks you gain**: 1 level per rank moved onto gear, 1 to make a rank up to V, and 5 to 25 for VI to X. Merging books is free.
 - **"Too Expensive!" is gone.** Anvil costs stop at 39 levels.
 
 ### Farming and trees
@@ -178,7 +181,7 @@ Each system has its own file in `config/primordial/`:
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
 | `temperature.json`, `insulation.json`, `biomes.json`, `heat_sources.json` | Temperature, body states, wetness, Freezing, heat stroke, insulation points per item, temperature per biome, warmth and reach per heat source |
 | `armor.json` | Armor, toughness and durability per armor piece |
-| `enchantability.json` | How good each item's enchanting table results are |
+| `enchantability.json` | How many bonus ranks each item gets from the enchanting table |
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |

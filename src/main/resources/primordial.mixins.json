@@ -6,7 +6,9 @@
 	"mixins": [
 		"enchanting.AnvilMenuMixin",
 		"enchanting.DataComponentMapBuilderAccessor",
+		"enchanting.EnchantingTableBlockMixin",
 		"enchanting.EnchantmentBuilderAccessor",
+		"enchanting.EnchantmentMenuMixin",
 		"enchanting.EnchantmentPredicateMixin",
 		"enchanting.ServerPlayerMenuMixin",
 		"enchanting.VanillaCopyMixin",

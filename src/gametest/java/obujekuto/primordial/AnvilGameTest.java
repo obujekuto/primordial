@@ -1,21 +1,18 @@
 package obujekuto.primordial;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.GameType;
-import obujekuto.primordial.item.VanillaRanks;
 
 public class AnvilGameTest {
 	private static AnvilMenu anvil(GameTestHelper helper, ItemStack left, ItemStack right) {
@@ -37,19 +34,48 @@ public class AnvilGameTest {
 		ItemStack result = menu.getSlot(2).getItem();
 		helper.assertTrue(result.getDamageValue() < 1000, Component.literal("repaired"));
 		helper.assertValueEqual(menu.getCost(), 0, Component.literal("no levels"));
-		helper.assertValueEqual(result.get(DataComponents.REPAIR_COST), 3, Component.literal("no prior-work penalty"));
+		helper.assertValueEqual(result.get(DataComponents.REPAIR_COST), 0, Component.literal("no prior-work penalty"));
 		helper.assertTrue(menu.getSlot(2).mayPickup(helper.makeMockServerPlayerInLevel()), Component.literal("can be taken at level 0"));
 		helper.succeed();
 	}
 
 	@GameTest
-	public void costsStopBelowTooExpensive(GameTestHelper helper) {
-		Holder<Enchantment> sharpness = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(VanillaRanks.SHARPNESS);
-		ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-		sword.set(DataComponents.REPAIR_COST, 100);
-		AnvilMenu menu = anvil(helper, sword, EnchantmentHelper.createBook(new EnchantmentInstance(sharpness, 5)));
-		helper.assertFalse(menu.getSlot(2).getItem().isEmpty(), Component.literal("a result"));
-		helper.assertValueEqual(menu.getCost(), 39, Component.literal("capped cost"));
+	public void onlyGainedRanksCostLevels(GameTestHelper helper) {
+		ItemStack sword = enchanted(helper, Items.DIAMOND_SWORD, "sharpness", 4, "unbreaking", 3);
+		price(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "savage", 4), 4, "moving Savage IV");
+		price(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 4), 1, "making Sharpness V");
+		price(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 6), 2, "Sharpness IV to VI");
+		price(helper, sword, enchanted(helper, Items.DIAMOND_SWORD, "savage", 4, "swift_strike", 3), 7, "sword onto sword");
+		price(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "smite", 5, "savage", 2), 2, "conflicting Smite is free");
+		price(helper, enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 3), enchanted(helper, Items.ENCHANTED_BOOK, "savage", 4, "sharpness", 5), 0, "merging books");
+		for (int rank = 6; rank <= 10; rank++) {
+			ItemStack book = enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", rank - 1);
+			price(helper, book, book.copy(), (rank - 5) * 5, "making rank " + rank);
+		}
+		helper.assertTrue(anvil(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 2)).getSlot(2).getItem().isEmpty(),
+				Component.literal("a book that adds nothing isn't used up"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void costsStopBelowTooExpensive(GameTestHelper helper) {
+		price(helper, new ItemStack(Items.DIAMOND_SWORD), enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 10, "savage", 10, "swift_strike", 10, "looting", 10), 39, "capped cost");
+		helper.succeed();
+	}
+
+	private static void price(GameTestHelper helper, ItemStack left, ItemStack right, int levels, String what) {
+		left.set(DataComponents.REPAIR_COST, 7);
+		AnvilMenu menu = anvil(helper, left, right);
+		helper.assertFalse(menu.getSlot(2).getItem().isEmpty(), Component.literal("a result for " + what));
+		helper.assertValueEqual(menu.getCost(), levels, Component.literal(what));
+	}
+
+	private static ItemStack enchanted(GameTestHelper helper, Item item, Object... enchantments) {
+		ItemStack stack = new ItemStack(item);
+		for (int i = 0; i < enchantments.length; i += 2) {
+			stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+					.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Primordial.id((String) enchantments[i]))), (Integer) enchantments[i + 1]);
+		}
+		return stack;
 	}
 }
