@@ -23,6 +23,12 @@ public final class PrimordialData {
 	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
 			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
 
+	/** On the Overworld: clock time of the last downfall long enough to cover or clear the land; see SeasonalSnow. */
+	public static final AttachmentType<Long> LAST_DOWNFALL = AttachmentRegistry.create(Primordial.id("last_downfall"),
+			builder -> builder.persistent(Codec.LONG));
+	/** The downfall or season start, as clock time, that a chunk's snow is up to date with. */
+	public static final AttachmentType<Long> SNOW_UP_TO = AttachmentRegistry.create(Primordial.id("snow_up_to"),
+			builder -> builder.persistent(Codec.LONG));
 	/** Grass and ferns under the snow, by packed position; the thaw puts them back. Saved as a list. */
 	public static final AttachmentType<Long2ObjectOpenHashMap<BlockState>> BURIED_PLANTS = AttachmentRegistry.create(Primordial.id("buried_plants"),
 			builder -> builder.persistent(BuriedPlant.CODEC.listOf().xmap(

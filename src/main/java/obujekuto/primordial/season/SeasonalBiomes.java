@@ -171,6 +171,21 @@ public final class SeasonalBiomes {
 		return IN_SEASON.get(Season.SUMMER).containsKey(biome);
 	}
 
+	/** Whether any part of the chunk may change with the seasons. */
+	public static boolean isSeasonal(LevelChunk chunk) {
+		for (LevelChunkSection section : chunk.getSections()) {
+			if (section.getBiomes().maybeHas(SeasonalBiomes::isSeasonal)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** What a seasonal biome is in the season. */
+	public static Holder<Biome> inSeason(Holder<Biome> biome, Season season) {
+		return IN_SEASON.get(season).get(biome);
+	}
+
 	/** The base biome of a seasonal variant, or the biome itself. */
 	public static Holder<Biome> base(Holder<Biome> biome) {
 		return BASE.getOrDefault(biome, biome);

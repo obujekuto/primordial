@@ -190,4 +190,43 @@ public class SeasonGameTest {
 		helper.assertBlockProperty(grass.below(), BlockStateProperties.SNOWY, false);
 		helper.succeed();
 	}
+
+	@GameTest(skyAccess = true)
+	public void unloadedChunksCatchUpWithTheSnow(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos plant = new BlockPos(1, 2, 1), playerSnow = new BlockPos(2, 2, 1);
+		LevelChunk chunk = level.getChunkAt(helper.absolutePos(plant));
+		var forest = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.FOREST);
+		chunk.fillBiomes((x, y, z) -> forest);
+		if (level.getChunkAt(helper.absolutePos(playerSnow)) != chunk) {
+			playerSnow = plant.west();
+		}
+		helper.setBlock(plant.below(), Blocks.GRASS_BLOCK);
+		helper.setBlock(playerSnow.below(), Blocks.STONE);
+		helper.setBlock(plant, Blocks.SHORT_GRASS);
+		helper.setBlock(playerSnow, Blocks.SNOW);
+		SeasonalSnow.placed(level, helper.absolutePos(playerSnow), Blocks.SNOW.defaultBlockState());
+		long season = PrimordialConfig.get().seasons().seasonDays() * 24000L;
+
+		SeasonalBiomes.convert(chunk, Season.WINTER);
+		SeasonalSnow.catchUp(level, chunk, 3 * season + 40000, 2 * season + 5000);
+		helper.assertBlockPresent(Blocks.SHORT_GRASS, plant); // it hasn't snowed this winter
+		SeasonalSnow.catchUp(level, chunk, 3 * season + 60000, 3 * season + 50000);
+		helper.assertBlockPresent(Blocks.SNOW, plant);
+
+		SeasonalBiomes.convert(chunk, Season.SUMMER);
+		SeasonalSnow.catchUp(level, chunk, 5 * season + 1000, 3 * season + 50000);
+		helper.assertBlockPresent(Blocks.SNOW, plant); // the season just began: it melts as in loaded chunks
+		SeasonalSnow.catchUp(level, chunk, 5 * season + 20000, 3 * season + 50000);
+		helper.assertBlockPresent(Blocks.SHORT_GRASS, plant);
+		helper.assertBlockPresent(Blocks.SNOW, playerSnow);
+
+		// left snowy in one winter, loaded in the next before any snow
+		SeasonalBiomes.convert(chunk, Season.WINTER);
+		SeasonalSnow.catchUp(level, chunk, 7 * season + 60000, 7 * season + 50000);
+		helper.assertBlockPresent(Blocks.SNOW, plant);
+		SeasonalSnow.catchUp(level, chunk, 11 * season + 40000, 10 * season + 5000);
+		helper.assertBlockPresent(Blocks.SHORT_GRASS, plant);
+		helper.succeed();
+	}
 }

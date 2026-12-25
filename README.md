@@ -27,7 +27,7 @@ A year has four seasons of 24 in-game days, shared by the whole server. Twenty b
 | **Autumn** | Leaves turn, ripe crops often give one extra, and it rains more often |
 | **Winter** | 10 °C colder, with snow and ice in the colder biomes. Outdoor crops stop, animals don't breed, and more monsters come out at night |
 
-Build a greenhouse, a solid roof with a campfire near the crops, and they grow at spring speed all year. One snowfall turns the land white and freezes open water, and one rain clears it again. Snow buries grass and ferns under thicker, uneven drifts, and the same plants come back when it melts. Snow and ice you placed yourself never melt.
+Build a greenhouse, a solid roof with a campfire near the crops, and they grow at spring speed all year. One snowfall turns the land white and freezes open water, and one rain clears it again. Snow buries grass and ferns under thicker, uneven drifts, and the same plants come back when it melts. Land nobody has visited for a while catches up as it loads, so no old snow is left lying in summer. Snow and ice you placed yourself never melt.
 
 ## Temperature
 

@@ -2,6 +2,7 @@ package obujekuto.primordial.season;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -20,12 +21,14 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 
 /**
  * Snow and ice come and go within one downfall in seasonal biomes: where the season's variant snows they spread several
  * times faster than vanilla's, and where it rains they melt. Snow buries grass under two or three layers, and the thaw
- * puts the same plants back. Snow and ice placed by players never melt.
+ * puts the same plants back. Snow and ice placed by players never melt. Chunks that were unloaded meanwhile catch up
+ * before players see them.
  */
 public final class SeasonalSnow {
 	/** Plants that snow buries. */
@@ -36,16 +39,82 @@ public final class SeasonalSnow {
 	private static final int SNOWFALL_COLUMNS = 8;
 	private static final int RAIN_COLUMNS = 32;
 	private static final int CLEAR_THAW_COLUMNS = 4;
+	/** A downfall this long has covered or cleared the chunks it fell on. */
+	private static final int FULL_DOWNFALL_TICKS = 4800;
+	/** This long into a season its dry thaw is done too. */
+	private static final int THAWED_TICKS = 12000;
+	private static int rainTicks;
 
 	private SeasonalSnow() {
+	}
+
+	public static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			ServerLevel level = server.overworld();
+			if (!level.isRaining()) {
+				rainTicks = 0;
+			} else if (server.tickRateManager().runsNormally() && ++rainTicks == FULL_DOWNFALL_TICKS) {
+				level.setAttached(PrimordialData.LAST_DOWNFALL, level.getOverworldClockTime());
+			}
+		});
+	}
+
+	/** Brings a chunk up to date if it missed a downfall or the start of a season; also just before players first get it. */
+	public static void catchUp(ServerLevel level, LevelChunk chunk) {
+		if (level.dimension() == Level.OVERWORLD && Seasons.current(level) != null && SeasonalBiomes.isSeasonal(chunk)) {
+			catchUp(level, chunk, level.getOverworldClockTime(), level.getAttachedOrElse(PrimordialData.LAST_DOWNFALL, -1L));
+		}
+	}
+
+	/** Times are overworld clock times; a last downfall of -1 is none yet, and one after now is from before the clock was set back. */
+	public static void catchUp(ServerLevel level, LevelChunk chunk, long now, long lastDownfall) {
+		int seasonDays = PrimordialConfig.get().seasons().seasonDays();
+		long seasonTicks = seasonDays * 24000L;
+		long seasonStart = now - now % seasonTicks;
+		long downfall = lastDownfall > now ? -1 : lastDownfall;
+		long latest = Math.max(downfall, now >= seasonStart + THAWED_TICKS ? seasonStart + THAWED_TICKS : -1);
+		long stamp = chunk.getAttachedOrElse(PrimordialData.SNOW_UP_TO, -1L);
+		if (stamp == latest) {
+			return;
+		}
+		chunk.setAttached(PrimordialData.SNOW_UP_TO, latest);
+		long upTo = stamp > now ? -1 : stamp;
+		Season season = Season.of(now / 24000, seasonDays);
+		for (int i = 0; i < 256; i++) {
+			int x = chunk.getPos().getMinBlockX() + (i & 15);
+			int z = chunk.getPos().getMinBlockZ() + (i >> 4);
+			BlockPos above = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+			Holder<Biome> biome = level.getBiome(above);
+			if (!SeasonalBiomes.isSeasonal(biome)) {
+				continue;
+			}
+			if (!biome.value().coldEnoughToSnow(above, level.getSeaLevel())) {
+				thaw(level, above);
+				continue;
+			}
+			// the cold may have begun seasons ago: taigas snow from autumn to spring, high peaks all year
+			long coldSince = seasonStart;
+			Season before = season.previous();
+			while (before != season && SeasonalBiomes.inSeason(biome, before).value().coldEnoughToSnow(above, level.getSeaLevel())) {
+				coldSince -= seasonTicks;
+				before = before.previous();
+			}
+			if (downfall >= 0 && (downfall >= coldSince || before == season)) {
+				snow(level, above);
+			} else if (upTo < coldSince && before != season) {
+				thaw(level, above);
+			}
+		}
 	}
 
 	/** Every tick of a chunk near players. */
 	public static void tick(ServerLevel level, LevelChunk chunk) {
 		RandomSource random = level.getRandom();
-		if (random.nextInt(TICKS_BETWEEN) != 0 || level.dimension() != Level.OVERWORLD || Seasons.current(level) == null) {
+		if (random.nextInt(TICKS_BETWEEN) != 0 || level.dimension() != Level.OVERWORLD || Seasons.current(level) == null
+				|| !SeasonalBiomes.isSeasonal(chunk)) {
 			return;
 		}
+		catchUp(level, chunk);
 		boolean raining = level.isRaining();
 		for (int i = 0; i < (raining ? RAIN_COLUMNS : CLEAR_THAW_COLUMNS); i++) {
 			int x = chunk.getPos().getMinBlockX() + random.nextInt(16);

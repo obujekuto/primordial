@@ -17,4 +17,10 @@ public class ServerLevelSnowMixin {
 			SeasonalSnow.tick((ServerLevel) (Object) this, chunk);
 		}
 	}
+
+	/** Runs once a chunk and its neighbours are loaded, right before players get it. */
+	@Inject(method = "startTickingChunk", at = @At("TAIL"))
+	private void primordial$catchUpSnow(LevelChunk chunk, CallbackInfo ci) {
+		SeasonalSnow.catchUp((ServerLevel) (Object) this, chunk);
+	}
 }

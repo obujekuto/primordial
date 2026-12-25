@@ -29,6 +29,10 @@ public enum Season {
 		return (int) (day % seasonDays) + 1;
 	}
 
+	public Season previous() {
+		return values()[(ordinal() + 3) % 4];
+	}
+
 	public double temperature(TemperatureConfig config) {
 		return switch (this) {
 			case SPRING, AUTUMN -> config.envSpringAutumn();

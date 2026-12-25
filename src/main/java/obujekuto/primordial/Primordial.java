@@ -27,6 +27,7 @@ import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.hud.Sidebar;
 import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.season.SeasonalBiomes;
+import obujekuto.primordial.season.SeasonalSnow;
 import obujekuto.primordial.season.Seasons;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.Elements;
@@ -63,6 +64,7 @@ public class Primordial implements ModInitializer {
 		BodyTemperature.register(); // the next sidebar lines
 		Seasons.register();
 		SeasonalBiomes.register();
+		SeasonalSnow.register();
 		obujekuto.primordial.player.Ironman.register();
 		ItemEffects.register();
 		Surefooted.register();
