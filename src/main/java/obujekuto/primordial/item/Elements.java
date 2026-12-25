@@ -91,7 +91,7 @@ public final class Elements {
 	 * particles. Element hits skip armor and cooldown; resistances apply in {@link #resisted}.
 	 */
 	static void dealElements(ServerLevel level, LivingEntity victim, DamageSource source, float physical) {
-		if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(DamageTypes.THORNS) || source.is(ELEMENT) || obujekuto.primordial.mob.MobAbilities.abilityHit()
+		if (!(source.getEntity() instanceof LivingEntity attacker) || source.is(DamageTypes.THORNS) || source.is(ELEMENT) || obujekuto.primordial.mob.MobAbilities.abilityHit(source)
 				|| !(source.getDirectEntity() == attacker || source.getDirectEntity() instanceof Projectile)) {
 			return;
 		}

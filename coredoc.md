@@ -97,7 +97,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 - Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 - Elytra take no protections, and nothing that makes flight faster or longer: they are for building, not travel. Buoyant only shortens the 3 seconds a flier is grounded after a hit.
-- Stunning works on every hit with the weapon that has it, crossbow bolts and thrown tridents included, on a blocked melee hit with a shield, and on what a fishing hook catches.
+- Stunning works on every hit with the weapon that has it, crossbow bolts and thrown tridents included, on a blocked melee hit with a shield, and on what a fishing hook catches. The stun is the Ravager's, without its roar (section 4).
 - Marking marks one target per attacker for 10 seconds (`mark_seconds` in `combat.json`), or until it dies. A marked target glows and takes 3% (I) to 30% (X) more damage from everything. The hit that marks gets no bonus, hitting the target again with the Marking weapon starts the time over, and hitting another one moves the mark. Marks from several players don't add up: the strongest counts.
 
 **Shield, tool and rod enchantments** (value at rank I to X):
@@ -173,10 +173,29 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 ## 4. Mob modifiers
 
-Mobs can spawn with random modifiers according to their rarity: 48 by default (Mob modifiers sheet, `mob_modifiers.json`). Each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight), and some only roll where danger is high enough (`from_danger`).
+Mobs can spawn with random modifiers according to their rarity: 60 by default (Mob modifiers sheet, `mob_modifiers.json`). Each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight), and some only roll where danger is high enough (`from_danger`).
 
 - **Ranks.** Each modifier rolls a rank from I to X with the danger where the mob spawned: about 1 + 9 × danger, give or take one. Its value rises from Rank I to Rank X on the sheet. Blinking and Ethereal get stronger as their number falls.
 - **Ethereal** doesn't roll on flying or hovering mobs (Phantom, Breeze, Vex, Blaze, Ghast, Wither, Ender Dragon), which would be nearly unkillable with it. Grievous and Hindering may roll on bosses.
+- **Borrowed attacks** use a vanilla mob's special attack, with its look and sound. They need the target in sight and start 3 seconds apart at the least, together with Bombardier and Stormcaller, so a Legendary can't use them all at once. Their damage is fixed: rarity, Brutal, Precise, elements and on-hit modifiers don't add to it, because most of it ignores armor. It only reaches the target and, when that is a player, other players, so mobs don't turn on each other.
+
+| Modifier | From | What it does | Rank I → X | From danger |
+|---|---|---|---|---:|
+| **Fanged** | Evoker | A line of fangs toward you, or two rings when you are within 3 blocks. 6 damage, every 8 s | 3 → 16 fangs, 1.25 blocks apart | 0.5 |
+| **Vexing** | Evoker | Calls 2 vexes with 4 health, at most every 40 s and never while its last ones live. No loot, XP or area fatigue from them | last 3 → 30 s | 0.75 |
+| **Illusory** | Illusioner | 3 copies that look and move like the mob, do no damage and burst at the first hit; the mob trades places with one. Every 30 s, never saved, no loot or XP | last 2 → 20 s | 0.5 |
+| **Booming** | Warden | A sonic boom after a 1.7 s charge you can hear, within 15 blocks, every 10 s. Blocks stop it, unlike the Warden's. Never at a stunned or levitating target | 0.8 → 8 damage | 0.75 |
+| **Gusting** | Breeze | Wind charges: 1 damage and a strong push | 0.6 → 6 a minute | 0.25 |
+| **Homing** | Shulker | One homing bullet at a time, at most every 12 s: 4 damage and Levitation. Hitting it destroys it | 1 → 10 s of Levitation | 0.5 |
+| **Brewing** | Witch | Splash potions of Slowness, Poison or Weakness, never one you already have, every 10 s | 2 → 20 s | 0.25 |
+| **Draconic** | Ender Dragon | A fireball that leaves a cloud of dragon's breath, 3 damage a second inside, every 15 s. Not on undead, which it would heal | stays 1 → 10 s | 0.5 |
+| **Ramming** | Goat | A snort, then a straight charge from 4 to 12 blocks away that knocks you back; a raised shield halves the push. Every 8 s | knockback 0.3 → 3 | 0.25 |
+| **Launching** | Iron Golem, Hoglin | Hits throw you up | 0.5 → 5 blocks | 0.25 |
+| **Famishing** | Husk | Hits give Hunger V | 1 → 10 s | 0 |
+| **Fatiguing** | Elder Guardian | Players nearby have Mining Fatigue II | 1 → 10 blocks | 0.25 |
+
+- **Not borrowed:** the Guardian's laser, because a vanilla client only draws the beam from a real Guardian; the Ravager's roar; and what other modifiers already do (Wither skulls and fireballs: Withering and Bombardier; the Illusioner's Blindness: Blinding; poison bites and arrows: Venomous; the Guardian's spikes: Thorned).
+- **Stunning** puts its target in the state a Ravager falls into when a shield blocks it: it stands still with the Ravager's sound and gray swirls, and a mob's head hangs and sways. There is no roar at the end. A stun lasts 1 s on mobs and 0.75 s on players, who also can't attack, mine or use items; then mobs are immune for 3 s and players for 5 s (`combat.json`). A stunned creeper stops its fuse. Bosses and Unstoppable mobs can't be stunned.
 - **On-death modifiers** (Oozing, Infested, Volatile and the like) only go off when a player, their arrow or their pet killed the mob, so mob farms can't trigger them.
 
 ### Nameplates

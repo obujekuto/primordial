@@ -9,7 +9,7 @@ Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a
 - **Four seasons** that change the colors, the weather and the farming
 - **Body temperature**, with armor that works as clothing
 - **A wild that gets more dangerous** the farther you go, and settles where you live
-- **Five mob rarities and 48 modifiers**, up to named Legendaries
+- **Five mob rarities and 60 modifiers**, up to named Legendaries
 - **113 enchantments**, 73 of them new, all with ten ranks
 - **Villager quests**: 142 tasks, all things to do instead of items to hand in
 - **[Quality of life](#quality-of-life)**: free repairs, gear that never breaks, double doors, one-click harvests and more
@@ -50,7 +50,8 @@ The sidebar shows the danger where you stand, from green to red.
 
 Naturally spawned monsters can be Common, Uncommon, Rare, Epic or Legendary. The nameplate tells you what you're facing, such as Fiery X Ethereal III **Zombie**, and a glow of particles shows its rarity from a distance.
 
-- **48 modifiers.** Mobs blink toward you, summon copies, call lightning, reflect damage, turn invisible, heal their friends or explode when they die.
+- **60 modifiers.** Mobs blink toward you, summon copies, call lightning, reflect damage, turn invisible, heal their friends or explode when they die.
+- **Borrowed attacks.** A zombie may raise evoker fangs, hide among illusions, fire shulker bullets, throw potions or charge up the Warden's sonic boom.
 - **Elements.** Fire, frost, poison and wither damage, on mobs and on your weapons. Some mobs are immune, so what you bring matters.
 - **Legendary mobs.** Six modifiers, at least 600 health, a boss bar and a name of their own, like **Gorefang, the Hollow Maw**. They live only in the most dangerous places, and always drop a book with a rank X enchantment.
 - **Bigger bosses.** The Ender Dragon (350 health), the Wither (525) and the Warden (875) are always Legendary.

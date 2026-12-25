@@ -90,7 +90,7 @@ public final class MobModifiers {
 			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT)) {
 				return;
 			}
-			if (source.getEntity() instanceof Mob attacker && !MobAbilities.abilityHit()) {
+			if (source.getEntity() instanceof Mob attacker && !MobAbilities.abilityHit(source)) {
 				onHit(attacker, victim, damageTaken);
 			}
 			double thorned = value(victim, "thorned");
@@ -162,7 +162,7 @@ public final class MobModifiers {
 
 	/** Mobs with an element their kind doesn't usually have show it, a few particles a second. */
 	private static void elementParticles(Mob mob) {
-		String main = mainElement(mob);
+		String main = mainElement(MobAttacks.original(mob));
 		if (main != null && !main.equals(INNATE.get(EntityType.getKey(mob.getType()).getPath())) && mob.level() instanceof ServerLevel level) {
 			level.sendParticles(PARTICLES.get(main), mob.getX(), mob.getY(0.6), mob.getZ(), 2, mob.getBbWidth() / 3, mob.getBbHeight() / 4,
 					mob.getBbWidth() / 3, 0.01);
@@ -175,7 +175,7 @@ public final class MobModifiers {
 	 * Sent only to players within 32 blocks; none while invisible.
 	 */
 	private static void rarityParticles(Mob mob) {
-		MobData data = mob.getAttached(PrimordialData.MOB);
+		MobData data = MobAttacks.original(mob).getAttached(PrimordialData.MOB);
 		if (data == null || data.rarity() == Rarity.COMMON || mob.isInvisible() || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -358,6 +358,13 @@ public final class MobModifiers {
 			}
 			switch (roll.id()) {
 				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, roll.value());
+				// Hunger V: a husk's Hunger I would hardly show
+				case "famishing" -> victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, (int) Math.round(roll.value() * 20), 4), attacker);
+				case "launching" -> {
+					// the speed that reaches the rolled height against gravity
+					victim.push(0, Math.sqrt(0.18 * roll.value()) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0);
+					victim.syncVelocity = true;
+				}
 				default -> {
 				}
 			}

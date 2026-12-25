@@ -32,7 +32,8 @@
 			"obujekuto.primordial.EnchantingTableGameTest",
 			"obujekuto.primordial.IronmanGameTest",
 			"obujekuto.primordial.LauncherGameTest",
-			"obujekuto.primordial.MobAbilityGameTest"
+			"obujekuto.primordial.MobAbilityGameTest",
+			"obujekuto.primordial.MobAttackGameTest"
 		]
 	},
 	"depends": {

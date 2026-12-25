@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,12 +20,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
- * Stun: a stunned mob's AI stops (see {@code MobMixin}); a stunned player can't move, jump, attack, mine or use items.
+ * Stun, the state a ravager falls into when a shield blocks it, without the roar that ends it: the target stands still
+ * (see {@code LivingEntityMixin}), sways its head and gives off the ravager's gray swirls. A stunned player can't move, jump, attack, mine or use items.
  * A vanilla client still turns the camera and swings, so player stuns are shorter. After a stun, players and mobs
  * can't be stunned again for a while, so stuns can't be chained. Bosses and Unstoppable mobs can't be stunned.
  * Stuns run on game time, so they pause while the tick rate is frozen; the player hold is never saved.
@@ -51,7 +54,7 @@ public final class Stun {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (stunned(player)) {
-					particles(player);
+					swirls(player);
 				} else {
 					release(player);
 				}
@@ -87,17 +90,28 @@ public final class Stun {
 			if (target instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
+			// a creeper's fuse burns outside its AI
+			if (target instanceof Creeper creeper) {
+				creeper.setSwellDir(-1);
+			}
 		}
-		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ANVIL_LAND, target.getSoundSource(), 0.4f, 1.6f);
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.RAVAGER_STUNNED, target.getSoundSource(), 1, 1);
 		return true;
 	}
 
-	/** A few stars circling the stunned head; from the mob's tick, and each tick for players. */
-	public static void particles(LivingEntity mob) {
-		if (mob.level() instanceof ServerLevel level && mob.tickCount % 4 == 0) {
-			double angle = mob.tickCount * 0.6;
-			level.sendParticles(ParticleTypes.ENCHANTED_HIT, mob.getX() + Math.cos(angle) * 0.4, mob.getY() + mob.getBbHeight() + 0.3,
-					mob.getZ() + Math.sin(angle) * 0.4, 1, 0, 0, 0, 0);
+	/** Each tick of a stunned mob: its head hangs and sways as a ravager's does, which every mob's model can show. */
+	public static void daze(Mob mob) {
+		mob.setYHeadRot(mob.yBodyRot + (float) Math.sin(mob.tickCount * 0.5) * 20);
+		mob.setXRot(25);
+		swirls(mob);
+	}
+
+	/** The ravager's gray swirls, now and then in front of the head. */
+	private static void swirls(LivingEntity entity) {
+		if (entity.level() instanceof ServerLevel level && entity.getRandom().nextInt(6) == 0) {
+			double angle = Math.toRadians(entity.yBodyRot);
+			level.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.498f, 0.514f, 0.573f), entity.getX() - Math.sin(angle) * entity.getBbWidth(),
+					entity.getY() + entity.getBbHeight() - 0.3, entity.getZ() + Math.cos(angle) * entity.getBbWidth(), 1, 0.15, 0, 0.15, 0);
 		}
 	}
 

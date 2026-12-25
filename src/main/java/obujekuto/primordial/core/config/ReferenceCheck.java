@@ -22,10 +22,10 @@ public final class ReferenceCheck {
 			"aerial", "avenging", "barbed", "buoyant", "disarming", "discerning", "enriching", "excavating", "foraging", "grappling", "marching", "invigorating", "pruning",
 			"ready", "repelling", "resonant", "shepherding", "sowing", "trailblazing", "tunneling", "unearthing", "verdant", "wide");
 	/** Mob modifiers read in code by id; each needs a config entry. */
-	private static final Set<String> MOB_IDS = Set.of("armored", "blinding", "blinking", "bombardier", "brutal", "charged", "devouring", "elusive",
-			"enraging", "ethereal", "fiery", "fireproof", "frostbitten", "frostproof", "grievous", "hardened", "hasted", "healer", "hindering", "hulking", "infested", "leaping",
-			"oozing", "poisonproof", "precise", "rallying", "rapid", "regenerating", "sharpshooter", "shielded", "shrouded", "stormcaller", "stunning", "summoner",
-			"sundering", "sunproof", "thorned", "unstoppable", "venomous", "volatile", "volley", "warding", "weakening", "weaving", "wind_charged", "withering", "witherproof");
+	private static final Set<String> MOB_IDS = Set.of("armored", "blinding", "blinking", "bombardier", "booming", "brewing", "brutal", "charged", "devouring", "draconic", "elusive",
+			"enraging", "ethereal", "famishing", "fanged", "fatiguing", "fiery", "fireproof", "frostbitten", "frostproof", "grievous", "gusting", "hardened", "hasted", "healer", "hindering", "homing", "hulking", "illusory", "infested", "launching", "leaping",
+			"oozing", "poisonproof", "precise", "rallying", "ramming", "rapid", "regenerating", "sharpshooter", "shielded", "shrouded", "stormcaller", "stunning", "summoner",
+			"sundering", "sunproof", "thorned", "unstoppable", "venomous", "vexing", "volatile", "volley", "warding", "weakening", "weaving", "wind_charged", "withering", "witherproof");
 
 	private ReferenceCheck() {
 	}

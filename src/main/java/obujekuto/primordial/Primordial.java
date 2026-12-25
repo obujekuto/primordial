@@ -50,6 +50,7 @@ public class Primordial implements ModInitializer {
 		MobModifiers.register();
 		MobBehaviours.register();
 		obujekuto.primordial.mob.MobAbilities.register();
+		obujekuto.primordial.mob.MobAttacks.register();
 		obujekuto.primordial.mob.Stun.register();
 		LootDrops.register();
 		DiamondNuggets.register(); // loot changes before KillRules, which counts the kill toward area fatigue after the drops

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.raid.Raider;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.mob.MobAttacks;
 
 /**
  * Area fatigue from kills. A kill counts where the mob spawned, and only when a player (or their tamed pet) hurt it
@@ -35,7 +36,7 @@ public final class KillRules {
 
 	/** Kills that count toward area fatigue: hostile mobs with a rarity, outside raids, that a player hurt recently. */
 	private static boolean tiresArea(Mob mob) {
-		return mob instanceof Enemy && mob.hasAttached(PrimordialData.MOB) && mob.getLastHurtByPlayer() != null
+		return mob instanceof Enemy && !MobAttacks.isSummon(mob) && mob.hasAttached(PrimordialData.MOB) && mob.getLastHurtByPlayer() != null
 				&& !(mob instanceof Raider raider && raider.getCurrentRaid() != null);
 	}
 

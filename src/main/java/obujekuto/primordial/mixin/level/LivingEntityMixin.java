@@ -2,6 +2,7 @@ package obujekuto.primordial.mixin.level;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.damagesource.DamageSource;
@@ -14,9 +15,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.Elements;
+import obujekuto.primordial.mob.MobAttacks;
 import obujekuto.primordial.mob.MobRarity;
 import obujekuto.primordial.player.Ironman;
 import obujekuto.primordial.mob.MobModifiers;
+import obujekuto.primordial.mob.Stun;
 import obujekuto.primordial.temperature.BodyTemperature;
 import obujekuto.primordial.item.ItemEffects;
 import org.spongepowered.asm.mixin.Mixin;
@@ -71,10 +74,27 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		if (source.is(Elements.ELEMENT)) {
 			return Elements.resisted(amount, self, source);
 		}
+		if (MobAttacks.fixedDamage(source)) {
+			return ItemEffects.markedDamage(amount, self);
+		}
 		float scaled = ItemEffects.avengingDamage(ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(MobModifiers.sunproof(scaled, self, source), self, source);
 		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);
+	}
+
+	/** The ravager's stunned state for everyone: no AI, no steps, no jumps. */
+	@ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isImmobile()Z"))
+	private boolean primordial$stunned(boolean immobile) {
+		return immobile || Stun.stunned((LivingEntity) (Object) this);
+	}
+
+	/** Vexes a Vexing mob called drop nothing and give no XP. */
+	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
+	private void primordial$summonsDropNothing(ServerLevel level, DamageSource source, CallbackInfo ci) {
+		if (MobAttacks.isSummon((LivingEntity) (Object) this)) {
+			ci.cancel();
+		}
 	}
 
 	/** Grievous: no healing above half health near a Grievous mob. */

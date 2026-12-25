@@ -36,9 +36,9 @@ import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
- * Mob modifiers after Path of Exile 2's: auras (Hindering, Rallying, Grievous, Warding), fight changers (Stunning,
+ * Mob modifiers after Path of Exile 2's: auras (Hindering, Fatiguing, Rallying, Grievous, Warding), fight changers (Stunning,
  * Enraging, Precise, Elusive, Ethereal, Sundering, Devouring, Healer) and ranged ones (Volley, Bombardier,
- * Stormcaller). None of them place or break blocks or start fires.
+ * Stormcaller). Vanilla mobs' special attacks are in {@link MobAttacks}. None of them place or break blocks or start fires.
  */
 public final class MobAbilities {
 	/** Tags on projectiles this class made, so they aren't handled twice and Bombardier fireballs can't burn. */
@@ -58,7 +58,6 @@ public final class MobAbilities {
 	private record Strike(ServerLevel level, Vec3 at, Mob caster, long when) {
 	}
 
-	private static final Map<Mob, Long> LAST_CAST = new WeakHashMap<>();
 	private static final Map<Mob, Long> LAST_HEAL = new WeakHashMap<>();
 	private static final Map<Mob, Integer> SOULS = new WeakHashMap<>();
 	/** Game time until which a player can't heal above half health. */
@@ -78,7 +77,7 @@ public final class MobAbilities {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> preciseParticles(victim));
 		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> preciseParticles(victim));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
-			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit()) {
+			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit(source)) {
 				return;
 			}
 			if (source.getEntity() instanceof Player player && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && source.getWeaponItem() != null
@@ -143,6 +142,12 @@ public final class MobAbilities {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, true), mob);
 			}
 		}
+		double fatiguing = MobModifiers.value(mob, "fatiguing");
+		if (fatiguing > 0) {
+			for (Player player : level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(fatiguing))) {
+				player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 1, true, true), mob);
+			}
+		}
 		double grievous = MobModifiers.value(mob, "grievous");
 		if (grievous > 0) {
 			for (Player player : level.getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(grievous))) {
@@ -183,12 +188,11 @@ public final class MobAbilities {
 		double distance = mob.distanceTo(target);
 		double bombardier = MobModifiers.value(mob, "bombardier");
 		if (bombardier > 0 && distance > 4 && distance < 24 && mob.hasLineOfSight(target)
-				&& now - LAST_CAST.getOrDefault(mob, Long.MIN_VALUE / 2) >= 1200 / bombardier) {
-			LAST_CAST.put(mob, now);
+				&& MobAttacks.ready(mob, "bombardier", 1200 / bombardier)) {
 			bombard(mob, target, level);
 		}
 		double stormcaller = MobModifiers.value(mob, "stormcaller");
-		if (stormcaller > 0 && distance < 24 && mob.tickCount % STORM_EVERY_TICKS < 20 && mob.hasLineOfSight(target)) {
+		if (stormcaller > 0 && distance < 24 && mob.hasLineOfSight(target) && MobAttacks.ready(mob, "stormcaller", STORM_EVERY_TICKS)) {
 			for (int i = 0; i < stormcaller; i++) {
 				Vec3 at = target.position().add(i == 0 ? 0 : mob.getRandom().nextInt(-3, 4), 0, i == 0 ? 0 : mob.getRandom().nextInt(-3, 4));
 				Strike strike = new Strike(level, at, mob, now + STORM_DELAY_TICKS);
@@ -197,6 +201,7 @@ public final class MobAbilities {
 			}
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_ACTIVATE, mob.getSoundSource(), 0.8f, 1.8f);
 		}
+		MobAttacks.tick(mob, target, level);
 	}
 
 	/** Ethereal ignores attackers farther away than its range; Elusive dodges a share of hits. */
@@ -315,15 +320,15 @@ public final class MobAbilities {
 		}
 	}
 
-	/** Whether the damage being dealt comes from a bolt or Bombardier fireball. */
-	public static boolean abilityHit() {
-		return ABILITY_HIT.get();
+	/** Whether the damage comes from a bolt, a Bombardier fireball or one of {@link MobAttacks}. */
+	public static boolean abilityHit(DamageSource source) {
+		return ABILITY_HIT.get() || MobAttacks.isAttack(source);
 	}
 
-	private static void abilityDamage(LivingEntity target, ServerLevel level, DamageSource source, float amount) {
+	static boolean abilityDamage(LivingEntity target, ServerLevel level, DamageSource source, float amount) {
 		ABILITY_HIT.set(true);
 		try {
-			target.hurtServer(level, source, amount);
+			return target.hurtServer(level, source, amount);
 		} finally {
 			ABILITY_HIT.set(false);
 		}

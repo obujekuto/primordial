@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Borrowed attacks (2026-12-25):** 12 new mob modifiers, 60 in all, use vanilla mobs' special attacks: Fanged, Vexing, Illusory, Booming,
+  Gusting, Homing, Brewing, Draconic, Ramming, Launching, Famishing and Fatiguing. A mob starts at most one every 3 seconds, and
+  their damage doesn't grow with rarity. Stunning (mobs and gear) now looks and sounds like a stunned Ravager, without the roar.
 - **Enchanting and anvil prices (2026-12-25):** the enchanting table charges the green number and gives about 2 ranks per 3 levels, books as many
   as gear, with new offers each morning. Anvils only charge for ranks gained, with no prior-work penalty. All prices are on the Settings sheet.
 - **Easy quests stay early (2026-12-25):** Easy quests that needed the Nether, diamonds or obsidian are Medium (reward 3), nether wart is
