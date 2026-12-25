@@ -27,7 +27,7 @@ A year has four seasons of 24 in-game days, shared by the whole server. Twenty b
 | **Autumn** | Leaves turn, ripe crops often give one extra, and it rains more often |
 | **Winter** | 10 °C colder, with snow and ice in the colder biomes. Outdoor crops stop, animals don't breed, and more monsters come out at night |
 
-Build a greenhouse, a solid roof with a campfire near the crops, and they grow at spring speed all year. Snow melts when the season turns, but never the snow you placed yourself.
+Build a greenhouse, a solid roof with a campfire near the crops, and they grow at spring speed all year. One snowfall turns the land white and freezes open water, and one rain clears it again. Snow buries grass and ferns under thicker, uneven drifts, and the same plants come back when it melts. Snow and ice you placed yourself never melt.
 
 ## Temperature
 
@@ -247,7 +247,7 @@ Primordial permanently changes any world it runs in, and removing it later is no
 
 - Chunks store seasonal biomes, which are unknown without the mod.
 - Items carry Primordial enchantments and data; mobs and players store Primordial data.
-- Seasonal snow and ice stay where they are.
+- Seasonal snow and ice stay where they are, and grass buried under them is gone. Remove the mod in summer to keep it.
 
 Back up the world before installing.
 

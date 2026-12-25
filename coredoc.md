@@ -643,9 +643,11 @@ Things to handle:
 - The Adventuring Time advancement and biome tags (used by vanilla for spawns, structures and features) need the variants added, or visiting `forest_winter` will not count as visiting a forest.
 - World generation always uses the base biome, so new terrain is unchanged and only the biome label is swapped afterwards.
 
-**2. Melting (alongside).** Snow comes from vanilla snowfall in the variants cold enough for it, which also lays snow and freezes still water. Vanilla never melts it, so the server does:
+**2. Snow and thaw (alongside).** The land changes within one downfall, in seasonal biomes only. Every ticking chunk is visited once in 32 ticks on average, many columns at a time, so clients redraw fewer chunks than if single blocks changed all the time (`SeasonalSnow`).
 
-- Where a seasonal biome's variant rains, a few random columns per tick within 64 blocks of each player lose their snow layer or surface ice, four times as many while it rains, so the thaw is visible.
+- **Snowfall** covers 99% of the open ground in about 4 minutes, on top of vanilla's own snow. It also freezes open water, all of it rather than from the shore inward. A light level of 10 or more from blocks keeps snow and ice away, as in vanilla.
+- **Rain** where the variant is too warm for snow clears 99% of the snow and ice in about a minute. In dry weather they melt 8 times slower.
+- **Buried grass.** Snowfall replaces grass, ferns, bushes and leaf litter (block tag `primordial:buried_by_snow`) with 2 layers of snow, and tall grass and large ferns with 3, so the snow is uneven and nothing sticks out. The chunk remembers each plant and the thaw puts it back. Digging out the snow digs out the plant. Grass blocks stay alive under up to 3 layers; vanilla turns them to dirt under more than one. Flowers stay visible.
 - Snow and ice placed by players never melt.
 
 An optional resource pack could add more later (custom sounds, seasonal textures), but it is not needed.
@@ -829,7 +831,7 @@ Primordial permanently changes any world it runs in. Removing the mod from an ex
 - Chunks store seasonal biome variants (`primordial:forest_winter` and so on). Without the mod, those biomes are unknown.
 - Items carry Primordial data: rarity and Broken state, and Primordial enchantments.
 - Mobs store their rarity and modifiers; player data stores temperature and wetness.
-- Snow layers and ice placed by seasons stay where they are.
+- Snow layers and ice placed by seasons stay where they are. Grass buried under the snow is gone.
 
 Because of this, server owners should **back up the world before installing**. The README and the mod's first-start log message say so.
 

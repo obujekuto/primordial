@@ -1,6 +1,9 @@
 package obujekuto.primordial.core.data;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import obujekuto.primordial.Primordial;
@@ -19,6 +22,19 @@ public final class PrimordialData {
 	/** Snow and ice placed by players in a chunk, as packed block positions; seasonal melting leaves them. Saved as a list. */
 	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
 			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
+
+	/** Grass and ferns under the snow, by packed position; the thaw puts them back. Saved as a list. */
+	public static final AttachmentType<Long2ObjectOpenHashMap<BlockState>> BURIED_PLANTS = AttachmentRegistry.create(Primordial.id("buried_plants"),
+			builder -> builder.persistent(BuriedPlant.CODEC.listOf().xmap(
+					plants -> plants.stream().collect(Long2ObjectOpenHashMap::new, (map, plant) -> map.put(plant.pos(), plant.state()), Long2ObjectOpenHashMap::putAll),
+					map -> map.long2ObjectEntrySet().stream().map(entry -> new BuriedPlant(entry.getLongKey(), entry.getValue())).toList())));
+
+	private record BuriedPlant(long pos, BlockState state) {
+		private static final Codec<BuriedPlant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Codec.LONG.fieldOf("pos").forGetter(BuriedPlant::pos),
+				BlockState.CODEC.fieldOf("state").forGetter(BuriedPlant::state)
+		).apply(instance, BuriedPlant::new));
+	}
 
 	public static final AttachmentType<ChunkData> CHUNK = AttachmentRegistry.create(Primordial.id("chunk"),
 			builder -> builder.persistent(ChunkData.CODEC).initializer(() -> ChunkData.DEFAULT));

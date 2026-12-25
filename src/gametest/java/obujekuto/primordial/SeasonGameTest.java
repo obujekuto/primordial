@@ -16,7 +16,14 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import java.util.List;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.season.Season;
 import obujekuto.primordial.season.SeasonalBiomes;
@@ -141,6 +148,46 @@ public class SeasonGameTest {
 		chunk.fillBiomes((x, y, z) -> desert);
 		helper.assertFalse(SeasonalBiomes.convert(chunk, Season.WINTER), Component.literal("a desert chunk doesn't change"));
 		chunk.fillBiomes((x, y, z) -> before);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void grassComesBackAfterTheSnow(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos grass = new BlockPos(1, 2, 1), tall = new BlockPos(1, 2, 3), dug = new BlockPos(1, 2, 5);
+		LevelChunk chunk = level.getChunkAt(helper.absolutePos(grass));
+		for (BlockPos plant : List.of(grass, tall, dug)) {
+			helper.setBlock(plant.below(), Blocks.GRASS_BLOCK);
+			level.getChunkAt(helper.absolutePos(plant)).fillBiomes((x, y, z) -> level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.FOREST));
+			SeasonalBiomes.convert(level.getChunkAt(helper.absolutePos(plant)), Season.WINTER);
+		}
+		helper.setBlock(grass, Blocks.SHORT_GRASS);
+		helper.setBlock(dug, Blocks.FERN);
+		DoublePlantBlock.placeAt(level, Blocks.TALL_GRASS.defaultBlockState(), helper.absolutePos(tall), 2);
+		for (BlockPos plant : List.of(grass, tall, dug)) {
+			SeasonalSnow.snow(level, helper.absolutePos(plant));
+			helper.getBlockState(plant.below()).randomTick(level, helper.absolutePos(plant.below()), level.getRandom());
+			helper.assertBlockPresent(Blocks.GRASS_BLOCK, plant.below());
+		}
+		helper.assertBlockProperty(grass, SnowLayerBlock.LAYERS, 2);
+		helper.assertBlockProperty(tall, SnowLayerBlock.LAYERS, 3);
+		helper.assertBlockPresent(Blocks.AIR, tall.above());
+		// saved and loaded
+		var saved = PrimordialData.BURIED_PLANTS.persistenceCodec().encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
+				chunk.getAttached(PrimordialData.BURIED_PLANTS)).getOrThrow();
+		chunk.setAttached(PrimordialData.BURIED_PLANTS, PrimordialData.BURIED_PLANTS.persistenceCodec()
+				.parse(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), saved).getOrThrow());
+		// dug out by a player, then snowed on again
+		helper.setBlock(dug, Blocks.AIR);
+		SeasonalSnow.snow(level, helper.absolutePos(dug));
+		for (BlockPos plant : List.of(grass, tall, dug)) {
+			SeasonalSnow.thaw(level, helper.absolutePos(plant));
+		}
+		helper.assertBlockPresent(Blocks.SHORT_GRASS, grass);
+		helper.assertBlockProperty(tall, DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
+		helper.assertBlockProperty(tall.above(), DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
+		helper.assertBlockPresent(Blocks.AIR, dug);
+		helper.assertBlockProperty(grass.below(), BlockStateProperties.SNOWY, false);
 		helper.succeed();
 	}
 }

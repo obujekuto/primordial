@@ -104,6 +104,8 @@
 		"season.BlockItemMixin",
 		"season.CropGrowthMixin",
 		"season.LevelChunkSectionAccessor",
+		"season.ServerLevelSnowMixin",
+		"season.SpreadingSnowyBlockMixin",
 		"season.VillagerTypeMixin",
 		"world.DoorBlockMixin",
 		"world.LeavesBlockMixin",
