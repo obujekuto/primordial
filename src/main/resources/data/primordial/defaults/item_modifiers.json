@@ -1,4 +1,90 @@
 {
+	"avenging": {
+		"name": "Avenging",
+		"description": "Your next melee hit within 3 s of a block deals more damage",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Damage after a Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"disarming": {
+		"name": "Disarming",
+		"description": "Reeling in a mob can tear its weapon away; it drops as often as on a kill",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "{}% Disarm",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"executing": {
+		"name": "Executing",
+		"description": "More damage to targets below 30% health",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "+{}% Damage to Low Health",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"wolf_armor"
+		],
+		"weight": 10
+	},
+	"keen": {
+		"name": "Keen",
+		"description": "Chance for a melee hit to crit without jumping",
+		"min": 0.025,
+		"max": 0.25,
+		"unit": "{}% Crit Chance",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident"
+		],
+		"weight": 10
+	},
+	"marking": {
+		"name": "Marking",
+		"description": "Hits mark one target at a time: it glows and takes more damage from everything",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "+{}% Damage to Marked Target",
+		"enabled": true,
+		"items": [
+			"trident",
+			"bow",
+			"crossbow",
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"nimble": {
+		"name": "Nimble",
+		"description": "Bow draws faster",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "-{}% Draw Time",
+		"enabled": true,
+		"items": [
+			"bow"
+		],
+		"weight": 10
+	},
 	"long_reach": {
 		"name": "Reaching",
 		"description": "+ entity interaction range",
@@ -12,6 +98,60 @@
 			"trident"
 		],
 		"weight": 3
+	},
+	"reaping": {
+		"name": "Reaping",
+		"description": "Kills can restore hunger",
+		"min": 0.03,
+		"max": 0.3,
+		"unit": "{}% Chance: +2 Hunger on Kill",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"hoe"
+		],
+		"weight": 6
+	},
+	"savage": {
+		"name": "Savage",
+		"description": "+ critical hit damage",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Crit Damage",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"wolf_armor"
+		],
+		"weight": 10
+	},
+	"stunning": {
+		"name": "Stunning",
+		"description": "Chance to stun on hit, on a blocked melee hit or with a fishing hook",
+		"min": 0.015,
+		"max": 0.15,
+		"unit": "{}% Stun Chance",
+		"enabled": true,
+		"items": [
+			"shield",
+			"axe",
+			"mace",
+			"trident",
+			"crossbow",
+			"shovel",
+			"fishing_rod"
+		],
+		"weight": 2
 	},
 	"swift_strike": {
 		"name": "Swift",
@@ -28,6 +168,117 @@
 			"trident"
 		],
 		"weight": 10
+	},
+	"velocity": {
+		"name": "Velocity",
+		"description": "Arrows and fishing hooks fly faster and farther, with the same damage",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Projectile Speed",
+		"enabled": true,
+		"items": [
+			"bow",
+			"crossbow",
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"fire_protection": {
+		"name": "Fire Protection",
+		"description": "Less Fire damage and shorter Fire effects",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Fire Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"frost_protection": {
+		"name": "Frost Protection",
+		"description": "Less Frost damage and shorter Frost effects",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Frost Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"parrying": {
+		"name": "Parrying",
+		"description": "Blocking a melee hit gives the attacker Weakness",
+		"min": 0.5,
+		"max": 5,
+		"unit": "{}s Weakness on Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"poison_protection": {
+		"name": "Poison Protection",
+		"description": "Less Poison damage and shorter Poison effects",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Poison Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"rallying": {
+		"name": "Rallying",
+		"description": "Regeneration II when you drop below 30% health, then a 60 s cooldown",
+		"min": 1,
+		"max": 10,
+		"unit": "{}s Rallying",
+		"enabled": true,
+		"items": [
+			"chestplate",
+			"elytra"
+		],
+		"weight": 2
+	},
+	"ready": {
+		"name": "Ready",
+		"description": "Shield blocks sooner after you raise it",
+		"min": 0.1,
+		"max": 1,
+		"unit": "-{}% Raise Time",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"reflective": {
+		"name": "Reflective",
+		"description": "Chance to send a blocked projectile back at the shooter",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "{}% Reflect Projectiles",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 3
 	},
 	"reinforced": {
 		"name": "Reinforced",
@@ -47,6 +298,45 @@
 		],
 		"weight": 10
 	},
+	"repelling": {
+		"name": "Repelling",
+		"description": "Blocking a melee hit knocks the attacker back",
+		"min": 0.15,
+		"max": 1.5,
+		"unit": "+{} Knockback on Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"resilient": {
+		"name": "Resilient",
+		"description": "Harmful effects wear off sooner",
+		"min": 0.025,
+		"max": 0.25,
+		"unit": "-{}% Harmful Effect Duration",
+		"enabled": true,
+		"items": [
+			"leggings",
+			"elytra",
+			"shield",
+			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"spiked": {
+		"name": "Spiked",
+		"description": "Reflects a share of blocked melee damage to the attacker",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "{}% Reflect on Block",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 10
+	},
 	"steadfast": {
 		"name": "Steadfast",
 		"description": "+ knockback resistance",
@@ -60,6 +350,18 @@
 			"elytra",
 			"shield",
 			"wolf_armor"
+		],
+		"weight": 6
+	},
+	"sturdy": {
+		"name": "Sturdy",
+		"description": "Shield is disabled for less time by axes and maces",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "-{}% Disable Time",
+		"enabled": true,
+		"items": [
+			"shield"
 		],
 		"weight": 6
 	},
@@ -99,42 +401,33 @@
 		],
 		"weight": 6
 	},
-	"fleet": {
-		"name": "Fleet",
-		"description": "+ movement speed",
-		"min": 0.015,
-		"max": 0.15,
-		"unit": "+{}% Speed",
+	"wide": {
+		"name": "Wide",
+		"description": "Shield also blocks hits from the sides and behind",
+		"min": 6,
+		"max": 60,
+		"unit": "+{}° Block Angle per Side",
 		"enabled": true,
 		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"wither_protection": {
+		"name": "Wither Protection",
+		"description": "Less Wither damage and shorter Wither effects",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Wither Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
 			"boots",
 			"wolf_armor"
 		],
-		"weight": 3
-	},
-	"springy": {
-		"name": "Springy",
-		"description": "+ jump strength",
-		"min": 0.015,
-		"max": 0.15,
-		"unit": "+{}% Jump Strength",
-		"enabled": true,
-		"items": [
-			"leggings"
-		],
-		"weight": 3
-	},
-	"stepping": {
-		"name": "Striding",
-		"description": "+ step height",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{} Step Height",
-		"enabled": true,
-		"items": [
-			"boots"
-		],
-		"weight": 3
+		"weight": 6
 	},
 	"insulated": {
 		"name": "Insulated",
@@ -184,20 +477,110 @@
 		],
 		"weight": 6
 	},
-	"far_reach": {
-		"name": "Long-armed",
-		"description": "+ block interaction range",
-		"min": 0.15,
-		"max": 1.5,
-		"unit": "+{} Block Reach",
+	"buoyant": {
+		"name": "Buoyant",
+		"description": "Fly again sooner after a hit knocks you out of the air",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "-{}% Grounded Time",
 		"enabled": true,
 		"items": [
-			"elytra",
-			"pickaxe",
-			"shovel",
-			"hoe"
+			"elytra"
+		],
+		"weight": 6
+	},
+	"fleet": {
+		"name": "Fleet",
+		"description": "+ movement speed",
+		"min": 0.015,
+		"max": 0.15,
+		"unit": "+{}% Speed",
+		"enabled": true,
+		"items": [
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 3
+	},
+	"grappling": {
+		"name": "Grappling",
+		"description": "Reeling in a hook caught on a block pulls you to it; 6 s cooldown and 5 durability per pull",
+		"min": 1,
+		"max": 10,
+		"unit": "Pulls You up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 3
+	},
+	"marching": {
+		"name": "Marching",
+		"description": "Walk faster while blocking",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "+{}% Speed while Blocking",
+		"enabled": true,
+		"items": [
+			"shield"
+		],
+		"weight": 6
+	},
+	"springy": {
+		"name": "Springy",
+		"description": "+ jump strength",
+		"min": 0.015,
+		"max": 0.15,
+		"unit": "+{}% Jump Strength",
+		"enabled": true,
+		"items": [
+			"leggings"
+		],
+		"weight": 3
+	},
+	"stepping": {
+		"name": "Striding",
+		"description": "+ step height",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{} Step Height",
+		"enabled": true,
+		"items": [
+			"boots"
+		],
+		"weight": 3
+	},
+	"surefooted": {
+		"name": "Surefooted",
+		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey)",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Surefooted",
+		"enabled": true,
+		"items": [
+			"boots"
+		],
+		"weight": 6
+	},
+	"crippling": {
+		"name": "Crippling",
+		"description": "Applies Slowness on hit",
+		"min": 0.5,
+		"max": 5,
+		"unit": "{}s Slowness on Hit",
+		"enabled": true,
+		"items": [
+			"sword",
+			"axe",
+			"spear",
+			"mace",
+			"trident",
+			"bow",
+			"crossbow",
+			"fishing_rod",
+			"wolf_armor"
+		],
+		"weight": 6
 	},
 	"frostbitten": {
 		"name": "Frostbitten",
@@ -254,44 +637,6 @@
 		],
 		"weight": 3
 	},
-	"withering": {
-		"name": "Withering",
-		"description": "Adds Wither damage to hits and applies Wither",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Wither Damage",
-		"enabled": true,
-		"items": [
-			"sword",
-			"axe",
-			"spear",
-			"mace",
-			"trident",
-			"bow",
-			"crossbow"
-		],
-		"weight": 2
-	},
-	"crippling": {
-		"name": "Crippling",
-		"description": "Applies Slowness on hit",
-		"min": 0.5,
-		"max": 5,
-		"unit": "{}s Slowness on Hit",
-		"enabled": true,
-		"items": [
-			"sword",
-			"axe",
-			"spear",
-			"mace",
-			"trident",
-			"bow",
-			"crossbow",
-			"fishing_rod",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
 	"weakening": {
 		"name": "Weakening",
 		"description": "Applies Weakness on hit",
@@ -312,40 +657,12 @@
 		],
 		"weight": 6
 	},
-	"surefooted": {
-		"name": "Surefooted",
-		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey)",
+	"withering": {
+		"name": "Withering",
+		"description": "Adds Wither damage to hits and applies Wither",
 		"min": 0.05,
 		"max": 0.5,
-		"unit": "+{}% Surefooted",
-		"enabled": true,
-		"items": [
-			"boots"
-		],
-		"weight": 6
-	},
-	"keen": {
-		"name": "Keen",
-		"description": "Chance for a melee hit to crit without jumping",
-		"min": 0.025,
-		"max": 0.25,
-		"unit": "{}% Crit Chance",
-		"enabled": true,
-		"items": [
-			"sword",
-			"axe",
-			"spear",
-			"mace",
-			"trident"
-		],
-		"weight": 10
-	},
-	"savage": {
-		"name": "Savage",
-		"description": "+ critical hit damage",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Crit Damage",
+		"unit": "+{}% Wither Damage",
 		"enabled": true,
 		"items": [
 			"sword",
@@ -353,21 +670,161 @@
 			"spear",
 			"mace",
 			"trident",
-			"wolf_armor"
+			"bow",
+			"crossbow"
+		],
+		"weight": 2
+	},
+	"aerial": {
+		"name": "Aerial",
+		"description": "Less mining slowdown while off the ground; a tool and an elytra add up, never past ground speed",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "-{}% Mining Slowdown in Air",
+		"enabled": true,
+		"items": [
+			"elytra",
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		],
+		"weight": 6
+	},
+	"barbed": {
+		"name": "Barbed",
+		"description": "Fish stay on the hook longer",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{}% Bite Time",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
 		],
 		"weight": 10
 	},
-	"smelting": {
-		"name": "Smelting",
-		"description": "Chance for broken blocks to drop smelted, and catches to come out cooked",
-		"min": 0.06,
-		"max": 0.6,
-		"unit": "{}% Auto-smelt",
+	"bountiful": {
+		"name": "Bountiful",
+		"description": "Chance of an extra catch, or of a double crop harvest",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Double Catch or Crops",
+		"enabled": true,
+		"items": [
+			"hoe",
+			"fishing_rod"
+		],
+		"weight": 10
+	},
+	"discerning": {
+		"name": "Discerning",
+		"description": "Chance to catch a fish instead of junk",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Junk to Fish",
+		"enabled": true,
+		"items": [
+			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"enriching": {
+		"name": "Enriching",
+		"description": "More XP from ores and fishing",
+		"min": 0.1,
+		"max": 1,
+		"unit": "+{}% XP",
 		"enabled": true,
 		"items": [
 			"pickaxe",
-			"shovel",
 			"fishing_rod"
+		],
+		"weight": 6
+	},
+	"excavating": {
+		"name": "Excavating",
+		"description": "Digging also digs connected blocks of the same kind, never below the first",
+		"min": 2,
+		"max": 20,
+		"unit": "Digs up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 2
+	},
+	"felling": {
+		"name": "Felling",
+		"description": "Felling a log breaks the logs above it",
+		"min": 8,
+		"max": 80,
+		"unit": "Fells up to {} Logs",
+		"enabled": true,
+		"items": [
+			"axe"
+		],
+		"weight": 2
+	},
+	"foraging": {
+		"name": "Foraging",
+		"description": "Chance to find fruit in leaves and vegetables in grass",
+		"min": 0.01,
+		"max": 0.05,
+		"unit": "{}% Foraging",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 6
+	},
+	"harvesting": {
+		"name": "Harvesting",
+		"description": "Breaking a grown crop also harvests and replants grown crops around it",
+		"min": 2,
+		"max": 20,
+		"unit": "Harvests up to {} Crops",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 3
+	},
+	"hearty": {
+		"name": "Hearty",
+		"description": "Food gives more saturation",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "+{}% Food Saturation",
+		"enabled": true,
+		"items": [
+			"helmet"
+		],
+		"weight": 6
+	},
+	"invigorating": {
+		"name": "Invigorating",
+		"description": "Mining an ore heals you, except with Silk Touch",
+		"min": 0.2,
+		"max": 2,
+		"unit": "+{} Health per Ore",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 6
+	},
+	"far_reach": {
+		"name": "Long-armed",
+		"description": "+ block interaction range",
+		"min": 0.15,
+		"max": 1.5,
+		"unit": "+{} Block Reach",
+		"enabled": true,
+		"items": [
+			"elytra",
+			"pickaxe",
+			"shovel",
+			"hoe"
 		],
 		"weight": 3
 	},
@@ -387,77 +844,6 @@
 		],
 		"weight": 3
 	},
-	"spiked": {
-		"name": "Spiked",
-		"description": "Reflects a share of blocked melee damage to the attacker",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "{}% Reflect on Block",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 10
-	},
-	"parrying": {
-		"name": "Parrying",
-		"description": "Blocking a melee hit gives the attacker Weakness",
-		"min": 0.5,
-		"max": 5,
-		"unit": "{}s Weakness on Block",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"bountiful": {
-		"name": "Bountiful",
-		"description": "Chance of an extra catch, or of a double crop harvest",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "{}% Double Catch or Crops",
-		"enabled": true,
-		"items": [
-			"hoe",
-			"fishing_rod"
-		],
-		"weight": 10
-	},
-	"executing": {
-		"name": "Executing",
-		"description": "More damage to targets below 30% health",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "+{}% Damage to Low Health",
-		"enabled": true,
-		"items": [
-			"sword",
-			"axe",
-			"spear",
-			"mace",
-			"trident",
-			"bow",
-			"crossbow",
-			"wolf_armor"
-		],
-		"weight": 10
-	},
-	"resilient": {
-		"name": "Resilient",
-		"description": "Harmful effects wear off sooner",
-		"min": 0.025,
-		"max": 0.25,
-		"unit": "-{}% Harmful Effect Duration",
-		"enabled": true,
-		"items": [
-			"leggings",
-			"elytra",
-			"shield",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
 	"nightsight": {
 		"name": "Nightsight",
 		"description": "Night Vision while worn, in light at or below a level that rises with rank",
@@ -469,257 +855,6 @@
 			"helmet"
 		],
 		"weight": 2
-	},
-	"fire_protection": {
-		"name": "Fire Protection",
-		"description": "Less Fire damage and shorter Fire effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Fire Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
-	"frost_protection": {
-		"name": "Frost Protection",
-		"description": "Less Frost damage and shorter Frost effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Frost Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
-	"poison_protection": {
-		"name": "Poison Protection",
-		"description": "Less Poison damage and shorter Poison effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Poison Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
-	"wither_protection": {
-		"name": "Wither Protection",
-		"description": "Less Wither damage and shorter Wither effects",
-		"min": 0.02,
-		"max": 0.2,
-		"unit": "{}% Wither Resistance",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots",
-			"wolf_armor"
-		],
-		"weight": 6
-	},
-	"velocity": {
-		"name": "Velocity",
-		"description": "Arrows and fishing hooks fly faster and farther, with the same damage",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Projectile Speed",
-		"enabled": true,
-		"items": [
-			"bow",
-			"crossbow",
-			"fishing_rod"
-		],
-		"weight": 6
-	},
-	"stunning": {
-		"name": "Stunning",
-		"description": "Chance to stun on hit, on a blocked melee hit or with a fishing hook",
-		"min": 0.015,
-		"max": 0.15,
-		"unit": "{}% Stun Chance",
-		"enabled": true,
-		"items": [
-			"shield",
-			"axe",
-			"mace",
-			"trident",
-			"crossbow",
-			"shovel",
-			"fishing_rod"
-		],
-		"weight": 2
-	},
-	"hearty": {
-		"name": "Hearty",
-		"description": "Food gives more saturation",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Food Saturation",
-		"enabled": true,
-		"items": [
-			"helmet"
-		],
-		"weight": 6
-	},
-	"rallying": {
-		"name": "Rallying",
-		"description": "Regeneration II when you drop below 30% health, then a 60 s cooldown",
-		"min": 1,
-		"max": 10,
-		"unit": "{}s Rallying",
-		"enabled": true,
-		"items": [
-			"chestplate",
-			"elytra"
-		],
-		"weight": 2
-	},
-	"reflective": {
-		"name": "Reflective",
-		"description": "Chance to send a blocked projectile back at the shooter",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "{}% Reflect Projectiles",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 3
-	},
-	"sturdy": {
-		"name": "Sturdy",
-		"description": "Shield is disabled for less time by axes and maces",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "-{}% Disable Time",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"marking": {
-		"name": "Marking",
-		"description": "Hits mark one target at a time: it glows and takes more damage from everything",
-		"min": 0.03,
-		"max": 0.3,
-		"unit": "+{}% Damage to Marked Target",
-		"enabled": true,
-		"items": [
-			"trident",
-			"bow",
-			"crossbow",
-			"fishing_rod"
-		],
-		"weight": 6
-	},
-	"reaping": {
-		"name": "Reaping",
-		"description": "Kills can restore hunger",
-		"min": 0.03,
-		"max": 0.3,
-		"unit": "{}% Chance: +2 Hunger on Kill",
-		"enabled": true,
-		"items": [
-			"sword",
-			"axe",
-			"spear",
-			"mace",
-			"trident",
-			"bow",
-			"crossbow",
-			"hoe"
-		],
-		"weight": 6
-	},
-	"reeling": {
-		"name": "Reeling",
-		"description": "Reeling pulls mobs harder",
-		"min": 0.1,
-		"max": 1,
-		"unit": "+{}% Hook Pull",
-		"enabled": true,
-		"items": [
-			"fishing_rod"
-		],
-		"weight": 6
-	},
-	"harvesting": {
-		"name": "Harvesting",
-		"description": "Breaking a grown crop also harvests and replants grown crops around it",
-		"min": 2,
-		"max": 20,
-		"unit": "Harvests up to {} Crops",
-		"enabled": true,
-		"items": [
-			"hoe"
-		],
-		"weight": 3
-	},
-	"felling": {
-		"name": "Felling",
-		"description": "Felling a log breaks the logs above it",
-		"min": 8,
-		"max": 80,
-		"unit": "Fells up to {} Logs",
-		"enabled": true,
-		"items": [
-			"axe"
-		],
-		"weight": 2
-	},
-	"veining": {
-		"name": "Veining",
-		"description": "Mining an ore also mines connected ore of the same kind",
-		"min": 2,
-		"max": 20,
-		"unit": "Mines up to {} Ores",
-		"enabled": true,
-		"items": [
-			"pickaxe"
-		],
-		"weight": 2
-	},
-	"sifting": {
-		"name": "Sifting",
-		"description": "Chance to find flint, clay or bones in gravel, sand and dirt",
-		"min": 0.01,
-		"max": 0.1,
-		"unit": "{}% Sifting",
-		"enabled": true,
-		"items": [
-			"shovel"
-		],
-		"weight": 6
-	},
-	"nimble": {
-		"name": "Nimble",
-		"description": "Bow draws faster",
-		"min": 0.03,
-		"max": 0.3,
-		"unit": "-{}% Draw Time",
-		"enabled": true,
-		"items": [
-			"bow"
-		],
-		"weight": 10
 	},
 	"prospecting": {
 		"name": "Prospecting",
@@ -733,142 +868,29 @@
 		],
 		"weight": 6
 	},
-	"tilling": {
-		"name": "Tilling",
-		"description": "Tilling also tills the blocks around it",
-		"min": 2,
-		"max": 20,
-		"unit": "Tills up to {} Blocks",
+	"pruning": {
+		"name": "Pruning",
+		"description": "Breaking leaves breaks the leaves around them",
+		"min": 4,
+		"max": 40,
+		"unit": "Prunes up to {} Leaves",
 		"enabled": true,
 		"items": [
 			"hoe"
 		],
 		"weight": 3
 	},
-	"repelling": {
-		"name": "Repelling",
-		"description": "Blocking a melee hit knocks the attacker back",
-		"min": 0.15,
-		"max": 1.5,
-		"unit": "+{} Knockback on Block",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"marching": {
-		"name": "Marching",
-		"description": "Walk faster while blocking",
-		"min": 0.06,
-		"max": 0.6,
-		"unit": "+{}% Speed while Blocking",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"ready": {
-		"name": "Ready",
-		"description": "Shield blocks sooner after you raise it",
+	"reeling": {
+		"name": "Reeling",
+		"description": "Reeling pulls mobs harder",
 		"min": 0.1,
 		"max": 1,
-		"unit": "-{}% Raise Time",
+		"unit": "+{}% Hook Pull",
 		"enabled": true,
 		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"wide": {
-		"name": "Wide",
-		"description": "Shield also blocks hits from the sides and behind",
-		"min": 6,
-		"max": 60,
-		"unit": "+{}° Block Angle per Side",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"avenging": {
-		"name": "Avenging",
-		"description": "Your next melee hit within 3 s of a block deals more damage",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Damage after a Block",
-		"enabled": true,
-		"items": [
-			"shield"
-		],
-		"weight": 6
-	},
-	"aerial": {
-		"name": "Aerial",
-		"description": "Less mining slowdown while off the ground; a tool and an elytra add up, never past ground speed",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "-{}% Mining Slowdown in Air",
-		"enabled": true,
-		"items": [
-			"elytra",
-			"axe",
-			"pickaxe",
-			"shovel",
-			"hoe"
-		],
-		"weight": 6
-	},
-	"buoyant": {
-		"name": "Buoyant",
-		"description": "Fly again sooner after a hit knocks you out of the air",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "-{}% Grounded Time",
-		"enabled": true,
-		"items": [
-			"elytra"
-		],
-		"weight": 6
-	},
-	"enriching": {
-		"name": "Enriching",
-		"description": "More XP from ores and fishing",
-		"min": 0.1,
-		"max": 1,
-		"unit": "+{}% XP",
-		"enabled": true,
-		"items": [
-			"pickaxe",
 			"fishing_rod"
 		],
 		"weight": 6
-	},
-	"invigorating": {
-		"name": "Invigorating",
-		"description": "Mining an ore heals you, except with Silk Touch",
-		"min": 0.2,
-		"max": 2,
-		"unit": "+{} Health per Ore",
-		"enabled": true,
-		"items": [
-			"pickaxe"
-		],
-		"weight": 6
-	},
-	"tunneling": {
-		"name": "Tunneling",
-		"description": "Mining stone at head height or above can also mine the stone below it, never below your feet",
-		"min": 0.1,
-		"max": 1,
-		"unit": "{}% Mine Stone Below Too",
-		"enabled": true,
-		"items": [
-			"pickaxe"
-		],
-		"weight": 3
 	},
 	"resonant": {
 		"name": "Resonant",
@@ -882,51 +904,41 @@
 		],
 		"weight": 2
 	},
-	"excavating": {
-		"name": "Excavating",
-		"description": "Digging also digs connected blocks of the same kind, never below the first",
-		"min": 2,
-		"max": 20,
-		"unit": "Digs up to {} Blocks",
-		"enabled": true,
-		"items": [
-			"shovel"
-		],
-		"weight": 2
-	},
-	"unearthing": {
-		"name": "Unearthing",
-		"description": "Digging dirt, sand or gravel rarely turns up an archaeology find",
-		"min": 2000,
-		"max": 200,
-		"unit": "Old Find in 1 of {} Blocks",
-		"enabled": true,
-		"items": [
-			"shovel"
-		],
-		"weight": 3
-	},
-	"trailblazing": {
-		"name": "Trailblazing",
-		"description": "Making a path also makes paths around it",
-		"min": 2,
-		"max": 20,
-		"unit": "Paths up to {} Blocks",
-		"enabled": true,
-		"items": [
-			"shovel"
-		],
-		"weight": 3
-	},
-	"pruning": {
-		"name": "Pruning",
-		"description": "Breaking leaves breaks the leaves around them",
-		"min": 4,
-		"max": 40,
-		"unit": "Prunes up to {} Leaves",
+	"shepherding": {
+		"name": "Shepherding",
+		"description": "Farm animals nearby follow you while you hold it",
+		"min": 3,
+		"max": 12,
+		"unit": "Animals Follow within {} Blocks",
 		"enabled": true,
 		"items": [
 			"hoe"
+		],
+		"weight": 3
+	},
+	"sifting": {
+		"name": "Sifting",
+		"description": "Chance to find flint, clay or bones in gravel, sand and dirt",
+		"min": 0.01,
+		"max": 0.1,
+		"unit": "{}% Sifting",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 6
+	},
+	"smelting": {
+		"name": "Smelting",
+		"description": "Chance for broken blocks to drop smelted, and catches to come out cooked",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "{}% Auto-smelt",
+		"enabled": true,
+		"items": [
+			"pickaxe",
+			"shovel",
+			"fishing_rod"
 		],
 		"weight": 3
 	},
@@ -942,6 +954,66 @@
 		],
 		"weight": 3
 	},
+	"tilling": {
+		"name": "Tilling",
+		"description": "Tilling also tills the blocks around it",
+		"min": 2,
+		"max": 20,
+		"unit": "Tills up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"hoe"
+		],
+		"weight": 3
+	},
+	"trailblazing": {
+		"name": "Trailblazing",
+		"description": "Making a path also makes paths around it",
+		"min": 2,
+		"max": 20,
+		"unit": "Paths up to {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 3
+	},
+	"tunneling": {
+		"name": "Tunneling",
+		"description": "Mining stone at head height or above can also mine the stone below it, never below your feet",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Mine Stone Below Too",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 3
+	},
+	"unearthing": {
+		"name": "Unearthing",
+		"description": "Digging dirt, sand or gravel rarely turns up an archaeology find",
+		"min": 2000,
+		"max": 200,
+		"unit": "Old Find in 1 of {} Blocks",
+		"enabled": true,
+		"items": [
+			"shovel"
+		],
+		"weight": 3
+	},
+	"veining": {
+		"name": "Veining",
+		"description": "Mining an ore also mines connected ore of the same kind",
+		"min": 2,
+		"max": 20,
+		"unit": "Mines up to {} Ores",
+		"enabled": true,
+		"items": [
+			"pickaxe"
+		],
+		"weight": 2
+	},
 	"verdant": {
 		"name": "Verdant",
 		"description": "Chance for a replanted crop to start one stage grown",
@@ -951,78 +1023,6 @@
 		"enabled": true,
 		"items": [
 			"hoe"
-		],
-		"weight": 6
-	},
-	"foraging": {
-		"name": "Foraging",
-		"description": "Chance to find fruit in leaves and vegetables in grass",
-		"min": 0.01,
-		"max": 0.05,
-		"unit": "{}% Foraging",
-		"enabled": true,
-		"items": [
-			"hoe"
-		],
-		"weight": 6
-	},
-	"shepherding": {
-		"name": "Shepherding",
-		"description": "Farm animals nearby follow you while you hold it",
-		"min": 3,
-		"max": 12,
-		"unit": "Animals Follow within {} Blocks",
-		"enabled": true,
-		"items": [
-			"hoe"
-		],
-		"weight": 3
-	},
-	"grappling": {
-		"name": "Grappling",
-		"description": "Reeling in a hook caught on a block pulls you to it; 6 s cooldown and 5 durability per pull",
-		"min": 1,
-		"max": 10,
-		"unit": "Pulls You up to {} Blocks",
-		"enabled": true,
-		"items": [
-			"fishing_rod"
-		],
-		"weight": 3
-	},
-	"discerning": {
-		"name": "Discerning",
-		"description": "Chance to catch a fish instead of junk",
-		"min": 0.1,
-		"max": 1,
-		"unit": "{}% Junk to Fish",
-		"enabled": true,
-		"items": [
-			"fishing_rod"
-		],
-		"weight": 6
-	},
-	"barbed": {
-		"name": "Barbed",
-		"description": "Fish stay on the hook longer",
-		"min": 0.2,
-		"max": 2,
-		"unit": "+{}% Bite Time",
-		"enabled": true,
-		"items": [
-			"fishing_rod"
-		],
-		"weight": 10
-	},
-	"disarming": {
-		"name": "Disarming",
-		"description": "Reeling in a mob can tear its weapon away; it drops as often as on a kill",
-		"min": 0.03,
-		"max": 0.3,
-		"unit": "{}% Disarm",
-		"enabled": true,
-		"items": [
-			"fishing_rod"
 		],
 		"weight": 6
 	}

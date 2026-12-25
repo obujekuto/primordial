@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Protections and one enchantment sheet (2026-12-25):** all seven protections 4% per rank, 40% at X, so two pieces reach
+  that kind's 80% cap; still one per piece. Physical Protection is Melee Protection (`melee_protection`), melee hits only as
+  before. The Item modifiers sheet lists every enchantment; Type Vanilla goes to `vanilla_enchants.json`. The Vanilla enchants
+  and vanilla reference sheets are gone, and ARMOR REBALANCE is one table per subject (`armor.json` has the Turtle Shell too).
 - **Summoner and Illusory apart (2026-12-25):** Summoner calls 3 real copies (`value`), 70% size with half the health and damage. Illusory is
   the Illusioner's mirror spell: the mob is invisible among 4 decoys that move with it and scatter when it is hit. Borrowed attacks
   now have the vanilla wind-ups, sounds and particles a client can show. Endermites, Silverfish, Iron Golems, Polar Bears and Goats

@@ -1,9 +1,9 @@
-"""Writes the datapack enchantments: one for every item modifier, and a Primordial copy of every vanilla enchantment on
-the Vanilla enchants sheet, so Primordial never changes vanilla's own enchantments.
+"""Writes the datapack enchantments: one for every item modifier, and a Primordial copy of every vanilla enchantment
+on the Item modifiers sheet (Type Vanilla), so Primordial never changes vanilla's own enchantments.
 
 Reads the exported defaults (src/main/resources/data/primordial/defaults/item_modifiers.json and vanilla_enchants.json,
 from tools/export_defaults.py). Each modifier becomes data/primordial/enchantment/<id>.json, supporting every item in
-#primordial:modifiable. Each vanilla enchantment on the sheet becomes data/primordial/enchantment/<id>.json, copied from
+#primordial:modifiable. Each copy becomes data/primordial/enchantment/<id>.json, copied from
 vanilla's (same name, effects and items) with its exclusive set pointing at #primordial:exclusive_set/<set>, which holds
 the copies and vanilla's own set, so the copies keep vanilla's exclusivity with each other and with the originals. Top
 rank, weight, slots and ranked effects are set from the config when the server starts (ItemModifiers.register), and the
@@ -34,12 +34,13 @@ SWAPPED_TAGS = ["non_treasure", "treasure", "on_random_loot", "tradeable"]
 # tags that give an enchantment behaviour: the copies join the vanilla originals
 BEHAVIOUR_TAGS = ["prevents_bee_spawns_when_mining", "prevents_decorated_pot_shattering", "prevents_ice_melting",
                   "prevents_infested_spawns", "smelts_loot"]
+# copies whose id isn't vanilla's -> the vanilla enchantment they copy
+RENAMED = {"melee_protection": "protection"}
 # what Primordial's copies change from vanilla's own definitions
 COPY_CHANGES = {
-    # Physical Protection: melee hits only
-    "protection": lambda e: (e.update(description={"text": "Physical Protection"}),
-                             e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"].update(
-                                 tags=[{"expected": True, "id": "#primordial:melee"}])),
+    "melee_protection": lambda e: (e.update(description={"text": "Melee Protection"}),
+                                   e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"].update(
+                                       tags=[{"expected": True, "id": "#primordial:melee"}])),
     "power": lambda e: e.update(supported_items="#primordial:launchers"),
     "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
 }
@@ -63,7 +64,7 @@ def main():
     write(MODIFIABLE, {"values": [f"#primordial:modifier_types/{t}" for t in TYPES]})
 
     # vanilla id -> Primordial id, for every vanilla enchantment Primordial replaces
-    swap = {f"minecraft:{id_}": f"primordial:{id_}" for id_ in copies}
+    swap = {f"minecraft:{RENAMED.get(id_, id_)}": f"primordial:{id_}" for id_ in copies}
     swap["minecraft:fire_protection"] = "primordial:fire_protection"
 
     def swapped(values):
@@ -76,7 +77,7 @@ def main():
 
     exclusive_sets = {}
     for id_, copy in copies.items():
-        enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{id_}.json"))
+        enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{RENAMED.get(id_, id_)}.json"))
         vanilla_set = enchantment.get("exclusive_set")
         if isinstance(vanilla_set, str) and vanilla_set.startswith("#minecraft:"):
             name = vanilla_set.removeprefix("#minecraft:")

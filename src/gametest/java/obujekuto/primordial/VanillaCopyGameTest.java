@@ -42,7 +42,7 @@ public class VanillaCopyGameTest {
 		helper.assertValueEqual(enchantment(helper, Enchantments.MULTISHOT).value().getMaxLevel(), 1, Component.literal("vanilla Multishot top level"));
 		helper.assertValueEqual(enchantment(helper, Enchantments.PROTECTION).value().description().getString(), "Protection",
 				Component.literal("vanilla Protection keeps its name"));
-		helper.assertValueEqual(enchantment(helper, VanillaRanks.PROTECTION).value().description().getString(), "Physical Protection",
+		helper.assertValueEqual(enchantment(helper, VanillaRanks.MELEE_PROTECTION).value().description().getString(), "Melee Protection",
 				Component.literal("the copy's name"));
 		var pig = helper.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(1, 2, 1));
 		helper.assertValueEqual(EnchantmentHelper.modifyDamage(helper.getLevel(), enchanted(helper, Items.IRON_SWORD, Enchantments.SHARPNESS, 5), pig,
@@ -54,7 +54,7 @@ public class VanillaCopyGameTest {
 		for (var tag : java.util.List.of(EnchantmentTags.IN_ENCHANTING_TABLE, EnchantmentTags.ON_RANDOM_LOOT, EnchantmentTags.TRADEABLE,
 				EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT, EnchantmentTags.ON_TRADED_EQUIPMENT)) {
 			helper.assertFalse(enchantment(helper, Enchantments.PROTECTION).is(tag), Component.literal("vanilla Protection not in " + tag.location()));
-			helper.assertTrue(enchantment(helper, VanillaRanks.PROTECTION).is(tag), Component.literal("Physical Protection in " + tag.location()));
+			helper.assertTrue(enchantment(helper, VanillaRanks.MELEE_PROTECTION).is(tag), Component.literal("Melee Protection in " + tag.location()));
 		}
 		helper.assertFalse(enchantment(helper, Enchantments.FIRE_PROTECTION).is(EnchantmentTags.TRADEABLE), Component.literal("vanilla Fire Protection not traded"));
 		helper.succeed();
@@ -63,13 +63,13 @@ public class VanillaCopyGameTest {
 	@GameTest
 	public void copiesKeepVanillaExclusivity(GameTestHelper helper) {
 		String[][] exclusive = {{"sharpness", "smite"}, {"sharpness", "breach"}, {"infinity", "mending"}, {"multishot", "piercing"},
-				{"protection", "fire_protection"}, {"blast_protection", "projectile_protection"}, {"fortune", "silk_touch"},
+				{"melee_protection", "fire_protection"}, {"blast_protection", "projectile_protection"}, {"fortune", "silk_touch"},
 				{"depth_strider", "frost_walker"}, {"riptide", "loyalty"}, {"insulated", "permeable"}};
 		for (String[] pair : exclusive) {
 			helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(pair[0])), enchantment(helper, key(pair[1]))),
 					Component.literal(pair[0] + " with " + pair[1]));
 		}
-		String[] protections = {"protection", "projectile_protection", "blast_protection", "fire_protection", "frost_protection", "poison_protection",
+		String[] protections = {"melee_protection", "projectile_protection", "blast_protection", "fire_protection", "frost_protection", "poison_protection",
 				"wither_protection"};
 		for (String one : protections) {
 			for (String other : protections) {
@@ -112,11 +112,11 @@ public class VanillaCopyGameTest {
 
 		ItemStack book = EnchantmentHelper.createBook(new EnchantmentInstance(enchantment(helper, Enchantments.FIRE_PROTECTION), 4));
 		VanillaRanks.convert(book, helper.getLevel().registryAccess());
-		helper.assertValueEqual(book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(enchantment(helper, VanillaRanks.FIRE_PROTECTION)), 10,
-				Component.literal("Fire Protection IV (32%) becomes Primordial's at X (20%), the closest"));
+		helper.assertValueEqual(book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).getLevel(enchantment(helper, VanillaRanks.FIRE_PROTECTION)), 8,
+				Component.literal("Fire Protection IV (32%) becomes Primordial's VIII"));
 		ItemStack helmet = enchanted(helper, Items.IRON_HELMET, Enchantments.PROTECTION, 4);
 		VanillaRanks.convert(helmet, helper.getLevel().registryAccess());
-		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.PROTECTION)), 8, Component.literal("Protection IV (16%) becomes Physical Protection VIII"));
+		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.MELEE_PROTECTION)), 4, Component.literal("Protection IV (16%) becomes Melee Protection IV"));
 		ItemStack boots = enchanted(helper, Items.IRON_BOOTS, Enchantments.FEATHER_FALLING, 2);
 		VanillaRanks.convert(boots, helper.getLevel().registryAccess());
 		helper.assertValueEqual(boots.getEnchantments().getLevel(enchantment(helper, VanillaRanks.FEATHER_FALLING)), 4, Component.literal("Feather Falling II (24%) becomes IV"));

@@ -135,7 +135,7 @@ public final class ItemModifiers {
 				BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).ifPresent(listed -> context.modify(List.of(listed),
 						(builder, registries, item) -> builder.set(DataComponents.ENCHANTABLE, new Enchantable(value.intValue()))))));
 		// Primordial enchantments support every modifiable item, and the config decides which types each one takes;
-		// the Vanilla enchants sheet decides it for the copies of vanilla's on the item types it knows.
+		// vanilla_enchants.json decides it for the copies of vanilla's on the item types it knows.
 		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) -> {
 			ResourceKey<Enchantment> key = enchantment.unwrapKey().orElse(null);
 			String type = type(stack);

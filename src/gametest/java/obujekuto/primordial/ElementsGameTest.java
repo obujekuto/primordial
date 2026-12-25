@@ -50,18 +50,18 @@ public class ElementsGameTest {
 	}
 
 	@GameTest
-	public void physicalProtectionCutsOnlyMelee(GameTestHelper helper) {
+	public void meleeProtectionCutsOnlyMelee(GameTestHelper helper) {
 		// pigs get no modifiers, so no resistances of their own
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		pig.setHealth(10);
 		ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
-		chestplate.enchant(enchantment(helper, Primordial.id("protection")), 4);
+		chestplate.enchant(enchantment(helper, Primordial.id("melee_protection")), 4);
 		pig.setItemSlot(EquipmentSlot.CHEST, chestplate);
 		var level = helper.getLevel();
 		var wither = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
 				.getOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Primordial.id("wither"))));
 		pig.hurtServer(level, wither, 4);
-		helper.assertValueEqual(pig.getHealth(), 6f, Component.literal("a wither hit ignores armor and Physical Protection"));
+		helper.assertValueEqual(pig.getHealth(), 6f, Component.literal("a wither hit ignores armor and Melee Protection"));
 		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
 		var player = helper.makeMockServerPlayerInLevel();
 		var sources = level.damageSources();
@@ -77,24 +77,28 @@ public class ElementsGameTest {
 	}
 
 	@GameTest
-	public void fullSetsReachTheCap(GameTestHelper helper) {
+	public void twoPiecesReachTheCap(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
-		var protection = enchantment(helper, Primordial.id("protection"));
-		var hit = level.damageSources().mobAttack(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3)));
+		var protection = enchantment(helper, Primordial.id("melee_protection"));
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
+		var hit = level.damageSources().mobAttack(zombie);
+		var arrow = level.damageSources().arrow(new Arrow(level, zombie, new ItemStack(Items.ARROW), null), zombie);
 		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
 			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
-			piece.enchant(protection, 10);
+			piece.enchant(slot == EquipmentSlot.HEAD || slot == EquipmentSlot.CHEST ? protection : enchantment(helper, Primordial.id("projectile_protection")), 10);
 			pig.setItemSlot(slot, piece);
 		}
-		helper.assertTrue(Math.abs(EnchantmentHelper.getDamageProtection(level, pig, hit) - 20) < 1e-4,
-				Component.literal("four pieces of Physical Protection X are exactly vanilla's cap of 20 points, 80%"));
+		for (var source : List.of(hit, arrow)) {
+			helper.assertTrue(Math.abs(EnchantmentHelper.getDamageProtection(level, pig, source) - 20) < 1e-4,
+					Component.literal("two pieces at X are exactly vanilla's cap of 20 points, 80%, against " + source.getMsgId()));
+		}
 		var solo = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
 		ItemStack helmet = new ItemStack(Items.IRON_HELMET);
 		helmet.enchant(protection, 5);
 		solo.setItemSlot(EquipmentSlot.HEAD, helmet);
 		float points = EnchantmentHelper.getDamageProtection(level, solo, hit);
-		helper.assertTrue(Math.abs(points - 2.5) < 1e-4, Component.literal("one piece at V: 2.5 points, 10%, got " + points));
+		helper.assertTrue(Math.abs(points - 5) < 1e-4, Component.literal("one piece at V: 5 points, 20%, got " + points));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
@@ -109,13 +113,13 @@ public class ElementsGameTest {
 		ItemStack chestplate = new ItemStack(Items.IRON_CHESTPLATE);
 		chestplate.enchant(enchantment(helper, Primordial.id("poison_protection")), 10);
 		player.setItemSlot(EquipmentSlot.CHEST, chestplate);
-		helper.assertValueEqual(Elements.resistance(player, Elements.Element.POISON), 0.2, Component.literal("Poison Protection X"));
-		for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.CHEST)) {
-			ItemStack piece = player.getItemBySlot(slot).isEmpty() ? new ItemStack(Items.IRON_BOOTS) : player.getItemBySlot(slot);
+		helper.assertValueEqual(Elements.resistance(player, Elements.Element.POISON), 0.4, Component.literal("Poison Protection X"));
+		for (EquipmentSlot slot : List.of(EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
 			piece.enchant(enchantment(helper, Primordial.id("fire_protection")), 10);
 			player.setItemSlot(slot, piece);
 		}
-		helper.assertValueEqual(Elements.resistance(player, Elements.Element.FIRE), 0.8, Component.literal("four Fire Protection X pieces hit the cap"));
+		helper.assertValueEqual(Elements.resistance(player, Elements.Element.FIRE), 0.8, Component.literal("two Fire Protection X pieces hit the cap"));
 		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		helper.assertValueEqual(Elements.resistance(zombie, Elements.Element.POISON), 1.0, Component.literal("undead ignore poison"));
 		helper.succeed();
@@ -127,7 +131,7 @@ public class ElementsGameTest {
 		// mock players are creative, and no player can be hurt before their client has loaded the world
 		player.setGameMode(GameType.SURVIVAL);
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+		for (var slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.FEET)) {
 			ItemStack piece = new ItemStack(Items.IRON_BOOTS);
 			piece.enchant(enchantment(helper, Primordial.id("fire_protection")), 10);
 			player.setItemSlot(slot, piece);

@@ -135,7 +135,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 
 | Weight | Kind | Enchantments |
 |---:|---|---|
-| 20 | Basic | Sharpness, Power, Efficiency, Density, Physical Protection |
+| 20 | Basic | Sharpness, Power, Efficiency, Density, Melee Protection |
 | 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Barbed and the like |
 | 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity, the shield ones, Aerial, Enriching, Foraging and the like |
 | 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
@@ -155,7 +155,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | 4 | Diamond and netherite gear |
 | 1 | Book |
 
-**Vanilla enchantments** are ranked I to X as well (Vanilla enchants sheet, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
+**Vanilla enchantments** are ranked I to X as well (Item modifiers sheet, Type Vanilla, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
 
 ### Elements
 
@@ -166,7 +166,7 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 - Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by 75%.
 - Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, while the element that follows the hit stays whole. It doesn't roll on the Ender Dragon, Wither or Warden.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Physical, Projectile, Blast, Fire, Frost, Poison and Wither) give 2% per rank on each piece, 20% at X, so four pieces at X are exactly the 80% cap, and a piece can have only one of them.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
 
 ---
@@ -950,7 +950,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Curse of Binding | Can't be sheared off in survival |
 | Curse of Vanishing | Gone when the owner dies holding it |
 
-The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the wolf armor x's on the Vanilla enchants sheet. Physical Protection (wolf armor already takes melee hits whole), Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
+The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Melee Protection (wolf armor already takes melee hits whole), Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
 
 ---
 

@@ -5,7 +5,7 @@ Usage: python tools/export_defaults.py   (needs openpyxl: pip install openpyxl)
 Writes src/main/resources/data/primordial/defaults/:
   <file>.json            every value of one config file (player.json, danger.json, ...)
   descriptions.json      setting name, unit and notes per key, used for the JSON Schemas
-  item_modifiers.json    every row of the Item modifiers sheet, except the three protections that copy vanilla's
+  item_modifiers.json    the Item modifiers sheet's own enchantments: every row whose Type isn't Vanilla
   (the Temperature sheet's values go into temperature.json)
   insulation.json        the Insulation sheet: points per armor piece by item id
   biomes.json            the Biomes sheet: environment temperature per Overworld and Nether biome id
@@ -13,8 +13,8 @@ Writes src/main/resources/data/primordial/defaults/:
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
-  enchantability.json    the ARMOR REBALANCE sheet, the Primordial Enchantability list: per item
-  vanilla_enchants.json  the Vanilla enchants sheet and those three protections: Rank I/Rank X and the item types per vanilla enchantment
+  enchantability.json    the ARMOR REBALANCE sheet, the Enchantability table: per item
+  vanilla_enchants.json  the Item modifiers sheet's versions of vanilla enchantments: its rows of Type Vanilla
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
                          except killer_bunny (a rabbit of the evil variant)
   quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
@@ -45,10 +45,6 @@ FILES = {
     "World": "world",
     "Quests": "quests",
 }
-
-
-# On the Item modifiers sheet with the other protections, but copies of vanilla enchantments
-PROTECTION_COPIES = ("protection", "projectile_protection", "blast_protection")
 
 
 def convert(value, unit):
@@ -101,10 +97,8 @@ def main():
         write(OUT / f"{file}.json", values)
     write(OUT / "descriptions.json", descriptions)
     print(f"Exported {len(rows)} values to {OUT.relative_to(ROOT)}")
-    items = read_modifiers("Item modifiers", "items")
-    copies = {key: items.pop(key) for key in PROTECTION_COPIES}
-    write_modifiers("item_modifiers", items)
-    write_modifiers("vanilla_enchants", {**copies, **read_modifiers("Vanilla enchants", "items")})
+    write_modifiers("item_modifiers", read_modifiers("Item modifiers", "items", lambda type_: type_ != "Vanilla"))
+    write_modifiers("vanilla_enchants", read_modifiers("Item modifiers", "items", lambda type_: type_ == "Vanilla"))
     write_modifiers("mob_modifiers", read_modifiers("Mob modifiers", "mobs"))
     export_insulation()
     export_biomes()
@@ -264,32 +258,23 @@ def export_chest_danger():
 
 
 def export_armor():
-    """ARMOR REBALANCE sheet, the PRIMORDIAL tables (columns I-L): armor, toughness and durability per piece of the seven sets."""
+    """ARMOR REBALANCE sheet, the table of pieces (columns A-E): armor, toughness and durability per piece."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
-    rows = list(sheet.iter_rows(min_col=9, max_col=12, values_only=True))
-    pieces = ["helmet", "chestplate", "leggings", "boots"]
     stats = {}
-    for i, row in enumerate(rows):
-        if isinstance(row[0], str) and row[0].endswith(" ARMOR PRIMORDIAL") and not row[0].startswith("TURTLE"):
-            material = row[0].removesuffix(" ARMOR PRIMORDIAL").lower()
-            body = [r for r in rows[i + 1:i + 6] if r[0] is not None][:4]
-            for piece, (name, armor, toughness, durability) in zip(pieces, body):
-                if name.lower() != piece:
-                    sys.exit(f"ARMOR REBALANCE: expected {piece} under {row[0]}, found {name}")
-                stats[f"minecraft:{material}_{piece}"] = {"armor": convert(armor, None), "toughness": convert(toughness, None),
-                                                          "durability": int(durability)}
-    if len(stats) != 28:
-        sys.exit(f"ARMOR REBALANCE: expected 7 armor sets, found {len(stats) // 4}")
+    for material, piece, armor, toughness, durability in sheet.iter_rows(min_row=5, max_col=5, values_only=True):
+        if not material:
+            break
+        stats[f"minecraft:{material.lower()}_{piece.lower()}"] = {"armor": convert(armor, None), "toughness": convert(toughness, None),
+                                                                  "durability": int(durability)}
     write(OUT / "armor.json", stats)
     print(f"Exported armor for {len(stats)} items")
 
 
 def export_enchantability():
-    """ARMOR REBALANCE sheet, the Primordial Enchantability list (columns E-F): one value per kind of gear, written out per item."""
-    rows = list(openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"].iter_rows(min_col=5, max_col=6, values_only=True))
-    start = next(i for i, row in enumerate(rows) if row[1] == "Primordial Enchantability") + 1
+    """ARMOR REBALANCE sheet, the Enchantability table (columns K-L): one value per kind of gear, written out per item."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
     values = {}
-    for name, value in rows[start:]:
+    for name, value in sheet.iter_rows(min_row=5, min_col=11, max_col=12, values_only=True):
         if not name:
             break
         if name.endswith(" Weapons and Tools"):
@@ -303,9 +288,9 @@ def export_enchantability():
     print(f"Exported enchantability for {len(values)} items")
 
 
-def read_modifiers(sheet_name, field):
+def read_modifiers(sheet_name, field, of_type=lambda type_: True):
     """A modifier sheet: one row per modifier from row 4, header on row 3, with Rank I and Rank X or one Value. Item type or mob columns start after
-    Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at."""
+    Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at. Only rows whose Type passes of_type."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
     from_danger = header.index("From danger") if "From danger" in header else None
@@ -316,7 +301,7 @@ def read_modifiers(sheet_name, field):
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
         key, name, description, unit, weight, on = (row[column] for column in columns.values())
-        if not key or not name:
+        if not key or not name or not of_type(row[header.index("Type")]):
             continue
         if weight is None:
             print(f"{sheet_name} row {number}: '{key}' has no weight yet, skipped")

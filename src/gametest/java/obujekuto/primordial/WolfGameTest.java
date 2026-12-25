@@ -34,8 +34,8 @@ public class WolfGameTest {
 				Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
 			helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(copy), EnchantingContext.ACCEPTABLE), Component.literal(copy.identifier().toString()));
 		}
-		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(VanillaRanks.PROTECTION), EnchantingContext.ACCEPTABLE),
-				Component.literal("no Protection: wolf armor takes melee hits whole"));
+		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(VanillaRanks.MELEE_PROTECTION), EnchantingContext.ACCEPTABLE),
+				Component.literal("no Melee Protection: wolf armor takes melee hits whole"));
 		helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(VanillaRanks.PROJECTILE_PROTECTION), EnchantingContext.ACCEPTABLE),
 				Component.literal("no Projectile Protection"));
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));

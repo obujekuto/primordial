@@ -20,7 +20,7 @@
 		"primordial:flame",
 		"primordial:knockback",
 		"primordial:punch",
-		"primordial:protection",
+		"primordial:melee_protection",
 		"primordial:blast_protection",
 		"primordial:projectile_protection",
 		"primordial:feather_falling",

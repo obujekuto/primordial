@@ -14,6 +14,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import obujekuto.primordial.Primordial;
 import net.minecraft.util.RandomSource;
@@ -50,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
 
 /**
- * Primordial's copies of vanilla enchantments (primordial:sharpness, ...), ranked I–X by the Vanilla enchants sheet
+ * Primordial's copies of vanilla enchantments (primordial:sharpness, ...), ranked I–X by the Item modifiers sheet
  * (vanilla_enchants.json): every value a copy's effects compute from its level is replaced by one that follows the
  * sheet's Rank I to Rank X, scaled the way vanilla's own top level relates to the sheet's value at that level.
  * Multishot, Flame, Infinity, Channeling, Silk Touch's drops and the extra levels of Fortune, Looting and Luck of the Sea
@@ -59,7 +60,8 @@ import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
  * enchantment's level (loot tables' Fortune and Looting, Silk Touch checks) gets the copy's rank.
  */
 public final class VanillaRanks {
-	public static final ResourceKey<Enchantment> PROTECTION = copy("protection");
+	/** Takes vanilla Protection's place, against melee hits only. */
+	public static final ResourceKey<Enchantment> MELEE_PROTECTION = copy("melee_protection");
 	public static final ResourceKey<Enchantment> BLAST_PROTECTION = copy("blast_protection");
 	public static final ResourceKey<Enchantment> PROJECTILE_PROTECTION = copy("projectile_protection");
 	public static final ResourceKey<Enchantment> FEATHER_FALLING = copy("feather_falling");
@@ -108,7 +110,7 @@ public final class VanillaRanks {
 	 * Lunge's hunger cost) grow along.
 	 */
 	private static final Map<ResourceKey<Enchantment>, Double> VANILLA_TOP_VALUE = Map.ofEntries(
-			Map.entry(PROTECTION, 0.16), Map.entry(BLAST_PROTECTION, 0.32),
+			Map.entry(MELEE_PROTECTION, 0.16), Map.entry(BLAST_PROTECTION, 0.32),
 			Map.entry(PROJECTILE_PROTECTION, 0.32), Map.entry(FEATHER_FALLING, 0.48),
 			Map.entry(THORNS, 0.45), Map.entry(RESPIRATION, 45.0), Map.entry(DEPTH_STRIDER, 1.0),
 			Map.entry(FROST_WALKER, 4.0), Map.entry(SOUL_SPEED, 0.4), Map.entry(SWIFT_SNEAK, 0.45),
@@ -237,7 +239,7 @@ public final class VanillaRanks {
 		if (!vanilla.identifier().getNamespace().equals("minecraft")) {
 			return Optional.empty();
 		}
-		String id = vanilla.identifier().getPath();
+		String id = vanilla.equals(Enchantments.PROTECTION) ? "melee_protection" : vanilla.identifier().getPath();
 		return id.equals("fire_protection") || PrimordialConfig.get().vanillaEnchants().containsKey(id) ? Optional.of(copy(id)) : Optional.empty();
 	}
 
@@ -289,7 +291,7 @@ public final class VanillaRanks {
 
 	/** The copy's rank whose value is closest to what the vanilla enchantment does at {@code level}. */
 	static int convertedRank(Holder<Enchantment> vanilla, int level) {
-		String id = vanilla.unwrapKey().orElseThrow().identifier().getPath();
+		String id = vanilla.unwrapKey().flatMap(VanillaRanks::copyOf).orElseThrow().identifier().getPath();
 		int top = vanilla.value().getMaxLevel();
 		if (top == 1) {
 			return 5;
