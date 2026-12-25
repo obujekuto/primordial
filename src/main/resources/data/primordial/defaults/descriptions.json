@@ -745,10 +745,20 @@
 		}
 	},
 	"quests": {
-		"price": {
-			"name": "Quest Book price",
+		"price_easy": {
+			"name": "Easy Quest Book price",
 			"unit": "emeralds",
-			"notes": "Emeralds a villager asks for a Quest Book"
+			"notes": "Sold by villagers of every level but 5"
+		},
+		"price_medium": {
+			"name": "Medium Quest Book price",
+			"unit": "emeralds",
+			"notes": "Sold from villager level 3"
+		},
+		"price_hard": {
+			"name": "Hard Quest Book price",
+			"unit": "emeralds",
+			"notes": "Sold at villager level 5"
 		},
 		"books_per_restock": {
 			"name": "Quest Books per restock",
@@ -775,10 +785,23 @@
 			"unit": "XP",
 			"notes": "XP a Common quest pays at level 0, × the level scale, rarity reward and the task's reward"
 		},
-		"emeralds_base": {
+		"emeralds_back": {
 			"name": "Quest emerald reward",
-			"unit": "emeralds",
-			"notes": "A Common quest pays this many emeralds, × the task's reward"
+			"unit": "share",
+			"notes": "How much of the book's price a Common quest pays back; rarer ones pay more, like their count"
+		},
+		"villager_xp_easy": {
+			"name": "Villager experience, Easy quest",
+			"unit": "XP",
+			"notes": "Toward the villager's next level: 10, 70, 150 and 250 in all reach levels 2 to 5"
+		},
+		"villager_xp_medium": {
+			"name": "Villager experience, Medium quest",
+			"unit": "XP"
+		},
+		"villager_xp_hard": {
+			"name": "Villager experience, Hard quest",
+			"unit": "XP"
 		},
 		"weight_common": {
 			"name": "Common quest weight",

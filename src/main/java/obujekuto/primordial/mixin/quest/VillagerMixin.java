@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class VillagerMixin {
 	@Inject(method = "startTrading", at = @At("HEAD"))
 	private void primordial$offerQuestBook(Player player, CallbackInfo ci) {
-		Quests.offer((Villager) (Object) this);
+		Quests.offer((Villager) (Object) this, player);
 	}
 }

@@ -909,20 +909,33 @@ The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vani
 
 Villagers give quests: actions to do in the world, not items to hand over.
 
-- **Quest Books.** Every villager with a profession sells a Quest Book (a written book with the green knowledge book icon) for 4 emeralds, 2 per restock. The book rolls its task the moment its buyer carries it: a random task of that profession that the buyer's XP level reaches.
+- **Quest Books.** Every villager with a profession sells Quest Books (written books with the green knowledge book icon), 2 of each difficulty per restock. The book rolls its task the moment its buyer carries it: a random task of that profession and difficulty that the buyer's XP level reaches.
 - **One page.** It opens and reads like any written book: the villager asking a favor in their own words (the Book text column, `story`; short, simple sentences, a bit silly, with the odd "Hrrrm"), then the objectives with their trackers, then the reward. A game test checks that every quest fits the page.
-- **Lore** is the task and its tracker, then the reward, for example "Slay zombies with melee 3/11" and "156 XP, 6 Emeralds". The name shows the profession in the quest's rarity color. A done book glows and rings a bell; nothing is written to chat.
-- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer, the challenge fanfare and a chat message naming the quest and what it paid. Any other villager just opens their trades.
+- **Lore** is the task and its tracker, then the reward, for example "Slay zombies with melee 3/11" and "156 XP, 6 Emeralds". The name shows the difficulty and profession in the quest's rarity color, such as "Hard Weaponsmith Quest". A done book glows and rings a bell; nothing is written to chat.
+- **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer, the challenge fanfare and a chat message naming the quest and what it paid. That villager also gains experience toward its next level. Any other villager just opens their trades.
 - **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils) deletes it, and so does dying with it. Right-clicking never does: item frames, armor stands, allays, decorated pots, shelves, bookshelves and lecterns refuse it, and so do bundles.
 - **Three books at most**, active and done together. Picking a fourth closes the trades, and a chat message says to finish one or drop one.
 
-### Difficulty and rewards
+### Difficulty by villager level
+
+| Difficulty | Task reward | Sold at villager level | Price | Villager experience |
+|---|---:|---|---:|---:|
+| Easy | 1–2 | 1–4 | 4 | 20 |
+| Medium | 3–4 | 3–5 | 8 | 30 |
+| Hard | 5–8 | 5 | 12 | 40 |
+
+- A villager offers the hardest difficulty its level sells and the one below it, as two trades, so the buyer picks.
+- The buyer's XP level caps it: a difficulty with no task the buyer's level reaches isn't offered, and the next easier ones are.
+- Villagers level at 10, 70, 150 and 250 experience as in vanilla, so about 11 quests take a Novice to Master. Chat says when one levels up.
+- Every profession has at least two tasks per difficulty, and an Easy one at level 0. A game test checks it.
+
+### Rewards
 
 ```
 level scale = min(2.5, 1 + 0.03 × XP level)
 count    = task count × level scale × rarity count     (fixed tasks skip the level scale; special tasks keep their count)
-XP       = 40 × level scale × rarity reward × task reward
-emeralds = 2 × rarity reward × task reward
+XP       = 50 × level scale × rarity reward × task reward
+emeralds = book price × rarity count
 ```
 
 | Rarity | Chance | Count | Reward |
@@ -936,41 +949,41 @@ The task reward is how hard the task is and how hard it is to cheese:
 
 | Task reward | Kind of task | For example | Common XP at level 0 / 30 |
 |---:|---|---|---:|
-| 1 | Done from a full chest | Plant saplings, Craft arrows, Fill composters | 40 / 76 |
-| 2 | A chore | Mine stone, Catch cod, Brew potions | 80 / 152 |
-| 3 | Some effort | Slay zombies with melee, Mine iron ore, Find a plains village | 120 / 228 |
-| 4–5 | Hard | Slay guardians, Cure zombie villagers, Clear trial spawners | 160–200 / 304–380 |
-| 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 240–280 / 456–532 |
-| 8 | Special, always Epic | Slay the Warden | from 3072 (level 20) / 3648 |
+| 1 | Done from a full chest | Plant saplings, Craft arrows, Fill composters | 50 / 95 |
+| 2 | A chore | Mine stone, Catch cod, Shear sheep | 100 / 190 |
+| 3–4 | Some effort | Slay zombies with melee, Mine iron ore, Brew potions | 150–200 / 285–380 |
+| 5 | Hard | Slay guardians, Cure zombie villagers, Clear trial spawners | 250 / 475 |
+| 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 300–350 / 570–665 |
+| 8 | Special, always Epic | Slay the Warden | from 3840 (level 20) / 4560 |
 
-XP doesn't follow the buyer's next level, so a task is worth the same however the levels were spent. Quests stand in for the mob XP farms that area fatigue closed.
+XP is the reward; emeralds pay the book back, with a tip for rarer quests. XP doesn't follow the buyer's next level, so a task is worth the same however the levels were spent. Quests stand in for the mob XP farms that area fatigue closed.
 
 ### Tasks
 
-The tasks come from the Quests sheet (`quest_pool.json`): 123 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
+The tasks come from the Quests sheet (`quest_pool.json`): 134 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
 
 - **Picks.** A task can list several target groups and pick some when the book rolls: "Slay {target}" becomes "Slay pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
-- **Mixed tasks** give a count per choice (`8|6`, a list in `quest_pool.json`) instead of one for all: each picked choice is its own objective, such as 6 zombies and 4 skeletons. 14 tasks do.
+- **Mixed tasks** give a count per choice (`8|6`, a list in `quest_pool.json`) instead of one for all: each picked choice is its own objective, such as 6 zombies and 4 skeletons. 16 tasks do.
 - **One verb per kind of task:** Slay for every mob kill ("with melee", "with arrows" where it matters), Mine for blocks, Harvest for crops, Catch for fish, Find for structures, Map for biomes, Craft, Place, Breed.
 - **With** narrows what counts: a patrol `captain`, an `untamed` wolf, the `killer` bunny, a `rare`, `epic` or `legendary` mob, only in `winter` or while `raining`, `cold` or `hot` weather for endure tasks, and more by type.
-- **Special tasks.** One book in 50 holds a special task instead (Slay the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
+- **Special tasks.** One Hard book in 20 holds a special task instead (Slay the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
 - Tasks marked fixed (`scales` off) keep their count at every level.
 
 | Profession | Tasks | For example |
 |---|---:|---|
 | Armorer | 10 | Smelt iron helmets, Block attacks with a shield, Repair armor at an anvil |
 | Butcher | 9 | Slay chickens, Cook raw beef, Slay rabbits |
-| Cartographer | 10 | Map the desert, Find a plains village, Find a ruined portal |
+| Cartographer | 11 | Map the desert, Find a plains village, Find a ruined portal |
 | Cleric | 9 | Splash zombies with Healing, Splash spiders with Slowness, Brew potions of strength |
-| Farmer | 10 | Harvest wheat, Harvest melon, Use bone meal on crops |
+| Farmer | 12 | Harvest wheat, Harvest melon, Use bone meal on crops |
 | Fisherman | 14 | Catch cod, Catch junk, Catch tropical fish |
 | Fletcher | 7 | Craft arrows, Hit bullseyes, Slay skeletons with arrows |
-| Leatherworker | 8 | Breed cows, Tame a wolf, Dye leather armor |
-| Librarian | 8 | Enchant gear at a table, Trade with villagers, Place bookshelves |
-| Mason | 9 | Mine stone, Place bricks, Cut stone at a stonecutter |
-| Shepherd | 7 | Shear white sheep, Breed sheep, Dye sheep |
+| Leatherworker | 10 | Breed cows, Tame a wolf, Dye leather armor |
+| Librarian | 9 | Enchant gear at a table, Trade with villagers, Place bookshelves |
+| Mason | 11 | Mine stone, Place bricks, Cut stone at a stonecutter |
+| Shepherd | 9 | Shear white sheep, Breed sheep, Dye sheep |
 | Toolsmith | 12 | Mine coal ore, Map the lush caves, Repair tools at an anvil |
-| Weaponsmith | 10 | Slay zombies with melee, Land critical hits, Slay pillagers with melee |
+| Weaponsmith | 11 | Slay zombies with melee, Land critical hits, Slay pillagers with melee |
 | Special (any villager) | 4 | Slay a Legendary monster, Slay the Warden, Slay the Wither |
 
 How each type counts (the Quest types sheet):
@@ -979,7 +992,7 @@ How each type counts (the Quest types sheet):
 |---|---|---:|
 | `smelt` | Items smelted | 2 |
 | `summon` | Golems built or mobs summoned | 2 |
-| `kill` | Kills | 23 |
+| `kill` | Kills | 29 |
 | `kill_melee` | Melee kills | 5 |
 | `kill_bow` | Bow or crossbow kills | 4 |
 | `map` | Biomes visited | 4 |
@@ -990,10 +1003,10 @@ How each type counts (the Quest types sheet):
 | `fish` | Fish or loot category caught | 8 |
 | `bucket` | Mobs caught in a bucket | 1 |
 | `breed` | Animals bred | 6 |
-| `tame` | Animals tamed | 1 |
+| `tame` | Animals tamed | 2 |
 | `enchant` | Items enchanted at a table | 2 |
 | `shear` | Sheep sheared, by color | 2 |
-| `visit` | Structures or dimensions entered | 12 |
+| `visit` | Structures or dimensions entered | 14 |
 | `raid` | Raids won | 1 |
 | `block` | Attacks blocked with a shield | 2 |
 | `destroy` | Entities destroyed | 1 |
@@ -1009,10 +1022,10 @@ How each type counts (the Quest types sheet):
 | `brush` | Suspicious blocks brushed | 1 |
 | `open` | Vaults opened | 1 |
 | `trial` | Trial spawner waves cleared | 1 |
-| `travel_distance` | Blocks travelled on foot | 1 |
+| `travel_distance` | Blocks travelled on foot | 2 |
 | `critical_hit` | Critical hits | 1 |
 | `trade` | Villager trades | 1 |
-| `repair` | Items repaired at an anvil | 2 |
+| `repair` | Items repaired at an anvil | 3 |
 | `trim` | Armor trims applied at a smithing table | 1 |
 | `smith` | Smithing table upgrades made | 1 |
 | `compost` | Items put in a composter | 1 |

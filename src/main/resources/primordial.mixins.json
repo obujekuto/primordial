@@ -87,6 +87,7 @@
 		"quest.TradeTriggerMixin",
 		"quest.TrialSpawnerStateMixin",
 		"quest.VaultServerDataMixin",
+		"quest.VillagerInvoker",
 		"quest.VillagerMixin",
 		"season.AnimalMixin",
 		"season.BlockItemMixin",

@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Quest difficulty (2026-12-25):** a villager's level decides whether it sells Easy, Medium or Hard Quest Books (4, 8 and
+  12 emeralds), capped by the buyer's XP level. Finished quests level the villager. XP is the reward (`xp_base` 50, was 40)
+  and emeralds pay back the book's price. 11 new tasks fill the thin difficulties; special tasks are 5% of Hard books.
 - **Recipe book (2026-12-22):** a diamond crafts back into nine Diamond Nuggets. Every Primordial recipe unlocks in the recipe book
   when you get an ingredient, dyeing recipes share vanilla's groups, and the furnace's book shows nuggets instead of ingots.
 - **Counters for every damage type (2026-12-22):** the Hardened mob modifier, 7.5–75% less physical damage; Fireproof, Frostproof, Poisonproof and Witherproof mobs never get their element's effect.

@@ -11,7 +11,7 @@ Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a
 - **A wild that gets more dangerous** the farther you go, and settles where you live
 - **Five mob rarities and 48 modifiers**, up to named Legendaries
 - **113 enchantments**, 73 of them new, all with ten ranks
-- **Villager quests**: 127 tasks, all things to do instead of items to hand in
+- **Villager quests**: 138 tasks, all things to do instead of items to hand in
 - **[Quality of life](#quality-of-life)**: free repairs, gear that never breaks, double doors, one-click harvests and more
 
 [Install](#install) · [Config](#config) · [Commands](#commands) · [Compatibility](#compatibility)
@@ -83,9 +83,9 @@ Weaker materials enchant better, gold best of all, so early gear stays worth wea
 
 ## Villager quests
 
-Every villager with a profession sells a Quest Book for 4 emeralds. Open it to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
+Every villager with a profession sells Quest Books. Novices ask for easy favors (4 emeralds), Journeymen for medium ones (8) and Masters for hard ones (12), never harder than your own level can take. Open a book to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
 
-A finished book rings a bell and glows. Bring it to any villager of the same profession for XP and emeralds. Harder quests pay up to 8 times as much, and quests grow with your level. You can carry three at once, and a book is gone if it leaves your inventory or you die.
+A finished book rings a bell and glows. Bring it to any villager of the same profession for a good amount of XP and at least the book's price back in emeralds. It also levels that villager, so a dozen quests turn a Novice into a Master. Harder quests pay up to 8 times as much XP, and quests grow with your level. You can carry three at once, and a book is gone if it leaves your inventory or you die.
 
 ## Quality of life
 
@@ -183,7 +183,7 @@ Each system has its own file in `config/primordial/`:
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules, the Killer Bunny |
 | `patrols.json`, `patrol_members.json` | Patrol caps, the Evoker's Totem chance, and which illagers join patrols |
-| `quests.json`, `quest_pool.json` | Quest Book price and limit, rarity, rewards, and the tasks each profession gives |
+| `quests.json`, `quest_pool.json` | Quest Book prices and limit, rarity, rewards, villager experience, and the tasks each profession gives |
 | `food.json` | Hunger, saturation and Regeneration per food |
 
 A file only needs the values you change; everything else uses the defaults, so updates bring in new defaults without touching your choices:

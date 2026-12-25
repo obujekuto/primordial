@@ -2,6 +2,7 @@ package obujekuto.primordial.quest;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -66,6 +68,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.mixin.quest.VillagerInvoker;
 import obujekuto.primordial.mob.KillerBunny;
 import obujekuto.primordial.rarity.Rarity;
 import obujekuto.primordial.season.Season;
@@ -74,15 +77,16 @@ import obujekuto.primordial.season.Seasons;
 
 /**
  * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a written book that looks
- * like a knowledge book). The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
+ * like a knowledge book). The villager's level decides how hard its quests are, capped by what the buyer's XP level reaches.
+ * The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
  * its page holds the villager's request, the objectives and the reward, its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
- * emeralds. A book that leaves its owner's inventory, or whose owner dies, is gone.
+ * a few emeralds, and gains experience toward its own next level. A book that leaves its owner's inventory, or whose owner dies, is gone.
  */
 public final class Quests {
 	/** Profession of the special tasks any villager may give. */
 	private static final String SPECIAL = "any";
-	/** Chance a book holds a special task instead of its profession's. */
-	private static final double SPECIAL_CHANCE = 0.02;
+	/** Chance a Hard book holds a special task instead of its profession's. */
+	private static final double SPECIAL_CHANCE = 0.05;
 	/** Task types whose text names its target in the plural. */
 	private static final Set<QuestTask.Type> PLURAL = EnumSet.of(QuestTask.Type.KILL, QuestTask.Type.KILL_BOW,
 			QuestTask.Type.KILL_MELEE, QuestTask.Type.BREED, QuestTask.Type.BUCKET, QuestTask.Type.SMELT, QuestTask.Type.ENCHANT, QuestTask.Type.FISH, QuestTask.Type.PLACE);
@@ -254,10 +258,10 @@ public final class Quests {
 		return villager.getVillagerData().profession().unwrapKey().map(key -> key.identifier().getPath()).orElse("none");
 	}
 
-	/** A fresh Quest Book of a profession, before it rolls its task. */
-	public static ItemStack blank(String profession) {
+	/** A fresh Quest Book of a profession and difficulty, before it rolls its task. */
+	public static ItemStack blank(String profession, Difficulty difficulty) {
 		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
-		QuestData.set(stack, new QuestData(profession, Optional.empty(), Rarity.COMMON, List.of(), List.of(), 0, 0, List.of(), List.of()));
+		QuestData.set(stack, new QuestData(profession, difficulty, Optional.empty(), Rarity.COMMON, List.of(), List.of(), 0, 0, List.of(), List.of()));
 		stack.set(DataComponents.ITEM_MODEL, Identifier.withDefaultNamespace("knowledge_book"));
 		stack.set(DataComponents.MAX_STACK_SIZE, 1);
 		stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
@@ -266,16 +270,25 @@ public final class Quests {
 		return stack;
 	}
 
-	/** Villagers whose profession has tasks sell Quest Books, added when a player opens their trades. */
-	public static void offer(Villager villager) {
+	/**
+	 * Puts Quest Books among a villager's trades when a player opens them: the hardest its level sells and the player's
+	 * XP level reaches, and the next easier. A villager sells the same number of each per restock to everyone.
+	 */
+	public static void offer(Villager villager, Player player) {
 		String profession = profession(villager);
 		QuestConfig config = PrimordialConfig.get().quests();
-		if (PrimordialConfig.get().questPool().values().stream().noneMatch(task -> task.profession().equals(profession))
-				|| villager.getOffers().stream().anyMatch(offer -> QuestData.get(offer.getResult()).isPresent())) {
-			return;
-		}
-		villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, config.price()), Optional.empty(), blank(profession), 0,
-				config.booksPerRestock(), 0, 0.05f, 0));
+		Map<Difficulty, Integer> uses = new EnumMap<>(Difficulty.class);
+		villager.getOffers().removeIf(offer -> {
+			Optional<QuestData> quest = QuestData.get(offer.getResult());
+			quest.ifPresent(data -> uses.put(data.difficulty(), offer.getUses()));
+			return quest.isPresent();
+		});
+		Difficulty hardest = Difficulty.ofVillager(villager.getVillagerData().level());
+		Stream.of(Difficulty.HARD, Difficulty.MEDIUM, Difficulty.EASY)
+				.filter(difficulty -> difficulty.compareTo(hardest) <= 0 && !tasksFor(profession, difficulty, player.experienceLevel).isEmpty())
+				.limit(2)
+				.forEach(difficulty -> villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, config.price(difficulty)), Optional.empty(),
+						blank(profession, difficulty), uses.getOrDefault(difficulty, 0), config.booksPerRestock(), 0, 0.05f, 0)));
 	}
 
 	/** Quest Books the player holds: in their inventory and on their cursor. */
@@ -309,17 +322,17 @@ public final class Quests {
 	}
 
 	/**
-	 * Gives a fresh book its task, from the profession's tasks the player's XP level reaches, its rarity and its
-	 * picked targets. One book in 50 is a special task instead (profession "any"): always Epic, its count as listed.
+	 * Gives a fresh book its task, from the profession's tasks of its difficulty that the player's XP level reaches, its rarity and its
+	 * picked targets. One Hard book in 20 is a special task instead (profession "any"): always Epic, its count as listed.
 	 */
 	public static void roll(ItemStack stack, ServerPlayer player) {
 		QuestData blank = QuestData.get(stack).orElseThrow();
 		QuestConfig config = PrimordialConfig.get().quests();
 		int level = player.experienceLevel;
 		ThreadLocalRandom random = ThreadLocalRandom.current();
-		List<String> specials = tasksFor(SPECIAL, level);
+		List<String> specials = tasksFor(SPECIAL, blank.difficulty(), level);
 		boolean special = !specials.isEmpty() && random.nextDouble() < SPECIAL_CHANCE;
-		List<String> tasks = special ? specials : tasksFor(blank.profession(), level);
+		List<String> tasks = special ? specials : tasksFor(blank.profession(), blank.difficulty(), level);
 		if (tasks.isEmpty()) {
 			return;
 		}
@@ -341,7 +354,7 @@ public final class Quests {
 		double scale = Math.min(config.countMaxScale(), 1 + level * config.countPerLevel());
 		double countScale = special ? 1 : (task.scales() ? scale : 1) * config.count(rarity);
 		int xp = (int) Math.round(config.xpBase() * scale * config.reward(rarity) * task.reward());
-		int emeralds = Math.max(1, (int) Math.round(config.emeraldsBase() * config.reward(rarity) * task.reward()));
+		int emeralds = Math.max(1, (int) Math.round(config.price(blank.difficulty()) * config.emeraldsBack() * config.count(rarity)));
 		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
 		Collections.shuffle(indexes, random);
 		List<Integer> picked = task.mixed() && task.picks() == 0 ? IntStream.range(0, task.choices().size()).boxed().toList()
@@ -358,14 +371,15 @@ public final class Quests {
 				seen.add(here.getChunkPos().pack());
 			}
 		}
-		QuestData.set(stack, new QuestData(blank.profession(), Optional.of(id), rarity, counts, List.of(), xp, emeralds, picked, List.copyOf(seen)));
+		QuestData.set(stack, new QuestData(blank.profession(), blank.difficulty(), Optional.of(id), rarity, counts, List.of(), xp, emeralds, picked, List.copyOf(seen)));
 		draw(stack);
 	}
 
-	/** Task ids of a profession that an XP level reaches, sorted. */
-	private static List<String> tasksFor(String profession, int level) {
+	/** Task ids of a profession and difficulty that an XP level reaches, sorted. */
+	private static List<String> tasksFor(String profession, Difficulty difficulty, int level) {
 		return PrimordialConfig.get().questPool().entrySet().stream()
-				.filter(entry -> entry.getValue().profession().equals(profession) && entry.getValue().minLevel() <= level)
+				.filter(entry -> entry.getValue().profession().equals(profession) && entry.getValue().minLevel() <= level
+						&& Difficulty.of(entry.getValue()) == difficulty)
 				.map(Map.Entry::getKey).sorted().toList();
 	}
 
@@ -423,18 +437,36 @@ public final class Quests {
 			}
 		}
 		villager.playSound(SoundEvents.VILLAGER_CELEBRATE, 1, 1);
+		teach(player, villager, PrimordialConfig.get().quests().villagerXp(quest.difficulty()));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), SoundSource.PLAYERS, 0.7f, 1);
+	}
+
+	/** Gives a villager experience toward its next level, and says so when it gets there. */
+	private static void teach(ServerPlayer player, Villager villager, int xp) {
+		villager.setVillagerXp(villager.getVillagerXp() + xp);
+		int before = villager.getVillagerData().level();
+		while (VillagerData.canLevelUp(villager.getVillagerData().level())
+				&& villager.getVillagerXp() >= VillagerData.getMaxXpPerLevel(villager.getVillagerData().level())) {
+			((VillagerInvoker) villager).primordial$levelUp(player.level());
+		}
+		int level = villager.getVillagerData().level();
+		if (level > before) {
+			// the happy sparkles of a trade
+			player.level().broadcastEntityEvent(villager, (byte) 14);
+			player.sendSystemMessage(Component.empty().append(villager.getDisplayName()).append(" is now ")
+					.append(Component.translatable("merchant.level." + level)));
+		}
 	}
 
 	private static String reward(QuestData data) {
 		return data.xp() + " XP, " + data.emeralds() + (data.emeralds() == 1 ? " Emerald" : " Emeralds");
 	}
 
-	/** Name in the rarity's color, the objectives and their progress, the reward, the page, and a glint once done. */
+	/** Name with the difficulty in the rarity's color, the objectives and their progress, the reward, the page, and a glint once done. */
 	public static void draw(ItemStack stack) {
 		QuestData data = QuestData.get(stack).orElseThrow();
 		String profession = Character.toUpperCase(data.profession().charAt(0)) + data.profession().substring(1);
-		Component name = Component.literal(profession + " Quest");
+		Component name = Component.literal(data.difficulty().title() + " " + profession + " Quest");
 		QuestTask task = task(data);
 		if (task == null) {
 			stack.set(DataComponents.ITEM_NAME, name);

@@ -749,7 +749,7 @@
 		"min_level": 5,
 		"count": 3,
 		"scales": true,
-		"reward": 2,
+		"reward": 3,
 		"text": "Brew potions of {target}",
 		"story": "Hmm. My brewing stand made a bad smell and the neighbors talk. You brew potions of {target} for a while. At your house. Hrm."
 	},
@@ -2053,7 +2053,7 @@
 		],
 		"picks": 0,
 		"with": "",
-		"min_level": 5,
+		"min_level": 0,
 		"count": 3,
 		"scales": true,
 		"reward": 1,
@@ -2090,7 +2090,7 @@
 		],
 		"picks": 0,
 		"with": "",
-		"min_level": 5,
+		"min_level": 0,
 		"count": 1,
 		"scales": false,
 		"reward": 1,
@@ -2239,7 +2239,7 @@
 		],
 		"picks": 0,
 		"with": "",
-		"min_level": 5,
+		"min_level": 0,
 		"count": 10,
 		"scales": true,
 		"reward": 2,
@@ -2741,5 +2741,215 @@
 		"reward": 6,
 		"text": "Slay {target}",
 		"story": "Hrrrm. A dark castle in the hot place. Black bones and flying fire. I made a sword just for this. Then I sat down. You go."
+	},
+	"farmer_night_guard": {
+		"profession": "farmer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:creeper"
+			],
+			[
+				"minecraft:spider",
+				"minecraft:cave_spider"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			5,
+			5
+		],
+		"scales": true,
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrrm. One blows holes in my field. The other sits in the holes. I only wanted turnips! Please get rid of them both."
+	},
+	"farmer_ravagers": {
+		"profession": "farmer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:ravager"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 20,
+		"count": 1,
+		"scales": false,
+		"reward": 7,
+		"text": "Slay ravagers",
+		"story": "Hrrm! A big gray cow ran through my wheat. It was NOT a cow. It ate the fence too. Please stop it before the carrots."
+	},
+	"leatherworker_hoglins": {
+		"profession": "leatherworker",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:hoglin"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 15,
+		"count": 5,
+		"scales": true,
+		"reward": 5,
+		"text": "Slay hoglins",
+		"story": "Hmm. The best hide walks around in the hot place. It has teeth, and it is still using the hide. Go have a word with a few."
+	},
+	"leatherworker_friends": {
+		"profession": "leatherworker",
+		"type": "tame",
+		"targets": [
+			[
+				"minecraft:wolf"
+			],
+			[
+				"minecraft:cat"
+			],
+			[
+				"minecraft:horse",
+				"minecraft:donkey",
+				"minecraft:mule"
+			],
+			[
+				"minecraft:parrot"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"min_level": 10,
+		"count": [
+			1,
+			1,
+			1,
+			1
+		],
+		"scales": false,
+		"reward": 5,
+		"text": "Tame a {target}",
+		"story": "Hrrm. One friend is nice. But who does the friend talk to? You need two. Not the same kind, or they only gossip."
+	},
+	"librarian_ancient_city": {
+		"profession": "librarian",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:ancient_city"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 20,
+		"count": 1,
+		"scales": false,
+		"reward": 6,
+		"text": "Find an ancient city",
+		"story": "Hrrrm. A whole city under the ground, and nobody wrote down why it is empty. That is a bad sign. Go look. Read quietly."
+	},
+	"mason_endermen": {
+		"profession": "mason",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:enderman"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": 5,
+		"scales": true,
+		"reward": 5,
+		"text": "Slay endermen",
+		"story": "Hrrm! Somebody tall is taking my blocks. One by one! I looked at him and he got very angry. Go and slay some. Look at their feet."
+	},
+	"mason_bastion": {
+		"profession": "mason",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:bastion_remnant"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 15,
+		"count": 1,
+		"scales": false,
+		"reward": 5,
+		"text": "Find a bastion remnant",
+		"story": "Hmm. The pig people built big, out of black stone, and it still stands. Mine leans. Go find one. Bring gold, they like gold."
+	},
+	"shepherd_phantoms": {
+		"profession": "shepherd",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:phantom"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": 4,
+		"scales": true,
+		"reward": 5,
+		"text": "Slay phantoms",
+		"story": "Hrrrm. I count sheep and I still can't sleep. Then the flying things come. They only want the tired ones. That is me! Help."
+	},
+	"shepherd_strays": {
+		"profession": "shepherd",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:stray"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 10,
+		"count": 6,
+		"scales": true,
+		"reward": 5,
+		"text": "Slay strays",
+		"story": "Hrrm. I took the flock up to the snow. Bony men in rags shot at us, and now the sheep walk slow. Please go clear the hill."
+	},
+	"weaponsmith_repair": {
+		"profession": "weaponsmith",
+		"type": "repair",
+		"targets": [
+			[
+				"#weapon"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 0,
+		"count": 3,
+		"scales": true,
+		"reward": 1,
+		"text": "Repair weapons at an anvil",
+		"story": "Hmm. That sword of yours has more holes than cheese. Do not wave it at me! Take some old weapons to an anvil first."
+	},
+	"cartographer_stroll": {
+		"profession": "cartographer",
+		"type": "travel_distance",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"min_level": 0,
+		"count": 800,
+		"scales": true,
+		"reward": 2,
+		"text": "Travel on foot",
+		"story": "Hrrm. My legs are short and my map is small. That is no accident. Go for a walk and tell me if there is more out there."
 	}
 }

@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.quest.Difficulty;
 import obujekuto.primordial.quest.QuestData;
 import obujekuto.primordial.quest.QuestTask;
 import obujekuto.primordial.quest.Quests;
@@ -47,7 +48,7 @@ public class QuestGameTest {
 
 	/** A weaponsmith book holding its common task with zombies picked, rolled at the player's level. */
 	private static ItemStack zombieBook(ServerPlayer player) {
-		ItemStack book = Quests.blank("weaponsmith");
+		ItemStack book = Quests.blank("weaponsmith", Difficulty.MEDIUM);
 		player.getInventory().setItem(0, book);
 		do {
 			QuestData.set(book, QuestData.get(book).orElseThrow().withTask(Optional.empty()));
@@ -57,21 +58,42 @@ public class QuestGameTest {
 		return book;
 	}
 
+	/** The Quest Books a villager sells, as "name price". */
+	private static List<String> books(Villager villager) {
+		return villager.getOffers().stream().filter(offer -> QuestData.get(offer.getResult()).isPresent())
+				.map(offer -> offer.getResult().getHoverName().getString() + " " + offer.getCostA().getCount()).toList();
+	}
+
 	@GameTest
 	public void everyProfessionSellsAQuestBook(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		player.setExperienceLevels(30);
 		Villager fletcher = villager(helper, VillagerProfession.FLETCHER);
-		Quests.offer(fletcher);
-		Quests.offer(fletcher);
-		helper.assertValueEqual(fletcher.getOffers().stream().filter(offer -> QuestData.get(offer.getResult()).isPresent()).count(), 1L,
-				Component.literal("one Quest Book offer"));
-		var offer = fletcher.getOffers().stream().filter(o -> QuestData.get(o.getResult()).isPresent()).findFirst().orElseThrow();
-		helper.assertTrue(offer.getCostA().is(Items.EMERALD) && offer.getCostA().getCount() == 4, Component.literal("for 4 emeralds"));
-		helper.assertValueEqual(offer.getResult().get(DataComponents.ITEM_NAME).getString(), "Fletcher Quest", Component.literal("name"));
-		for (String profession : java.util.List.of("armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher",
+		Quests.offer(fletcher, player);
+		Quests.offer(fletcher, player);
+		helper.assertValueEqual(books(fletcher), List.of("Easy Fletcher Quest 4"), Component.literal("a Novice's books"));
+		fletcher.setVillagerData(fletcher.getVillagerData().withLevel(3));
+		Quests.offer(fletcher, player);
+		helper.assertValueEqual(books(fletcher), List.of("Medium Fletcher Quest 8", "Easy Fletcher Quest 4"), Component.literal("a Journeyman's books"));
+		fletcher.setVillagerData(fletcher.getVillagerData().withLevel(5));
+		Quests.offer(fletcher, player);
+		helper.assertValueEqual(books(fletcher), List.of("Hard Fletcher Quest 12", "Medium Fletcher Quest 8"), Component.literal("a Master's books"));
+		fletcher.getOffers().stream().filter(offer -> offer.getCostA().getCount() == 8).findFirst().orElseThrow().increaseUses();
+		player.setExperienceLevels(0);
+		Quests.offer(fletcher, player);
+		helper.assertValueEqual(books(fletcher), List.of("Medium Fletcher Quest 8", "Easy Fletcher Quest 4"), Component.literal("a Master's books for a new player"));
+		helper.assertValueEqual(fletcher.getOffers().stream().filter(offer -> offer.getCostA().getCount() == 8).findFirst().orElseThrow().getUses(), 1,
+				Component.literal("sold books stay sold"));
+
+		var pool = PrimordialConfig.get().questPool().values();
+		for (String profession : List.of("armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher",
 				"leatherworker", "librarian", "mason", "shepherd", "toolsmith", "weaponsmith")) {
-			long tasks = PrimordialConfig.get().questPool().values().stream().filter(t -> t.profession().equals(profession)).count();
-			long starter = PrimordialConfig.get().questPool().values().stream().filter(t -> t.profession().equals(profession) && t.minLevel() == 0).count();
-			helper.assertTrue(tasks >= 3 && starter >= 1, Component.literal(profession + " has " + tasks + " tasks, " + starter + " at level 0"));
+			for (Difficulty difficulty : Difficulty.values()) {
+				long tasks = pool.stream().filter(t -> t.profession().equals(profession) && Difficulty.of(t) == difficulty).count();
+				helper.assertTrue(tasks >= 2, Component.literal(profession + " has " + tasks + " " + difficulty + " tasks"));
+			}
+			helper.assertTrue(pool.stream().anyMatch(t -> t.profession().equals(profession) && Difficulty.of(t) == Difficulty.EASY && t.minLevel() == 0),
+					Component.literal(profession + " has an Easy task at level 0"));
 		}
 		helper.succeed();
 	}
@@ -96,7 +118,7 @@ public class QuestGameTest {
 		helper.assertValueEqual(pages.size(), 1, Component.literal("one page"));
 		helper.assertTrue(pages.getFirst().getString().contains("More zombies") && pages.getFirst().getString().contains(expected + "/" + expected),
 				Component.literal("pages " + pages));
-		helper.assertValueEqual(book.getHoverName().getString(), "Weaponsmith Quest", Component.literal("the pages keep the name"));
+		helper.assertValueEqual(book.getHoverName().getString(), "Medium Weaponsmith Quest", Component.literal("the pages keep the name"));
 		helper.assertTrue(QuestData.get(book).orElseThrow().done() && Boolean.TRUE.equals(book.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE)),
 				Component.literal("done books glow"));
 
@@ -109,7 +131,9 @@ public class QuestGameTest {
 		UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, weaponsmith, null);
 		helper.assertTrue(book.isEmpty(), Component.literal("the weaponsmith takes it"));
 		helper.assertTrue(player.experienceLevel > levelBefore, Component.literal("at least a level of XP"));
-		helper.assertTrue(player.getInventory().countItem(Items.EMERALD) >= 4, Component.literal("and emeralds"));
+		helper.assertTrue(player.getInventory().countItem(Items.EMERALD) >= 8, Component.literal("and at least the book's price"));
+		helper.assertValueEqual(weaponsmith.getVillagerData().level(), 2, Component.literal("the weaponsmith levels up"));
+		helper.assertValueEqual(weaponsmith.getVillagerXp(), 30, Component.literal("on 30 experience"));
 		helper.succeed();
 	}
 
@@ -134,8 +158,8 @@ public class QuestGameTest {
 	@GameTest
 	public void mixedTasksTrackEachTarget(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
-		ItemStack book = Quests.blank("weaponsmith");
-		QuestData.set(book, new QuestData("weaponsmith", Optional.of("weaponsmith_night_shift"), Rarity.COMMON, List.of(2, 1), List.of(), 10, 1,
+		ItemStack book = Quests.blank("weaponsmith", Difficulty.MEDIUM);
+		QuestData.set(book, new QuestData("weaponsmith", Difficulty.MEDIUM, Optional.of("weaponsmith_night_shift"), Rarity.COMMON, List.of(2, 1), List.of(), 10, 1,
 				List.of(0, 1), List.of()));
 		player.getInventory().setItem(0, book);
 		for (int i = 0; i < 3; i++) {
@@ -156,8 +180,8 @@ public class QuestGameTest {
 			for (int choice = 0; choice < task.choices().size(); choice++) {
 				int second = (choice + 1) % task.choices().size();
 				List<Integer> picked = !task.mixed() ? List.of(choice) : List.of(choice, second);
-				ItemStack book = Quests.blank("mason");
-				QuestData.set(book, new QuestData("mason", Optional.of(id), Rarity.EPIC,
+				ItemStack book = Quests.blank("mason", Difficulty.EASY);
+				QuestData.set(book, new QuestData("mason", Difficulty.EASY, Optional.of(id), Rarity.EPIC,
 						picked.stream().map(i -> task.counts().get(task.mixed() ? i : 0) * 5).toList(), List.of(), 4800, 100, picked, List.of()));
 				Quests.draw(book);
 				String page = book.get(DataComponents.WRITTEN_BOOK_CONTENT).getPages(false).getFirst().getString();
@@ -203,10 +227,10 @@ public class QuestGameTest {
 		ServerPlayer player = player(helper);
 		Villager mason = villager(helper, VillagerProfession.MASON);
 		for (int i = 0; i < 3; i++) {
-			player.getInventory().add(Quests.blank("mason"));
+			player.getInventory().add(Quests.blank("mason", Difficulty.EASY));
 		}
 		player.getInventory().add(new ItemStack(Items.EMERALD, 8));
-		Quests.offer(mason);
+		Quests.offer(mason, player);
 		int quest = java.util.stream.IntStream.range(0, mason.getOffers().size())
 				.filter(i -> QuestData.get(mason.getOffers().get(i).getResult()).isPresent()).findFirst().orElseThrow();
 
@@ -231,18 +255,18 @@ public class QuestGameTest {
 	@GameTest
 	public void booksAreGoneOutsideTheInventory(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
-		ItemStack dropped = Quests.blank("mason");
+		ItemStack dropped = Quests.blank("mason", Difficulty.EASY);
 		ItemEntity item = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), dropped);
 		helper.getLevel().addFreshEntity(item);
 		helper.assertTrue(item.isRemoved(), Component.literal("a dropped book is gone"));
 
-		ItemStack crafted = Quests.blank("mason");
+		ItemStack crafted = Quests.blank("mason", Difficulty.EASY);
 		player.inventoryMenu.getSlot(1).set(crafted);
 		player.inventoryMenu.broadcastChanges();
 		helper.assertTrue(player.inventoryMenu.getSlot(1).getItem().isEmpty(), Component.literal("a book in the crafting grid is gone"));
 
 		for (int i = 0; i < 3; i++) {
-			player.getInventory().add(Quests.blank("mason"));
+			player.getInventory().add(Quests.blank("mason", Difficulty.EASY));
 		}
 		helper.assertFalse(Quests.canTake(player), Component.literal("three books is the most"));
 		player.die(player.damageSources().generic());
