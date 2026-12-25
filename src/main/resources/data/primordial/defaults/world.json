@@ -14,5 +14,11 @@
 	"anvil_free_repairs": true,
 	"anvil_never_too_expensive": true,
 	"killer_bunny_chance": 0.01,
-	"killer_bunny_min_danger": 0.25
+	"killer_bunny_min_danger": 0.25,
+	"dogs_keep_up": true,
+	"owners_hurt_dogs": false,
+	"plants_hurt_dogs": false,
+	"dog_heal_minutes": 3,
+	"wolf_armor_softens_hits": true,
+	"dog_armor_mending": true
 }

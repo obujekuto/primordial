@@ -78,7 +78,7 @@ Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ran
 | **Hoes** | **Tilling** and **Harvesting** work up to 20 blocks at once, **Sowing** plants 10, **Pruning** clears leaves, **Shepherding** leads farm animals |
 | **Fishing rods** | **Grappling** pulls you up to 10 blocks, **Disarming** tears weapons from mobs, **Smelting** cooks the catch |
 | **Elytra** | **Aerial** mines at closer to full speed in the air, **Buoyant** gets you flying again sooner |
-| **Wolf armor** | 18 enchantments that work on your wolf, such as **Vital**, **Executing** and **Vampiric** |
+| **Wolf armor** | 27 enchantments that work on your wolf, such as **Marking**, **Venomous** and **Vampiric** bites |
 
 Weaker materials enchant better, gold best of all, so early gear stays worth wearing. An item's name color shows its rarity, from Uncommon to Legendary, by the sum of its ranks.
 
@@ -118,6 +118,14 @@ Most of these have a switch in `world.json` or `player.json`.
 - Both halves of a double door open together.
 - Dirt paths make you 10% faster.
 - Ender chests drop as themselves with any tool.
+
+### Dogs
+
+- A standing dog follows you anywhere, through portals too. Tell it to sit and it stays.
+- Your own hits, arrows and explosions don't hurt it, and neither do cactus and berry bushes.
+- It heals by itself when it's out of a fight, in about 3 minutes.
+- Wolf armor lasts longer, as its armor points and protections soften the hits it takes.
+- Mending repairs your dog's armor with XP your own gear doesn't need.
 
 ### World
 
@@ -188,7 +196,7 @@ Each system has its own file in `config/primordial/`:
 | `seasons.json` | Season length and seasonal effects |
 | `player.json` | Ironman health, elytra flight, path speed |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules, the Killer Bunny |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, dragon elytra, day and night length, anvil rules, the Killer Bunny, dogs |
 | `patrols.json`, `patrol_members.json` | Patrol caps, the Evoker's Totem chance, and which illagers join patrols |
 | `quests.json`, `quest_pool.json` | Quest Book prices and limit, rarity, rewards, villager experience, and the tasks each profession gives |
 | `food.json` | Hunger, saturation and Regeneration per food |

@@ -18,5 +18,11 @@ public record WorldConfig(
 		boolean anvilFreeRepairs,
 		boolean anvilNeverTooExpensive,
 		@Range(min = 0, max = 1) double killerBunnyChance,
-		@Range(min = 0, max = 1) double killerBunnyMinDanger) {
+		@Range(min = 0, max = 1) double killerBunnyMinDanger,
+		boolean dogsKeepUp,
+		boolean ownersHurtDogs,
+		boolean plantsHurtDogs,
+		@Range(min = 0, max = 1440) double dogHealMinutes,
+		boolean wolfArmorSoftensHits,
+		boolean dogArmorMending) {
 }

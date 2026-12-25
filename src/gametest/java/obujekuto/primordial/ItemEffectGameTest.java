@@ -154,7 +154,7 @@ public class ItemEffectGameTest {
 		Pig pig = pig(helper);
 		helper.assertValueEqual(ItemEffects.executeDamage(10, pig, player.damageSources().playerAttack(player)), 10f, Component.literal("healthy pig"));
 		pig.setHealth(pig.getMaxHealth() * 0.2f);
-		helper.assertValueEqual(ItemEffects.executeDamage(10, pig, player.damageSources().playerAttack(player)), 14f, Component.literal("wounded pig at rank X"));
+		helper.assertValueEqual(ItemEffects.executeDamage(10, pig, player.damageSources().playerAttack(player)), 13f, Component.literal("wounded pig at rank X"));
 		helper.succeed();
 	}
 

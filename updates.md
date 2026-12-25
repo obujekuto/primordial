@@ -15,6 +15,11 @@ Nothing open.
 
 ## Done
 
+- **Better dogs and Aleksi's sheet pass (2026-12-25):** wolf armor takes Marking, Sharpness, Stunning, Frostbitten, Venomous, Withering,
+  Melee and Projectile Protection and Feather Falling (27 in all). Dogs keep up over any distance and through portals, are safe from their
+  owner, cactus and berry bushes, heal out of a fight, and get armor that softens hits and mends with the owner's XP (World rows on
+  Settings). Broken wolf armor no longer takes hits forever. Marking moved from fishing rods to maces, Disarming ends at 50%,
+  Executing at 30%, and Channeling works in rain as in thunder.
 - **Aqua Affinity and clearer tooltips (2026-12-25):** Aqua Affinity X mines underwater at exactly land speed. Aqua Affinity, Blast Protection,
   Depth Strider, Respiration, Sweeping Edge, Swift Sneak, Steadfast and Surefooted show the sheet's text in tooltips, and small
   percentages keep a decimal.

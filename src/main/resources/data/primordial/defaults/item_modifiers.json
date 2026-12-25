@@ -14,9 +14,9 @@
 	"disarming": {
 		"name": "Disarming",
 		"description": "Reeling in a mob can tear its weapon away; it drops as often as on a kill",
-		"min": 0.03,
-		"max": 0.3,
-		"unit": "{}% Disarm",
+		"min": 0.05,
+		"max": 0.5,
+		"unit": "{}% Disarm Chance",
 		"enabled": true,
 		"items": [
 			"fishing_rod"
@@ -26,8 +26,8 @@
 	"executing": {
 		"name": "Executing",
 		"description": "More damage to targets below 30% health",
-		"min": 0.04,
-		"max": 0.4,
+		"min": 0.03,
+		"max": 0.3,
 		"unit": "+{}% Damage to Low Health",
 		"enabled": true,
 		"items": [
@@ -66,10 +66,11 @@
 		"unit": "+{}% Damage to Marked Target",
 		"enabled": true,
 		"items": [
+			"mace",
 			"trident",
 			"bow",
 			"crossbow",
-			"fishing_rod"
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -147,7 +148,8 @@
 			"trident",
 			"crossbow",
 			"shovel",
-			"fishing_rod"
+			"fishing_rod",
+			"wolf_armor"
 		],
 		"weight": 2
 	},
@@ -224,7 +226,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 20
 	},
@@ -623,7 +626,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"wolf_armor"
 		],
 		"weight": 3
 	},
@@ -660,7 +664,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"wolf_armor"
 		],
 		"weight": 3
 	},
@@ -698,7 +703,8 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow"
+			"crossbow",
+			"wolf_armor"
 		],
 		"weight": 2
 	},

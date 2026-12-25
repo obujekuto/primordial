@@ -471,17 +471,14 @@ public final class VanillaRanks {
 	}
 
 	/**
-	 * Channeling calls lightning: in a thunderstorm with the rank's value as the chance; past 100%, the
-	 * rest is the chance in rain.
+	 * Channeling calls lightning in rain or a thunderstorm, with the rank's value as the chance.
 	 */
 	private static void channel(ServerLevel level, ThrownTrident trident, BlockPos pos) {
 		int channeling = rank(trident.getWeaponItem(), CHANNELING);
 		if (channeling == 0) {
 			return;
 		}
-		double value = value(CHANNELING, channeling);
-		double chance = level.isThundering() ? value : level.isRainingAt(pos) ? value - 1 : 0;
-		if (ThreadLocalRandom.current().nextDouble() >= chance) {
+		if (!level.isThundering() && !level.isRainingAt(pos) || ThreadLocalRandom.current().nextDouble() >= value(CHANNELING, channeling)) {
 			return;
 		}
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);

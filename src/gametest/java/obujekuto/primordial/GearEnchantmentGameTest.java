@@ -61,8 +61,8 @@ public class GearEnchantmentGameTest {
 		for (String type : ModifierDefinition.ITEM_TYPES) {
 			long count = Stream.concat(config.itemModifiers().values().stream(), config.vanillaEnchants().values().stream())
 					.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type)).count();
-			// pickaxe and shovel lost some that played badly, and the shield lost Resilient
-			int least = type.equals("pickaxe") || type.equals("shovel") || type.equals("shield") ? 16 : 17;
+			// pickaxe and shovel lost some that played badly, the shield lost Resilient and the fishing rod Marking
+			int least = type.equals("pickaxe") || type.equals("shovel") || type.equals("shield") || type.equals("fishing_rod") ? 16 : 17;
 			helper.assertTrue(count >= least, type + " takes " + count);
 		}
 		helper.succeed();
@@ -286,7 +286,7 @@ public class GearEnchantmentGameTest {
 		helper.assertTrue(cow.hasEffect(MobEffects.SLOWNESS) && cow.hasEffect(MobEffects.WEAKNESS), "Crippling and Weakening");
 		helper.assertValueEqual(ItemEffects.executeDamage(10, cow, bite), 10f, "healthy cow");
 		cow.setHealth(1);
-		helper.assertValueEqual(ItemEffects.executeDamage(10, cow, bite), 14f, "wounded cow at rank X");
+		helper.assertValueEqual(ItemEffects.executeDamage(10, cow, bite), 13f, "wounded cow at rank X");
 		wolf.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
 		helper.assertValueEqual(wolf.getEffect(MobEffects.POISON).getDuration(), 75, "Resilient");
 		helper.succeed();

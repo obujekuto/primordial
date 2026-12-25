@@ -103,12 +103,14 @@ public final class Elements {
 					}
 				}
 			}
-		} else if (source.getWeaponItem() != null) {
+		}
+		// mobs' weapons add no element, a wolf's armor does
+		if (source.getWeaponItem() != null && (!(attacker instanceof Mob) || attacker instanceof net.minecraft.world.entity.animal.wolf.Wolf)) {
 			for (Element element : Element.values()) {
 				double share = element == Element.FIRE ? rank(source.getWeaponItem(), element) * config.elementDamagePerRank()
 						: ItemEffects.value(source.getWeaponItem(), element.source);
 				if (share > 0) {
-					shares.put(element, share);
+					shares.putIfAbsent(element, share);
 				}
 			}
 		}

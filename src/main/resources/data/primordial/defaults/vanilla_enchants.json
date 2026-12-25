@@ -28,10 +28,10 @@
 	},
 	"channeling": {
 		"name": "Channeling",
-		"description": "Chance for hits to call lightning",
+		"description": "Chance for hits to call lightning during rain or thunder",
 		"min": 0.1,
 		"max": 1,
-		"unit": "Lightning",
+		"unit": "{}% Lightning Chance",
 		"enabled": true,
 		"items": [
 			"trident"
@@ -82,7 +82,7 @@
 		"description": "More damage to wet or aquatic mobs",
 		"min": 1.5,
 		"max": 15,
-		"unit": "+{} Damage",
+		"unit": "+{} Damage to Wet or Aquatic",
 		"enabled": true,
 		"items": [
 			"trident"
@@ -174,7 +174,8 @@
 		"items": [
 			"sword",
 			"axe",
-			"spear"
+			"spear",
+			"wolf_armor"
 		],
 		"weight": 20
 	},
@@ -230,7 +231,8 @@
 		"enabled": true,
 		"items": [
 			"boots",
-			"elytra"
+			"elytra",
+			"wolf_armor"
 		],
 		"weight": 10
 	},
@@ -245,7 +247,8 @@
 			"helmet",
 			"chestplate",
 			"leggings",
-			"boots"
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 10
 	},

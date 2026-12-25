@@ -85,8 +85,9 @@ public final class MobAbilities {
 			if (blocked || damageTaken <= 0 || source.is(obujekuto.primordial.item.Elements.ELEMENT) || abilityHit(source)) {
 				return;
 			}
-			if (source.getEntity() instanceof Player player && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && source.getWeaponItem() != null
-					&& obujekuto.primordial.item.ItemEffects.value(source.getWeaponItem(), "stunning") > player.getRandom().nextDouble()) {
+			if (source.getEntity() instanceof LivingEntity biter && (biter instanceof Player || biter instanceof net.minecraft.world.entity.animal.wolf.Wolf)
+					&& !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS) && source.getWeaponItem() != null
+					&& obujekuto.primordial.item.ItemEffects.value(source.getWeaponItem(), "stunning") > biter.getRandom().nextDouble()) {
 				Stun.apply(victim);
 			}
 			if (source.getEntity() instanceof Mob attacker) {

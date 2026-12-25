@@ -41,7 +41,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -155,7 +154,7 @@ public final class ItemEffects {
 			if (blocked || damageTaken <= 0) {
 				return;
 			}
-			ItemStack weapon = weapon(source);
+			ItemStack weapon = source.getWeaponItem();
 			if (weapon == null) {
 				return;
 			}
@@ -372,11 +371,6 @@ public final class ItemEffects {
 		return 0;
 	}
 
-	/** What a hit was dealt with: the weapon, or for a wolf's bite its armor, which carries the wolf's enchantments. */
-	public static ItemStack weapon(DamageSource source) {
-		return source.getDirectEntity() instanceof Wolf wolf && source.getEntity() == wolf ? wolf.getBodyArmorItem() : source.getWeaponItem();
-	}
-
 	/** The summed value of an enchantment on worn armor, a wolf's included. */
 	static double worn(LivingEntity entity, String modifier) {
 		double sum = 0;
@@ -406,7 +400,7 @@ public final class ItemEffects {
 
 	/** Executing: more damage to targets below 30% health. */
 	public static float executeDamage(float amount, LivingEntity victim, DamageSource source) {
-		ItemStack weapon = weapon(source);
+		ItemStack weapon = source.getWeaponItem();
 		if (weapon == null || victim.getHealth() >= victim.getMaxHealth() * 0.3f) {
 			return amount;
 		}

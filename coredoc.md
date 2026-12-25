@@ -131,7 +131,7 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Grappling | Fishing rod | The hook holds on to walls and reels the angler in, up to 1–10 blocks, for 5 durability and a 6 s cooldown; not in elytra flight |
 | Discerning | Fishing rod | 10–100% chance that junk is a fish instead |
 | Barbed | Fishing rod | Bites last 20–200% longer |
-| Disarming | Fishing rod | 3–30% chance that a hooked mob loses its held item, which drops at its usual chance |
+| Disarming | Fishing rod | 5–50% chance that a hooked mob loses its held item, which drops at its usual chance |
 
 Right-click harvesting (`right_click_harvest` in `world.json`) needs a hoe in the main hand, so Verdant, Bountiful and Sowing come into play.
 
@@ -762,7 +762,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `chest_danger.json` | Danger per structure chest loot table |
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, dogs |
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
 | `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
@@ -946,16 +946,30 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Resilient | Harmful effects end sooner |
 | Executing | Stronger bite on targets low on health |
 | Crippling, Weakening | The bite slows or weakens |
+| Marking | The bite marks its target, which takes more damage from everyone, the owner included |
+| Sharpness | Stronger bite |
+| Stunning | The bite may stun |
+| Frostbitten, Venomous, Withering | The bite adds that element, one per armor |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
-| Blast Protection | Less explosion knockback |
+| Melee, Projectile and Blast Protection, Feather Falling | That damage wears the armor less |
 | Thorns | Hurts attackers |
 | Unbreaking | The armor lasts longer, tool-style |
-| Mending | Repairs with XP while a player holds it, not on the wolf |
+| Mending | Repairs with XP its owner picks up within 16 blocks, after their own gear |
 | Curse of Binding | Can't be sheared off in survival |
 | Curse of Vanishing | Gone when the owner dies holding it |
 
-The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Melee Protection (wolf armor already takes melee hits whole), Projectile Protection, Feather Falling and the other armor enchantments do nothing on a wolf, so wolf armor doesn't take them. The armor's name colour shows its rarity like any other item.
+The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
+
+Wolf armor takes a hit whole, so its armor points, toughness and protections lower the durability the hit costs. Broken armor takes no hits: the wolf is hurt until it is repaired.
+
+A dog is a tamed wolf. Each of these has a switch in `world.json`:
+
+- **Keeps up** (`dogs_keep_up`): a dog that isn't sitting, leashed or riding keeps its chunk loaded while its owner is online, like an ender pearl, so it teleports to them from any distance once they stand somewhere it can. It follows through portals and after a respawn too.
+- **Safe from its owner** (`owners_hurt_dogs`): their hits, arrows and explosions do nothing to it. Sweeps never did.
+- **Safe from plants** (`plants_hurt_dogs`): no damage from cactus and berry bushes.
+- **Heals** (`dog_heal_minutes`): from 10 s after the last hit, fully in 3 minutes. Grievous mobs hold it back like any healing.
+- **Softer hits on armor** (`wolf_armor_softens_hits`) and **Mending on the wolf** (`dog_armor_mending`), as above.
 
 ---
 

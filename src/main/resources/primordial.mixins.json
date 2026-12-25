@@ -24,6 +24,7 @@
 		"item.FishingHookMixin",
 		"item.FishingLuckMixin",
 		"item.GrindstoneMenuMixin",
+		"item.ExperienceOrbMixin",
 		"item.ItemStackMixin",
 		"item.MultishotMixin",
 		"item.PlayerAttackMixin",

@@ -787,6 +787,35 @@
 			"name": "Killer Bunny from danger",
 			"unit": "%",
 			"notes": "Only where danger is at least this, so never near spawn or bases"
+		},
+		"dogs_keep_up": {
+			"name": "Dogs keep up with their owner",
+			"unit": "1 = yes",
+			"notes": "Standing dogs follow through portals and any distance, once the owner stands on the ground"
+		},
+		"owners_hurt_dogs": {
+			"name": "Dogs can be hurt by their owner",
+			"unit": "1 = yes",
+			"notes": "Hits, arrows and explosions"
+		},
+		"plants_hurt_dogs": {
+			"name": "Dogs can be hurt by cactus and berry bushes",
+			"unit": "1 = yes"
+		},
+		"dog_heal_minutes": {
+			"name": "Dogs heal fully in",
+			"unit": "min",
+			"notes": "Starts after 10 s without being hurt; 0 = off"
+		},
+		"wolf_armor_softens_hits": {
+			"name": "Wolf armor softens the hits it takes",
+			"unit": "1 = yes",
+			"notes": "Its armor points and protections save durability; vanilla loses it all"
+		},
+		"dog_armor_mending": {
+			"name": "Mending repairs a dog's armor",
+			"unit": "1 = yes",
+			"notes": "With XP the owner's own gear doesn't need, within 16 blocks"
 		}
 	},
 	"quests": {
