@@ -3,5 +3,6 @@
 	"elytra_flight": true,
 	"elytra_flight_speed": 0.015,
 	"elytra_grounded_seconds": 3,
+	"xp_per_level": 50,
 	"path_speed": 0.1
 }

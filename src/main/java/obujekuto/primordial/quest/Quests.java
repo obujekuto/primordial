@@ -351,9 +351,9 @@ public final class Quests {
 		if (special) {
 			rarity = Rarity.EPIC;
 		}
-		double scale = Math.min(config.countMaxScale(), 1 + level * config.countPerLevel());
-		double countScale = special ? 1 : (task.scales() ? scale : 1) * config.count(rarity);
-		int xp = (int) Math.round(config.xpBase() * scale * config.reward(rarity) * task.reward());
+		double levelScale = task.scales() ? Math.min(config.countMaxScale(), 1 + level * config.countPerLevel()) : 1;
+		double countScale = special ? 1 : levelScale * config.count(rarity);
+		int xp = (int) Math.round(config.xpBase() * config.reward(rarity) * task.reward());
 		int emeralds = Math.max(1, (int) Math.round(config.price(blank.difficulty()) * config.emeraldsBack() * config.count(rarity)));
 		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
 		Collections.shuffle(indexes, random);

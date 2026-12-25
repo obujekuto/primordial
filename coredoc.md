@@ -294,7 +294,7 @@ A Legendary mob is a rare hunt: a mob with six modifiers, a boss bar for players
 
 ## 6. Player health
 
-Players have vanilla health: 20 HP. XP is the vanilla XP bar again, earned and spent as in vanilla. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
+Players have vanilla health: 20 HP. XP is the vanilla XP bar, earned and spent as in vanilla, but every level costs the same 50 XP (`xp_per_level`). Vanilla asks 7 for the first level, 112 at level 30 and 292 at level 50, so early levels flew by and later ones crawled. Level 30 takes 1,500 XP in all (vanilla 1,395), level 50 takes 2,500 (vanilla 5,345). Dying still drops 7 XP per level, at most 100, which is now two levels' worth. Vital items (+max health) add to it. Ironman players live with half their max health (`ironman_health_mult`).
 
 ---
 
@@ -934,7 +934,7 @@ Villagers give quests: actions to do in the world, not items to hand over.
 ```
 level scale = min(2.5, 1 + 0.03 × XP level)
 count    = task count × level scale × rarity count     (fixed tasks skip the level scale; special tasks keep their count)
-XP       = 50 × level scale × rarity reward × task reward
+XP       = 25 × rarity reward × task reward
 emeralds = book price × rarity count
 ```
 
@@ -947,16 +947,16 @@ emeralds = book price × rarity count
 
 The task reward is how hard the task is and how hard it is to cheese:
 
-| Task reward | Kind of task | For example | Common XP at level 0 / 30 |
-|---:|---|---|---:|
-| 1 | Done from a full chest | Plant saplings, Craft arrows, Fill composters | 50 / 95 |
-| 2 | A chore | Mine stone, Catch cod, Shear sheep | 100 / 190 |
-| 3–4 | Some effort | Slay zombies with melee, Mine iron ore, Brew potions | 150–200 / 285–380 |
-| 5 | Hard | Slay guardians, Cure zombie villagers, Clear trial spawners | 250 / 475 |
-| 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 300–350 / 570–665 |
-| 8 | Special, always Epic | Slay the Warden | from 3840 (level 20) / 4560 |
+| Task reward | Kind of task | For example | Common XP | Levels |
+|---:|---|---|---:|---:|
+| 1 | Done from a full chest | Plant saplings, Craft arrows, Fill composters | 25 | 0.5 |
+| 2 | A chore | Mine stone, Catch cod, Shear sheep | 50 | 1 |
+| 3–4 | Some effort | Slay zombies with melee, Mine iron ore, Brew potions | 75–100 | 1.5–2 |
+| 5 | Hard | Slay guardians, Cure zombie villagers, Clear trial spawners | 125 | 2.5 |
+| 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 150–175 | 3–3.5 |
+| 8 | Special, always Epic | Slay the Warden | 1200 | 24 |
 
-XP is the reward; emeralds pay the book back, with a tip for rarer quests. XP doesn't follow the buyer's next level, so a task is worth the same however the levels were spent. Quests stand in for the mob XP farms that area fatigue closed.
+XP is the reward; emeralds pay the book back, with a tip for rarer quests. Levels all cost the same, so quest XP doesn't grow with the buyer's level: a quest is worth the same number of levels to everyone. Quests stand in for the mob XP farms that area fatigue closed.
 
 ### Tasks
 

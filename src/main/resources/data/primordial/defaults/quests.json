@@ -6,7 +6,7 @@
 	"max_books": 3,
 	"count_per_level": 0.03,
 	"count_max_scale": 2.5,
-	"xp_base": 50,
+	"xp_base": 25,
 	"emeralds_back": 1,
 	"villager_xp_easy": 20,
 	"villager_xp_medium": 30,

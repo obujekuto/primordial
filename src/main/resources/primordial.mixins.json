@@ -57,6 +57,7 @@
 		"player.PlayerDeathItemsMixin",
 		"player.PlayerExhaustionMixin",
 		"player.PlayerFallDamageMixin",
+		"player.PlayerLevelCostMixin",
 		"quest.AbstractContainerMenuMixin",
 		"quest.AbstractFurnaceBlockEntityMixin",
 		"quest.AnvilRepairMixin",

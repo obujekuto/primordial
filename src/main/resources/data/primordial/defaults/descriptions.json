@@ -20,6 +20,11 @@
 			"unit": "sec",
 			"notes": "Getting hit or attacking stops elytra flight for this long"
 		},
+		"xp_per_level": {
+			"name": "XP per level",
+			"unit": "XP",
+			"notes": "Every level costs the same. Vanilla: 7 at level 0, 112 at level 30, 292 at level 50"
+		},
 		"path_speed": {
 			"name": "Speed on dirt paths",
 			"unit": "%"
@@ -778,12 +783,12 @@
 		"count_max_scale": {
 			"name": "Quest count scale, max",
 			"unit": "×",
-			"notes": "The most the XP level scales a task's count and every quest's XP"
+			"notes": "The most the XP level scales a task's count"
 		},
 		"xp_base": {
 			"name": "Quest XP reward",
 			"unit": "XP",
-			"notes": "XP a Common quest pays at level 0, × the level scale, rarity reward and the task's reward"
+			"notes": "XP a Common quest pays, × rarity reward and the task's reward. A level costs xp_per_level"
 		},
 		"emeralds_back": {
 			"name": "Quest emerald reward",

@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Flat level cost (2026-12-25):** every level costs 50 XP (`xp_per_level`) instead of vanilla's rising cost. Quest XP no longer
+  grows with the buyer's level, and `xp_base` is 25 (was 50): half a level to 3.5 levels for a Common quest.
 - **Quest difficulty (2026-12-25):** a villager's level decides whether it sells Easy, Medium or Hard Quest Books (4, 8 and
   12 emeralds), capped by the buyer's XP level. Finished quests level the villager. XP is the reward (`xp_base` 50, was 40)
   and emeralds pay back the book's price. 11 new tasks fill the thin difficulties; special tasks are 5% of Hard books.

@@ -22,6 +22,19 @@ public class PlayerGameTest {
 	}
 
 	@GameTest
+	public void everyLevelCostsTheSame(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		for (int level : new int[] {0, 30, 60}) {
+			player.setExperienceLevels(level);
+			player.setExperiencePoints(0);
+			player.giveExperiencePoints(125);
+			helper.assertValueEqual(player.experienceLevel, level + 2, Component.literal("125 XP is two levels from " + level));
+			helper.assertTrue(Math.abs(player.experienceProgress - 0.5f) < 0.001f, Component.literal("and half the bar, not " + player.experienceProgress));
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void killXpScalesWithRarity(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setAttached(PrimordialData.MOB, new MobData(Rarity.RARE, List.of()));

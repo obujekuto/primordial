@@ -107,6 +107,7 @@ public class QuestGameTest {
 		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_common");
 		int expected = (int) Math.ceil(task.counts().getFirst() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
 		helper.assertValueEqual(quest.counts(), java.util.List.of(expected), Component.literal("count scales with level and rarity"));
+		helper.assertValueEqual(quest.xp(), (int) Math.round(75 * PrimordialConfig.get().quests().reward(quest.rarity())), Component.literal("XP follows task and rarity, not level"));
 		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Slay zombies with melee 0/" + expected),
 				Component.literal("lore " + book.get(DataComponents.LORE).lines()));
 
