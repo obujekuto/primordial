@@ -46,7 +46,7 @@ public class QuestGameTest {
 		return villager;
 	}
 
-	/** A weaponsmith book holding its common task with zombies picked, rolled at the player's level. */
+	/** A weaponsmith book holding its common task with zombies picked. */
 	private static ItemStack zombieBook(ServerPlayer player) {
 		ItemStack book = Quests.blank("weaponsmith", Difficulty.MEDIUM);
 		player.getInventory().setItem(0, book);
@@ -66,22 +66,18 @@ public class QuestGameTest {
 
 	@GameTest
 	public void everyProfessionSellsAQuestBook(GameTestHelper helper) {
-		ServerPlayer player = player(helper);
-		player.setExperienceLevels(30);
 		Villager fletcher = villager(helper, VillagerProfession.FLETCHER);
-		Quests.offer(fletcher, player);
-		Quests.offer(fletcher, player);
+		Quests.offer(fletcher);
+		Quests.offer(fletcher);
 		helper.assertValueEqual(books(fletcher), List.of("Easy Fletcher Quest 4"), Component.literal("a Novice's books"));
 		fletcher.setVillagerData(fletcher.getVillagerData().withLevel(3));
-		Quests.offer(fletcher, player);
+		Quests.offer(fletcher);
 		helper.assertValueEqual(books(fletcher), List.of("Medium Fletcher Quest 8", "Easy Fletcher Quest 4"), Component.literal("a Journeyman's books"));
 		fletcher.setVillagerData(fletcher.getVillagerData().withLevel(5));
-		Quests.offer(fletcher, player);
+		Quests.offer(fletcher);
 		helper.assertValueEqual(books(fletcher), List.of("Hard Fletcher Quest 12", "Medium Fletcher Quest 8"), Component.literal("a Master's books"));
 		fletcher.getOffers().stream().filter(offer -> offer.getCostA().getCount() == 8).findFirst().orElseThrow().increaseUses();
-		player.setExperienceLevels(0);
-		Quests.offer(fletcher, player);
-		helper.assertValueEqual(books(fletcher), List.of("Medium Fletcher Quest 8", "Easy Fletcher Quest 4"), Component.literal("a Master's books for a new player"));
+		Quests.offer(fletcher);
 		helper.assertValueEqual(fletcher.getOffers().stream().filter(offer -> offer.getCostA().getCount() == 8).findFirst().orElseThrow().getUses(), 1,
 				Component.literal("sold books stay sold"));
 
@@ -92,8 +88,6 @@ public class QuestGameTest {
 				long tasks = pool.stream().filter(t -> t.profession().equals(profession) && Difficulty.of(t) == difficulty).count();
 				helper.assertTrue(tasks >= 2, Component.literal(profession + " has " + tasks + " " + difficulty + " tasks"));
 			}
-			helper.assertTrue(pool.stream().anyMatch(t -> t.profession().equals(profession) && Difficulty.of(t) == Difficulty.EASY && t.minLevel() == 0),
-					Component.literal(profession + " has an Easy task at level 0"));
 		}
 		helper.succeed();
 	}
@@ -101,13 +95,12 @@ public class QuestGameTest {
 	@GameTest
 	public void booksRollTrackAndTurnIn(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
-		player.setExperienceLevels(10);
 		ItemStack book = zombieBook(player);
 		QuestData quest = QuestData.get(book).orElseThrow();
 		QuestTask task = PrimordialConfig.get().questPool().get("weaponsmith_common");
-		int expected = (int) Math.ceil(task.counts().getFirst() * (1 + 10 * 0.03) * PrimordialConfig.get().quests().count(quest.rarity()));
-		helper.assertValueEqual(quest.counts(), java.util.List.of(expected), Component.literal("count scales with level and rarity"));
-		helper.assertValueEqual(quest.xp(), (int) Math.round(75 * PrimordialConfig.get().quests().reward(quest.rarity())), Component.literal("XP follows task and rarity, not level"));
+		int expected = (int) Math.ceil(task.counts().getFirst() * PrimordialConfig.get().quests().count(quest.rarity()));
+		helper.assertValueEqual(quest.counts(), java.util.List.of(expected), Component.literal("count scales with rarity"));
+		helper.assertValueEqual(quest.xp(), (int) Math.round(75 * PrimordialConfig.get().quests().reward(quest.rarity())), Component.literal("XP follows task and rarity"));
 		helper.assertTrue(book.get(DataComponents.LORE).lines().getFirst().getString().equals("Slay zombies with melee 0/" + expected),
 				Component.literal("lore " + book.get(DataComponents.LORE).lines()));
 
@@ -215,6 +208,27 @@ public class QuestGameTest {
 		return lines;
 	}
 
+	/** Hard mason books: an Ender Dragon is 1 in 100, a bastion 43, and specials are always Epic with their count as listed. */
+	@GameTest
+	public void booksRollByChance(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		var pool = PrimordialConfig.get().questPool();
+		var rolls = new java.util.HashMap<String, Integer>();
+		for (int i = 0; i < 4000; i++) {
+			ItemStack book = Quests.blank("mason", Difficulty.HARD);
+			Quests.roll(book, player);
+			QuestData quest = QuestData.get(book).orElseThrow();
+			String task = quest.task().orElseThrow();
+			rolls.merge(task, 1, Integer::sum);
+			helper.assertTrue(!task.startsWith("special_") || quest.rarity() == Rarity.EPIC && quest.counts().equals(List.of(1)), Component.literal("special " + quest));
+		}
+		double total = rolls.keySet().stream().mapToDouble(task -> pool.get(task).chance()).sum();
+		rolls.forEach((task, times) -> helper.assertTrue(Math.abs(times / 4000.0 - pool.get(task).chance() / total) < 0.05,
+				Component.literal(task + " rolled " + times + " times in 4000")));
+		helper.assertValueEqual(rolls.size(), 6, Component.literal("both mason tasks and the four specials"));
+		helper.succeed();
+	}
+
 	@GameTest
 	public void hardTasksPayMost(GameTestHelper helper) {
 		var pool = PrimordialConfig.get().questPool();
@@ -231,7 +245,7 @@ public class QuestGameTest {
 			player.getInventory().add(Quests.blank("mason", Difficulty.EASY));
 		}
 		player.getInventory().add(new ItemStack(Items.EMERALD, 8));
-		Quests.offer(mason, player);
+		Quests.offer(mason);
 		int quest = java.util.stream.IntStream.range(0, mason.getOffers().size())
 				.filter(i -> QuestData.get(mason.getOffers().get(i).getResult()).isPresent()).findFirst().orElseThrow();
 

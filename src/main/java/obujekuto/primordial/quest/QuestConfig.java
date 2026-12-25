@@ -3,15 +3,13 @@ package obujekuto.primordial.quest;
 import obujekuto.primordial.core.config.Range;
 import obujekuto.primordial.rarity.Rarity;
 
-/** Quest book prices, limits, scaling and rewards. Set in quests.json, from the Settings sheet. */
+/** Quest book prices, limits, rarities and rewards. Set in quests.json, from the Settings sheet. */
 public record QuestConfig(
 		@Range(min = 1, max = 64) int priceEasy,
 		@Range(min = 1, max = 64) int priceMedium,
 		@Range(min = 1, max = 64) int priceHard,
 		@Range(min = 1, max = 16) int booksPerRestock,
 		@Range(min = 1, max = 9) int maxBooks,
-		@Range(min = 0, max = 1) double countPerLevel,
-		@Range(min = 1, max = 10) double countMaxScale,
 		@Range(min = 0, max = 10000) int xpBase,
 		@Range(min = 0, max = 10) double emeraldsBack,
 		@Range(min = 0, max = 250) int villagerXpEasy,

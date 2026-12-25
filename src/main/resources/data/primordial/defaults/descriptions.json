@@ -775,16 +775,6 @@
 			"unit": "books",
 			"notes": "Active and done books a player may carry; villagers won't sell more"
 		},
-		"count_per_level": {
-			"name": "Quest count per XP level",
-			"unit": "share",
-			"notes": "Tasks that scale ask for this much more per XP level of the buyer"
-		},
-		"count_max_scale": {
-			"name": "Quest count scale, max",
-			"unit": "×",
-			"notes": "The most the XP level scales a task's count"
-		},
 		"xp_base": {
 			"name": "Quest XP reward",
 			"unit": "XP",

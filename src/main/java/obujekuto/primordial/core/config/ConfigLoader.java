@@ -370,6 +370,9 @@ public final class ConfigLoader {
 				if (counts.size() != 1 && counts.size() != choices.size()) {
 					throw new IllegalArgumentException("'count' must be one number, or a list with one per choice");
 				}
+				if (task.get("chance").getAsDouble() < 0) {
+					throw new IllegalArgumentException("'chance' must be 0 or more");
+				}
 				if (picks < 0 || picks > choices.size()) {
 					throw new IllegalArgumentException("'picks' must be from 0 to the number of choices");
 				}
@@ -386,8 +389,8 @@ public final class ConfigLoader {
 					throw new IllegalArgumentException("needs 'with', the mob to hit");
 				}
 				pool.put(entry.getKey(), new QuestTask(task.get("profession").getAsString(), type, List.copyOf(choices), picks,
-						task.has("with") ? task.get("with").getAsString() : "", task.get("min_level").getAsInt(), counts,
-						task.get("scales").getAsBoolean(), task.get("reward").getAsDouble(), task.get("text").getAsString(),
+						task.has("with") ? task.get("with").getAsString() : "", task.get("chance").getAsDouble(), counts,
+						task.get("reward").getAsDouble(), task.get("text").getAsString(),
 						task.has("story") ? task.get("story").getAsString() : ""));
 			} catch (RuntimeException e) {
 				warnings.add(QUEST_POOL + ".json: '" + entry.getKey() + "' " + (e.getMessage() == null ? "is missing a field" : e.getMessage()) + ", ignored");

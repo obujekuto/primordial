@@ -83,9 +83,9 @@ Weaker materials enchant better, gold best of all, so early gear stays worth wea
 
 ## Villager quests
 
-Every villager with a profession sells Quest Books. Novices ask for easy favors (4 emeralds), Journeymen for medium ones (8) and Masters for hard ones (12), never harder than your own level can take. Open a book to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
+Every villager with a profession sells Quest Books. Novices ask for easy favors (4 emeralds), Journeymen for medium ones (8) and Masters for hard ones (12). The hardest favors of each kind are the rarest. Open a book to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
 
-A finished book rings a bell and glows. Bring it to any villager of the same profession for a good amount of XP (half a level for the easiest, several for hard or rare ones) and at least the book's price back in emeralds. It also levels that villager, so a dozen quests turn a Novice into a Master. Harder quests pay up to 8 times as much XP, and quests grow with your level. You can carry three at once, and a book is gone if it leaves your inventory or you die.
+A finished book rings a bell and glows. Bring it to any villager of the same profession for a good amount of XP (half a level for the easiest, several for hard or rare ones) and at least the book's price back in emeralds. It also levels that villager, so a dozen quests turn a Novice into a Master. Harder quests pay up to 8 times as much XP. You can carry three at once, and a book is gone if it leaves your inventory or you die.
 
 ## Quality of life
 

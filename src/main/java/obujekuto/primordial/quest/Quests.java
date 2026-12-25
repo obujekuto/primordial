@@ -77,16 +77,14 @@ import obujekuto.primordial.season.Seasons;
 
 /**
  * Villager quests. Every profession with tasks in the quest pool sells a Quest Book (a written book that looks
- * like a knowledge book). The villager's level decides how hard its quests are, capped by what the buyer's XP level reaches.
- * The book rolls a task when its buyer first carries it, scaled by their XP level and a rarity;
+ * like a knowledge book). The villager's level decides how hard its quests are; the buyer's XP level doesn't matter.
+ * The book rolls a task by the tasks' chances when its buyer first carries it, and a rarity;
  * its page holds the villager's request, the objectives and the reward, its lore tracks progress, and it glows once done. A villager of the same profession takes a done book for XP and
  * a few emeralds, and gains experience toward its own next level. A book that leaves its owner's inventory, or whose owner dies, is gone.
  */
 public final class Quests {
 	/** Profession of the special tasks any villager may give. */
 	private static final String SPECIAL = "any";
-	/** Chance a Hard book holds a special task instead of its profession's. */
-	private static final double SPECIAL_CHANCE = 0.05;
 	/** Task types whose text names its target in the plural. */
 	private static final Set<QuestTask.Type> PLURAL = EnumSet.of(QuestTask.Type.KILL, QuestTask.Type.KILL_BOW,
 			QuestTask.Type.KILL_MELEE, QuestTask.Type.BREED, QuestTask.Type.BUCKET, QuestTask.Type.SMELT, QuestTask.Type.ENCHANT, QuestTask.Type.FISH, QuestTask.Type.PLACE);
@@ -271,10 +269,10 @@ public final class Quests {
 	}
 
 	/**
-	 * Puts Quest Books among a villager's trades when a player opens them: the hardest its level sells and the player's
-	 * XP level reaches, and the next easier. A villager sells the same number of each per restock to everyone.
+	 * Puts Quest Books among a villager's trades when a player opens them: the hardest its level sells and
+	 * the next easier. A villager sells the same number of each per restock to everyone.
 	 */
-	public static void offer(Villager villager, Player player) {
+	public static void offer(Villager villager) {
 		String profession = profession(villager);
 		QuestConfig config = PrimordialConfig.get().quests();
 		Map<Difficulty, Integer> uses = new EnumMap<>(Difficulty.class);
@@ -285,7 +283,7 @@ public final class Quests {
 		});
 		Difficulty hardest = Difficulty.ofVillager(villager.getVillagerData().level());
 		Stream.of(Difficulty.HARD, Difficulty.MEDIUM, Difficulty.EASY)
-				.filter(difficulty -> difficulty.compareTo(hardest) <= 0 && !tasksFor(profession, difficulty, player.experienceLevel).isEmpty())
+				.filter(difficulty -> difficulty.compareTo(hardest) <= 0 && !tasksFor(profession, difficulty).isEmpty())
 				.limit(2)
 				.forEach(difficulty -> villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, config.price(difficulty)), Optional.empty(),
 						blank(profession, difficulty), uses.getOrDefault(difficulty, 0), config.booksPerRestock(), 0, 0.05f, 0)));
@@ -322,22 +320,29 @@ public final class Quests {
 	}
 
 	/**
-	 * Gives a fresh book its task, from the profession's tasks of its difficulty that the player's XP level reaches, its rarity and its
-	 * picked targets. One Hard book in 20 is a special task instead (profession "any"): always Epic, its count as listed.
+	 * Gives a fresh book its task, from the tasks of its profession and difficulty and the special ones (profession "any"), each as likely as
+	 * its chance, its rarity and its picked targets. A special task is always Epic, its count as listed.
 	 */
 	public static void roll(ItemStack stack, ServerPlayer player) {
 		QuestData blank = QuestData.get(stack).orElseThrow();
 		QuestConfig config = PrimordialConfig.get().quests();
-		int level = player.experienceLevel;
 		ThreadLocalRandom random = ThreadLocalRandom.current();
-		List<String> specials = tasksFor(SPECIAL, blank.difficulty(), level);
-		boolean special = !specials.isEmpty() && random.nextDouble() < SPECIAL_CHANCE;
-		List<String> tasks = special ? specials : tasksFor(blank.profession(), blank.difficulty(), level);
+		List<String> tasks = Stream.concat(tasksFor(blank.profession(), blank.difficulty()).stream(), tasksFor(SPECIAL, blank.difficulty()).stream()).toList();
 		if (tasks.isEmpty()) {
 			return;
 		}
-		String id = tasks.get(random.nextInt(tasks.size()));
-		QuestTask task = PrimordialConfig.get().questPool().get(id);
+		Map<String, QuestTask> pool = PrimordialConfig.get().questPool();
+		double left = random.nextDouble() * tasks.stream().mapToDouble(task -> pool.get(task).chance()).sum();
+		String id = tasks.getLast();
+		for (String candidate : tasks) {
+			left -= pool.get(candidate).chance();
+			if (left < 0) {
+				id = candidate;
+				break;
+			}
+		}
+		QuestTask task = pool.get(id);
+		boolean special = task.profession().equals(SPECIAL);
 		List<Rarity> rarities = List.of(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
 		int roll = random.nextInt(Math.max(1, rarities.stream().mapToInt(config::weight).sum()));
 		Rarity rarity = Rarity.COMMON;
@@ -351,8 +356,7 @@ public final class Quests {
 		if (special) {
 			rarity = Rarity.EPIC;
 		}
-		double levelScale = task.scales() ? Math.min(config.countMaxScale(), 1 + level * config.countPerLevel()) : 1;
-		double countScale = special ? 1 : levelScale * config.count(rarity);
+		double countScale = special ? 1 : config.count(rarity);
 		int xp = (int) Math.round(config.xpBase() * config.reward(rarity) * task.reward());
 		int emeralds = Math.max(1, (int) Math.round(config.price(blank.difficulty()) * config.emeraldsBack() * config.count(rarity)));
 		List<Integer> indexes = new ArrayList<>(IntStream.range(0, task.choices().size()).boxed().toList());
@@ -375,10 +379,10 @@ public final class Quests {
 		draw(stack);
 	}
 
-	/** Task ids of a profession and difficulty that an XP level reaches, sorted. */
-	private static List<String> tasksFor(String profession, Difficulty difficulty, int level) {
+	/** Task ids of a profession and difficulty with any chance, sorted. */
+	private static List<String> tasksFor(String profession, Difficulty difficulty) {
 		return PrimordialConfig.get().questPool().entrySet().stream()
-				.filter(entry -> entry.getValue().profession().equals(profession) && entry.getValue().minLevel() <= level
+				.filter(entry -> entry.getValue().profession().equals(profession) && entry.getValue().chance() > 0
 						&& Difficulty.of(entry.getValue()) == difficulty)
 				.map(Map.Entry::getKey).sorted().toList();
 	}

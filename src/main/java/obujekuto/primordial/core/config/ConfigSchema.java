@@ -91,7 +91,11 @@ public final class ConfigSchema {
 				+ " kill: captain, untamed, killer, rare, epic or legendary; break/fish: winter or raining; endure: cold or hot;"
 				+ " destroy: natural; swim_distance: an effect");
 		taskFields.add("with", with);
-		taskFields.add("min_level", type("integer"));
+		JsonObject chance = type("number");
+		chance.addProperty("minimum", 0);
+		chance.addProperty("description", "How likely a book holds this task, against the others of its profession and difficulty (Easy: reward under 3,"
+				+ " Medium: under 5, Hard: the rest) and, for Hard ones, the special tasks of profession any; 0 = never");
+		taskFields.add("chance", chance);
 		JsonObject count = new JsonObject();
 		JsonArray countTypes = new JsonArray();
 		countTypes.add("integer");
@@ -100,7 +104,6 @@ public final class ConfigSchema {
 		count.add("items", type("integer"));
 		count.addProperty("description", "How many in all, or a list with one count per choice: every picked choice is then its own objective");
 		taskFields.add("count", count);
-		taskFields.add("scales", type("boolean"));
 		taskFields.add("reward", type("number"));
 		taskFields.add("text", type("string"));
 		JsonObject story = type("string");

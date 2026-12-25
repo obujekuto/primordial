@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Quest chances (2026-12-25):** quests ignore the buyer's XP level. Each task has a Chance on the Quests sheet, harder ones rarer, and
+  the special tasks use it too (5 of 100 Hard books together). From XP level, Scales with level, `count_per_level` and
+  `count_max_scale` are gone; tasks that scaled have fixed counts, Easy about 1.3 and Medium and Hard about 1.5 times the old base.
 - **Flat level cost (2026-12-25):** every level costs 50 XP (`xp_per_level`) instead of vanilla's rising cost. Quest XP no longer
   grows with the buyer's level, and `xp_base` is 25 (was 50): half a level to 3.5 levels for a Common quest.
 - **Quest difficulty (2026-12-25):** a villager's level decides whether it sells Easy, Medium or Hard Quest Books (4, 8 and

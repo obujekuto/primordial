@@ -709,7 +709,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny |
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
-| `quests.json` | Quest Book price, limit, scaling, rarity and rewards |
+| `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
 | `food.json` | Hunger, saturation and Regeneration per food |
 
@@ -909,9 +909,9 @@ The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vani
 
 Villagers give quests: actions to do in the world, not items to hand over.
 
-- **Quest Books.** Every villager with a profession sells Quest Books (written books with the green knowledge book icon), 2 of each difficulty per restock. The book rolls its task the moment its buyer carries it: a random task of that profession and difficulty that the buyer's XP level reaches.
+- **Quest Books.** Every villager with a profession sells Quest Books (written books with the green knowledge book icon), 2 of each difficulty per restock. The book rolls its task the moment its buyer carries it: a random task of that profession and difficulty, by each task's chance.
 - **One page.** It opens and reads like any written book: the villager asking a favor in their own words (the Book text column, `story`; short, simple sentences, a bit silly, with the odd "Hrrrm"), then the objectives with their trackers, then the reward. A game test checks that every quest fits the page.
-- **Lore** is the task and its tracker, then the reward, for example "Slay zombies with melee 3/11" and "156 XP, 6 Emeralds". The name shows the difficulty and profession in the quest's rarity color, such as "Hard Weaponsmith Quest". A done book glows and rings a bell; nothing is written to chat.
+- **Lore** is the task and its tracker, then the reward, for example "Slay zombies with melee 3/12" and "75 XP, 8 Emeralds". The name shows the difficulty and profession in the quest's rarity color, such as "Hard Weaponsmith Quest". A done book glows and rings a bell; nothing is written to chat.
 - **Turning in.** Right-click a villager of the same profession with a done book in hand. The book is used up for XP and emeralds, with a villager's cheer, the challenge fanfare and a chat message naming the quest and what it paid. That villager also gains experience toward its next level. Any other villager just opens their trades.
 - **Abandoning.** A book only exists in its owner's inventory. Dropping it, putting it in any other slot (chests, ender chests, the crafting grid, anvils) deletes it, and so does dying with it. Right-clicking never does: item frames, armor stands, allays, decorated pots, shelves, bookshelves and lecterns refuse it, and so do bundles.
 - **Three books at most**, active and done together. Picking a fourth closes the trades, and a chat message says to finish one or drop one.
@@ -925,15 +925,14 @@ Villagers give quests: actions to do in the world, not items to hand over.
 | Hard | 5–8 | 5 | 12 | 40 |
 
 - A villager offers the hardest difficulty its level sells and the one below it, as two trades, so the buyer picks.
-- The buyer's XP level caps it: a difficulty with no task the buyer's level reaches isn't offered, and the next easier ones are.
+- The buyer's XP level never matters: not for what is offered, which task a book holds, its count or its reward.
 - Villagers level at 10, 70, 150 and 250 experience as in vanilla, so about 11 quests take a Novice to Master. Chat says when one levels up.
-- Every profession has at least two tasks per difficulty, and an Easy one at level 0. A game test checks it.
+- Every profession has at least two tasks per difficulty. A game test checks it.
 
 ### Rewards
 
 ```
-level scale = min(2.5, 1 + 0.03 × XP level)
-count    = task count × level scale × rarity count     (fixed tasks skip the level scale; special tasks keep their count)
+count    = task count × rarity count     (special tasks keep their count)
 XP       = 25 × rarity reward × task reward
 emeralds = book price × rarity count
 ```
@@ -956,18 +955,18 @@ The task reward is how hard the task is and how hard it is to cheese:
 | 6–7 | Very hard | Mine diamond ore, Win a raid, Slay elder guardians | 150–175 | 3–3.5 |
 | 8 | Special, always Epic | Slay the Warden | 1200 | 24 |
 
-XP is the reward; emeralds pay the book back, with a tip for rarer quests. Levels all cost the same, so quest XP doesn't grow with the buyer's level: a quest is worth the same number of levels to everyone. Quests stand in for the mob XP farms that area fatigue closed.
+XP is the reward; emeralds pay the book back, with a tip for rarer quests. Levels all cost the same, so a quest is worth the same number of levels to everyone. Quests stand in for the mob XP farms that area fatigue closed.
 
 ### Tasks
 
-The tasks come from the Quests sheet (`quest_pool.json`): 134 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, an XP level it needs (`min_level`), a count, a reward multiplier and the villager's words.
+The tasks come from the Quests sheet (`quest_pool.json`): 134 of them, 7 to 14 per profession, plus 4 special ones any villager can give. Each task has a type (what counts), targets, a chance, a count, a reward multiplier and the villager's words.
 
 - **Picks.** A task can list several target groups and pick some when the book rolls: "Slay {target}" becomes "Slay pigs". Targets in a group (`+`) all count; choices (`|`) are picked from.
 - **Mixed tasks** give a count per choice (`8|6`, a list in `quest_pool.json`) instead of one for all: each picked choice is its own objective, such as 6 zombies and 4 skeletons. 16 tasks do.
 - **One verb per kind of task:** Slay for every mob kill ("with melee", "with arrows" where it matters), Mine for blocks, Harvest for crops, Catch for fish, Find for structures, Map for biomes, Craft, Place, Breed.
 - **With** narrows what counts: a patrol `captain`, an `untamed` wolf, the `killer` bunny, a `rare`, `epic` or `legendary` mob, only in `winter` or while `raining`, `cold` or `hot` weather for endure tasks, and more by type.
-- **Special tasks.** One Hard book in 20 holds a special task instead (Slay the Warden, the Wither, a Legendary monster...): always Epic, its count never scaled.
-- Tasks marked fixed (`scales` off) keep their count at every level.
+- **Chance.** Each task has its own chance against the others of its profession and difficulty (the Chance column, `chance`; 0 = never), so the hardest of a difficulty are its rarest. The defaults add up to 100, and the Real chance column shows what they come to after a change. A Hard Armorer book is a patrol captain 41% of the time, a warband 35%, a raid 14% and a netherite upgrade 5%.
+- **Special tasks** (profession `any`) join every profession's Hard tasks with their own chance: a Legendary monster 2%, the Warden, the Wither and the Ender Dragon 1% each. Always Epic, their count never multiplied.
 
 | Profession | Tasks | For example |
 |---|---:|---|

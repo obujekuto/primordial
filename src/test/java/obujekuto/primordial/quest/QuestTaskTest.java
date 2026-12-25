@@ -13,7 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class QuestTaskTest {
 	private static final QuestTask SHEAR = new QuestTask("shepherd", QuestTask.Type.SHEAR,
-			List.of(List.of("white"), List.of("gray", "light_gray"), List.of("blue")), 1, "", 0, List.of(8), true, 1, "Shear {target} sheep", "");
+			List.of(List.of("white"), List.of("gray", "light_gray"), List.of("blue")), 1, "", 0, List.of(8), 1, "Shear {target} sheep", "");
 
 	@Test
 	void narrowKeepsOnlyThePickedChoices() {
@@ -26,7 +26,7 @@ class QuestTaskTest {
 
 	@Test
 	void wildcardTakesAnything() {
-		QuestTask any = new QuestTask("any", QuestTask.Type.KILL, List.of(List.of("*")), 0, "", 0, List.of(1), false, 1, "Kill {target}", "");
+		QuestTask any = new QuestTask("any", QuestTask.Type.KILL, List.of(List.of("*")), 0, "", 0, List.of(1), 1, "Kill {target}", "");
 		assertTrue(any.has("minecraft:zombie"));
 	}
 

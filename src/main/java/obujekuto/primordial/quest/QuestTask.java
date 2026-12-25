@@ -17,12 +17,12 @@ import obujekuto.primordial.Primordial;
  * count, each a list of ids counting as one target: entity types, items, blocks, #tags, biomes, structures,
  * dimensions, effects, potions, sheep colors or Y levels, by {@link Type}; "*" counts anything. {@code picks} is how
  * many choices one Quest Book asks for, picked when the book is made (0 = any choice counts). {@code counts} is one number
- * for all of them together, or one per choice, which makes every picked choice an objective of its own. {@code with} is an
- * extra condition, by type. {@code text} is the lore line and {@code story} the villager's
+ * for all of them together, or one per choice, which makes every picked choice an objective of its own. {@code chance} is how likely
+ * a book of its profession and difficulty holds it, against the others'. {@code with} is an extra condition, by type. {@code text} is the lore line and {@code story} the villager's
  * words in the book; {target} in either becomes the picked choice's name.
  */
-public record QuestTask(String profession, Type type, List<List<String>> choices, int picks, String with, int minLevel, List<Integer> counts,
-		boolean scales, double reward, String text, String story) {
+public record QuestTask(String profession, Type type, List<List<String>> choices, int picks, String with, double chance, List<Integer> counts,
+		double reward, String text, String story) {
 
 	public enum Type {
 		/** Kill a mob any way; with captain, untamed, killer, rare, epic or legendary. */
@@ -127,8 +127,8 @@ public record QuestTask(String profession, Type type, List<List<String>> choices
 		if (picked.isEmpty()) {
 			return this;
 		}
-		return new QuestTask(profession, type, picked.stream().filter(i -> i < choices.size()).map(choices::get).toList(), 0, with, minLevel,
-				counts, scales, reward, text, story);
+		return new QuestTask(profession, type, picked.stream().filter(i -> i < choices.size()).map(choices::get).toList(), 0, with, chance,
+				counts, reward, text, story);
 	}
 
 	/** Whether every choice is its own objective with its own count. */
