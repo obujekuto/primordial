@@ -104,6 +104,7 @@
 		"season.BlockItemMixin",
 		"season.CropGrowthMixin",
 		"season.LevelChunkSectionAccessor",
+		"season.VillagerTypeMixin",
 		"world.DoorBlockMixin",
 		"world.LeavesBlockMixin",
 		"world.PhantomSpawnMixin",

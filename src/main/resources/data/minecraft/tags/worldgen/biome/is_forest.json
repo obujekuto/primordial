@@ -13,8 +13,14 @@
 		"primordial:old_growth_birch_forest_spring",
 		"primordial:old_growth_birch_forest_autumn",
 		"primordial:old_growth_birch_forest_winter",
+		"primordial:dappled_forest_spring",
+		"primordial:dappled_forest_autumn",
+		"primordial:dappled_forest_winter",
 		"primordial:dark_forest_spring",
 		"primordial:dark_forest_autumn",
-		"primordial:dark_forest_winter"
+		"primordial:dark_forest_winter",
+		"primordial:pale_garden_spring",
+		"primordial:pale_garden_autumn",
+		"primordial:pale_garden_winter"
 	]
 }

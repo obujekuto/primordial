@@ -19,6 +19,9 @@
 		"primordial:dark_forest_spring",
 		"primordial:dark_forest_autumn",
 		"primordial:dark_forest_winter",
+		"primordial:pale_garden_spring",
+		"primordial:pale_garden_autumn",
+		"primordial:pale_garden_winter",
 		"primordial:old_growth_birch_forest_spring",
 		"primordial:old_growth_birch_forest_autumn",
 		"primordial:old_growth_birch_forest_winter",
@@ -42,6 +45,9 @@
 		"primordial:windswept_forest_winter",
 		"primordial:meadow_spring",
 		"primordial:meadow_autumn",
-		"primordial:meadow_winter"
+		"primordial:meadow_winter",
+		"primordial:cherry_grove_spring",
+		"primordial:cherry_grove_autumn",
+		"primordial:cherry_grove_winter"
 	]
 }

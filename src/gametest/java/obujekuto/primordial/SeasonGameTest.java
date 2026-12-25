@@ -6,6 +6,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
@@ -56,11 +60,28 @@ public class SeasonGameTest {
 				continue;
 			}
 			variants++;
+			helper.assertValueEqual(VillagerType.byBiome(variant), VillagerType.byBiome(base), Component.literal("villagers of " + variant.getRegisteredName()));
 			for (TagKey<Biome> tag : base.tags().filter(tag -> tag.location().getNamespace().equals("minecraft")).toList()) {
 				helper.assertTrue(variant.is(tag), Component.literal(variant.getRegisteredName() + " is missing from #" + tag.location()));
 			}
 		}
-		helper.assertValueEqual(variants, 48, Component.literal("variants"));
+		helper.assertValueEqual(variants, 57, Component.literal("variants"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void autumnForestsKeepTheirWolves(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		LevelChunk chunk = level.getChunkAt(pos);
+		Holder<Biome> before = level.getBiome(pos);
+		Holder<Biome> forest = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.FOREST);
+		chunk.fillBiomes((x, y, z) -> forest);
+		SeasonalBiomes.convert(chunk, Season.AUTUMN);
+		var wolf = EntityTypes.WOLF.spawn(level, pos, EntitySpawnReason.NATURAL);
+		helper.assertValueEqual(wolf.get(DataComponents.WOLF_VARIANT).getRegisteredName(), "minecraft:woods", Component.literal("coat"));
+		wolf.discard();
+		chunk.fillBiomes((x, y, z) -> before);
 		helper.succeed();
 	}
 

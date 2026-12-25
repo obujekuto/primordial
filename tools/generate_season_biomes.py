@@ -1,8 +1,8 @@
 """Generates the seasonal biome variants from the vanilla biome files.
 
 For each temperate biome below it writes primordial:<biome>_spring, _autumn and _winter (summer is the base biome),
-adds the variants to every vanilla biome tag that lists the base biome, and makes the Adventuring Time advancement
-accept any variant. A variant snows when its season's night is 0 °C or colder: the biome's temperature (biomes.json)
+adds the variants to every vanilla biome tag that lists the base biome, and makes vanilla data that names a base biome
+(advancements, wolf coats, camp chests) accept any variant. A variant snows when its season's night is 0 °C or colder: the biome's temperature (biomes.json)
 plus the season's offset and the night's (temperature.json); otherwise it rains. Run it after a Minecraft update or a
 change to those temperatures:
 
@@ -21,7 +21,7 @@ DEFAULTS = OUT / "primordial/defaults"
 BIOMES = [
     "plains", "sunflower_plains", "meadow", "forest", "flower_forest", "birch_forest", "old_growth_birch_forest",
     "dark_forest", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "swamp", "river",
-    "windswept_hills", "windswept_forest", "windswept_gravelly_hills",
+    "windswept_hills", "windswept_forest", "windswept_gravelly_hills", "cherry_grove", "pale_garden", "dappled_forest",
 ]
 # Season -> its temperature offset key and grass and foliage colors
 SEASONS = {
@@ -37,7 +37,19 @@ OVERRIDES = {
     "swamp_spring": {"foliage_color": "#6b8238"},
     "swamp_autumn": {"grass_color": "#857a3c", "foliage_color": "#a0702c", "grass_color_modifier": "none"},
     "swamp_winter": {"grass_color": "#8b907a", "foliage_color": "#7d8068", "grass_color_modifier": "none"},
+    # these have one look all their own, so they keep vanilla's colors in spring (Dappled Forest in autumn too)
+    "cherry_grove_spring": {},
+    "cherry_grove_autumn": {"grass_color": "#c4b455", "foliage_color": "#d4a03c"},
+    "cherry_grove_winter": {"grass_color": "#a9b494", "foliage_color": "#98a57f"},
+    "pale_garden_spring": {},
+    "pale_garden_autumn": {"grass_color": "#857f6c", "foliage_color": "#938a70"},
+    "pale_garden_winter": {"grass_color": "#868c86", "foliage_color": "#8a8e84"},
+    "dappled_forest_spring": {},
+    "dappled_forest_autumn": {},
+    "dappled_forest_winter": {"grass_color": "#b08466", "foliage_color": "#b8905f"},
 }
+# 1 °C too warm by the rule, but cherry groves lie high (mostly Y 95 to 127), next to meadows that snow
+SNOWS_ANYWAY = {"cherry_grove_winter"}
 # A vanilla temperature this low makes snow fall, settle and freeze water
 SNOWING = -0.5
 
@@ -58,7 +70,7 @@ def main():
             for season, (offset, colors) in SEASONS.items():
                 variant = copy.deepcopy(base)
                 variant["effects"].update(OVERRIDES.get(f"{biome}_{season}", colors))
-                if celsius[f"minecraft:{biome}"] + temperature[offset] + temperature["env_night"] <= 0:
+                if celsius[f"minecraft:{biome}"] + temperature[offset] + temperature["env_night"] <= 0 or f"{biome}_{season}" in SNOWS_ANYWAY:
                     variant["temperature"] = SNOWING
                     variant["has_precipitation"] = True
                     snowing.append(f"{biome}_{season}")
@@ -75,13 +87,27 @@ def main():
                     write(OUT / "minecraft/tags/worldgen/biome" / name[len(prefix):], {"replace": False, "values": added})
                     tags += 1
 
-        advancement = read("data/minecraft/advancement/adventure/adventuring_time.json")
-        for criterion in advancement["criteria"].values():
-            location = criterion["conditions"]["player"]["predicate"]["minecraft:location"]
-            if location["biomes"] in variants:
-                location["biomes"] = [location["biomes"], *variants[location["biomes"]]]
-        write(OUT / "minecraft/advancement/adventure/adventuring_time.json", advancement)
-    print(f"{len(BIOMES) * len(SEASONS)} variants, {tags} tags; snowing: {', '.join(snowing)}")
+        def accept_variants(node):
+            """Adds the variants wherever a biome condition names a base biome; true if any did."""
+            if isinstance(node, list):
+                return any([accept_variants(child) for child in node])
+            if not isinstance(node, dict):
+                return False
+            changed = any([accept_variants(child) for child in node.values()])
+            if isinstance(node.get("biomes"), str) and node["biomes"] in variants:
+                node["biomes"] = [node["biomes"], *variants[node["biomes"]]]
+                return True
+            return changed
+
+        overrides = []
+        for name in jar.namelist():
+            path = name.removeprefix("data/minecraft/")
+            if path != name and name.endswith(".json") and not path.startswith(("tags/", "worldgen/", "datapacks/")):
+                data = read(name)
+                if accept_variants(data):
+                    write(OUT / "minecraft" / path, data)
+                    overrides.append(path)
+    print(f"{len(BIOMES) * len(SEASONS)} variants, {tags} tags; snowing: {', '.join(snowing)}; overrides: {', '.join(overrides)}")
 
 
 main()

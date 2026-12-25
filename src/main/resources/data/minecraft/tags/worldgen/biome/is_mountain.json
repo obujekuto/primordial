@@ -3,6 +3,9 @@
 	"values": [
 		"primordial:meadow_spring",
 		"primordial:meadow_autumn",
-		"primordial:meadow_winter"
+		"primordial:meadow_winter",
+		"primordial:cherry_grove_spring",
+		"primordial:cherry_grove_autumn",
+		"primordial:cherry_grove_winter"
 	]
 }

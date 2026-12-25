@@ -18,6 +18,9 @@
 		"primordial:windswept_gravelly_hills_winter",
 		"primordial:windswept_hills_spring",
 		"primordial:windswept_hills_autumn",
-		"primordial:windswept_hills_winter"
+		"primordial:windswept_hills_winter",
+		"primordial:dappled_forest_spring",
+		"primordial:dappled_forest_autumn",
+		"primordial:dappled_forest_winter"
 	]
 }

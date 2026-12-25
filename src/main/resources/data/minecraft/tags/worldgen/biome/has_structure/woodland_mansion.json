@@ -3,6 +3,9 @@
 	"values": [
 		"primordial:dark_forest_spring",
 		"primordial:dark_forest_autumn",
-		"primordial:dark_forest_winter"
+		"primordial:dark_forest_winter",
+		"primordial:pale_garden_spring",
+		"primordial:pale_garden_autumn",
+		"primordial:pale_garden_winter"
 	]
 }

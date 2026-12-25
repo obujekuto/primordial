@@ -69,7 +69,12 @@
 					"entity": "this",
 					"predicate": {
 						"minecraft:location": {
-							"biomes": "minecraft:cherry_grove"
+							"biomes": [
+								"minecraft:cherry_grove",
+								"primordial:cherry_grove_spring",
+								"primordial:cherry_grove_autumn",
+								"primordial:cherry_grove_winter"
+							]
 						}
 					}
 				}
@@ -97,7 +102,12 @@
 					"entity": "this",
 					"predicate": {
 						"minecraft:location": {
-							"biomes": "minecraft:dappled_forest"
+							"biomes": [
+								"minecraft:dappled_forest",
+								"primordial:dappled_forest_spring",
+								"primordial:dappled_forest_autumn",
+								"primordial:dappled_forest_winter"
+							]
 						}
 					}
 				}
@@ -538,7 +548,12 @@
 					"entity": "this",
 					"predicate": {
 						"minecraft:location": {
-							"biomes": "minecraft:pale_garden"
+							"biomes": [
+								"minecraft:pale_garden",
+								"primordial:pale_garden_spring",
+								"primordial:pale_garden_autumn",
+								"primordial:pale_garden_winter"
+							]
 						}
 					}
 				}

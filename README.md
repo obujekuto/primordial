@@ -18,7 +18,7 @@ Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a
 
 ## Seasons
 
-A year has four seasons of 24 in-game days, shared by the whole server. Sixteen temperate biomes, from plains and forests to taigas and swamps, change with them, and vanilla clients show it all.
+A year has four seasons of 24 in-game days, shared by the whole server. Nineteen temperate biomes, from plains and forests to taigas, swamps and cherry groves, change with them, and vanilla clients show it all.
 
 | Season | What changes |
 |---|---|
