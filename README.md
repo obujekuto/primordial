@@ -68,7 +68,7 @@ Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ran
 |---|---|
 | **Weapons** | **Vampiric** heals you, **Executing** finishes weakened targets, **Reaching** hits from farther away, **Reaping** kills can feed you |
 | **Bows and crossbows** | **Marking** makes a target glow and take 30% more damage from everyone, **Velocity** shoots faster and farther |
-| **Armor** | **Nightsight** lets you see in the dark, **Magnetic** pulls in items, **Surefooted** stops you sliding on ice, **Fleet**, **Brisk** and **Springy** make you run faster and jump higher, **Insulated** and **Permeable** tune your clothing |
+| **Armor** | **Nightsight** lets you see in the dark, **Magnetic** pulls in items, **Surefooted** walks normally on ice, slime and soul sand and through cobwebs, **Fleet**, **Brisk** and **Springy** make you run faster and jump higher, **Insulated** and **Permeable** tune your clothing |
 | **Shields** | **Reflective** returns arrows, **Repelling** shoves attackers back, **Avenging** strengthens your next hit |
 | **Swords** | **Swift** attacks faster, but gives up sweeping attacks |
 | **Tools** | **Gathering** puts what you mine straight into your inventory |

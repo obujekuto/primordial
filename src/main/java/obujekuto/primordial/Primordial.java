@@ -12,6 +12,7 @@ import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.item.Surefooted;
 import obujekuto.primordial.item.VanillaRanks;
 import obujekuto.primordial.mob.Legendary;
 import obujekuto.primordial.mob.MobRarity;
@@ -66,6 +67,7 @@ public class Primordial implements ModInitializer {
 		SeasonalSnow.register();
 		obujekuto.primordial.player.Ironman.register();
 		ItemEffects.register();
+		Surefooted.register();
 		obujekuto.primordial.item.BrokenItems.register();
 		obujekuto.primordial.item.ToolEffects.register();
 		Elements.register();

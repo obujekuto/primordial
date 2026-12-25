@@ -579,7 +579,7 @@
 	},
 	"surefooted": {
 		"name": "Surefooted",
-		"description": "Less sliding on ice and slime, less slowdown on soul sand and honey",
+		"description": "Less sliding on ice, less slowdown on slime, soul sand and honey. At X none, and none in cobwebs and berry bushes",
 		"min": 0.1,
 		"max": 1,
 		"unit": "+{}% Surefooted",

@@ -22,7 +22,7 @@ public record ModifierDefinition(String id, String name, String description, dou
 	 */
 	public double value(int rank, int maxRank) {
 		int ranks = ranks(maxRank);
-		double value = ranks == 1 ? max : min + (max - min) * (rank - 1) / (ranks - 1);
+		double value = ranks == 1 || rank == ranks ? max : min + (max - min) * (rank - 1) / (ranks - 1);
 		boolean whole = min == Math.rint(min) && max == Math.rint(max);
 		return whole ? Math.round(value) : value;
 	}

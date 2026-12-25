@@ -15,7 +15,8 @@ Nothing open.
 
 ## Done
 
-- **Surefooted grips ice (2026-12-25):** less sliding on ice and slime by rank, none at X, through the synced friction attribute.
+- **Surefooted X slows nowhere (2026-12-25):** ice, slime, soul sand and honey get better by rank and are like ordinary ground at X, where
+  cobwebs and berry bushes let go too (`Surefooted.java`).
   Aqua Affinity starts at 25%, Unearthing ends at 1%.
 - **Four enchantments and Aleksi's sheet pass (2026-12-25):** new are Gathering (tools, mined blocks go into the inventory), Beheading
   (axes, mob heads) and Brisk (leggings, speed); Swift swords no longer sweep and can't have Sweeping Edge. IDs on the sheet carry

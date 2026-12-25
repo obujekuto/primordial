@@ -33,7 +33,8 @@
 			"obujekuto.primordial.IronmanGameTest",
 			"obujekuto.primordial.LauncherGameTest",
 			"obujekuto.primordial.MobAbilityGameTest",
-			"obujekuto.primordial.MobAttackGameTest"
+			"obujekuto.primordial.MobAttackGameTest",
+			"obujekuto.primordial.SurefootedGameTest"
 		]
 	},
 	"depends": {
