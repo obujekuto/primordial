@@ -304,17 +304,18 @@ def export_enchantability():
 
 
 def read_modifiers(sheet_name, field):
-    """A modifier sheet: one row per modifier from row 4, header on row 3. Item type or mob columns start after
+    """A modifier sheet: one row per modifier from row 4, header on row 3, with Rank I and Rank X or one Value. Item type or mob columns start after
     Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
     from_danger = header.index("From danger") if "From danger" in header else None
     first = (header.index("Notes") if from_danger is None else from_danger) + 1
-    on_column = header.index("On?")
+    columns = {name: header.index(name) for name in ("ID", "Name", "What it does", "Unit", "Weight", "On?")}
+    numbers = {"value": header.index("Value")} if "Value" in header else {"min": header.index("Rank I"), "max": header.index("Rank X")}
     types = {column: str(name).lower().replace(" ", "_") for column, name in enumerate(header) if column >= first and name}
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
-        key, name, description, minimum, maximum, unit, weight, on = row[0], row[1], row[3], row[4], row[5], row[6], row[7], row[on_column]
+        key, name, description, unit, weight, on = (row[column] for column in columns.values())
         if not key or not name:
             continue
         if weight is None:
@@ -325,8 +326,7 @@ def read_modifiers(sheet_name, field):
         modifiers[key] = {
             "name": name,
             "description": description or "",
-            "min": convert(float(minimum or 0), None),
-            "max": convert(float(maximum or 0), None),
+            **{field_name: convert(float(row[column] or 0), None) for field_name, column in numbers.items()},
             "unit": unit or "",
             "enabled": on == "Y",
             field: [types[column] for column in types if row[column]],

@@ -32,8 +32,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.item.ItemEffects;
-import obujekuto.primordial.rarity.ModifierDefinition;
-import obujekuto.primordial.rarity.ModifierRoll;
+import obujekuto.primordial.rarity.MobModifier;
 import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.rarity.Rarity;
 
@@ -62,7 +61,7 @@ public final class MobModifiers {
 	private static final Map<String, Holder<MobEffect>> INNATE_EFFECTS = Map.of(
 			"infested", MobEffects.INFESTED, "oozing", MobEffects.OOZING, "weaving", MobEffects.WEAVING, "wind_charged", MobEffects.WIND_CHARGED);
 
-	/** On-hit modifiers that apply a vanilla effect for their rolled number of seconds. */
+	/** On-hit modifiers that apply a vanilla effect for their value in seconds. */
 	private static final Map<String, Holder<MobEffect>> HIT_EFFECTS = Map.of(
 			"blinding", MobEffects.BLINDNESS,
 			"weakening", MobEffects.WEAKNESS);
@@ -79,7 +78,7 @@ public final class MobModifiers {
 	private static final Map<String, ParticleOptions> PARTICLES = Map.of("fiery", ParticleTypes.FLAME, "venomous", ParticleTypes.ITEM_SLIME,
 			"withering", ParticleTypes.SQUID_INK, "frostbitten", ParticleTypes.SNOWFLAKE);
 
-	/** Shielded: the shield, its rank's share of max health, refills 1 HP a second once the mob is unhit for 5 s. */
+	/** Shielded: the shield, a share of max health, refills 1 HP a second once the mob is unhit for 5 s. */
 	private static final int SHIELD_REFILL_AFTER_TICKS = 100;
 
 	private MobModifiers() {
@@ -126,19 +125,19 @@ public final class MobModifiers {
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
-		List<ModifierRoll> modifiers = new ArrayList<>();
+		List<String> modifiers = new ArrayList<>();
 		String main = INNATE.containsKey(path) ? INNATE.get(path) : slots > 0 ? rollElement(type, null, random) : null;
 		if (main != null) {
-			modifiers.add(ModifierRolls.ranked(config.mobModifiers().get(main), danger, random));
+			modifiers.add(main);
 			String second = rarity.compareTo(Rarity.RARE) >= 0 ? rollElement(type, main, random) : null;
 			if (second != null) {
-				modifiers.add(ModifierRolls.ranked(config.mobModifiers().get(second), danger, random));
+				modifiers.add(second);
 			}
 		}
 		// elements take the rarity's modifier slots, except one the mob's kind always has: that is part of what it is
-		int elements = (int) modifiers.stream().filter(roll -> !roll.id().equals(INNATE.get(path))).count();
-		List<ModifierDefinition> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
-		List<ModifierRoll> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), danger, random);
+		int elements = (int) modifiers.stream().filter(id -> !id.equals(INNATE.get(path))).count();
+		List<MobModifier> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
+		List<String> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), danger, random);
 		modifiers.addAll(others);
 		return new MobData(rarity.capped(Math.min(slots, elements + others.size())), modifiers);
 	}
@@ -150,14 +149,14 @@ public final class MobModifiers {
 			return null;
 		}
 		List<String> allowed = ELEMENTS.stream().filter(id -> !id.equals(exclude) && config.mobModifiers().containsKey(id)
-				&& config.mobModifiers().get(id).enabled() && config.mobModifiers().get(id).rollsOn().contains(type)).toList();
+				&& config.mobModifiers().get(id).enabled() && config.mobModifiers().get(id).mobs().contains(type)).toList();
 		return allowed.isEmpty() ? null : allowed.get(random.nextInt(allowed.size()));
 	}
 
 	/** The mob's main element modifier, or null when it hits physically. */
 	public static String mainElement(Mob mob) {
 		MobData data = mob.getAttached(PrimordialData.MOB);
-		return data == null ? null : data.modifiers().stream().map(ModifierRoll::id).filter(ELEMENTS::contains).findFirst().orElse(null);
+		return data == null ? null : data.modifiers().stream().filter(ELEMENTS::contains).findFirst().orElse(null);
 	}
 
 	/** Mobs with an element their kind doesn't usually have show it, a few particles a second. */
@@ -214,23 +213,23 @@ public final class MobModifiers {
 				}
 			}
 		}
-		for (ModifierRoll roll : data.modifiers()) {
-			for (Stat stat : ATTRIBUTES.getOrDefault(roll.id(), List.of())) {
+		for (String id : data.modifiers()) {
+			for (Stat stat : ATTRIBUTES.getOrDefault(id, List.of())) {
 				AttributeInstance instance = mob.getAttribute(stat.attribute());
 				if (instance != null) {
-					instance.addPermanentModifier(new AttributeModifier(Primordial.id("mob." + roll.id()), roll.value() * stat.factor(), stat.operation()));
+					instance.addPermanentModifier(new AttributeModifier(Primordial.id("mob." + id), value(mob, id) * stat.factor(), stat.operation()));
 				}
 			}
 		}
 		AttributeInstance maxAbsorption = mob.getAttribute(Attributes.MAX_ABSORPTION);
 		maxAbsorption.removeModifier(Primordial.id("mob.shielded"));
-		double shield = data.modifiers().stream().filter(roll -> roll.id().equals("shielded")).mapToDouble(ModifierRoll::value).sum() * mob.getMaxHealth();
+		double shield = value(mob, "shielded") * mob.getMaxHealth();
 		if (shield > 0) {
 			maxAbsorption.addPermanentModifier(new AttributeModifier(Primordial.id("mob.shielded"), shield, AttributeModifier.Operation.ADD_VALUE));
 		}
 		mob.setAbsorptionAmount((float) shield);
 		INNATE_EFFECTS.forEach((id, effect) -> {
-			if (data.modifiers().stream().anyMatch(roll -> roll.id().equals(id))) {
+			if (data.modifiers().contains(id)) {
 				mob.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0, true, false));
 			} else {
 				mob.removeEffect(effect);
@@ -240,7 +239,7 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * "Fiery X Ethereal III Zombie": each modifier and its rank in white, then the mob in its rarity color. A Legendary
+	 * "Fiery Ethereal Zombie": the modifiers in white, then the mob in its rarity color. A Legendary
 	 * mob shows its own name.
 	 */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
@@ -250,47 +249,37 @@ public final class MobModifiers {
 		if (data.modifiers().isEmpty()) {
 			return name;
 		}
-		Map<String, ModifierDefinition> pool = PrimordialConfig.get().mobModifiers();
+		Map<String, MobModifier> pool = PrimordialConfig.get().mobModifiers();
 		String innate = INNATE.get(EntityType.getKey(mob.getType()).getPath());
-		List<ModifierRoll> shown = data.modifiers().stream().filter(roll -> !roll.id().equals(innate)).toList();
+		List<String> shown = data.modifiers().stream().filter(id -> !id.equals(innate)).toList();
 		if (shown.isEmpty()) {
 			return name;
 		}
-		String list = shown.stream().map(roll -> (pool.containsKey(roll.id()) ? pool.get(roll.id()).name() : roll.id())
-				+ (roll.rank() > 0 ? " " + ModifierRolls.roman(roll.rank()) : "")).collect(Collectors.joining(" ", "", " "));
+		String list = shown.stream().map(id -> pool.get(id).name()).collect(Collectors.joining(" ", "", " "));
 		return Component.literal(list).withStyle(ChatFormatting.WHITE).append(name);
 	}
 
-	/** The rolled value of a modifier on the entity, or 0. */
+	/** The configured value of a modifier the entity has, or 0. */
 	public static double value(LivingEntity entity, String modifier) {
-		MobData data = entity.getAttached(PrimordialData.MOB);
-		if (data == null) {
-			return 0;
-		}
-		for (ModifierRoll roll : data.modifiers()) {
-			if (roll.id().equals(modifier)) {
-				return roll.value();
-			}
-		}
-		return 0;
+		return has(entity, modifier) ? PrimordialConfig.get().mobModifiers().get(modifier).value() : 0;
 	}
 
 	/**
-	 * Infested, Oozing, Weaving and Windcharged work by chance, their rank's share of the time (always at X). Those that
-	 * go off on death ({@code onDeath}) only do when a player killed the mob. A mob with the effect from elsewhere, or
-	 * rolled before ranks, always triggers it.
+	 * Infested, Oozing, Weaving and Windcharged work by chance, always at 100%. Those that
+	 * go off on death ({@code onDeath}) only do when a player killed the mob. A mob with the effect from elsewhere
+	 * always triggers it.
 	 */
 	public static boolean innateEffectTriggers(LivingEntity entity, Holder<MobEffect> effect, boolean onDeath) {
 		MobData data = entity.getAttached(PrimordialData.MOB);
 		if (data == null) {
 			return true;
 		}
-		for (ModifierRoll roll : data.modifiers()) {
-			if (effect.equals(INNATE_EFFECTS.get(roll.id()))) {
+		for (String id : data.modifiers()) {
+			if (effect.equals(INNATE_EFFECTS.get(id))) {
 				if (onDeath && !killedByPlayer(entity)) {
 					return false;
 				}
-				return roll.rank() == 0 || entity.getRandom().nextDouble() < roll.value();
+				return entity.getRandom().nextDouble() < value(entity, id);
 			}
 		}
 		return true;
@@ -304,21 +293,15 @@ public final class MobModifiers {
 		return entity.getLastHurtByPlayer() != null;
 	}
 
-	/** Sunproof mobs take less burning damage by their rank, and at X don't catch fire in daylight at all. */
+	/** Sunproof mobs take less burning damage, and at 100% don't catch fire in daylight at all. */
 	public static float sunproof(float amount, LivingEntity victim, DamageSource source) {
 		return source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE) ? (float) (amount * (1 - Math.min(1, value(victim, "sunproof")))) : amount;
-	}
-
-	/** The modifier's rank on the entity, 0 when it lacks it or rolled it before ranks. */
-	public static int rank(LivingEntity entity, String modifier) {
-		MobData data = entity.getAttached(PrimordialData.MOB);
-		return data == null ? 0 : data.modifiers().stream().filter(roll -> roll.id().equals(modifier)).mapToInt(ModifierRoll::rank).findFirst().orElse(0);
 	}
 
 	/** Whether the entity has the modifier. */
 	public static boolean has(LivingEntity entity, String modifier) {
 		MobData data = entity.getAttached(PrimordialData.MOB);
-		return data != null && data.modifiers().stream().anyMatch(roll -> roll.id().equals(modifier));
+		return data != null && data.modifiers().contains(modifier);
 	}
 
 	/** Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. */
@@ -351,18 +334,19 @@ public final class MobModifiers {
 		if (data == null) {
 			return;
 		}
-		for (ModifierRoll roll : data.modifiers()) {
-			Holder<MobEffect> effect = HIT_EFFECTS.get(roll.id());
+		for (String id : data.modifiers()) {
+			double value = value(attacker, id);
+			Holder<MobEffect> effect = HIT_EFFECTS.get(id);
 			if (effect != null) {
-				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(roll.value() * 20)), attacker);
+				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(value * 20)), attacker);
 			}
-			switch (roll.id()) {
-				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, roll.value());
+			switch (id) {
+				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, value);
 				// Hunger V: a husk's Hunger I would hardly show
-				case "famishing" -> victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, (int) Math.round(roll.value() * 20), 4), attacker);
+				case "famishing" -> victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, (int) Math.round(value * 20), 4), attacker);
 				case "launching" -> {
-					// the speed that reaches the rolled height against gravity
-					victim.push(0, Math.sqrt(0.18 * roll.value()) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0);
+					// the speed that reaches the height against gravity
+					victim.push(0, Math.sqrt(0.18 * value) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0);
 					victim.syncVelocity = true;
 				}
 				default -> {

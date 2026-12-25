@@ -11,6 +11,7 @@ import obujekuto.primordial.mob.CombatConfig;
 import obujekuto.primordial.mob.DangerConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
+import obujekuto.primordial.rarity.MobModifier;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
@@ -32,7 +33,7 @@ public record PrimordialConfig(
 		obujekuto.primordial.quest.QuestConfig quests,
 		obujekuto.primordial.patrol.PatrolsConfig patrols,
 		Map<String, ModifierDefinition> itemModifiers,
-		Map<String, ModifierDefinition> mobModifiers,
+		Map<String, MobModifier> mobModifiers,
 		Map<String, ModifierDefinition> vanillaEnchants,
 		Map<String, Integer> insulation,
 		Map<String, Double> biomes,

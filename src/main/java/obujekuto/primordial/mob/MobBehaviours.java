@@ -24,7 +24,6 @@ import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.rarity.ModifierRolls;
 import obujekuto.primordial.mixin.mob.CreeperAccessor;
 import obujekuto.primordial.mixin.mob.MobAccessor;
 
@@ -83,13 +82,13 @@ public final class MobBehaviours {
 		});
 	}
 
-	/** Leaping mobs leap at their target; Charged creepers at X are vanilla charged creepers, as lightning makes them. */
+	/** Leaping mobs leap at their target; Charged creepers are vanilla charged creepers, as lightning makes them. */
 	public static void apply(Mob mob, MobData data) {
 		var goals = ((MobAccessor) mob).primordial$goalSelector();
 		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
 			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
 		}
-		if (MobModifiers.rank(mob, "charged") == ModifierRolls.RANKS && mob instanceof Creeper creeper) {
+		if (MobModifiers.has(mob, "charged") && mob instanceof Creeper creeper) {
 			creeper.getEntityData().set(CreeperAccessor.primordial$poweredData(), true);
 		}
 	}
@@ -119,7 +118,7 @@ public final class MobBehaviours {
 		}
 	}
 
-	/** Summoner: once, below half health, by chance at its rank, calls copies at half its level with no modifiers. */
+	/** Summoner: once, below half health, by chance, calls copies at half its level with no modifiers. */
 	private static void summon(Mob mob, LivingEntity attacker) {
 		MobData data = mob.getAttached(PrimordialData.MOB);
 		double chance = MobModifiers.value(mob, "summoner");

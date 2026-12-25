@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +14,7 @@ class DataCodecTest {
 	@Test
 	void valuesRoundTrip() {
 		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, Optional.of(false), true, 72000));
-		roundTrip(MobData.CODEC, new MobData(Rarity.EPIC, List.of(new ModifierRoll("hasted", 0.25))));
+		roundTrip(MobData.CODEC, new MobData(Rarity.EPIC, List.of("hasted")));
 		roundTrip(MobData.CODEC, new MobData(Rarity.LEGENDARY, List.of()).withName("Gorefang, the Hollow Maw"));
 		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(5)));
 		roundTrip(ItemData.CODEC, new ItemData(Rarity.RARE, false, Optional.of("diamond_nugget")));

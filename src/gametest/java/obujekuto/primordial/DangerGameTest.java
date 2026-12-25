@@ -226,8 +226,8 @@ public class DangerGameTest {
 		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 60, Component.literal("Rare"));
 		MobRarity.assign(zombie, new MobData(Rarity.EPIC, List.of()));
 		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 150, Component.literal("Epic"));
-		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of(new obujekuto.primordial.rarity.ModifierRoll("hulking", 1, 10))));
-		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 700, Component.literal("Legendary with Hulking X"));
+		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of("hulking")));
+		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 700, Component.literal("Legendary with Hulking"));
 		var ravager = helper.spawn(EntityTypes.RAVAGER, new BlockPos(1, 2, 1));
 		MobRarity.assign(ravager, new MobData(Rarity.EPIC, List.of()));
 		helper.assertValueEqual(ravager.getMaxHealth(), 300f, Component.literal("an Epic Ravager is above the minimum"));

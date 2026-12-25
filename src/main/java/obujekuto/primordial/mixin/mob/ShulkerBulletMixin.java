@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Homing: Levitation for the rank's time instead of a shulker's 10 seconds. */
+/** Homing: Levitation for the modifier's time instead of a shulker's 10 seconds. */
 @Mixin(ShulkerBullet.class)
 public class ShulkerBulletMixin {
 	@ModifyArg(method = "onHitEntity", index = 1, at = @At(value = "INVOKE",

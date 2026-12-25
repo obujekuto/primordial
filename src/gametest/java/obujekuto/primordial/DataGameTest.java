@@ -23,7 +23,6 @@ import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
 
 /** Stored data must survive the same saving and loading the server does. */
@@ -31,7 +30,7 @@ public class DataGameTest {
 	@GameTest
 	public void mobDataSurvivesSaveAndLoad(GameTestHelper helper) {
 		var level = helper.getLevel();
-		MobData data = new MobData(Rarity.RARE, List.of(new ModifierRoll("hasted", 0.2), new ModifierRoll("vampiric", 0.1)));
+		MobData data = new MobData(Rarity.RARE, List.of("hasted", "vampiric"));
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		zombie.setAttached(PrimordialData.MOB, data);
 

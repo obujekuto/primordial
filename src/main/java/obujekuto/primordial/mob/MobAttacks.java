@@ -46,7 +46,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
-import obujekuto.primordial.rarity.ModifierRoll;
 
 /**
  * Mob modifiers that borrow a vanilla mob's special attack: Fanged and Vexing (evoker), Illusory (illusioner), Booming
@@ -127,9 +126,9 @@ public final class MobAttacks {
 			return;
 		}
 		double distance = mob.distanceTo(target);
-		for (ModifierRoll roll : data.modifiers()) {
-			double value = roll.value();
-			switch (roll.id()) {
+		for (String id : data.modifiers()) {
+			double value = MobModifiers.value(mob, id);
+			switch (id) {
 				case "fanged" -> {
 					if (distance <= value * FANG_SPACING && ready(mob, "fanged", FANGS_EVERY_TICKS)) {
 						fangs(mob, target, (int) value, level);
@@ -275,7 +274,7 @@ public final class MobAttacks {
 		}
 	}
 
-	/** Vexing: frail vexes that starve after the rank's time, as an evoker's do. */
+	/** Vexing: frail vexes that starve after the modifier's time, as an evoker's do. */
 	private static void vexes(Mob mob, LivingEntity target, int lifeTicks, ServerLevel level) {
 		sound(mob, SoundEvents.EVOKER_PREPARE_SUMMON, 1);
 		for (int i = 0; i < VEXES; i++) {
@@ -409,7 +408,7 @@ public final class MobAttacks {
 		sound(mob, SoundEvents.WITCH_THROW, 1);
 	}
 
-	/** A Draconic fireball lands: a cloud of dragon's breath that stays for the rank's time. False for a dragon's own. */
+	/** A Draconic fireball lands: a cloud of dragon's breath that stays for the modifier's time. False for a dragon's own. */
 	public static boolean breath(DragonFireball ball) {
 		if (!ball.entityTags().contains(ATTACK_TAG) || !(ball.level() instanceof ServerLevel level)) {
 			return false;

@@ -26,7 +26,6 @@ import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.mixin.mob.MobAccessor;
-import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.Rarity;
 
 /**
@@ -105,7 +104,7 @@ public final class MobRarity {
 			Legendary.track(mob);
 		} else {
 			// In settled land few modifiers can roll, but the boss is Legendary all the same.
-			List<ModifierRoll> modifiers = MobModifiers.roll(mob, Danger.at(level, mob.blockPosition()), Rarity.LEGENDARY).modifiers();
+			List<String> modifiers = MobModifiers.roll(mob, Danger.at(level, mob.blockPosition()), Rarity.LEGENDARY).modifiers();
 			assign(mob, new MobData(Rarity.LEGENDARY, modifiers).withSpawn(mob.blockPosition()));
 			mob.setHealth(mob.getMaxHealth());
 		}

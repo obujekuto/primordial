@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Infested, Oozing, Weaving and Windcharged mob modifiers trigger their effect by chance at their rank; the on-death ones
+ * Infested, Oozing, Weaving and Windcharged mob modifiers trigger their effect by chance; the on-death ones
  * only when a player killed the mob.
  */
 @Mixin(MobEffectInstance.class)

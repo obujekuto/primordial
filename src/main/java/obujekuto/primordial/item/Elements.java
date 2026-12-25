@@ -99,10 +99,10 @@ public final class Elements {
 		Map<Element, Double> shares = new LinkedHashMap<>();
 		if (attacker instanceof Mob mob && mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB) != null) {
 			// a mob's main element is its first
-			for (var roll : mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB).modifiers()) {
+			for (String id : mob.getAttached(obujekuto.primordial.core.data.PrimordialData.MOB).modifiers()) {
 				for (Element element : Element.values()) {
-					if (element.source.equals(roll.id())) {
-						shares.put(element, roll.value() * config.mobElementMult());
+					if (element.source.equals(id)) {
+						shares.put(element, obujekuto.primordial.mob.MobModifiers.value(mob, id) * config.mobElementMult());
 					}
 				}
 			}

@@ -28,6 +28,7 @@ import obujekuto.primordial.mob.CombatConfig;
 import obujekuto.primordial.mob.DangerConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
+import obujekuto.primordial.rarity.MobModifier;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
@@ -159,9 +160,9 @@ public final class ConfigLoader {
 			}
 			values.put(type, build(type, layered));
 		}
-		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.load(dir, ITEM_MODIFIERS, "items", warnings);
-		Map<String, ModifierDefinition> mobModifiers = ModifierPoolLoader.load(dir, MOB_MODIFIERS, "mobs", warnings);
-		Map<String, ModifierDefinition> vanillaEnchants = ModifierPoolLoader.load(dir, VANILLA_ENCHANTS, "items", warnings);
+		Map<String, ModifierDefinition> itemModifiers = ModifierPoolLoader.items(dir, ITEM_MODIFIERS, warnings);
+		Map<String, MobModifier> mobModifiers = ModifierPoolLoader.mobs(dir, MOB_MODIFIERS, warnings);
+		Map<String, ModifierDefinition> vanillaEnchants = ModifierPoolLoader.items(dir, VANILLA_ENCHANTS, warnings);
 		Map<String, Integer> insulation = readInsulation(dir, warnings);
 		Map<String, Double> biomes = readNumbers(dir, BIOMES, -100, 100, warnings);
 		Map<String, Double> chestDanger = readNumbers(dir, CHEST_DANGER, 0, 1, warnings);

@@ -2,8 +2,7 @@
 	"brutal": {
 		"name": "Brutal",
 		"description": "+ attack damage",
-		"min": 0.06,
-		"max": 0.6,
+		"value": 0.6,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -42,8 +41,7 @@
 	"rapid": {
 		"name": "Rapid",
 		"description": "Shoots more often",
-		"min": 0.04,
-		"max": 0.4,
+		"value": 0.4,
 		"unit": "% faster",
 		"enabled": true,
 		"mobs": [
@@ -63,8 +61,7 @@
 	"sharpshooter": {
 		"name": "Sharpshooter",
 		"description": "+ projectile damage and accuracy",
-		"min": 0.05,
-		"max": 0.5,
+		"value": 0.5,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -83,8 +80,7 @@
 	"blinding": {
 		"name": "Blinding",
 		"description": "Applies Blindness",
-		"min": 0.5,
-		"max": 5,
+		"value": 5,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -123,8 +119,7 @@
 	"fiery": {
 		"name": "Fiery",
 		"description": "Adds Fire damage to hits and sets the target on fire",
-		"min": 0.07,
-		"max": 0.7,
+		"value": 0.7,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -171,8 +166,7 @@
 	"frostbitten": {
 		"name": "Frostbitten",
 		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
-		"min": 0.07,
-		"max": 0.7,
+		"value": 0.7,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -221,8 +215,7 @@
 	"vampiric": {
 		"name": "Vampiric",
 		"description": "Heals a share of the damage it deals",
-		"min": 0.05,
-		"max": 0.5,
+		"value": 0.5,
 		"unit": "% of damage",
 		"enabled": true,
 		"mobs": [
@@ -274,8 +267,7 @@
 	"venomous": {
 		"name": "Venomous",
 		"description": "Adds Poison damage to hits and applies Poison",
-		"min": 0.07,
-		"max": 0.7,
+		"value": 0.7,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -313,8 +305,7 @@
 	"weakening": {
 		"name": "Weakening",
 		"description": "Applies Weakness",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -353,8 +344,7 @@
 	"withering": {
 		"name": "Withering",
 		"description": "Adds Wither damage to hits and applies Wither",
-		"min": 0.07,
-		"max": 0.7,
+		"value": 0.7,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -405,8 +395,7 @@
 	"armored": {
 		"name": "Armored",
 		"description": "+ armor",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "armor",
 		"enabled": true,
 		"mobs": [
@@ -461,8 +450,7 @@
 	"hulking": {
 		"name": "Hulking",
 		"description": "+ max health and + size",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% health",
 		"enabled": true,
 		"mobs": [
@@ -511,8 +499,7 @@
 	"regenerating": {
 		"name": "Regenerating",
 		"description": "Regains health over time",
-		"min": 0.15,
-		"max": 1.5,
+		"value": 1.5,
 		"unit": "HP/sec",
 		"enabled": true,
 		"mobs": [
@@ -564,8 +551,7 @@
 	"shielded": {
 		"name": "Shielded",
 		"description": "Has a shield of extra health that regenerates at 1 HP per second if not struck for 5 seconds",
-		"min": 0.025,
-		"max": 0.25,
+		"value": 0.25,
 		"unit": "% of max health",
 		"enabled": true,
 		"mobs": [
@@ -620,8 +606,7 @@
 	"sunproof": {
 		"name": "Sunproof",
 		"description": "Does not burn in daylight",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% less sun burning",
 		"enabled": true,
 		"mobs": [
@@ -639,8 +624,7 @@
 	"thorned": {
 		"name": "Thorned",
 		"description": "Reflects a share of the melee damage it takes",
-		"min": 0.03,
-		"max": 0.3,
+		"value": 0.3,
 		"unit": "% of damage",
 		"enabled": true,
 		"mobs": [
@@ -695,8 +679,7 @@
 	"unstoppable": {
 		"name": "Unstoppable",
 		"description": "+ knockback resistance",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -738,8 +721,7 @@
 	"blinking": {
 		"name": "Blinking",
 		"description": "Short-range teleport toward target on cooldown",
-		"min": 15,
-		"max": 6,
+		"value": 6,
 		"unit": "sec cooldown",
 		"enabled": true,
 		"mobs": [
@@ -775,8 +757,7 @@
 	"hasted": {
 		"name": "Hasted",
 		"description": "+ movement speed",
-		"min": 0.04,
-		"max": 0.4,
+		"value": 0.4,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -826,8 +807,7 @@
 	"leaping": {
 		"name": "Leaping",
 		"description": "+ jump strength, leaps at target",
-		"min": 0.06,
-		"max": 0.6,
+		"value": 0.6,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -863,8 +843,7 @@
 	"charged": {
 		"name": "Charged",
 		"description": "A vanilla charged creeper: bigger blast",
-		"min": 0.3,
-		"max": 3,
+		"value": 3,
 		"unit": "extra blast power",
 		"enabled": true,
 		"mobs": [
@@ -876,8 +855,7 @@
 	"shrouded": {
 		"name": "Shrouded",
 		"description": "Turns invisible for a few seconds on cooldown",
-		"min": 0.5,
-		"max": 5,
+		"value": 5,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -928,8 +906,7 @@
 	"summoner": {
 		"name": "Summoner",
 		"description": "Calls weaker copies when hurt below half health",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% chance",
 		"enabled": true,
 		"mobs": [
@@ -951,8 +928,7 @@
 	"volatile": {
 		"name": "Volatile",
 		"description": "Explodes on death (no block damage)",
-		"min": 0.3,
-		"max": 3,
+		"value": 3,
 		"unit": "power",
 		"enabled": true,
 		"mobs": [
@@ -1001,8 +977,7 @@
 	"fireproof": {
 		"name": "Fireproof",
 		"description": "Takes less Fire damage and never burns",
-		"min": 0.075,
-		"max": 0.75,
+		"value": 0.75,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -1057,8 +1032,7 @@
 	"poisonproof": {
 		"name": "Poisonproof",
 		"description": "Takes less Poison damage and can't be poisoned",
-		"min": 0.075,
-		"max": 0.75,
+		"value": 0.75,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -1113,8 +1087,7 @@
 	"witherproof": {
 		"name": "Witherproof",
 		"description": "Takes less Wither damage and can't get Wither",
-		"min": 0.075,
-		"max": 0.75,
+		"value": 0.75,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -1169,8 +1142,7 @@
 	"frostproof": {
 		"name": "Frostproof",
 		"description": "Takes less Frost damage and can't freeze",
-		"min": 0.075,
-		"max": 0.75,
+		"value": 0.75,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -1225,8 +1197,7 @@
 	"hardened": {
 		"name": "Hardened",
 		"description": "Takes less physical damage from melee hits, arrows and tridents",
-		"min": 0.075,
-		"max": 0.75,
+		"value": 0.75,
 		"unit": "%",
 		"enabled": true,
 		"mobs": [
@@ -1278,8 +1249,7 @@
 	"stunning": {
 		"name": "Stunning",
 		"description": "Chance to stun on hit: the target cannot move or attack for a moment",
-		"min": 0.025,
-		"max": 0.25,
+		"value": 0.25,
 		"unit": "% chance",
 		"enabled": true,
 		"mobs": [
@@ -1318,8 +1288,7 @@
 	"hindering": {
 		"name": "Hindering",
 		"description": "Slows players nearby",
-		"min": 0.8,
-		"max": 8,
+		"value": 8,
 		"unit": "block radius",
 		"enabled": true,
 		"mobs": [
@@ -1374,8 +1343,7 @@
 	"rallying": {
 		"name": "Rallying",
 		"description": "Nearby hostile mobs gain Speed and Strength",
-		"min": 0.8,
-		"max": 8,
+		"value": 8,
 		"unit": "block radius",
 		"enabled": true,
 		"mobs": [
@@ -1430,8 +1398,7 @@
 	"grievous": {
 		"name": "Grievous",
 		"description": "Players nearby cannot heal above half health",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "block radius",
 		"enabled": true,
 		"mobs": [
@@ -1486,8 +1453,7 @@
 	"warding": {
 		"name": "Warding",
 		"description": "Every 15 s gives nearby mobs Resistance II",
-		"min": 0.4,
-		"max": 4,
+		"value": 4,
 		"unit": "sec",
 		"enabled": true,
 		"mobs": [
@@ -1542,8 +1508,7 @@
 	"enraging": {
 		"name": "Enraging",
 		"description": "Every 9 s gains Strength, Speed and Resistance",
-		"min": 0.5,
-		"max": 5,
+		"value": 5,
 		"unit": "sec",
 		"enabled": true,
 		"mobs": [
@@ -1582,8 +1547,7 @@
 	"precise": {
 		"name": "Precise",
 		"description": "Some hits deal 1.5x damage",
-		"min": 0.03,
-		"max": 0.3,
+		"value": 0.3,
 		"unit": "% chance",
 		"enabled": true,
 		"mobs": [
@@ -1622,8 +1586,7 @@
 	"elusive": {
 		"name": "Elusive",
 		"description": "Dodges a share of hits",
-		"min": 0.025,
-		"max": 0.25,
+		"value": 0.25,
 		"unit": "% chance",
 		"enabled": true,
 		"mobs": [
@@ -1678,8 +1641,7 @@
 	"ethereal": {
 		"name": "Ethereal",
 		"description": "Only takes damage from attackers within range",
-		"min": 12,
-		"max": 3,
+		"value": 3,
 		"unit": "blocks",
 		"enabled": true,
 		"mobs": [
@@ -1727,8 +1689,7 @@
 	"sundering": {
 		"name": "Sundering",
 		"description": "Hits wear down armor durability",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "durability per hit",
 		"enabled": true,
 		"mobs": [
@@ -1767,8 +1728,7 @@
 	"devouring": {
 		"name": "Devouring",
 		"description": "Gains damage and armor toughness as mobs die nearby",
-		"min": 0.01,
-		"max": 0.1,
+		"value": 0.1,
 		"unit": "% damage per soul",
 		"enabled": true,
 		"mobs": [
@@ -1823,8 +1783,7 @@
 	"healer": {
 		"name": "Healer",
 		"description": "When hurt, heals nearby mobs",
-		"min": 0.03,
-		"max": 0.3,
+		"value": 0.3,
 		"unit": "% of max health",
 		"enabled": true,
 		"mobs": [
@@ -1879,8 +1838,7 @@
 	"volley": {
 		"name": "Volley",
 		"description": "Fires extra arrows",
-		"min": 0.4,
-		"max": 4,
+		"value": 4,
 		"unit": "extra arrows",
 		"enabled": true,
 		"mobs": [
@@ -1897,8 +1855,7 @@
 	"bombardier": {
 		"name": "Bombardier",
 		"description": "Lobs fireballs that never burn or break blocks",
-		"min": 0.6,
-		"max": 6,
+		"value": 6,
 		"unit": "per minute",
 		"enabled": true,
 		"mobs": [
@@ -1937,8 +1894,7 @@
 	"stormcaller": {
 		"name": "Stormcaller",
 		"description": "Marks the ground near you, then lightning strikes there",
-		"min": 0.3,
-		"max": 3,
+		"value": 3,
 		"unit": "bolts",
 		"enabled": true,
 		"mobs": [
@@ -1974,8 +1930,7 @@
 	"infested": {
 		"name": "Infested",
 		"description": "Has a chance of spawning silverfish when a mob takes damage",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% of vanilla",
 		"enabled": true,
 		"mobs": [
@@ -2023,8 +1978,7 @@
 	"oozing": {
 		"name": "Oozing",
 		"description": "Spawns slimes after a mob dies",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% of vanilla",
 		"enabled": true,
 		"mobs": [
@@ -2072,8 +2026,7 @@
 	"weaving": {
 		"name": "Weaving",
 		"description": "Spawns cobwebs when a mob dies, and allowed to walk through cobwebs more quickly",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% of vanilla",
 		"enabled": true,
 		"mobs": [
@@ -2123,8 +2076,7 @@
 	"wind_charged": {
 		"name": "Windcharged",
 		"description": "Spawns a wind charge explosion after a mob dies",
-		"min": 0.1,
-		"max": 1,
+		"value": 1,
 		"unit": "% of vanilla",
 		"enabled": true,
 		"mobs": [
@@ -2173,8 +2125,7 @@
 	"fanged": {
 		"name": "Fanged",
 		"description": "Evoker fangs burst from the ground toward you",
-		"min": 3,
-		"max": 16,
+		"value": 16,
 		"unit": "fangs",
 		"enabled": true,
 		"mobs": [
@@ -2215,8 +2166,7 @@
 	"vexing": {
 		"name": "Vexing",
 		"description": "Calls two frail vexes that fade after a while",
-		"min": 3,
-		"max": 30,
+		"value": 30,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -2243,8 +2193,7 @@
 	"illusory": {
 		"name": "Illusory",
 		"description": "Surrounds itself with harmless copies that burst when hit",
-		"min": 2,
-		"max": 20,
+		"value": 20,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -2271,8 +2220,7 @@
 	"booming": {
 		"name": "Booming",
 		"description": "Charges up, then hits with the warden's sonic boom",
-		"min": 0.8,
-		"max": 8,
+		"value": 8,
 		"unit": "damage",
 		"enabled": true,
 		"mobs": [
@@ -2303,8 +2251,7 @@
 	"gusting": {
 		"name": "Gusting",
 		"description": "Shoots the breeze's wind charges",
-		"min": 0.6,
-		"max": 6,
+		"value": 6,
 		"unit": "per minute",
 		"enabled": true,
 		"mobs": [
@@ -2346,8 +2293,7 @@
 	"homing": {
 		"name": "Homing",
 		"description": "Shoots shulker bullets that lift you off the ground",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "seconds of Levitation",
 		"enabled": true,
 		"mobs": [
@@ -2392,8 +2338,7 @@
 	"brewing": {
 		"name": "Brewing",
 		"description": "Throws splash potions of Slowness, Poison and Weakness",
-		"min": 2,
-		"max": 20,
+		"value": 20,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -2435,8 +2380,7 @@
 	"draconic": {
 		"name": "Draconic",
 		"description": "Spits fireballs that leave a cloud of dragon's breath",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -2473,8 +2417,7 @@
 	"fatiguing": {
 		"name": "Fatiguing",
 		"description": "Players nearby have Mining Fatigue",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "block radius",
 		"enabled": true,
 		"mobs": [
@@ -2526,8 +2469,7 @@
 	"famishing": {
 		"name": "Famishing",
 		"description": "Applies Hunger",
-		"min": 1,
-		"max": 10,
+		"value": 10,
 		"unit": "seconds",
 		"enabled": true,
 		"mobs": [
@@ -2565,8 +2507,7 @@
 	"ramming": {
 		"name": "Ramming",
 		"description": "Lowers its head, then charges and knocks you far back",
-		"min": 0.3,
-		"max": 3,
+		"value": 3,
 		"unit": "knockback",
 		"enabled": true,
 		"mobs": [
@@ -2594,8 +2535,7 @@
 	"launching": {
 		"name": "Launching",
 		"description": "Hits throw you into the air",
-		"min": 0.5,
-		"max": 5,
+		"value": 5,
 		"unit": "blocks high",
 		"enabled": true,
 		"mobs": [

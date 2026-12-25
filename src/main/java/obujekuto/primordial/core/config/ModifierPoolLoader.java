@@ -9,12 +9,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import obujekuto.primordial.rarity.MobModifier;
 import obujekuto.primordial.rarity.ModifierDefinition;
 
 /**
@@ -27,7 +27,34 @@ final class ModifierPoolLoader {
 	private ModifierPoolLoader() {
 	}
 
-	static Map<String, ModifierDefinition> load(Path dir, String file, String rollsOnField, List<String> warnings) throws IOException {
+	static Map<String, ModifierDefinition> items(Path dir, String file, List<String> warnings) throws IOException {
+		Map<String, ModifierDefinition> modifiers = new LinkedHashMap<>();
+		for (var entry : rows(dir, file, "items", warnings).entrySet()) {
+			JsonObject row = entry.getValue().getAsJsonObject();
+			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
+					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(), row.get("weight").getAsInt(),
+					row.get("enabled").getAsBoolean(), strings(row, "items")));
+		}
+		return modifiers;
+	}
+
+	static Map<String, MobModifier> mobs(Path dir, String file, List<String> warnings) throws IOException {
+		Map<String, MobModifier> modifiers = new LinkedHashMap<>();
+		for (var entry : rows(dir, file, "mobs", warnings).entrySet()) {
+			JsonObject row = entry.getValue().getAsJsonObject();
+			modifiers.put(entry.getKey(), new MobModifier(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
+					row.get("value").getAsDouble(), row.get("unit").getAsString(), row.get("weight").getAsInt(),
+					row.get("enabled").getAsBoolean(), strings(row, "mobs"), row.get("from_danger").getAsDouble()));
+		}
+		return modifiers;
+	}
+
+	private static List<String> strings(JsonObject row, String field) {
+		return row.getAsJsonArray(field).asList().stream().map(JsonElement::getAsString).toList();
+	}
+
+	/** The built-in rows with the server file's changes. */
+	private static JsonObject rows(Path dir, String file, String rollsOnField, List<String> warnings) throws IOException {
 		JsonObject pool = builtIn(file);
 		List<String> rollsOn = rollsOn(pool, rollsOnField);
 		JsonObject server = ConfigLoader.readServerFile(dir, file, warnings);
@@ -51,27 +78,17 @@ final class ModifierPoolLoader {
 			}
 			JsonObject merged = pool.getAsJsonObject(id).deepCopy();
 			for (var field : entry.getValue().getAsJsonObject().entrySet()) {
-				String problem = check(field.getKey(), field.getValue(), rollsOnField, rollsOn);
+				String problem = merged.has(field.getKey()) ? check(field.getKey(), field.getValue(), rollsOnField, rollsOn)
+						: "is not a modifier field (" + String.join(", ", merged.keySet()) + ")";
 				if (problem != null) {
-					warnings.add(file + ".json: '" + id + "." + field.getKey() + "' " + problem + "; using " + merged.get(field.getKey()));
+					warnings.add(file + ".json: '" + id + "." + field.getKey() + "' " + problem + "; " + (merged.has(field.getKey()) ? "using " + merged.get(field.getKey()) : "ignored"));
 				} else {
 					merged.add(field.getKey(), field.getValue());
 				}
 			}
 			pool.add(id, merged);
 		}
-
-		Map<String, ModifierDefinition> modifiers = new LinkedHashMap<>();
-		for (var entry : pool.entrySet()) {
-			JsonObject row = entry.getValue().getAsJsonObject();
-			List<String> items = new ArrayList<>();
-			row.getAsJsonArray(rollsOnField).forEach(item -> items.add(item.getAsString()));
-			modifiers.put(entry.getKey(), new ModifierDefinition(entry.getKey(), row.get("name").getAsString(), row.get("description").getAsString(),
-					row.get("min").getAsDouble(), row.get("max").getAsDouble(), row.get("unit").getAsString(),
-					row.has("weight") ? row.get("weight").getAsInt() : 0, row.get("enabled").getAsBoolean(), List.copyOf(items),
-					row.has("from_danger") ? row.get("from_danger").getAsDouble() : 0));
-		}
-		return modifiers;
+		return pool;
 	}
 
 	/** Returns why the field's value can't be used, or null when it's fine. */
@@ -90,13 +107,13 @@ final class ModifierPoolLoader {
 		}
 		return switch (field) {
 			case "name", "description", "unit" -> primitive && value.getAsJsonPrimitive().isString() ? null : "must be text";
-			case "min", "max" -> primitive && value.getAsJsonPrimitive().isNumber() ? null : "must be a number";
+			case "min", "max", "value" -> primitive && value.getAsJsonPrimitive().isNumber() ? null : "must be a number";
 			case "weight" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() == Math.rint(value.getAsDouble()) ? null : "must be a whole number from 0 up";
 			case "enabled" -> primitive && value.getAsJsonPrimitive().isBoolean() ? null : "must be true or false";
-			case "from_danger" -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
+			// from_danger
+			default -> primitive && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0
 					&& value.getAsDouble() <= 1 ? null : "must be a number from 0 to 1";
-			default -> "is not a modifier field (name, description, min, max, unit, weight, enabled, from_danger, " + rollsOnField + ")";
 		};
 	}
 
@@ -124,18 +141,22 @@ final class ModifierPoolLoader {
 		items.add("items", item);
 		JsonObject weight = ConfigSchema.type("integer");
 		weight.addProperty("minimum", 0);
+		boolean mobs = rollsOnField.equals("mobs");
 		JsonObject fields = new JsonObject();
 		fields.add("name", ConfigSchema.type("string"));
 		fields.add("description", ConfigSchema.type("string"));
-		fields.add("min", ConfigSchema.type("number"));
-		fields.add("max", ConfigSchema.type("number"));
+		for (String number : mobs ? List.of("value") : List.of("min", "max")) {
+			fields.add(number, ConfigSchema.type("number"));
+		}
 		fields.add("unit", ConfigSchema.type("string"));
 		fields.add("weight", weight);
 		fields.add("enabled", ConfigSchema.type("boolean"));
-		JsonObject fromDanger = ConfigSchema.type("number");
-		fromDanger.addProperty("minimum", 0);
-		fromDanger.addProperty("maximum", 1);
-		fields.add("from_danger", fromDanger);
+		if (mobs) {
+			JsonObject fromDanger = ConfigSchema.type("number");
+			fromDanger.addProperty("minimum", 0);
+			fromDanger.addProperty("maximum", 1);
+			fields.add("from_danger", fromDanger);
+		}
 		fields.add(rollsOnField, items);
 
 		JsonObject properties = new JsonObject();
@@ -143,7 +164,7 @@ final class ModifierPoolLoader {
 		for (var entry : pool.entrySet()) {
 			JsonObject modifier = ConfigSchema.object(fields.deepCopy());
 			JsonObject row = entry.getValue().getAsJsonObject();
-			modifier.addProperty("description", row.get("name").getAsString() + ": " + row.get("min") + "–" + row.get("max") + " " + row.get("unit").getAsString());
+			modifier.addProperty("description", row.get("name").getAsString() + ": " + (mobs ? row.get("value") : row.get("min") + "–" + row.get("max")) + " " + row.get("unit").getAsString());
 			modifier.add("default", row);
 			properties.add(entry.getKey(), modifier);
 		}

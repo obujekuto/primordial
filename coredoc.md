@@ -163,8 +163,8 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 - A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. A weapon holds only one of these enchantments. A mob's main element hits in full and a second one deals a third (`secondary_element_share`).
 - A weapon's element adds 5% of the hit per rank, 50% at X (frost half that, since it also slows).
-- Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by up to 75%.
-- Those four modifiers also keep their element's effect off the mob at any rank: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 7.5–75% less, after armor, while the element that follows the hit stays whole. It doesn't roll on the Ender Dragon, Wither or Warden.
+- Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by 75%.
+- Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, while the element that follows the hit stays whole. It doesn't roll on the Ender Dragon, Wither or Warden.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
 - Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Physical Protection, which takes vanilla Protection's place only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Physical, Projectile, Blast, Fire, Frost, Poison and Wither) give 2% per rank on each piece, 20% at X, so four pieces at X are exactly the 80% cap, and a piece can have only one of them.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
@@ -175,24 +175,24 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 Mobs can spawn with random modifiers according to their rarity: 60 by default (Mob modifiers sheet, `mob_modifiers.json`). Each modifier is only allowed on mobs it makes sense for (a ranged-only modifier never rolls on a zombie, and Sunproof only rolls on undead that burn in daylight), and some only roll where danger is high enough (`from_danger`).
 
-- **Ranks.** Each modifier rolls a rank from I to X with the danger where the mob spawned: about 1 + 9 × danger, give or take one. Its value rises from Rank I to Rank X on the sheet. Blinking and Ethereal get stronger as their number falls.
+- **No ranks.** A mob has a modifier or it doesn't, always at the Value on the sheet, so its rarity alone says how much it carries. Danger decides which modifiers can roll and how likely each rarity is, not how strong a modifier is. Blinking and Ethereal get stronger as their value falls.
 - **Ethereal** doesn't roll on flying or hovering mobs (Phantom, Breeze, Vex, Blaze, Ghast, Wither, Ender Dragon), which would be nearly unkillable with it. Grievous and Hindering may roll on bosses.
 - **Borrowed attacks** use a vanilla mob's special attack, with its look and sound. They need the target in sight and start 3 seconds apart at the least, together with Bombardier and Stormcaller, so a Legendary can't use them all at once. Their damage is fixed: rarity, Brutal, Precise, elements and on-hit modifiers don't add to it, because most of it ignores armor. It only reaches the target and, when that is a player, other players, so mobs don't turn on each other.
 
-| Modifier | From | What it does | Rank I → X | From danger |
+| Modifier | From | What it does | Value | From danger |
 |---|---|---|---|---:|
-| **Fanged** | Evoker | A line of fangs toward you, or two rings when you are within 3 blocks. 6 damage, every 8 s | 3 → 16 fangs, 1.25 blocks apart | 0.5 |
-| **Vexing** | Evoker | Calls 2 vexes with 4 health, at most every 40 s and never while its last ones live. No loot, XP or area fatigue from them | last 3 → 30 s | 0.75 |
-| **Illusory** | Illusioner | 3 copies that look and move like the mob, do no damage and burst at the first hit; the mob trades places with one. Every 30 s, never saved, no loot or XP | last 2 → 20 s | 0.5 |
-| **Booming** | Warden | A sonic boom after a 1.7 s charge you can hear, within 15 blocks, every 10 s. Blocks stop it, unlike the Warden's. Never at a stunned or levitating target | 0.8 → 8 damage | 0.75 |
-| **Gusting** | Breeze | Wind charges: 1 damage and a strong push | 0.6 → 6 a minute | 0.25 |
-| **Homing** | Shulker | One homing bullet at a time, at most every 12 s: 4 damage and Levitation. Hitting it destroys it | 1 → 10 s of Levitation | 0.5 |
-| **Brewing** | Witch | Splash potions of Slowness, Poison or Weakness, never one you already have, every 10 s | 2 → 20 s | 0.25 |
-| **Draconic** | Ender Dragon | A fireball that leaves a cloud of dragon's breath, 3 damage a second inside, every 15 s. Not on undead, which it would heal | stays 1 → 10 s | 0.5 |
-| **Ramming** | Goat | A snort, then a straight charge from 4 to 12 blocks away that knocks you back; a raised shield halves the push. Every 8 s | knockback 0.3 → 3 | 0.25 |
-| **Launching** | Iron Golem, Hoglin | Hits throw you up | 0.5 → 5 blocks | 0.25 |
-| **Famishing** | Husk | Hits give Hunger V | 1 → 10 s | 0 |
-| **Fatiguing** | Elder Guardian | Players nearby have Mining Fatigue II | 1 → 10 blocks | 0.25 |
+| **Fanged** | Evoker | A line of fangs toward you, or two rings when you are within 3 blocks. 6 damage, every 8 s | 16 fangs, 1.25 blocks apart | 0.5 |
+| **Vexing** | Evoker | Calls 2 vexes with 4 health, at most every 40 s and never while its last ones live. No loot, XP or area fatigue from them | last 30 s | 0.75 |
+| **Illusory** | Illusioner | 3 copies that look and move like the mob, do no damage and burst at the first hit; the mob trades places with one. Every 30 s, never saved, no loot or XP | last 20 s | 0.5 |
+| **Booming** | Warden | A sonic boom after a 1.7 s charge you can hear, within 15 blocks, every 10 s. Blocks stop it, unlike the Warden's. Never at a stunned or levitating target | 8 damage | 0.75 |
+| **Gusting** | Breeze | Wind charges: 1 damage and a strong push | 6 a minute | 0.25 |
+| **Homing** | Shulker | One homing bullet at a time, at most every 12 s: 4 damage and Levitation. Hitting it destroys it | 10 s of Levitation | 0.5 |
+| **Brewing** | Witch | Splash potions of Slowness, Poison or Weakness, never one you already have, every 10 s | 20 s | 0.25 |
+| **Draconic** | Ender Dragon | A fireball that leaves a cloud of dragon's breath, 3 damage a second inside, every 15 s. Not on undead, which it would heal | stays 10 s | 0.5 |
+| **Ramming** | Goat | A snort, then a straight charge from 4 to 12 blocks away that knocks you back; a raised shield halves the push. Every 8 s | knockback 3 | 0.25 |
+| **Launching** | Iron Golem, Hoglin | Hits throw you up | 5 blocks | 0.25 |
+| **Famishing** | Husk | Hits give Hunger V | 10 s | 0 |
+| **Fatiguing** | Elder Guardian | Players nearby have Mining Fatigue II | 10 blocks | 0.25 |
 
 - **Not borrowed:** the Guardian's laser, because a vanilla client only draws the beam from a real Guardian; the Ravager's roar; and what other modifiers already do (Wither skulls and fireballs: Withering and Bombardier; the Illusioner's Blindness: Blinding; poison bites and arrows: Venomous; the Guardian's spikes: Thorned).
 - **Stunning** puts its target in the state a Ravager falls into when a shield blocks it: it stands still with the Ravager's sound and gray swirls, and a mob's head hangs and sways. There is no roar at the end. A stun lasts 1 s on mobs and 0.75 s on players, who also can't attack, mine or use items; then mobs are immune for 3 s and players for 5 s (`combat.json`). A stunned creeper stops its fuse. Bosses and Unstoppable mobs can't be stunned.
@@ -200,9 +200,9 @@ Mobs can spawn with random modifiers according to their rarity: 60 by default (M
 
 ### Nameplates
 
-Uncommon and rarer mobs have a nameplate. It shows the modifiers and their ranks, then the mob's name, on one line, using the mob's normal custom name:
+Uncommon and rarer mobs have a nameplate. It shows the modifiers, then the mob's name, on one line, using the mob's normal custom name:
 
-> Fiery X Ethereal III **Zombie**
+> Fiery Ethereal **Zombie**
 
 - Common mobs have no nameplate. The Killer Bunny always keeps vanilla's name.
 - The modifiers are white; "Zombie" uses the mob's rarity color. A modifier the mob's kind always has (a blaze's Fiery) isn't listed.
@@ -210,7 +210,7 @@ Uncommon and rarer mobs have a nameplate. It shows the modifiers and their ranks
 - The modifier names shown must match the modifiers actually applied.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
 - Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.
-- `/primordial inspect` on a mob you look at lists its rarity, the danger it spawned in, and each modifier with its rank, value and description.
+- `/primordial inspect` on a mob you look at lists its rarity, the danger it spawned in, and each modifier with its value and description.
 
 ---
 
@@ -239,7 +239,7 @@ danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 | 430 | 0.50 | Evokers and Ravagers in patrols |
 | 720 | 0.76 | Illusioners in patrols |
 | 890 | 0.90 | Legendary mobs |
-| 1,000 and more | 1 | everything at full odds and rank |
+| 1,000 and more | 1 | everything at full odds |
 
 - After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
 - **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is as wild as its distance makes it after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
@@ -742,7 +742,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every Primordial enchantment: Rank I and X, weight, allowed items |
 | `vanilla_enchants.json` | The ranked copies of vanilla enchantments: Rank I and X, weight, on or off, allowed items |
-| `mob_modifiers.json` | Every mob modifier: Rank I and X, weight, lowest danger, allowed mobs |
+| `mob_modifiers.json` | Every mob modifier: value, weight, lowest danger, allowed mobs |
 | `temperature.json` | Temperature model, body states, wetness, Freezing, heat stroke |
 | `insulation.json` | Insulation points per wearable item |
 | `biomes.json` | Temperature per Overworld and Nether biome |

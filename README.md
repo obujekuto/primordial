@@ -173,7 +173,7 @@ Each system has its own file in `config/primordial/`:
 | `primordial.json` | Which systems are on: danger, temperature, seasons, loot |
 | `danger.json` | How danger rises with distance from spawn, how fast chunks settle and turn wild again, the safe spawn area, Nether and End danger, Rare and stronger mob health and damage, Legendary rules |
 | `rarity.json` | Rarity chances for mobs, item rarity by rank sum, XP multipliers |
-| `mob_modifiers.json` | Each mob modifier's values, weight, lowest danger and the mobs it rolls on. Values go from `min` at rank I to `max` at rank X |
+| `mob_modifiers.json` | Each mob modifier's value, weight, lowest danger and the mobs it rolls on |
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |
 | `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, weight, on or off, and the items each goes on |
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |

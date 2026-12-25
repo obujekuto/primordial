@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Mob modifiers without ranks (2026-12-25):** a mob has a modifier or it doesn't, at the old rank X value, and nameplates show no numerals.
+  Rarity decides how many a mob has. The Mob modifiers sheet has one Value column to tune, `value` in `mob_modifiers.json`.
 - **Borrowed attacks (2026-12-25):** 12 new mob modifiers, 60 in all, use vanilla mobs' special attacks: Fanged, Vexing, Illusory, Booming,
   Gusting, Homing, Brewing, Draconic, Ramming, Launching, Famishing and Fatiguing. A mob starts at most one every 3 seconds, and
   their damage doesn't grow with rarity. Stunning (mobs and gear) now looks and sounds like a stunned Ravager, without the roar.

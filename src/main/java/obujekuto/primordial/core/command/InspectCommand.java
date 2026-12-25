@@ -23,8 +23,8 @@ import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.mob.Danger;
 import obujekuto.primordial.mob.MobModifiers;
+import obujekuto.primordial.rarity.MobModifier;
 import obujekuto.primordial.rarity.ModifierDefinition;
-import obujekuto.primordial.rarity.ModifierRoll;
 import obujekuto.primordial.rarity.ModifierRolls;
 
 /**
@@ -70,16 +70,14 @@ public final class InspectCommand {
 		lines.add(MobModifiers.nameplate(mob, data));
 		lines.add(Component.literal(capitalized(data.rarity().getSerializedName())).withStyle(data.rarity().color())
 				.append(Component.literal(" · Danger " + Math.round(Danger.at(level, mob.blockPosition()) * 100) + "%").withStyle(ChatFormatting.GRAY)));
-		for (ModifierRoll roll : data.modifiers()) {
-			ModifierDefinition modifier = pool.get(roll.id());
-			if (modifier != null) {
-				// the mob sheet's units follow the value: "7% of hit", "3 seconds"
-				String value = modifier.unit().startsWith("%") ? Math.round(roll.value() * 100) + modifier.unit()
-						: round(roll.value()) + " " + modifier.unit();
-				lines.add(Component.literal(modifier.name() + (roll.rank() > 0 ? " " + ModifierRolls.roman(roll.rank()) : "")).withStyle(ChatFormatting.WHITE)
-						.append(Component.literal("  " + value.replace(".0 ", " ")).withStyle(ChatFormatting.YELLOW))
-						.append(Component.literal("  " + modifier.description()).withStyle(ChatFormatting.GRAY)));
-			}
+		for (String id : data.modifiers()) {
+			MobModifier modifier = pool.get(id);
+			// the mob sheet's units follow the value: "7% of hit", "3 seconds"
+			String value = modifier.unit().startsWith("%") ? Math.round(modifier.value() * 100) + modifier.unit()
+					: round(modifier.value()) + " " + modifier.unit();
+			lines.add(Component.literal(modifier.name()).withStyle(ChatFormatting.WHITE)
+					.append(Component.literal("  " + value.replace(".0 ", " ")).withStyle(ChatFormatting.YELLOW))
+					.append(Component.literal("  " + modifier.description()).withStyle(ChatFormatting.GRAY)));
 		}
 		return lines;
 	}

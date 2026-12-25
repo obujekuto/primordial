@@ -26,6 +26,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.chunk.LevelChunk;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
@@ -116,6 +117,14 @@ public final class DebugCommand {
 		if (!(entity instanceof Mob mob)) {
 			c.getSource().sendFailure(Component.literal(entity.getScoreboardName() + " isn't a mob"));
 			return 0;
+		}
+		if (patch != null) {
+			for (Tag id : patch.getListOrEmpty("modifiers")) {
+				if (!PrimordialConfig.get().mobModifiers().containsKey(id.asString().orElse(""))) {
+					c.getSource().sendFailure(Component.literal("Unknown modifier: " + id));
+					return 0;
+				}
+			}
 		}
 		MobData data = mob.getAttached(PrimordialData.MOB);
 		String label = mob.getType().getDescription().getString();

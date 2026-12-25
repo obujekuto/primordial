@@ -83,9 +83,9 @@ public class PrimordialGameTest {
 
 		var zombie = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		obujekuto.primordial.mob.MobRarity.assign(zombie, new obujekuto.primordial.core.data.MobData(obujekuto.primordial.rarity.Rarity.RARE,
-				List.of(new obujekuto.primordial.rarity.ModifierRoll("fiery", 2, 5))));
+				List.of("fiery")));
 		var mob = obujekuto.primordial.core.command.InspectCommand.mob(zombie).stream().map(Component::getString).toList();
-		helper.assertTrue(mob.size() == 3 && mob.get(1).startsWith("Rare · Danger ") && mob.get(2).startsWith("Fiery V  200% of hit"), Component.literal("mob: " + mob));
+		helper.assertTrue(mob.size() == 3 && mob.get(1).startsWith("Rare · Danger ") && mob.get(2).startsWith("Fiery  "), Component.literal("mob: " + mob));
 		helper.succeed();
 	}
 

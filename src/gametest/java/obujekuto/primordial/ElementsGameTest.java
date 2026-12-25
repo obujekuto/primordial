@@ -171,32 +171,36 @@ public class ElementsGameTest {
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.enchant(enchantment(helper, Primordial.id("venomous")), 10);
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-		var hardened = proof(helper, "hardened", 0.75);
+		var hardened = proof(helper, "hardened");
 		hardened.hurtServer(level, player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(hardened.getHealth(), 7f, Component.literal("a quarter of 4 physical, all of 2 poison"));
+		helper.assertValueEqual(hardened.getHealth(), (float) (8 - 4 * (1 - value("hardened"))), Component.literal("less than 4 physical, all of 2 poison"));
 		helper.assertTrue(hardened.hasEffect(MobEffects.POISON), Component.literal("Hardened can be poisoned"));
 
-		var poisonproof = proof(helper, "poisonproof", 0.075);
+		var poisonproof = proof(helper, "poisonproof");
 		poisonproof.hurtServer(level, player.damageSources().playerAttack(player), 4);
-		helper.assertTrue(Math.abs(poisonproof.getHealth() - 4.15) < 1e-3, Component.literal("4 physical and 1.85 poison, health " + poisonproof.getHealth()));
-		helper.assertFalse(poisonproof.hasEffect(MobEffects.POISON), Component.literal("poisoned at rank I"));
-		var witherproof = proof(helper, "witherproof", 0.075);
+		helper.assertTrue(Math.abs(poisonproof.getHealth() - (6 - 2 * (1 - value("poisonproof")))) < 1e-3, Component.literal("4 physical and less than 2 poison, health " + poisonproof.getHealth()));
+		helper.assertFalse(poisonproof.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
+		var witherproof = proof(helper, "witherproof");
 		witherproof.addEffect(new MobEffectInstance(MobEffects.WITHER, 100));
-		helper.assertFalse(witherproof.hasEffect(MobEffects.WITHER), Component.literal("withered at rank I"));
-		var frostproof = proof(helper, "frostproof", 0.075);
+		helper.assertFalse(witherproof.hasEffect(MobEffects.WITHER), Component.literal("withered"));
+		var frostproof = proof(helper, "frostproof");
 		frostproof.addEffect(new MobEffectInstance(MobEffects.FREEZING, 100));
-		helper.assertFalse(frostproof.hasEffect(MobEffects.FREEZING), Component.literal("freezing at rank I"));
+		helper.assertFalse(frostproof.hasEffect(MobEffects.FREEZING), Component.literal("freezing"));
 		helper.assertFalse(frostproof.hurtServer(level, level.damageSources().freeze(), 1), Component.literal("hurt by powder snow"));
-		var fireproof = proof(helper, "fireproof", 0.075);
+		var fireproof = proof(helper, "fireproof");
 		fireproof.igniteForSeconds(5);
-		helper.assertFalse(fireproof.isOnFire(), Component.literal("burning at rank I"));
+		helper.assertFalse(fireproof.isOnFire(), Component.literal("burning"));
 		helper.succeed();
 	}
 
-	private static net.minecraft.world.entity.animal.pig.Pig proof(GameTestHelper helper, String modifier, double value) {
+	private static double value(String modifier) {
+		return obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get(modifier).value();
+	}
+
+	private static net.minecraft.world.entity.animal.pig.Pig proof(GameTestHelper helper, String modifier) {
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		obujekuto.primordial.mob.MobRarity.assign(pig, new obujekuto.primordial.core.data.MobData(obujekuto.primordial.rarity.Rarity.UNCOMMON,
-				List.of(new obujekuto.primordial.rarity.ModifierRoll(modifier, value, 1))));
+				List.of(modifier)));
 		return pig;
 	}
 
