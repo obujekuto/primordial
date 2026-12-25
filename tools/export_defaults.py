@@ -290,7 +290,8 @@ def export_enchantability():
 
 def read_modifiers(sheet_name, field, of_type=lambda type_: True):
     """A modifier sheet: one row per modifier from row 4, header on row 3, with Rank I and Rank X or one Value. Item type or mob columns start after
-    Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at. Only rows whose Type passes of_type."""
+    Notes, or after a "From danger" column: the lowest danger (0 to 1) the modifier rolls at. Only rows whose Type passes of_type. IDs may have
+    the primordial: namespace, which the config files leave out."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)[sheet_name]
     header = [cell.value for cell in sheet[3]]
     from_danger = header.index("From danger") if "From danger" in header else None
@@ -301,6 +302,8 @@ def read_modifiers(sheet_name, field, of_type=lambda type_: True):
     modifiers = {}
     for number, row in enumerate(sheet.iter_rows(min_row=4, values_only=True), start=4):
         key, name, description, unit, weight, on = (row[column] for column in columns.values())
+        if key:
+            key = key.removeprefix("primordial:")
         if not key or not name or not of_type(row[header.index("Type")]):
             continue
         if weight is None:

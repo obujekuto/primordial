@@ -90,13 +90,17 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 73 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out, except the pickaxe and shovel with 15.
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 77 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out, except the pickaxe, shovel and shield with 16.
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
-- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Fire, Frost, Poison and Wither Protection), movement (Fleet, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming, Beheading), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Melee, Fire, Frost, Poison and Wither Protection), movement (Fleet, Brisk, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 - Elytra take no protections, and nothing that makes flight faster or longer: they are for building, not travel. Buoyant only shortens the 3 seconds a flier is grounded after a hit.
+- **Swift** gives 2–20% attack speed. A sword with it makes no sweeping attacks and can't hold Sweeping Edge; axes, spears, maces and tridents never sweep, so they only gain.
+- **Brisk** leggings walk 1–10% faster everywhere. With Fleet boots (15% at X) that is 25%, half of what Soul Speed X gives on soul blocks.
+- **Beheading** axes have a 0.5–5% chance that a mob they kill drops its head: zombies, skeletons, wither skeletons, creepers and piglins, the mobs whose head is an item. Area fatigue lowers it, and summoned copies drop none.
+- **Resilient** shortens harmful effects by 2.5–25% per piece, at most 80% (`resistance_cap`). It never lowers a hit's damage, and a piece holds either it or a protection.
 - Stunning works on every hit with the weapon that has it, crossbow bolts and thrown tridents included, on a blocked melee hit with a shield, and on what a fishing hook catches. The stun is the Ravager's, without its roar (section 4).
 - Marking marks one target per attacker for 10 seconds (`mark_seconds` in `combat.json`), or until it dies. A marked target glows and takes 3% (I) to 30% (X) more damage from everything. The hit that marks gets no bonus, hitting the target again with the Marking weapon starts the time over, and hitting another one moves the mark. Marks from several players don't add up: the strongest counts.
 
@@ -111,17 +115,18 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 | Avenging | Shield | The first melee hit within 3 s of a block deals 5–50% more |
 | Aerial | Elytra, pickaxe, axe, shovel, hoe | Takes away 5–50% of the slower mining off the ground; elytra and tool add up, to ground speed at most |
 | Buoyant | Elytra | Grounded 5–50% shorter after a hit |
-| Invigorating | Pickaxe | Mining an ore heals 0.2–2 health; not with Silk Touch, which could mine the same ore again |
+| Gathering | Pickaxe, axe, shovel, hoe | 10–100% chance that a mined block goes straight into the inventory, and drops if it doesn't fit. Only with the right tool: one that mines the block faster, or a hoe on ripe crops. Counts for every block Veining, Felling, Excavating, Tunneling and Pruning break, and after Smelting |
+| Invigorating | Pickaxe | 10–100% chance that mining an ore heals 2 health; not with Silk Touch, which could mine the same ore again |
 | Tunneling | Pickaxe | 10–100% chance that stone broken above foot level takes the stone below it along, never below the feet |
-| Resonant | Pickaxe | Breaking stone chimes when diamond, emerald or lapis ore is within 1–8 blocks. The sound comes from the player and is always the same, so it doesn't tell where |
-| Excavating | Shovel | Breaks 2–20 more of the same block, level with it or above |
-| Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 1 in 2,000 to 1 in 200 |
+| Resonant | Pickaxe | Breaking stone chimes when diamond, emerald or lapis ore is within 1–10 blocks. The sound comes from the player and is always the same, so it doesn't tell where |
+| Excavating | Shovel | Breaks 1–10 more of the same block, level with it or above |
+| Unearthing | Shovel | Archaeology loot in dirt, sand and gravel, 0.2–2% per block |
 | Trailblazing | Shovel | Turns 2–20 more blocks to path |
-| Pruning | Hoe | Breaks 4–40 more leaves |
-| Sowing | Hoe | Right-click on farmland plants 2–20 seeds, the other hand's first |
+| Pruning | Hoe | Breaks 2–20 more leaves |
+| Sowing | Hoe | Right-click on farmland plants 1–10 seeds, the other hand's first |
 | Verdant | Hoe | 5–50% chance that a crop replanted by a harvest starts one stage grown |
-| Foraging | Hoe | 1–5% chance of fruit in leaves or vegetables in grass |
-| Shepherding | Hoe | Cows, pigs, sheep, chickens and goats within 3–12 blocks follow |
+| Foraging | Hoe | 0.5–5% chance of fruit in leaves or vegetables in grass |
+| Shepherding | Hoe | Cows, pigs, sheep, chickens and goats within 1–10 blocks follow |
 | Grappling | Fishing rod | The hook holds on to walls and reels the angler in, up to 1–10 blocks, for 5 durability and a 6 s cooldown; not in elytra flight |
 | Discerning | Fishing rod | 10–100% chance that junk is a fish instead |
 | Barbed | Fishing rod | Bites last 20–200% longer |
@@ -138,7 +143,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | 20 | Basic | Sharpness, Power, Efficiency, Density, Melee Protection |
 | 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Barbed and the like |
 | 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity, the shield ones, Aerial, Enriching, Foraging and the like |
-| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
+| 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Brisk, Gathering, Beheading, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Resonant, Excavating, Infinity, Mending |
 
 **Enchantability** (`enchantability.json`, the ARMOR REBALANCE sheet) decides how many bonus ranks the enchanting table gives for the same price, 1% per point, and how good enchanted chest gear is. Weaker materials get more, so players keep them longer. Chests use vanilla's rule, which only counts every 4 points, so all values are multiples of 4:
@@ -155,7 +160,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | 4 | Diamond and netherite gear |
 | 1 | Book |
 
-**Vanilla enchantments** are ranked I to X as well (Item modifiers sheet, Type Vanilla, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect (one-level ones become V). Rank V of a copy works about like vanilla's best. Fire Protection is the exception: Primordial's own Fire Protection replaces vanilla's. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
+**Vanilla enchantments** are ranked I to X as well (Item modifiers sheet, Type Vanilla, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect, so Mending becomes VII and Silk Touch X. Melee Protection and Fire Protection are Primordial's own and replace vanilla's Protection and Fire Protection. Infinity and Mending go together. Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
 
 ### Elements
 
@@ -166,7 +171,7 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 - Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by 75%.
 - Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, while the element that follows the hit stays whole. It doesn't roll on the Ender Dragon, Wither or Warden.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. Melee and Projectile Protection take the same share off the hit's knockback. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
 - Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
 
 ---
@@ -701,7 +706,7 @@ This makes gear something to maintain rather than replace. Nobody loses a perfec
 
 ### Enchantment ranks
 
-Every enchantment has ranks I to X. Its effect grows evenly with rank, from Rank I to Rank X on the sheet (`item_modifiers.json`, `vanilla_enchants.json`). For the copies of vanilla enchantments, rank V works about like vanilla's best, lower ranks are weaker and higher ranks stronger. `/primordial enchantment <name>` shows an enchantment's value at every rank.
+Every enchantment has ranks I to X. Its effect grows evenly with rank, from Rank I to Rank X on the sheet (`item_modifiers.json`, `vanilla_enchants.json`). `/primordial enchantment <name>` shows an enchantment's value at every rank.
 
 ---
 
@@ -938,7 +943,6 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Fleet | Moves faster |
 | Steadfast | Knocked back less |
 | Resilient | Harmful effects end sooner |
-| Savage | Stronger bite |
 | Executing | Stronger bite on targets low on health |
 | Crippling, Weakening | The bite slows or weakens |
 | Vampiric | Heals a share of the damage it deals |

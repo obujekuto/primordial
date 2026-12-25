@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Smelting tools, and those that find things, change what a broken block drops. */
+/** Smelting tools, and those that find things, change what a broken block drops; Gathering ones pick it up. */
 @Mixin(Block.class)
 public class BlockDropsMixin {
 	@ModifyExpressionValue(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",
@@ -22,7 +22,8 @@ public class BlockDropsMixin {
 	private static List<ItemStack> primordial$toolDrops(List<ItemStack> drops, @Local(argsOnly = true) Entity breaker, @Local(argsOnly = true) ItemStack tool,
 			@Local(argsOnly = true) net.minecraft.world.level.Level level, @Local(argsOnly = true) net.minecraft.world.level.block.state.BlockState state,
 			@Local(argsOnly = true) net.minecraft.core.BlockPos pos) {
-		return obujekuto.primordial.item.ToolEffects.finds(ItemEffects.blockDrops(drops, (ServerLevel) level, breaker, tool), (ServerLevel) level, pos, state, breaker, tool);
+		return ItemEffects.gathering(obujekuto.primordial.item.ToolEffects.finds(ItemEffects.blockDrops(drops, (ServerLevel) level, breaker, tool),
+				(ServerLevel) level, pos, state, breaker, tool), (ServerLevel) level, state, breaker, tool);
 	}
 
 	@ModifyArg(method = "dropResources(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)V",

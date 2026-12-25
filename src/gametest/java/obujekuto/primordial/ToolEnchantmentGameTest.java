@@ -97,7 +97,7 @@ public class ToolEnchantmentGameTest {
 			player.gameMode.destroyBlock(helper.absolutePos(ore));
 		}
 		helper.assertValueEqual(player.getHealth(), 7f, "one heart for the ore, none for stone");
-		pickaxe.enchant(TestItems.enchantment(helper, "silk_touch"), 5);
+		pickaxe.enchant(TestItems.enchantment(helper, "silk_touch"), 10);
 		helper.setBlock(ore, Blocks.IRON_ORE);
 		player.gameMode.destroyBlock(helper.absolutePos(ore));
 		helper.assertValueEqual(player.getHealth(), 7f, "none with Silk Touch");
@@ -177,6 +177,40 @@ public class ToolEnchantmentGameTest {
 	}
 
 	@GameTest
+	public void gatheringPicksUpWhatItMines(GameTestHelper helper) {
+		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_SHOVEL, 10, "excavating", "gathering"));
+		for (int y = 1; y < 5; y++) {
+			helper.setBlock(new BlockPos(3, y, 3), Blocks.DIRT);
+		}
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		helper.assertValueEqual(player.getInventory().countItem(Items.DIRT), 4, "the whole column");
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.OAK_LOG);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		helper.assertValueEqual(player.getInventory().countItem(Items.OAK_LOG), 0, "a shovel isn't for logs");
+		for (int slot = 0; slot < 36; slot++) {
+			if (player.getInventory().getItem(slot).isEmpty()) {
+				player.getInventory().setItem(slot, new ItemStack(Items.STICK, 64));
+			}
+		}
+		player.getInventory().setItem(player.getInventory().findSlotMatchingItem(new ItemStack(Items.DIRT)), new ItemStack(Items.DIRT, 64));
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.DIRT);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		helper.assertItemEntityPresent(Items.DIRT);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void gatheringWorksWithSmelting(GameTestHelper helper) {
+		ItemStack pickaxe = certain(helper, Items.IRON_PICKAXE, "smelting");
+		pickaxe.enchant(TestItems.enchantment(helper, "gathering"), 10);
+		ServerPlayer player = player(helper, pickaxe);
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.COBBLESTONE);
+		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 1, 3)));
+		helper.assertValueEqual(player.getInventory().countItem(Items.STONE), 1, "smelted, then picked up");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void trailblazingMakesMorePath(GameTestHelper helper) {
 		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_SHOVEL, 10, "trailblazing"));
 		fill(helper, 1, 7, Blocks.GRASS_BLOCK);
@@ -200,7 +234,7 @@ public class ToolEnchantmentGameTest {
 	public void unearthingFindsArchaeologyLoot(GameTestHelper helper) {
 		for (Block block : List.of(Blocks.GRAVEL, Blocks.SAND, Blocks.DIRT)) {
 			int found = finds(helper, Items.IRON_SHOVEL, "unearthing", block, 8000).size();
-			helper.assertTrue(found >= 10 && found <= 90, "about 40 finds in 8000 " + block + ": " + found);
+			helper.assertTrue(found >= 90 && found <= 240, "about 160 finds in 8000 " + block + ": " + found);
 		}
 		helper.succeed();
 	}
@@ -219,20 +253,20 @@ public class ToolEnchantmentGameTest {
 		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_HOE, 10, "pruning"));
 		fill(helper, 3, 7, Blocks.OAK_LEAVES);
 		player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(3, 3, 3)));
-		helper.assertValueEqual(count(helper, 3, 7, Blocks.OAK_LEAVES), 49 - 41, "leaves left");
+		helper.assertValueEqual(count(helper, 3, 7, Blocks.OAK_LEAVES), 49 - 21, "leaves left");
 		helper.succeed();
 	}
 
 	@GameTest
 	public void sowingPlantsSeeds(GameTestHelper helper) {
 		ServerPlayer player = player(helper, TestItems.enchanted(helper, Items.IRON_HOE, 10, "sowing"));
-		player.getInventory().setItem(9, new ItemStack(Items.WHEAT_SEEDS, 15));
+		player.getInventory().setItem(9, new ItemStack(Items.WHEAT_SEEDS, 5));
 		fill(helper, 1, 7, Blocks.FARMLAND);
 		rightClickTop(helper, player, new BlockPos(3, 1, 3));
-		helper.assertValueEqual(count(helper, 2, 7, Blocks.WHEAT), 15, "one for each seed carried");
+		helper.assertValueEqual(count(helper, 2, 7, Blocks.WHEAT), 5, "one for each seed carried");
 		player.getInventory().setItem(9, new ItemStack(Items.CARROT, 64));
 		rightClickTop(helper, player, new BlockPos(0, 1, 0));
-		helper.assertValueEqual(count(helper, 2, 7, Blocks.CARROTS), 20, "20 at rank X");
+		helper.assertValueEqual(count(helper, 2, 7, Blocks.CARROTS), 10, "10 at rank X");
 		helper.succeed();
 	}
 

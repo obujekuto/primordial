@@ -50,6 +50,8 @@ import obujekuto.primordial.world.WorldTweaks;
  * Invigorating's health), and what tools do while held (Aerial, Shepherding).
  */
 public final class ToolEffects {
+	/** Health an Invigorating pickaxe gives for an ore. */
+	private static final int INVIGORATING_HEALTH = 2;
 	private static final List<Item> PROSPECTS = List.of(Items.COAL, Items.RAW_COPPER, Items.RAW_IRON);
 	private static final List<Item> FRUIT = List.of(Items.APPLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES);
 	private static final List<Item> VEGETABLES = List.of(Items.CARROT, Items.POTATO, Items.BEETROOT);
@@ -80,7 +82,9 @@ public final class ToolEffects {
 			boolean sneaking = player.isShiftKeyDown();
 			// with Silk Touch the ore could be placed and mined again
 			if (state.is(ConventionalBlockTags.ORES) && VanillaRanks.rank(tool, VanillaRanks.SILK_TOUCH) == 0) {
-				player.heal((float) ItemEffects.value(tool, "invigorating"));
+				if (server.getRandom().nextDouble() < ItemEffects.value(tool, "invigorating")) {
+					player.heal(INVIGORATING_HEALTH);
+				}
 			}
 			if (state.is(BlockTags.LOGS) && !sneaking) {
 				breakAll(serverPlayer, connected(pos, (int) ItemEffects.value(tool, "felling"), true, p -> server.getBlockState(p).is(BlockTags.LOGS)));
@@ -262,7 +266,7 @@ public final class ToolEffects {
 
 	/**
 	 * What a tool finds along with the block's own drops. Sifting: flint in gravel, clay in sand, bones in dirt.
-	 * Prospecting: coal, copper or iron in stone. Unearthing: archaeology loot in dirt, sand and gravel. Foraging: fruit
+	 * Prospecting: coal, copper or iron in stone, twice as often in deepslate. Unearthing: archaeology loot in dirt, sand and gravel. Foraging: fruit
 	 * in leaves, vegetables in grass. Bountiful: a ripe crop's harvest again.
 	 */
 	public static List<ItemStack> finds(List<ItemStack> drops, ServerLevel level, BlockPos pos, BlockState state, Entity breaker, ItemStack tool) {
@@ -270,11 +274,10 @@ public final class ToolEffects {
 		if (sifted != null && level.getRandom().nextDouble() < ItemEffects.value(tool, "sifting")) {
 			drops.add(new ItemStack(sifted));
 		}
-		if (state.is(BlockTags.BASE_STONE_OVERWORLD) && level.getRandom().nextDouble() < ItemEffects.value(tool, "prospecting")) {
+		if (state.is(BlockTags.BASE_STONE_OVERWORLD) && level.getRandom().nextDouble() < ItemEffects.value(tool, "prospecting") * (state.is(Blocks.DEEPSLATE) ? 2 : 1)) {
 			drops.add(new ItemStack(PROSPECTS.get(level.getRandom().nextInt(PROSPECTS.size()))));
 		}
-		double unearthing = sifted == null ? 0 : ItemEffects.value(tool, "unearthing");
-		if (unearthing > 0 && breaker != null && level.getRandom().nextDouble() < 1 / unearthing) {
+		if (sifted != null && breaker != null && level.getRandom().nextDouble() < ItemEffects.value(tool, "unearthing")) {
 			var table = state.is(Blocks.GRAVEL) ? BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY
 					: state.is(BlockTags.SAND) ? BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY : BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON;
 			drops.addAll(level.getServer().reloadableRegistries().getLootTable(table).getRandomItems(new LootParams.Builder(level)

@@ -75,6 +75,7 @@ public final class ItemModifiers {
 			Map.entry("vital", new AttributeEffect(Attributes.MAX_HEALTH, Operation.ADD_VALUE, 1)),
 			Map.entry("surefooted", new AttributeEffect(Attributes.MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, 1)),
 			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
+			Map.entry("brisk", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("springy", new AttributeEffect(Attributes.JUMP_STRENGTH, Operation.ADD_MULTIPLIED_BASE, 1)),
 			Map.entry("stepping", new AttributeEffect(Attributes.STEP_HEIGHT, Operation.ADD_VALUE, 1)),
 			Map.entry("far_reach", new AttributeEffect(Attributes.BLOCK_INTERACTION_RANGE, Operation.ADD_VALUE, 1)));

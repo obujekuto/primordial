@@ -62,15 +62,15 @@ public class VanillaCopyGameTest {
 
 	@GameTest
 	public void copiesKeepVanillaExclusivity(GameTestHelper helper) {
-		String[][] exclusive = {{"sharpness", "smite"}, {"sharpness", "breach"}, {"infinity", "mending"}, {"multishot", "piercing"},
+		String[][] exclusive = {{"sharpness", "smite"}, {"sharpness", "breach"}, {"multishot", "piercing"},
 				{"melee_protection", "fire_protection"}, {"blast_protection", "projectile_protection"}, {"fortune", "silk_touch"},
-				{"depth_strider", "frost_walker"}, {"riptide", "loyalty"}, {"insulated", "permeable"}};
+				{"depth_strider", "frost_walker"}, {"riptide", "loyalty"}, {"insulated", "permeable"}, {"sweeping_edge", "swift_strike"}};
 		for (String[] pair : exclusive) {
 			helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(pair[0])), enchantment(helper, key(pair[1]))),
 					Component.literal(pair[0] + " with " + pair[1]));
 		}
 		String[] protections = {"melee_protection", "projectile_protection", "blast_protection", "fire_protection", "frost_protection", "poison_protection",
-				"wither_protection"};
+				"wither_protection", "resilient"};
 		for (String one : protections) {
 			for (String other : protections) {
 				helper.assertFalse(Enchantment.areCompatible(enchantment(helper, key(one)), enchantment(helper, key(other))), Component.literal(one + " with " + other));
@@ -88,6 +88,8 @@ public class VanillaCopyGameTest {
 				Component.literal("copy with vanilla's set"));
 		helper.assertFalse(Enchantment.areCompatible(enchantment(helper, VanillaRanks.UNBREAKING), enchantment(helper, Enchantments.UNBREAKING)),
 				Component.literal("copy with its original"));
+		helper.assertTrue(Enchantment.areCompatible(enchantment(helper, VanillaRanks.INFINITY), enchantment(helper, VanillaRanks.MENDING)),
+				Component.literal("Infinity with Mending"));
 		helper.assertTrue(Enchantment.areCompatible(enchantment(helper, VanillaRanks.SHARPNESS), enchantment(helper, VanillaRanks.UNBREAKING)),
 				Component.literal("Sharpness with Unbreaking"));
 		helper.succeed();
@@ -106,7 +108,7 @@ public class VanillaCopyGameTest {
 		ItemEnchantments enchantments = sword.getEnchantments();
 		// vanilla Sharpness V is +3 damage; the copy gives +0.4 per rank
 		helper.assertValueEqual(enchantments.getLevel(enchantment(helper, VanillaRanks.SHARPNESS)), 7, Component.literal("Sharpness V becomes VII"));
-		helper.assertValueEqual(enchantments.getLevel(enchantment(helper, VanillaRanks.MENDING)), 5, Component.literal("one-level Mending becomes V"));
+		helper.assertValueEqual(enchantments.getLevel(enchantment(helper, VanillaRanks.MENDING)), 7, Component.literal("Mending, 2 durability per XP, becomes VII"));
 		helper.assertValueEqual(enchantments.getLevel(enchantment(helper, Enchantments.SHARPNESS)), 0, Component.literal("vanilla Sharpness gone"));
 		helper.assertValueEqual(enchantments.getLevel(enchantment(helper, Enchantments.VANISHING_CURSE)), 1, Component.literal("curses stay"));
 
@@ -117,6 +119,9 @@ public class VanillaCopyGameTest {
 		ItemStack helmet = enchanted(helper, Items.IRON_HELMET, Enchantments.PROTECTION, 4);
 		VanillaRanks.convert(helmet, helper.getLevel().registryAccess());
 		helper.assertValueEqual(helmet.getEnchantments().getLevel(enchantment(helper, VanillaRanks.MELEE_PROTECTION)), 4, Component.literal("Protection IV (16%) becomes Melee Protection IV"));
+		ItemStack pickaxe = enchanted(helper, Items.IRON_PICKAXE, Enchantments.SILK_TOUCH, 1);
+		VanillaRanks.convert(pickaxe, helper.getLevel().registryAccess());
+		helper.assertValueEqual(pickaxe.getEnchantments().getLevel(enchantment(helper, VanillaRanks.SILK_TOUCH)), 10, Component.literal("Silk Touch, which always works, becomes X"));
 		ItemStack boots = enchanted(helper, Items.IRON_BOOTS, Enchantments.FEATHER_FALLING, 2);
 		VanillaRanks.convert(boots, helper.getLevel().registryAccess());
 		helper.assertValueEqual(boots.getEnchantments().getLevel(enchantment(helper, VanillaRanks.FEATHER_FALLING)), 4, Component.literal("Feather Falling II (24%) becomes IV"));

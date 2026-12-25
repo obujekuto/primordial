@@ -30,12 +30,12 @@ public class VanillaRankGameTest {
 	}
 
 	@GameTest
-	public void rankFiveMatchesVanilla(GameTestHelper helper) {
+	public void mendingAndSilkTouchRanks(GameTestHelper helper) {
 		var level = helper.getLevel();
-		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 5), 10), 20,
-				Component.literal("Mending V repairs 2 per XP"));
-		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 10), 10), 40,
-				Component.literal("Mending X repairs 4 per XP"));
+		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 5), 10), 15,
+				Component.literal("Mending V repairs 1.5 per XP"));
+		helper.assertValueEqual(EnchantmentHelper.modifyDurabilityToRepairFromXp(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.MENDING, 10), 10), 30,
+				Component.literal("Mending X repairs 3 per XP"));
 		helper.assertValueEqual(EnchantmentHelper.processBlockExperience(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.SILK_TOUCH, 5), 10), 0,
 				Component.literal("Silk Touch V keeps no XP"));
 		helper.assertValueEqual(EnchantmentHelper.processBlockExperience(level, enchanted(helper, Items.IRON_PICKAXE, VanillaRanks.SILK_TOUCH, 10), 10), 10,
@@ -86,12 +86,14 @@ public class VanillaRankGameTest {
 	@GameTest
 	public void infinityRanks(GameTestHelper helper) {
 		ItemStack five = enchanted(helper, Items.BOW, VanillaRanks.INFINITY, 5);
+		int saved = 0;
 		ItemStack ten = enchanted(helper, Items.BOW, VanillaRanks.INFINITY, 10);
-		for (int i = 0; i < 20; i++) {
-			helper.assertValueEqual(VanillaRanks.ammoUse(five, new ItemStack(Items.ARROW), 1, 0), 0, Component.literal("V saves plain arrows"));
-			helper.assertValueEqual(VanillaRanks.ammoUse(five, new ItemStack(Items.SPECTRAL_ARROW), 1, 1), 1, Component.literal("V uses spectral arrows"));
-			helper.assertValueEqual(VanillaRanks.ammoUse(ten, new ItemStack(Items.SPECTRAL_ARROW), 1, 1), 0, Component.literal("X saves spectral arrows"));
+		for (int i = 0; i < 1000; i++) {
+			helper.assertValueEqual(VanillaRanks.ammoUse(ten, new ItemStack(Items.ARROW), 1, 0), 0, Component.literal("X saves plain arrows"));
+			helper.assertValueEqual(VanillaRanks.ammoUse(ten, new ItemStack(Items.SPECTRAL_ARROW), 1, 1), 1, Component.literal("X uses spectral arrows"));
+			saved += 1 - VanillaRanks.ammoUse(five, new ItemStack(Items.ARROW), 1, 0);
 		}
+		helper.assertTrue(saved > 400 && saved < 600, Component.literal("V saves half the plain arrows: " + saved));
 		helper.succeed();
 	}
 }

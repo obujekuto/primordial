@@ -77,7 +77,7 @@ public class LivingEntityMixin implements HealthBeforeHit {
 		if (MobAttacks.fixedDamage(source)) {
 			return ItemEffects.markedDamage(amount, self);
 		}
-		float scaled = ItemEffects.avengingDamage(ItemEffects.wolfBite(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source), source);
+		float scaled = ItemEffects.avengingDamage(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(MobModifiers.sunproof(scaled, self, source), self, source);
 		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);
@@ -141,8 +141,14 @@ public class LivingEntityMixin implements HealthBeforeHit {
 	}
 
 	@ModifyReturnValue(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"))
-	private float primordial$hardened(float damage, @Local(argsOnly = true) DamageSource source) {
-		return Elements.hardened(damage, (LivingEntity) (Object) this, source);
+	private float primordial$afterArmor(float damage, @Local(argsOnly = true) DamageSource source) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return ItemEffects.meleeProtection(Elements.hardened(damage, self, source), self, source);
+	}
+
+	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private double primordial$protectedKnockback(double power, @Local(argsOnly = true) DamageSource source) {
+		return ItemEffects.protectedKnockback(power, (LivingEntity) (Object) this, source);
 	}
 
 	/** Insulation decides how well players resist freezing, not whether they wear a leather piece. */

@@ -39,5 +39,5 @@
 	],
 	"supported_items": "#minecraft:enchantable/sweeping",
 	"weight": 6,
-	"exclusive_set": "minecraft:sweeping_edge"
+	"exclusive_set": "#primordial:exclusive_set/sweep"
 }

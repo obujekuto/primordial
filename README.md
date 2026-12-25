@@ -10,7 +10,7 @@ Primordial is a server-side Fabric mod for Minecraft 26.4. **Players join with a
 - **Body temperature**, with armor that works as clothing
 - **A wild that gets more dangerous** the farther you go, and settles where you live
 - **Five mob rarities and 60 modifiers**, up to named Legendaries
-- **113 enchantments**, 73 of them new, all with ten ranks
+- **116 enchantments**, 77 of them new, all with ten ranks
 - **Villager quests**: 142 tasks, all things to do instead of items to hand in
 - **[Quality of life](#quality-of-life)**: free repairs, gear that never breaks, double doors, one-click harvests and more
 
@@ -62,21 +62,23 @@ Farming one spot wears it out: each kill lowers mob XP, rare spawns and book dro
 
 ## Enchantments
 
-Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ranked too, with rank V about as good as vanilla's best. Every kind of gear has at least 15 to choose from. A few, at rank X:
+Enchantments go up to **rank X**, and one item holds up to 10. Vanilla's are ranked too, and the top ranks beat most of vanilla's best. Every kind of gear has at least 16 to choose from. A few, at rank X:
 
 | Gear | Highlights |
 |---|---|
 | **Weapons** | **Vampiric** heals you, **Executing** finishes weakened targets, **Reaching** hits from farther away, **Reaping** kills can feed you |
 | **Bows and crossbows** | **Marking** makes a target glow and take 30% more damage from everyone, **Velocity** shoots faster and farther |
-| **Armor** | **Nightsight** lets you see in the dark, **Magnetic** pulls in items, **Fleet** and **Springy** make you run faster and jump higher, **Insulated** and **Permeable** tune your clothing |
+| **Armor** | **Nightsight** lets you see in the dark, **Magnetic** pulls in items, **Fleet**, **Brisk** and **Springy** make you run faster and jump higher, **Insulated** and **Permeable** tune your clothing |
 | **Shields** | **Reflective** returns arrows, **Repelling** shoves attackers back, **Avenging** strengthens your next hit |
-| **Axes** | **Felling** takes down up to 80 logs |
-| **Pickaxes** | **Veining** mines up to 20 connected ores, **Tunneling** digs two high, **Smelting** drops ores already smelted, **Resonant** chimes near gems |
-| **Shovels** | **Excavating** digs up to 20 blocks, **Trailblazing** lays wide paths, **Unearthing** turns up archaeology finds |
-| **Hoes** | **Sowing**, **Tilling** and **Harvesting** work up to 20 blocks at once, **Pruning** clears leaves, **Shepherding** leads farm animals |
+| **Swords** | **Swift** attacks faster, but gives up sweeping attacks |
+| **Tools** | **Gathering** puts what you mine straight into your inventory |
+| **Axes** | **Felling** takes down up to 80 logs, **Beheading** takes mob heads |
+| **Pickaxes** | **Veining** mines up to 10 connected ores, **Tunneling** digs two high, **Smelting** drops ores already smelted, **Resonant** chimes near gems |
+| **Shovels** | **Excavating** digs up to 10 more blocks, **Trailblazing** lays wide paths, **Unearthing** turns up archaeology finds |
+| **Hoes** | **Tilling** and **Harvesting** work up to 20 blocks at once, **Sowing** plants 10, **Pruning** clears leaves, **Shepherding** leads farm animals |
 | **Fishing rods** | **Grappling** pulls you up to 10 blocks, **Disarming** tears weapons from mobs, **Smelting** cooks the catch |
 | **Elytra** | **Aerial** mines at closer to full speed in the air, **Buoyant** gets you flying again sooner |
-| **Wolf armor** | 19 enchantments that work on your wolf, such as **Vital**, **Savage** and **Vampiric** |
+| **Wolf armor** | 18 enchantments that work on your wolf, such as **Vital**, **Executing** and **Vampiric** |
 
 Weaker materials enchant better, gold best of all, so early gear stays worth wearing. An item's name color shows its rarity, from Uncommon to Legendary, by the sum of its ranks.
 

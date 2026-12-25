@@ -110,6 +110,7 @@ public final class WorldTweaks {
 		ToolEffects.finds(drops, level, pos, state, player, player.getMainHandItem());
 		Item seed = state.getBlock().asItem();
 		drops.stream().filter(stack -> stack.is(seed)).findFirst().ifPresent(stack -> stack.shrink(1));
+		ItemEffects.gathering(drops, level, state, player, player.getMainHandItem());
 		drops.forEach(stack -> Block.popResource(level, pos, stack));
 		if (level.getRandom().nextDouble() < ItemEffects.value(player.getMainHandItem(), "verdant")) {
 			replanted = replanted.getBlock() instanceof CropBlock crop ? crop.getStateForAge(1)

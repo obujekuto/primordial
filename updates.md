@@ -15,6 +15,11 @@ Nothing open.
 
 ## Done
 
+- **Four enchantments and Aleksi's sheet pass (2026-12-25):** new are Gathering (tools, mined blocks go into the inventory), Beheading
+  (axes, mob heads) and Brisk (leggings, speed); Swift swords no longer sweep and can't have Sweeping Edge. IDs on the sheet carry
+  `primordial:`. Many values are lower at rank I, one-level vanilla enchantments work like vanilla's at VII or X, Melee and Projectile
+  Protection also cut knockback, Resilient is exclusive with protections and stops at 80%, Infinity goes with Mending, Bane of
+  Arthropods doesn't slow, Savage is off wolf armor and Reaping off hoes.
 - **Protections and one enchantment sheet (2026-12-25):** all seven protections 4% per rank, 40% at X, so two pieces reach
   that kind's 80% cap; still one per piece. Physical Protection is Melee Protection (`melee_protection`), melee hits only as
   before. The Item modifiers sheet lists every enchantment; Type Vanilla goes to `vanilla_enchants.json`. The Vanilla enchants

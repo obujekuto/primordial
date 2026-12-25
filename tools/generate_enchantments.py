@@ -11,7 +11,8 @@ config decides which item types take each one.
 
 The enchantment tags that pick new enchantments (#minecraft:non_treasure, treasure, on_random_loot, tradeable) are
 replaced with vanilla's lists (read from the Minecraft jar) with each vanilla enchantment swapped for its Primordial
-copy, plus every modifier; vanilla Fire Protection is swapped for Primordial's Fire Protection. Tags that give an
+copy, plus every modifier; vanilla Protection and Fire Protection are swapped for Primordial's Melee
+and Fire Protection. Tags that give an
 enchantment behaviour (#minecraft:prevents_ice_melting, smelts_loot, ...) get the copies added.
 
     python tools/generate_enchantments.py [path to minecraft-merged.jar]
@@ -34,22 +35,24 @@ SWAPPED_TAGS = ["non_treasure", "treasure", "on_random_loot", "tradeable"]
 # tags that give an enchantment behaviour: the copies join the vanilla originals
 BEHAVIOUR_TAGS = ["prevents_bee_spawns_when_mining", "prevents_decorated_pot_shattering", "prevents_ice_melting",
                   "prevents_infested_spawns", "smelts_loot"]
-# copies whose id isn't vanilla's -> the vanilla enchantment they copy
-RENAMED = {"melee_protection": "protection"}
+# vanilla enchantments that become one of Primordial's own instead of a copy
+REPLACED = {"minecraft:protection": "primordial:melee_protection", "minecraft:fire_protection": "primordial:fire_protection"}
 # what Primordial's copies change from vanilla's own definitions
 COPY_CHANGES = {
-    "melee_protection": lambda e: (e.update(description={"text": "Melee Protection"}),
-                                   e["effects"]["minecraft:damage_protection"][0]["requirements"]["predicate"].update(
-                                       tags=[{"expected": True, "id": "#primordial:melee"}])),
+    # only more damage, no Slowness
+    "bane_of_arthropods": lambda e: e["effects"].pop("minecraft:post_attack"),
+    # Infinity and Mending go together
+    "infinity": lambda e: e.pop("exclusive_set"),
     "power": lambda e: e.update(supported_items="#primordial:launchers"),
     "piercing": lambda e: e.update(supported_items="#primordial:launchers"),
 }
 # Primordial's own enchantments that share an exclusive set: an item holds one of each set. "armor" also has the copies
 # of vanilla's protections.
 EXCLUSIVE = {
-    "armor": ["fire_protection", "frost_protection", "poison_protection", "wither_protection"],
+    "armor": ["melee_protection", "fire_protection", "frost_protection", "poison_protection", "wither_protection", "resilient"],
     "insulation": ["insulated", "permeable"],
     "element": ["fire_aspect", "flame", "frostbitten", "venomous", "withering"],
+    "sweep": ["sweeping_edge", "swift_strike"],
 }
 TYPES = ["helmet", "chestplate", "leggings", "boots", "elytra", "shield", "sword", "axe", "spear", "mace", "trident",
          "bow", "crossbow", "pickaxe", "shovel", "hoe", "fishing_rod", "wolf_armor"]
@@ -64,8 +67,7 @@ def main():
     write(MODIFIABLE, {"values": [f"#primordial:modifier_types/{t}" for t in TYPES]})
 
     # vanilla id -> Primordial id, for every vanilla enchantment Primordial replaces
-    swap = {f"minecraft:{RENAMED.get(id_, id_)}": f"primordial:{id_}" for id_ in copies}
-    swap["minecraft:fire_protection"] = "primordial:fire_protection"
+    swap = {f"minecraft:{id_}": f"primordial:{id_}" for id_ in copies} | REPLACED
 
     def swapped(values):
         out = []
@@ -77,27 +79,27 @@ def main():
 
     exclusive_sets = {}
     for id_, copy in copies.items():
-        enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{RENAMED.get(id_, id_)}.json"))
+        enchantment = json.loads(jar_text(f"data/minecraft/enchantment/{id_}.json"))
+        COPY_CHANGES.get(id_, lambda e: None)(enchantment)
         vanilla_set = enchantment.get("exclusive_set")
         if isinstance(vanilla_set, str) and vanilla_set.startswith("#minecraft:"):
             name = vanilla_set.removeprefix("#minecraft:")
             exclusive_sets[name] = vanilla_set
             enchantment["exclusive_set"] = f"#primordial:{name}"
-        elif id_ in EXCLUSIVE["element"]:
-            enchantment["exclusive_set"] = "#primordial:exclusive_set/element"
+        elif own_set := next((name for name, members in EXCLUSIVE.items() if id_ in members), None):
+            enchantment["exclusive_set"] = f"#primordial:exclusive_set/{own_set}"
         else:
             # no set of its own: only exclusive with the vanilla original
             enchantment["exclusive_set"] = f"minecraft:{id_}"
         enchantment["weight"] = copy["weight"]
-        COPY_CHANGES.get(id_, lambda e: None)(enchantment)
         write(ENCHANTMENTS / f"{id_}.json", enchantment)
     for name, vanilla_set in exclusive_sets.items():
         values = swapped(json.loads(jar_text(f"data/minecraft/tags/enchantment/{name}.json"))["values"])
         values += [f"primordial:{id_}" for id_ in EXCLUSIVE.get(name.removeprefix("exclusive_set/"), []) if f"primordial:{id_}" not in values]
         write(RESOURCES / f"data/primordial/tags/enchantment/{name}.json", {"values": values + [vanilla_set]})
-    write(EXCLUSIVE_SETS / "insulation.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE["insulation"]]})
-    write(EXCLUSIVE_SETS / "element.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE["element"]]
-                                            + ["minecraft:fire_aspect", "minecraft:flame"]})
+    for name in EXCLUSIVE.keys() - {"armor"}:
+        write(EXCLUSIVE_SETS / f"{name}.json", {"values": [f"primordial:{id_}" for id_ in EXCLUSIVE[name]]
+                                                + [f"minecraft:{id_}" for id_ in EXCLUSIVE[name] if id_ in copies]})
 
     for id_, modifier in modifiers.items():
         enchantment = {
@@ -125,7 +127,7 @@ def main():
         write(VANILLA_TAGS / f"{tag}.json", {"replace": False, "values": [swap[v] for v in vanilla_tag(tag) if v in swap]})
     # the client lists enchantments in this tag in its order: the copies where vanilla has the originals, then the
     # modifiers alphabetically, as their lore lines are
-    order = [swap[v] for v in vanilla_tag("tooltip_order") if v in swap and v != "minecraft:fire_protection"]
+    order = [swap[v] for v in vanilla_tag("tooltip_order") if v in swap and v not in REPLACED]
     write(VANILLA_TAGS / "tooltip_order.json", {"replace": False, "values": order + [f"primordial:{id_}" for id_ in sorted(modifiers)]})
     print(f"{len(modifiers)} enchantments, {len(copies)} copies of vanilla's")
 

@@ -19,7 +19,6 @@
 			}
 		]
 	},
-	"exclusive_set": "#primordial:exclusive_set/bow",
 	"max_cost": {
 		"base": 50,
 		"per_level_above_first": 0
@@ -33,5 +32,6 @@
 		"mainhand"
 	],
 	"supported_items": "#minecraft:enchantable/bow",
-	"weight": 2
+	"weight": 2,
+	"exclusive_set": "minecraft:infinity"
 }

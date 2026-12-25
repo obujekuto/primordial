@@ -17,7 +17,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -33,7 +32,7 @@ import obujekuto.primordial.mob.MobModifiers;
  * Damage types beyond the physical hit. A weapon's element enchantments (Fire Aspect or Flame, Venomous, Withering,
  * Frostbitten) and a mob's element modifiers (Fiery, Venomous, Withering, Frostbitten) follow each hit with a hit of that
  * element, a share of the physical one. A weapon has one element; a mob's second one counts for less. Melee Protection
- * only counts against melee hits. Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
+ * only counts against melee hits ({@link ItemEffects#protection}). Armor Protections (Fire Protection, vanilla's and Primordial's, Poison, Wither and Frost
  * Protection) and mob resistance modifiers cut that element's damage and shorten its effect; the mob modifiers also keep
  * the effect off entirely. Hardened is their counterpart for physical hits. Poison never kills; frost hits lightly but slows.
  */
@@ -67,8 +66,6 @@ public final class Elements {
 	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
 	/** Melee hits, arrows, tridents and other thrown things: what Hardened cuts. */
 	private static final TagKey<DamageType> PHYSICAL = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("physical"));
-	/** Worn armor, and a wolf's armor in the body slot. */
-	private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.BODY};
 
 	private Elements() {
 	}
@@ -212,10 +209,7 @@ public final class Elements {
 		}
 		// a mob resists the elements it deals itself by half
 		double resistance = MobModifiers.value(victim, element.mobResistance) + (MobModifiers.value(victim, element.source) > 0 ? 0.5 : 0);
-		for (EquipmentSlot slot : ARMOR_SLOTS) {
-			ItemStack piece = victim.getItemBySlot(slot);
-			resistance += ItemEffects.value(piece, element.protection);
-		}
+		resistance += ItemEffects.worn(victim, element.protection);
 		return Math.min(resistance, PrimordialConfig.get().combat().resistanceCap());
 	}
 

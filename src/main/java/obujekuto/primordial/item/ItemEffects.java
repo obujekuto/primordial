@@ -19,6 +19,19 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockState;
+import obujekuto.primordial.mob.MobAttacks;
+import obujekuto.primordial.world.WorldTweaks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -75,6 +88,11 @@ public final class ItemEffects {
 	private static final int AVENGING_TICKS = 60;
 	private static final Map<UUID, Long> AVENGING_UNTIL = new HashMap<>();
 
+	private static final TagKey<DamageType> MELEE = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("melee"));
+	/** What Beheading axes can take: the mobs whose head is an item. The dragon doesn't die like other mobs. */
+	private static final Map<EntityType<?>, Item> HEADS = Map.of(EntityTypes.ZOMBIE, Items.ZOMBIE_HEAD, EntityTypes.SKELETON, Items.SKELETON_SKULL,
+			EntityTypes.WITHER_SKELETON, Items.WITHER_SKELETON_SKULL, EntityTypes.CREEPER, Items.CREEPER_HEAD, EntityTypes.PIGLIN, Items.PIGLIN_HEAD);
+
 	private ItemEffects() {
 	}
 
@@ -98,6 +116,7 @@ public final class ItemEffects {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(ItemEffects::reaping);
+		ServerLivingEntityEvents.AFTER_DEATH.register(ItemEffects::beheading);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (damageTaken > 0) {
 				rallying(victim);
@@ -235,6 +254,18 @@ public final class ItemEffects {
 		}
 	}
 
+	/** Beheading: a player's kill may drop the mob's head, less often where area fatigue cuts drops. */
+	private static void beheading(LivingEntity victim, DamageSource source) {
+		Item head = HEADS.get(victim.getType());
+		ItemStack weapon = source.getWeaponItem();
+		if (head == null || weapon == null || !(source.getEntity() instanceof Player) || !(victim.level() instanceof ServerLevel level) || MobAttacks.isSummon(victim)) {
+			return;
+		}
+		if (level.getRandom().nextDouble() < value(weapon, "beheading") * obujekuto.primordial.loot.KillRules.fatigueMultiplier(victim)) {
+			victim.spawnAtLocation(level, new ItemStack(head));
+		}
+	}
+
 	/** Hearty helmets: food gives more saturation. */
 	public static FoodProperties hearty(FoodProperties food, Player player) {
 		double hearty = value(player.getItemBySlot(EquipmentSlot.HEAD), "hearty");
@@ -274,6 +305,22 @@ public final class ItemEffects {
 			result.replaceAll(stack -> smelted(stack, level));
 		}
 		return result;
+	}
+
+	/**
+	 * Gathering tools: a block mined with the right tool (one that digs it faster, or a hoe on a ripe crop) may put its
+	 * drops straight into the inventory. What doesn't fit is left to drop.
+	 */
+	public static List<ItemStack> gathering(List<ItemStack> drops, ServerLevel level, BlockState state, Entity breaker, ItemStack tool) {
+		if (breaker instanceof Player player && !drops.isEmpty() && level.getRandom().nextDouble() < value(tool, "gathering")
+				&& (tool.getDestroySpeed(state) > 1 || tool.is(ItemTags.HOES) && WorldTweaks.replanted(state) != null)) {
+			int before = drops.stream().mapToInt(ItemStack::getCount).sum();
+			drops.forEach(player.getInventory()::add);
+			if (drops.stream().mapToInt(ItemStack::getCount).sum() < before) {
+				level.playSound(null, player, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2f, 1.5f);
+			}
+		}
+		return drops;
 	}
 
 	/** The stack as a furnace would turn it out, or itself when it doesn't smelt. */
@@ -318,7 +365,7 @@ public final class ItemEffects {
 		for (var entry : stack.getEnchantments().entrySet()) {
 			if (entry.getKey().is(id)) {
 				var config = PrimordialConfig.get();
-				ModifierDefinition definition = config.itemModifiers().get(modifier);
+				ModifierDefinition definition = config.itemModifiers().getOrDefault(modifier, config.vanillaEnchants().get(modifier));
 				return definition.enabled() ? definition.value(entry.getIntValue(), config.enchanting().maxRank()) : 0;
 			}
 		}
@@ -330,10 +377,31 @@ public final class ItemEffects {
 		return source.getDirectEntity() instanceof Wolf wolf && source.getEntity() == wolf ? wolf.getBodyArmorItem() : source.getWeaponItem();
 	}
 
-	/** Savage on wolf armor: a stronger bite. */
-	public static float wolfBite(float amount, DamageSource source) {
-		return source.getDirectEntity() instanceof Wolf wolf && source.getEntity() == wolf
-				? (float) (amount * (1 + value(wolf.getBodyArmorItem(), "savage"))) : amount;
+	/** The summed value of an enchantment on worn armor, a wolf's included. */
+	static double worn(LivingEntity entity, String modifier) {
+		double sum = 0;
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (slot.isArmor()) {
+				sum += value(entity.getItemBySlot(slot), modifier);
+			}
+		}
+		return sum;
+	}
+
+	/** The share a protection takes off, from 0 to the resistance cap. */
+	private static double protection(LivingEntity victim, String modifier) {
+		return Math.min(worn(victim, modifier), PrimordialConfig.get().combat().resistanceCap());
+	}
+
+	/** Melee Protection: less damage from melee hits, after armor. Projectile and Blast Protection do theirs the vanilla way. */
+	public static float meleeProtection(float damage, LivingEntity victim, DamageSource source) {
+		return source.is(MELEE) ? (float) (damage * (1 - protection(victim, "melee_protection"))) : damage;
+	}
+
+	/** Melee and Projectile Protection take the same share off the hit's knockback as off its damage. */
+	public static double protectedKnockback(double power, LivingEntity victim, DamageSource source) {
+		String modifier = source.is(MELEE) ? "melee_protection" : source.is(DamageTypeTags.IS_PROJECTILE) ? "projectile_protection" : null;
+		return modifier == null ? power : power * (1 - protection(victim, modifier));
 	}
 
 	/** Executing: more damage to targets below 30% health. */
@@ -362,22 +430,16 @@ public final class ItemEffects {
 		return (float) Math.min(Float.MAX_VALUE, amount * (1 + bonus));
 	}
 
-	/** Resilient: harmful effects are shorter by the summed value of the worn pieces and a held shield. */
+	/** Resilient: harmful effects are shorter by the summed value of the worn pieces, up to the resistance cap. */
 	public static MobEffectInstance resilient(MobEffectInstance effect, LivingEntity target) {
 		if (effect.isInfiniteDuration() || effect.getEffect().value().getCategory() != MobEffectCategory.HARMFUL) {
 			return effect;
 		}
-		double shorter = 0;
-		for (EquipmentSlot slot : EquipmentSlot.values()) {
-			ItemStack stack = target.getItemBySlot(slot);
-			if (slot.isArmor() || stack.is(Items.SHIELD)) {
-				shorter += value(stack, "resilient");
-			}
-		}
+		double shorter = protection(target, "resilient");
 		if (shorter <= 0) {
 			return effect;
 		}
-		int duration = Math.max(1, (int) Math.round(effect.getDuration() * Math.max(0, 1 - shorter)));
+		int duration = Math.max(1, (int) Math.round(effect.getDuration() * (1 - shorter)));
 		return new MobEffectInstance(effect.getEffect(), duration, effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon());
 	}
 

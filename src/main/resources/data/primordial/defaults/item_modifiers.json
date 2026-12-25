@@ -76,8 +76,8 @@
 	"nimble": {
 		"name": "Nimble",
 		"description": "Bow draws faster",
-		"min": 0.03,
-		"max": 0.3,
+		"min": 0.015,
+		"max": 0.15,
 		"unit": "-{}% Draw Time",
 		"enabled": true,
 		"items": [
@@ -113,8 +113,7 @@
 			"mace",
 			"trident",
 			"bow",
-			"crossbow",
-			"hoe"
+			"crossbow"
 		],
 		"weight": 6
 	},
@@ -130,8 +129,7 @@
 			"axe",
 			"spear",
 			"mace",
-			"trident",
-			"wolf_armor"
+			"trident"
 		],
 		"weight": 10
 	},
@@ -214,6 +212,21 @@
 			"wolf_armor"
 		],
 		"weight": 6
+	},
+	"melee_protection": {
+		"name": "Melee Protection",
+		"description": "Less melee damage and knockback",
+		"min": 0.04,
+		"max": 0.4,
+		"unit": "{}% Melee Resistance",
+		"enabled": true,
+		"items": [
+			"helmet",
+			"chestplate",
+			"leggings",
+			"boots"
+		],
+		"weight": 20
 	},
 	"parrying": {
 		"name": "Parrying",
@@ -318,9 +331,11 @@
 		"unit": "-{}% Harmful Effect Duration",
 		"enabled": true,
 		"items": [
+			"helmet",
+			"chestplate",
 			"leggings",
+			"boots",
 			"elytra",
-			"shield",
 			"wolf_armor"
 		],
 		"weight": 6
@@ -477,6 +492,18 @@
 		],
 		"weight": 6
 	},
+	"brisk": {
+		"name": "Brisk",
+		"description": "+ movement speed",
+		"min": 0.01,
+		"max": 0.1,
+		"unit": "+{}% Speed",
+		"enabled": true,
+		"items": [
+			"leggings"
+		],
+		"weight": 3
+	},
 	"buoyant": {
 		"name": "Buoyant",
 		"description": "Fly again sooner after a hit knocks you out of the air",
@@ -552,9 +579,9 @@
 	},
 	"surefooted": {
 		"name": "Surefooted",
-		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey)",
-		"min": 0.05,
-		"max": 0.5,
+		"description": "+ movement efficiency (less slowdown on soul sand, powder snow, honey, slime block, sweet berry bush, cobweb)",
+		"min": 0.1,
+		"max": 1,
 		"unit": "+{}% Surefooted",
 		"enabled": true,
 		"items": [
@@ -703,6 +730,18 @@
 		],
 		"weight": 10
 	},
+	"beheading": {
+		"name": "Beheading",
+		"description": "Chance for a killed mob to drop its head",
+		"min": 0.005,
+		"max": 0.05,
+		"unit": "{}% Head Drop",
+		"enabled": true,
+		"items": [
+			"axe"
+		],
+		"weight": 3
+	},
 	"bountiful": {
 		"name": "Bountiful",
 		"description": "Chance of an extra catch, or of a double crop harvest",
@@ -744,8 +783,8 @@
 	"excavating": {
 		"name": "Excavating",
 		"description": "Digging also digs connected blocks of the same kind, never below the first",
-		"min": 2,
-		"max": 20,
+		"min": 1,
+		"max": 10,
 		"unit": "Digs up to {} Blocks",
 		"enabled": true,
 		"items": [
@@ -768,7 +807,7 @@
 	"foraging": {
 		"name": "Foraging",
 		"description": "Chance to find fruit in leaves and vegetables in grass",
-		"min": 0.01,
+		"min": 0.005,
 		"max": 0.05,
 		"unit": "{}% Foraging",
 		"enabled": true,
@@ -776,6 +815,21 @@
 			"hoe"
 		],
 		"weight": 6
+	},
+	"gathering": {
+		"name": "Gathering",
+		"description": "Chance for a mined block to go straight into your inventory",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Straight to Inventory",
+		"enabled": true,
+		"items": [
+			"axe",
+			"pickaxe",
+			"shovel",
+			"hoe"
+		],
+		"weight": 3
 	},
 	"harvesting": {
 		"name": "Harvesting",
@@ -803,10 +857,10 @@
 	},
 	"invigorating": {
 		"name": "Invigorating",
-		"description": "Mining an ore heals you, except with Silk Touch",
-		"min": 0.2,
-		"max": 2,
-		"unit": "+{} Health per Ore",
+		"description": "Mining ore has a chance to heal you for 2 health points, except with Silk Touch",
+		"min": 0.1,
+		"max": 1,
+		"unit": "{}% Chance: +2 Health per Ore",
 		"enabled": true,
 		"items": [
 			"pickaxe"
@@ -847,7 +901,7 @@
 	"nightsight": {
 		"name": "Nightsight",
 		"description": "Night Vision while worn, in light at or below a level that rises with rank",
-		"min": 3,
+		"min": 1.2,
 		"max": 12,
 		"unit": "Night Vision at Light {} or Lower",
 		"enabled": true,
@@ -858,10 +912,10 @@
 	},
 	"prospecting": {
 		"name": "Prospecting",
-		"description": "Mining stone sometimes finds coal, raw copper or raw iron",
+		"description": "Mining stone or deepslate (2x) sometimes finds coal, raw copper or raw iron",
 		"min": 0.002,
 		"max": 0.02,
-		"unit": "{}% Prospecting",
+		"unit": "{}% per Block",
 		"enabled": true,
 		"items": [
 			"pickaxe"
@@ -871,8 +925,8 @@
 	"pruning": {
 		"name": "Pruning",
 		"description": "Breaking leaves breaks the leaves around them",
-		"min": 4,
-		"max": 40,
+		"min": 2,
+		"max": 20,
 		"unit": "Prunes up to {} Leaves",
 		"enabled": true,
 		"items": [
@@ -896,7 +950,7 @@
 		"name": "Resonant",
 		"description": "Mining stone chimes when diamonds, emeralds or lapis lazuli are nearby, without telling where",
 		"min": 1,
-		"max": 8,
+		"max": 10,
 		"unit": "Chimes near Gems within {} Blocks",
 		"enabled": true,
 		"items": [
@@ -907,8 +961,8 @@
 	"shepherding": {
 		"name": "Shepherding",
 		"description": "Farm animals nearby follow you while you hold it",
-		"min": 3,
-		"max": 12,
+		"min": 1,
+		"max": 10,
 		"unit": "Animals Follow within {} Blocks",
 		"enabled": true,
 		"items": [
@@ -945,8 +999,8 @@
 	"sowing": {
 		"name": "Sowing",
 		"description": "Right-clicking farmland plants seeds from your inventory on it and around it",
-		"min": 2,
-		"max": 20,
+		"min": 1,
+		"max": 10,
 		"unit": "Sows up to {} Blocks",
 		"enabled": true,
 		"items": [
@@ -993,9 +1047,9 @@
 	"unearthing": {
 		"name": "Unearthing",
 		"description": "Digging dirt, sand or gravel rarely turns up an archaeology find",
-		"min": 2000,
-		"max": 200,
-		"unit": "Old Find in 1 of {} Blocks",
+		"min": 0.002,
+		"max": 0.02,
+		"unit": "{}% per Block",
 		"enabled": true,
 		"items": [
 			"shovel"
@@ -1005,8 +1059,8 @@
 	"veining": {
 		"name": "Veining",
 		"description": "Mining an ore also mines connected ore of the same kind",
-		"min": 2,
-		"max": 20,
+		"min": 1,
+		"max": 10,
 		"unit": "Mines up to {} Ores",
 		"enabled": true,
 		"items": [

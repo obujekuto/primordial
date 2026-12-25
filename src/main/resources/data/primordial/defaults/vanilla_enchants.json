@@ -1,7 +1,7 @@
 {
 	"bane_of_arthropods": {
 		"name": "Bane of Arthropods",
-		"description": "More damage to arthropods, slows them",
+		"description": "More damage to arthropods",
 		"min": 1.5,
 		"max": 15,
 		"unit": "+{} Damage to Arthropods",
@@ -28,9 +28,9 @@
 	},
 	"channeling": {
 		"name": "Channeling",
-		"description": "Hits call lightning",
-		"min": 0.2,
-		"max": 2,
+		"description": "Chance for hits to call lightning",
+		"min": 0.1,
+		"max": 1,
 		"unit": "Lightning",
 		"enabled": true,
 		"items": [
@@ -66,7 +66,7 @@
 	},
 	"flame": {
 		"name": "Flame",
-		"description": "Arrows set targets on fire",
+		"description": "Arrows set targets on fire and adds Fire damage",
 		"min": 1,
 		"max": 10,
 		"unit": "{}s Burning",
@@ -155,7 +155,7 @@
 	"quick_charge": {
 		"name": "Quick Charge",
 		"description": "Faster crossbow loading",
-		"min": 0.25,
+		"min": 0.075,
 		"max": 0.75,
 		"unit": "-{}s Charge Time",
 		"enabled": true,
@@ -196,8 +196,8 @@
 	"sweeping_edge": {
 		"name": "Sweeping Edge",
 		"description": "Stronger sweep attacks",
-		"min": 0.08,
-		"max": 0.8,
+		"min": 0.075,
+		"max": 0.75,
 		"unit": "{}% Sweep Damage",
 		"enabled": true,
 		"items": [
@@ -210,7 +210,7 @@
 		"description": "Less explosion damage and knockback",
 		"min": 0.04,
 		"max": 0.4,
-		"unit": "-{}% Explosion Damage",
+		"unit": "{}% Explosion Resistance",
 		"enabled": true,
 		"items": [
 			"helmet",
@@ -234,27 +234,12 @@
 		],
 		"weight": 10
 	},
-	"melee_protection": {
-		"name": "Melee Protection",
-		"description": "Less melee damage",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "-{}% Melee Damage",
-		"enabled": true,
-		"items": [
-			"helmet",
-			"chestplate",
-			"leggings",
-			"boots"
-		],
-		"weight": 20
-	},
 	"projectile_protection": {
 		"name": "Projectile Protection",
-		"description": "Less projectile damage",
+		"description": "Less projectile damage and knockback",
 		"min": 0.04,
 		"max": 0.4,
-		"unit": "-{}% Projectile Damage",
+		"unit": "{}% Projectile Resistance",
 		"enabled": true,
 		"items": [
 			"helmet",
@@ -293,7 +278,7 @@
 	"frost_walker": {
 		"name": "Frost Walker",
 		"description": "Walking freezes water",
-		"min": 1.5,
+		"min": 0.6,
 		"max": 6,
 		"unit": "{} Freeze Radius",
 		"enabled": true,
@@ -341,8 +326,8 @@
 	"swift_sneak": {
 		"name": "Swift Sneak",
 		"description": "Faster sneaking",
-		"min": 0.06,
-		"max": 0.6,
+		"min": 0.045,
+		"max": 0.45,
 		"unit": "+{}% Sneak Speed",
 		"enabled": true,
 		"items": [
@@ -365,8 +350,8 @@
 	"aqua_affinity": {
 		"name": "Aqua Affinity",
 		"description": "Faster mining underwater",
-		"min": 0.36,
-		"max": 1.8,
+		"min": 0.15,
+		"max": 1.5,
 		"unit": "{}% Underwater Mining",
 		"enabled": true,
 		"items": [
@@ -406,9 +391,9 @@
 	},
 	"infinity": {
 		"name": "Infinity",
-		"description": "Arrows are not used up",
-		"min": 0.2,
-		"max": 2,
+		"description": "Chance for arrows to be not used up",
+		"min": 0.1,
+		"max": 1,
 		"unit": "Infinity",
 		"enabled": true,
 		"items": [
@@ -468,8 +453,8 @@
 	"mending": {
 		"name": "Mending",
 		"description": "XP repairs the item",
-		"min": 0.4,
-		"max": 4,
+		"min": 0.3,
+		"max": 3,
 		"unit": "{} Durability per XP",
 		"enabled": true,
 		"items": [
@@ -508,8 +493,8 @@
 	},
 	"silk_touch": {
 		"name": "Silk Touch",
-		"description": "Blocks drop themselves",
-		"min": 0.2,
+		"description": "Chance for blocks to drop themselves",
+		"min": 0.1,
 		"max": 1,
 		"unit": "Silk Touch",
 		"enabled": true,
@@ -524,8 +509,8 @@
 	"unbreaking": {
 		"name": "Unbreaking",
 		"description": "Chance not to use durability",
-		"min": 0.09,
-		"max": 0.9,
+		"min": 0.075,
+		"max": 0.75,
 		"unit": "{}% Durability Saved",
 		"enabled": true,
 		"items": [

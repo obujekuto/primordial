@@ -92,6 +92,39 @@ public class ItemEffectGameTest {
 	}
 
 	@GameTest
+	public void beheadingDropsTheHead(GameTestHelper helper) {
+		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_AXE, TestItems.certain("beheading"), "beheading"));
+		for (var type : List.of(EntityTypes.CREEPER, EntityTypes.COW)) {
+			var mob = helper.spawnWithNoFreeWill(type, new BlockPos(1, 2, 1));
+			mob.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+		}
+		helper.assertItemEntityPresent(Items.CREEPER_HEAD);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void swiftSwordsDontSweep(GameTestHelper helper) throws ReflectiveOperationException {
+		// a mock player's attack never recharges, so ask the game's own check about a full one
+		var sweeps = net.minecraft.world.entity.player.Player.class.getDeclaredMethod("isSweepAttack", boolean.class, boolean.class, boolean.class);
+		sweeps.setAccessible(true);
+		ServerPlayer player = playerHolding(helper, new ItemStack(Items.IRON_SWORD));
+		player.setOnGround(true);
+		helper.assertTrue((boolean) sweeps.invoke(player, true, false, false), Component.literal("a plain sword sweeps"));
+		player.setItemInHand(InteractionHand.MAIN_HAND, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "swift_strike"));
+		helper.assertFalse((boolean) sweeps.invoke(player, true, false, false), Component.literal("a Swift one doesn't"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void briskLeggingsAddSpeed(GameTestHelper helper) {
+		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
+		var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+		double before = pig.getAttributeValue(speed);
+		pig.setItemSlot(EquipmentSlot.LEGS, TestItems.enchanted(helper, Items.IRON_LEGGINGS, 10, "brisk"));
+		helper.succeedWhen(() -> helper.assertTrue(Math.abs(pig.getAttributeValue(speed) / before - 1.1) < 1e-6, Component.literal("10% faster at rank X")));
+	}
+
+	@GameTest
 	public void smeltingTools(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, ItemStack.EMPTY);
 		ItemStack pickaxe = TestItems.enchanted(helper, Items.IRON_PICKAXE, TestItems.certain("smelting"), "smelting");

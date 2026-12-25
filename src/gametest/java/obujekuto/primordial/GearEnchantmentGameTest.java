@@ -61,8 +61,8 @@ public class GearEnchantmentGameTest {
 		for (String type : ModifierDefinition.ITEM_TYPES) {
 			long count = Stream.concat(config.itemModifiers().values().stream(), config.vanillaEnchants().values().stream())
 					.filter(modifier -> modifier.enabled() && modifier.weight() > 0 && modifier.rollsOn().contains(type)).count();
-			// pickaxe and shovel lost some that played badly
-			int least = type.equals("pickaxe") || type.equals("shovel") ? 15 : 17;
+			// pickaxe and shovel lost some that played badly, and the shield lost Resilient
+			int least = type.equals("pickaxe") || type.equals("shovel") || type.equals("shield") ? 16 : 17;
 			helper.assertTrue(count >= least, type + " takes " + count);
 		}
 		helper.succeed();
@@ -106,11 +106,13 @@ public class GearEnchantmentGameTest {
 	}
 
 	@GameTest
-	public void resilientShieldsShortenHarmfulEffects(GameTestHelper helper) {
+	public void resilientStopsAtTheCap(GameTestHelper helper) {
 		ServerPlayer player = player(helper, ItemStack.EMPTY);
-		player.setItemInHand(InteractionHand.OFF_HAND, TestItems.enchanted(helper, Items.SHIELD, 10, "resilient"));
+		for (EquipmentSlot slot : java.util.List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+			player.setItemSlot(slot, TestItems.enchanted(helper, Items.IRON_BOOTS, 10, "resilient"));
+		}
 		player.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
-		helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 75, "Poison 25% shorter at rank X");
+		helper.assertValueEqual(player.getEffect(MobEffects.POISON).getDuration(), 20, "Poison at most 80% shorter");
 		helper.succeed();
 	}
 

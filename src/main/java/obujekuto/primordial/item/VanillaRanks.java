@@ -60,8 +60,6 @@ import obujekuto.primordial.mixin.enchanting.EnchantmentBuilderAccessor;
  * enchantment's level (loot tables' Fortune and Looting, Silk Touch checks) gets the copy's rank.
  */
 public final class VanillaRanks {
-	/** Takes vanilla Protection's place, against melee hits only. */
-	public static final ResourceKey<Enchantment> MELEE_PROTECTION = copy("melee_protection");
 	public static final ResourceKey<Enchantment> BLAST_PROTECTION = copy("blast_protection");
 	public static final ResourceKey<Enchantment> PROJECTILE_PROTECTION = copy("projectile_protection");
 	public static final ResourceKey<Enchantment> FEATHER_FALLING = copy("feather_falling");
@@ -101,16 +99,17 @@ public final class VanillaRanks {
 	public static final ResourceKey<Enchantment> LURE = copy("lure");
 	public static final ResourceKey<Enchantment> UNBREAKING = copy("unbreaking");
 	public static final ResourceKey<Enchantment> MENDING = copy("mending");
-	/** Primordial's own Fire Protection, which vanilla Fire Protection becomes. */
+	/** Primordial's own enchantments that vanilla Protection and Fire Protection become. */
+	public static final ResourceKey<Enchantment> MELEE_PROTECTION = copy("melee_protection");
 	public static final ResourceKey<Enchantment> FIRE_PROTECTION = copy("fire_protection");
 
 	/**
 	 * What each vanilla enchantment does at its own top level, in the sheet's unit: Sharpness V is +3 damage. Every
-	 * value of the enchantment is scaled by the sheet's value over this one, so its other effects (Bane's slowness,
-	 * Lunge's hunger cost) grow along.
+	 * value of the enchantment is scaled by the sheet's value over this one, so its other effects (Lunge's
+	 * hunger cost) grow along.
 	 */
 	private static final Map<ResourceKey<Enchantment>, Double> VANILLA_TOP_VALUE = Map.ofEntries(
-			Map.entry(MELEE_PROTECTION, 0.16), Map.entry(BLAST_PROTECTION, 0.32),
+			Map.entry(BLAST_PROTECTION, 0.32),
 			Map.entry(PROJECTILE_PROTECTION, 0.32), Map.entry(FEATHER_FALLING, 0.48),
 			Map.entry(THORNS, 0.45), Map.entry(RESPIRATION, 45.0), Map.entry(DEPTH_STRIDER, 1.0),
 			Map.entry(FROST_WALKER, 4.0), Map.entry(SOUL_SPEED, 0.4), Map.entry(SWIFT_SNEAK, 0.45),
@@ -121,6 +120,9 @@ public final class VanillaRanks {
 			Map.entry(LOYALTY, 3.0), Map.entry(RIPTIDE, 3.0), Map.entry(POWER, 1.5),
 			Map.entry(PUNCH, 2.0), Map.entry(PIERCING, 4.0), Map.entry(QUICK_CHARGE, 0.75), Map.entry(EFFICIENCY, 26.0),
 			Map.entry(LUCK_OF_THE_SEA, 3.0), Map.entry(LURE, 15.0), Map.entry(MENDING, 2.0));
+	/** What one-level vanilla enchantments do, in the sheet's unit: Silk Touch always works. */
+	private static final Map<String, Double> ONE_LEVEL_VALUE = Map.of("aqua_affinity", 1.0, "channeling", 1.0, "infinity", 1.0, "silk_touch", 1.0,
+			"mending", 2.0, "flame", 5.0, "multishot", 1.0);
 	/** Enchantments whose rank is a level plus a chance of one more: 0.3 Fortune per rank, so Fortune V is II and a 50% chance of III. */
 	private static final Set<ResourceKey<Enchantment>> FRACTIONAL = Set.of(FORTUNE, LOOTING, LUCK_OF_THE_SEA);
 	/** Multishot: at most two extra arrows, in a cluster this many degrees wide, each dealing this share of the damage. */
@@ -131,8 +133,6 @@ public final class VanillaRanks {
 	public static final String MULTISHOT_TAG = "primordial.multishot";
 	/** Share of a block's XP kept by Silk Touch by rank: none up to V, all at X. */
 	private static final List<Float> SILK_TOUCH_XP = List.of(0f, 0f, 0f, 0f, 0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f);
-	/** Silk Touch below this rank works by chance, a fifth per rank. */
-	private static final int SILK_TOUCH_SURE = 5;
 
 	private VanillaRanks() {
 	}
@@ -143,10 +143,11 @@ public final class VanillaRanks {
 		int maxRank = PrimordialConfig.get().enchanting().maxRank();
 		float step = (float) ((ranks.max() - ranks.min()) / Math.max(1, maxRank - 1));
 		if (key.equals(AQUA_AFFINITY)) {
-			// underwater mining runs at 0.2 × (1 + amount) of the land speed, so the amount is 5 × the sheet's share − 1
+			// underwater mining runs at 0.2 × (1 + amount) of the land speed, so the amount is 5 × the sheet's share − 1;
+			// a rank below the 20% everyone has changes nothing
 			accessor.primordial$effects(EnchantmentEffectComponents.ATTRIBUTES).clear();
 			builder.withEffect(EnchantmentEffectComponents.ATTRIBUTES, new EnchantmentAttributeEffect(Primordial.id("enchantment.aqua_affinity"),
-					Attributes.SUBMERGED_MINING_SPEED, LevelBasedValue.perLevel((float) (ranks.min() * 5 - 1), step * 5), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+					Attributes.SUBMERGED_MINING_SPEED, new LevelBasedValue.Clamped(LevelBasedValue.perLevel((float) (ranks.min() * 5 - 1), step * 5), 0, 1024), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		} else if (key.equals(UNBREAKING)) {
 			// one chance for armor and tools alike
 			rescale(accessor, value -> LevelBasedValue.perLevel((float) ranks.min(), step), true);
@@ -239,7 +240,10 @@ public final class VanillaRanks {
 		if (!vanilla.identifier().getNamespace().equals("minecraft")) {
 			return Optional.empty();
 		}
-		String id = vanilla.equals(Enchantments.PROTECTION) ? "melee_protection" : vanilla.identifier().getPath();
+		if (vanilla.equals(Enchantments.PROTECTION)) {
+			return Optional.of(MELEE_PROTECTION);
+		}
+		String id = vanilla.identifier().getPath();
 		return id.equals("fire_protection") || PrimordialConfig.get().vanillaEnchants().containsKey(id) ? Optional.of(copy(id)) : Optional.empty();
 	}
 
@@ -262,7 +266,7 @@ public final class VanillaRanks {
 
 	/**
 	 * Swaps the vanilla enchantments on a stack, or stored in a book, for Primordial's: each at the rank whose value is
-	 * closest to what the vanilla level does (one-level enchantments at V), vanilla Fire Protection for Primordial's.
+	 * closest to what the vanilla level does.
 	 * True when anything changed.
 	 */
 	public static boolean convert(ItemStack stack, HolderGetter.Provider registries) {
@@ -293,19 +297,21 @@ public final class VanillaRanks {
 	static int convertedRank(Holder<Enchantment> vanilla, int level) {
 		String id = vanilla.unwrapKey().flatMap(VanillaRanks::copyOf).orElseThrow().identifier().getPath();
 		int top = vanilla.value().getMaxLevel();
-		if (top == 1) {
-			return 5;
-		}
 		var config = PrimordialConfig.get();
 		int maxRank = config.enchanting().maxRank();
-		ModifierDefinition ranks = id.equals("fire_protection") ? config.itemModifiers().get(id) : config.vanillaEnchants().get(id);
+		ModifierDefinition ranks = config.vanillaEnchants().getOrDefault(id, config.itemModifiers().get(id));
 		double target = switch (id) {
 			case "fortune" -> level;
 			// the chance a tool keeps its durability
 			case "unbreaking" -> 1 - 1.0 / (level + 1);
 			// 2 protection points, 8% less fire damage, per level
 			case "fire_protection" -> 0.08 * level;
+			// 1 protection point, 4% less damage, per level
+			case "melee_protection" -> 0.04 * level;
 			default -> {
+				if (top == 1) {
+					yield ONE_LEVEL_VALUE.get(id);
+				}
 				double topValue = VANILLA_TOP_VALUE.getOrDefault(copy(id), (double) top);
 				yield firstLevelBased(vanilla.value().effects())
 						.map(value -> topValue * value.calculate(level) / value.calculate(top))
@@ -432,8 +438,8 @@ public final class VanillaRanks {
 	}
 
 	/**
-	 * Infinity: the rank's value is the chance plain arrows are saved (always from V); past 100%, the rest is the
-	 * chance tipped and spectral arrows are saved too, always at X. {@code used} is vanilla's count, {@code count} the
+	 * Infinity: the rank's value is the chance plain arrows are saved; past 100%, the rest is the chance tipped and
+	 * spectral arrows are saved too. {@code used} is vanilla's count, {@code count} the
 	 * count before enchantments.
 	 */
 	public static int ammoUse(ItemStack weapon, ItemStack ammo, int count, int used) {
@@ -450,15 +456,15 @@ public final class VanillaRanks {
 	}
 
 	/**
-	 * What a block's drops are rolled with: a bare hand when the tool is Broken. Silk Touch below V works by chance, a
-	 * fifth per rank; when it doesn't, blocks drop as if broken without it.
+	 * What a block's drops are rolled with: a bare hand when the tool is Broken. Silk Touch works by chance, the
+	 * rank's value; when it doesn't, blocks drop as if broken without it.
 	 */
 	public static ItemStack dropsTool(ItemStack tool) {
 		if (tool.isBroken()) {
 			return ItemStack.EMPTY;
 		}
 		int silk = rank(tool, SILK_TOUCH);
-		if (silk == 0 || silk >= SILK_TOUCH_SURE || ThreadLocalRandom.current().nextDouble() < silk / (double) SILK_TOUCH_SURE) {
+		if (silk == 0 || ThreadLocalRandom.current().nextDouble() < value(SILK_TOUCH, silk)) {
 			return tool;
 		}
 		ItemStack without = tool.copy();
@@ -474,7 +480,7 @@ public final class VanillaRanks {
 	}
 
 	/**
-	 * Channeling calls lightning: in a thunderstorm with the rank's value as the chance, always from V; past 100%, the
+	 * Channeling calls lightning: in a thunderstorm with the rank's value as the chance; past 100%, the
 	 * rest is the chance in rain.
 	 */
 	private static void channel(ServerLevel level, ThrownTrident trident, BlockPos pos) {

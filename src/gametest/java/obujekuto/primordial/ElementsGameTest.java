@@ -23,6 +23,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameType;
 import obujekuto.primordial.item.Elements;
+import obujekuto.primordial.item.ItemEffects;
 
 public class ElementsGameTest {
 	private static Holder<Enchantment> enchantment(GameTestHelper helper, Identifier id) {
@@ -66,12 +67,12 @@ public class ElementsGameTest {
 		var player = helper.makeMockServerPlayerInLevel();
 		var sources = level.damageSources();
 		for (var melee : List.of(sources.mobAttack(zombie), sources.playerAttack(player), sources.sting(zombie))) {
-			helper.assertTrue(EnchantmentHelper.getDamageProtection(level, pig, melee) > 0, Component.literal("counts against " + melee.getMsgId()));
+			helper.assertValueEqual(ItemEffects.meleeProtection(10, pig, melee), 8.4f, Component.literal("16% at IV against " + melee.getMsgId()));
 		}
 		var arrow = new Arrow(level, zombie, new ItemStack(Items.ARROW), null);
 		for (var other : List.of(sources.arrow(arrow, zombie), sources.explosion(zombie, zombie), sources.fall(), sources.cactus(), sources.lava(),
 				sources.magic(), sources.thorns(zombie), sources.drown())) {
-			helper.assertValueEqual(EnchantmentHelper.getDamageProtection(level, pig, other), 0f, Component.literal("nothing against " + other.getMsgId()));
+			helper.assertValueEqual(ItemEffects.meleeProtection(10, pig, other), 10f, Component.literal("nothing against " + other.getMsgId()));
 		}
 		helper.succeed();
 	}
@@ -89,16 +90,18 @@ public class ElementsGameTest {
 			piece.enchant(slot == EquipmentSlot.HEAD || slot == EquipmentSlot.CHEST ? protection : enchantment(helper, Primordial.id("projectile_protection")), 10);
 			pig.setItemSlot(slot, piece);
 		}
+		helper.assertTrue(Math.abs(ItemEffects.meleeProtection(10, pig, hit) - 2) < 1e-4, Component.literal("two Melee Protection X pieces: 80%"));
+		helper.assertTrue(Math.abs(EnchantmentHelper.getDamageProtection(level, pig, arrow) - 20) < 1e-4,
+				Component.literal("two Projectile Protection X pieces are exactly vanilla's cap of 20 points, 80%"));
 		for (var source : List.of(hit, arrow)) {
-			helper.assertTrue(Math.abs(EnchantmentHelper.getDamageProtection(level, pig, source) - 20) < 1e-4,
-					Component.literal("two pieces at X are exactly vanilla's cap of 20 points, 80%, against " + source.getMsgId()));
+			helper.assertTrue(Math.abs(ItemEffects.protectedKnockback(1, pig, source) - 0.2) < 1e-6, Component.literal("80% less knockback from " + source.getMsgId()));
 		}
+		helper.assertValueEqual(ItemEffects.protectedKnockback(1, pig, level.damageSources().thorns(zombie)), 1.0, Component.literal("other knockback whole"));
 		var solo = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
 		ItemStack helmet = new ItemStack(Items.IRON_HELMET);
 		helmet.enchant(protection, 5);
 		solo.setItemSlot(EquipmentSlot.HEAD, helmet);
-		float points = EnchantmentHelper.getDamageProtection(level, solo, hit);
-		helper.assertTrue(Math.abs(points - 5) < 1e-4, Component.literal("one piece at V: 5 points, 20%, got " + points));
+		helper.assertTrue(Math.abs(ItemEffects.meleeProtection(10, solo, hit) - 8) < 1e-4, Component.literal("one piece at V: 20%"));
 		ItemStack boots = new ItemStack(Items.IRON_BOOTS);
 		boots.enchant(enchantment(helper, Primordial.id("feather_falling")), 10);
 		pig.setItemSlot(EquipmentSlot.FEET, boots);
