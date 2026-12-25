@@ -1,0 +1,8 @@
+{
+	"replace": false,
+	"values": [
+		"primordial:stony_shore_spring",
+		"primordial:stony_shore_autumn",
+		"primordial:stony_shore_winter"
+	]
+}

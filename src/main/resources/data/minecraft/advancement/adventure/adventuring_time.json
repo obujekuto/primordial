@@ -717,7 +717,12 @@
 					"entity": "this",
 					"predicate": {
 						"minecraft:location": {
-							"biomes": "minecraft:stony_shore"
+							"biomes": [
+								"minecraft:stony_shore",
+								"primordial:stony_shore_spring",
+								"primordial:stony_shore_autumn",
+								"primordial:stony_shore_winter"
+							]
 						}
 					}
 				}

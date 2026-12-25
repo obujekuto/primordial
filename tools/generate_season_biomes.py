@@ -22,6 +22,7 @@ BIOMES = [
     "plains", "sunflower_plains", "meadow", "forest", "flower_forest", "birch_forest", "old_growth_birch_forest",
     "dark_forest", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "swamp", "river",
     "windswept_hills", "windswept_forest", "windswept_gravelly_hills", "cherry_grove", "pale_garden", "dappled_forest",
+    "stony_shore",
 ]
 # Season -> its temperature offset key and grass and foliage colors
 SEASONS = {
@@ -33,7 +34,7 @@ SEASONS = {
 # seasons that recolor swamp grass turn it off
 COLD_SPRING = {"grass_color": "#83c16a", "foliage_color": "#64b151"}
 OVERRIDES = {
-    **{f"{biome}_spring": COLD_SPRING for biome in BIOMES if "taiga" in biome or "windswept" in biome},
+    **{f"{biome}_spring": COLD_SPRING for biome in BIOMES if "taiga" in biome or "windswept" in biome or biome == "stony_shore"},
     "swamp_spring": {"foliage_color": "#6b8238"},
     "swamp_autumn": {"grass_color": "#857a3c", "foliage_color": "#a0702c", "grass_color_modifier": "none"},
     "swamp_winter": {"grass_color": "#8b907a", "foliage_color": "#7d8068", "grass_color_modifier": "none"},

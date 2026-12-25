@@ -65,7 +65,7 @@ public class SeasonGameTest {
 				helper.assertTrue(variant.is(tag), Component.literal(variant.getRegisteredName() + " is missing from #" + tag.location()));
 			}
 		}
-		helper.assertValueEqual(variants, 57, Component.literal("variants"));
+		helper.assertValueEqual(variants, 60, Component.literal("variants"));
 		helper.succeed();
 	}
 
