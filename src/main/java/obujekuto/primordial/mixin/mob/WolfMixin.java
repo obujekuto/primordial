@@ -42,10 +42,10 @@ public abstract class WolfMixin extends TamableAnimal {
 		return getBodyArmorItem();
 	}
 
-	/** Broken wolf armor takes no more hits; it stays on the wolf instead of disappearing. */
+	/** Wolf armor doesn't take hits whole: they go through armor points, toughness and protections as a player's do. */
 	@ModifyReturnValue(method = "canArmorAbsorb", at = @At("RETURN"))
-	private boolean primordial$brokenArmor(boolean absorbs) {
-		return absorbs && !getBodyArmorItem().isBroken();
+	private boolean primordial$likePlayerArmor(boolean absorbs) {
+		return false;
 	}
 
 	/**

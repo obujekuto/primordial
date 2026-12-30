@@ -162,7 +162,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | 4 | Diamond and netherite gear |
 | 1 | Book |
 
-**Vanilla enchantments** are ranked I to X as well (Item modifiers sheet, Type Vanilla, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect, so Mending becomes VII and Silk Touch X. Melee Protection and Fire Protection are Primordial's own and replace vanilla's Protection and Fire Protection. Infinity and Mending go together. Aqua Affinity mines underwater at 25% of land speed at I and exactly land speed at X (everyone has 20% without it). Where vanilla's attribute line would show a number that means little, the item's tooltip says it the sheet's way instead: "100% Underwater Mining", "15% Knockback Resist", "+50s Breath". Wolf armor takes the copies that do something on a wolf: Blast Protection, Thorns, Unbreaking and Mending (section 22).
+**Vanilla enchantments** are ranked I to X as well (Item modifiers sheet, Type Vanilla, `vanilla_enchants.json`), through `primordial:` copies of each one. Vanilla's own enchantments stay untouched: tables, anvils, loot, fishing, trades, mob gear and vaults hand out the copies, and a vanilla enchantment found on an item converts to its copy at the rank with the closest effect, so Mending becomes VII and Silk Touch X. Melee Protection and Fire Protection are Primordial's own and replace vanilla's Protection and Fire Protection. Infinity and Mending go together. Aqua Affinity mines underwater at 25% of land speed at I and exactly land speed at X (everyone has 20% without it). Where vanilla's attribute line would show a number that means little, the item's tooltip says it the sheet's way instead: "100% Underwater Mining", "15% Knockback Resist", "+50s Breath". Wolf armor takes the copies that do something on a wolf (section 22).
 
 ### Elements
 
@@ -945,7 +945,14 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Enchantment | On the wolf |
 |---|---|
 | Vital | More max health |
-| Fleet | Moves faster |
+| Reinforced | More armor |
+| Tough | More armor toughness |
+| Fleet, Brisk | Moves faster |
+| Striding | Walks up higher steps without jumping |
+| Depth Strider | Swims faster |
+| Soul Speed | Faster on soul sand and soul soil |
+| Respiration | Longer breath underwater |
+| Rallying | Regeneration II below 30% health, then a 60 s cooldown |
 | Steadfast | Knocked back less |
 | Resilient | Harmful effects end sooner |
 | Executing | Stronger bite on targets low on health |
@@ -956,7 +963,8 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Frostbitten, Venomous, Withering | The bite adds that element, one per armor |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
-| Melee, Projectile and Blast Protection | Knocked back less by it |
+| Melee, Projectile and Blast Protection | Less of that damage, and less knockback from it |
+| Feather Falling | Less fall damage |
 | Thorns | Hurts attackers |
 | Unbreaking | The armor lasts longer, tool-style |
 | Mending | Repairs with XP its owner picks up within 16 blocks, after their own gear |
@@ -965,7 +973,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-As in vanilla, wolf armor takes a hit whole and loses as much durability as the hit's damage. Armor points, toughness and protections don't soften it, so wolf armor takes no Reinforced, Tough or Feather Falling. Broken armor takes no hits: the wolf is hurt until it is repaired.
+Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 7.6). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 

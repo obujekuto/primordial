@@ -268,7 +268,8 @@
 		"enabled": true,
 		"items": [
 			"chestplate",
-			"elytra"
+			"elytra",
+			"wolf_armor"
 		],
 		"weight": 2
 	},
@@ -309,7 +310,8 @@
 			"leggings",
 			"boots",
 			"elytra",
-			"shield"
+			"shield",
+			"wolf_armor"
 		],
 		"weight": 10
 	},
@@ -395,7 +397,8 @@
 			"leggings",
 			"boots",
 			"elytra",
-			"shield"
+			"shield",
+			"wolf_armor"
 		],
 		"weight": 10
 	},
@@ -501,7 +504,8 @@
 		"unit": "+{}% Speed",
 		"enabled": true,
 		"items": [
-			"leggings"
+			"leggings",
+			"wolf_armor"
 		],
 		"weight": 3
 	},
@@ -574,7 +578,8 @@
 		"unit": "+{} Step Height",
 		"enabled": true,
 		"items": [
-			"boots"
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 3
 	},

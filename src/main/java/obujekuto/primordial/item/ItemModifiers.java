@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -133,7 +134,11 @@ public final class ItemModifiers {
 			}
 			int ranks = modifier == null ? maxRank : modifier.ranks(maxRank);
 			int weight = Math.max(1, (modifier == null ? vanilla : modifier).weight());
-			List<EquipmentSlotGroup> slots = modifier == null ? old.slots() : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
+			List<EquipmentSlotGroup> slots = modifier == null ? new ArrayList<>(old.slots()) : modifier.rollsOn().stream().map(ItemModifiers::slots).distinct().toList();
+			if (modifier == null && vanilla.rollsOn().contains("wolf_armor") && slots.stream().noneMatch(group -> group.test(EquipmentSlot.BODY))) {
+				// vanilla's Soul Speed only counts on feet
+				slots.add(EquipmentSlotGroup.BODY);
+			}
 			// One-level vanilla enchantments get costs that rise with rank, so enchanting tables offer their low ranks.
 			boolean singleLevel = modifier == null && old.maxLevel() == 1;
 			Enchantment.Cost minCost = singleLevel ? new Enchantment.Cost(old.minCost().base(), 10) : old.minCost();

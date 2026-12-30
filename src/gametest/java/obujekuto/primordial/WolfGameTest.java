@@ -38,13 +38,10 @@ public class WolfGameTest {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		// the vanilla enchantments that do something on a wolf
 		for (var copy : List.of(VanillaRanks.BLAST_PROTECTION, VanillaRanks.THORNS, VanillaRanks.UNBREAKING, VanillaRanks.MENDING, VanillaRanks.MELEE_PROTECTION,
-				VanillaRanks.PROJECTILE_PROTECTION, VanillaRanks.SHARPNESS,
+				VanillaRanks.PROJECTILE_PROTECTION, VanillaRanks.FEATHER_FALLING, VanillaRanks.SHARPNESS,
+				VanillaRanks.DEPTH_STRIDER, VanillaRanks.SOUL_SPEED, VanillaRanks.RESPIRATION,
 				Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
 			helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(copy), EnchantingContext.ACCEPTABLE), Component.literal(copy.identifier().toString()));
-		}
-		// wolf armor takes hits whole, so nothing that softens them
-		for (String useless : List.of("reinforced", "tough", "feather_falling")) {
-			helper.assertFalse(armor.canBeEnchantedWith(TestItems.enchantment(helper, useless), EnchantingContext.ACCEPTABLE), Component.literal("no " + useless));
 		}
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
 		helper.succeed();
@@ -54,10 +51,12 @@ public class WolfGameTest {
 	public void wolfArmorEnchantmentsWorkOnTheWolf(GameTestHelper helper) {
 		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
 		double health = wolf.getMaxHealth();
-		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "vital", "poison_protection");
+		double armorPoints = wolf.getAttributeValue(Attributes.ARMOR);
+		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "vital", "reinforced", "poison_protection");
 		wolf.setItemSlot(EquipmentSlot.BODY, armor);
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(wolf.getMaxHealth() > health, Component.literal("Vital: " + health + " → " + wolf.getMaxHealth()));
+			helper.assertTrue(wolf.getAttributeValue(Attributes.ARMOR) > armorPoints + 3, Component.literal("Reinforced on top of the armor"));
 			helper.assertTrue(Elements.resistance(wolf, Elements.Element.POISON) > 0, Component.literal("Poison Protection"));
 			helper.succeed();
 		});
@@ -98,22 +97,54 @@ public class WolfGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
-	public void wolfArmorTakesHitsWholeAndBreaks(GameTestHelper helper) {
-		ItemStack armor = new ItemStack(Items.WOLF_ARMOR);
+	/** The health a dog in this armor loses to a hit from a common zombie. */
+	private static float lost(GameTestHelper helper, Wolf wolf, float damage) {
 		var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
 		MobRarity.assign(zombie, MobData.COMMON);
-		var hit = helper.getLevel().damageSources().mobAttack(zombie);
-		Wolf wolf = dog(helper, helper.makeMockServerPlayerInLevel(), armor);
+		wolf.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), damage);
+		return wolf.getMaxHealth() - wolf.getHealth();
+	}
+
+	@GameTest
+	public void wolfArmorWorksLikePlayerArmor(GameTestHelper helper) {
+		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+		ItemStack plain = new ItemStack(Items.WOLF_ARMOR);
+		ItemStack broken = new ItemStack(Items.WOLF_ARMOR);
+		broken.setDamageValue(broken.getMaxDamage());
+		Wolf wolf = dog(helper, owner, plain);
+		Wolf tough = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "tough", "reinforced"));
+		Wolf guarded = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "melee_protection"));
+		Wolf soft = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "feather_falling"));
+		Wolf bare = dog(helper, owner, broken);
 		// worn armor counts from the next tick
 		helper.runAfterDelay(2, () -> {
-			wolf.hurtServer(helper.getLevel(), hit, 20);
-			helper.assertValueEqual(armor.getDamageValue(), 20, Component.literal("durability lost"));
-			helper.assertValueEqual(wolf.getHealth(), wolf.getMaxHealth(), Component.literal("health behind armor"));
-			armor.setDamageValue(armor.getMaxDamage());
-			// harder than the last hit, so its cooldown lets the difference through
-			wolf.hurtServer(helper.getLevel(), hit, 40);
-			helper.assertTrue(wolf.getHealth() < wolf.getMaxHealth(), Component.literal("Broken armor takes no hits"));
+			float damage = lost(helper, wolf, 10);
+			helper.assertTrue(Math.abs(damage - 7.6) < 0.01, Component.literal("11 armor cuts 10 damage by 24%: " + damage));
+			helper.assertValueEqual(plain.getDamageValue(), 2, Component.literal("a quarter of the damage wears the armor"));
+			helper.assertTrue(lost(helper, tough, 10) < damage, Component.literal("Tough and Reinforced"));
+			helper.assertTrue(lost(helper, guarded, 10) < damage, Component.literal("Melee Protection"));
+			helper.assertValueEqual(lost(helper, bare, 10), 10f, Component.literal("broken armor"));
+			soft.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10);
+			helper.assertTrue(soft.getMaxHealth() - soft.getHealth() < 10, Component.literal("Feather Falling"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void playerArmorEnchantmentsWorkOnTheWolf(GameTestHelper helper) {
+		Wolf wolf = dog(helper, helper.makeMockServerPlayerInLevel(), TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "rallying", "brisk", "stepping", "depth_strider", "respiration", "soul_speed"));
+		wolf.setOrderedToSit(true);
+		double speed = wolf.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		double step = wolf.getAttributeValue(Attributes.STEP_HEIGHT);
+		BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(2, 1, 2)).forEach(pos -> helper.setBlock(pos, net.minecraft.world.level.block.Blocks.SOUL_SAND));
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(wolf.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed, Component.literal("Brisk and Soul Speed"));
+			helper.assertValueEqual(wolf.getAttributeValue(Attributes.MOVEMENT_EFFICIENCY), 1.0, Component.literal("Soul Speed on soul sand"));
+			helper.assertTrue(wolf.getAttributeValue(Attributes.STEP_HEIGHT) > step + 0.4, Component.literal("Striding"));
+			helper.assertTrue(wolf.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY) > 0.9, Component.literal("Depth Strider"));
+			helper.assertTrue(wolf.getAttributeValue(Attributes.OXYGEN_BONUS) > 0, Component.literal("Respiration"));
+			wolf.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 35);
+			helper.assertTrue(wolf.hasEffect(MobEffects.REGENERATION), Component.literal("Rallying"));
 			helper.succeed();
 		});
 	}

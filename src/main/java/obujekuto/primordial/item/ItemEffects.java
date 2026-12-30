@@ -218,9 +218,9 @@ public final class ItemEffects {
 		}
 	}
 
-	/** Rallying chestplates: Regeneration II for the rank's seconds when health drops below 30%, then a cooldown. */
+	/** Rallying chestplates and wolf armor: Regeneration II for the rank's seconds when health drops below 30%, then a cooldown. */
 	private static void rallying(LivingEntity victim) {
-		double seconds = value(victim.getItemBySlot(EquipmentSlot.CHEST), "rallying");
+		double seconds = Math.max(value(victim.getItemBySlot(EquipmentSlot.CHEST), "rallying"), value(victim.getItemBySlot(EquipmentSlot.BODY), "rallying"));
 		long now = victim.level().getGameTime();
 		if (seconds <= 0 || victim.getHealth() >= victim.getMaxHealth() * RALLYING_BELOW
 				|| now - LAST_RALLY.getOrDefault(victim.getUUID(), Long.MIN_VALUE / 2) < RALLYING_COOLDOWN_TICKS) {

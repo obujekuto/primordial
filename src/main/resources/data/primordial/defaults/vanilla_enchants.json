@@ -231,7 +231,8 @@
 		"enabled": true,
 		"items": [
 			"boots",
-			"elytra"
+			"elytra",
+			"wolf_armor"
 		],
 		"weight": 10
 	},
@@ -273,7 +274,8 @@
 		"unit": "-{}% Water Slowdown",
 		"enabled": true,
 		"items": [
-			"boots"
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 6
 	},
@@ -321,7 +323,8 @@
 		"unit": "+{}% Soul Speed",
 		"enabled": true,
 		"items": [
-			"boots"
+			"boots",
+			"wolf_armor"
 		],
 		"weight": 3
 	},
@@ -489,7 +492,8 @@
 		"unit": "+{}s Breath",
 		"enabled": true,
 		"items": [
-			"helmet"
+			"helmet",
+			"wolf_armor"
 		],
 		"weight": 10
 	},

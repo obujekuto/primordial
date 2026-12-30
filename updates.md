@@ -15,9 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Wolf armor works like player armor (2026-12-30):** the wolf takes the damage, cut by armor, toughness and protections, and the armor wears
+  a quarter of it per hit. New on it: Rallying, Brisk, Striding, Depth Strider, Soul Speed and Respiration (33 in all).
 - **Less rain, plainer dogs (2026-12-30):** rain lasts 0.25 to 1 day, 0.5 to 10 days apart (Seasons rows on Settings). Dogs lost their
-  protection from their owner and cactus, their self-healing and the softer hits on wolf armor, which no longer takes Reinforced,
-  Tough or Feather Falling (24 left). Soups and stews stack to 8. Ironman names
+  protection from their owner and cactus, their self-healing and the softer hits on wolf armor. Soups and stews stack to 8. Ironman names
   start with a skull.
 - **Brewing rebalance (2026-12-30):** one ingredient per potion, three ranks and three longer durations, stacks of 16, mixing, unstable brews,
   seven new potions, Luck on loot, enchanting and brewing, and clerics that sell ingredients (coredoc section 25). New are the
