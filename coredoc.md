@@ -968,12 +968,10 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Thorns | Hurts attackers |
 | Unbreaking | The armor lasts longer, tool-style |
 | Mending | Repairs with XP its owner picks up within 16 blocks, after their own gear |
-| Curse of Binding | Can't be sheared off in survival |
-| Curse of Vanishing | Gone when the owner dies holding it |
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 7.6). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
+Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 7.6). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 

@@ -39,9 +39,11 @@ public class WolfGameTest {
 		// the vanilla enchantments that do something on a wolf
 		for (var copy : List.of(VanillaRanks.BLAST_PROTECTION, VanillaRanks.THORNS, VanillaRanks.UNBREAKING, VanillaRanks.MENDING, VanillaRanks.MELEE_PROTECTION,
 				VanillaRanks.PROJECTILE_PROTECTION, VanillaRanks.FEATHER_FALLING, VanillaRanks.SHARPNESS,
-				VanillaRanks.DEPTH_STRIDER, VanillaRanks.SOUL_SPEED, VanillaRanks.RESPIRATION,
-				Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
+				VanillaRanks.DEPTH_STRIDER, VanillaRanks.SOUL_SPEED, VanillaRanks.RESPIRATION)) {
 			helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(copy), EnchantingContext.ACCEPTABLE), Component.literal(copy.identifier().toString()));
+		}
+		for (var curse : List.of(Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
+			helper.assertFalse(armor.canBeEnchantedWith(enchantments.getOrThrow(curse), EnchantingContext.ACCEPTABLE), Component.literal(curse.identifier().toString()));
 		}
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
 		helper.succeed();
