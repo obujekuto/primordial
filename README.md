@@ -28,7 +28,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 - **[Enchanting](https://github.com/obujekuto/primordial/wiki/Enchanting).** The green number in the enchanting table is the price in levels. Every level needs the same 50 experience points.
 - **[Elements](https://github.com/obujekuto/primordial/wiki/Elements).** Fire, frost, poison and wither damage, on mobs and on your weapons.
 - **[Brewing](https://github.com/obujekuto/primordial/wiki/Brewing).** Most potions need only one ingredient, and they can last up to 32 minutes. Potions stack to 16 and can be mixed, but a mix can fail and explode.
-- **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. The elytra lets players hover and fly slowly, for building.
+- **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. The elytra lets players hover and fly slowly, for building and for reaching ores in caves.
 - **[Food](https://github.com/obujekuto/primordial/wiki/Food) and [crafting](https://github.com/obujekuto/primordial/wiki/Crafting).** Cooked meals restore more, soups and stews stack to 8, and there are new recipes.
 
 ### Players
