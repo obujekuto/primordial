@@ -453,18 +453,14 @@ public final class ItemEffects {
 		}
 	}
 
-	/** Applies the Freezing effect from a hit, unless the victim was frozen by a hit within the cooldown. */
-	public static void freezingHit(LivingEntity victim) {
-		var config = PrimordialConfig.get().temperature();
+	/** How many of the ticks a hit freezes the victim for, less with insulation. It also chills a player's body, once per cooldown. */
+	public static int freezingHit(LivingEntity victim, int ticks) {
 		long now = victim.level().getGameTime();
 		Long last = LAST_FROZEN.get(victim);
-		if (last != null && now - last < config.freezingHitCooldown() * 20L) {
-			return;
+		boolean chill = last == null || now - last >= PrimordialConfig.get().temperature().freezingHitCooldown() * 20L;
+		if (chill) {
+			LAST_FROZEN.put(victim, now);
 		}
-		LAST_FROZEN.put(victim, now);
-		int ticks = BodyTemperature.freezingHit(victim, config.freezingHitSeconds() * 20);
-		if (ticks > 0) {
-			victim.addEffect(new MobEffectInstance(MobEffects.FREEZING, ticks));
-		}
+		return BodyTemperature.freezingHit(victim, ticks, chill);
 	}
 }

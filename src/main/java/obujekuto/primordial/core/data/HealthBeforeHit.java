@@ -10,4 +10,9 @@ public interface HealthBeforeHit {
 	static float dealt(LivingEntity victim, float damageTaken) {
 		return Math.min(damageTaken, ((HealthBeforeHit) victim).primordial$healthBeforeHit());
 	}
+
+	/** Health and absorption the hit took, after armor and everything else. */
+	static float lost(LivingEntity victim) {
+		return ((HealthBeforeHit) victim).primordial$healthBeforeHit() - victim.getHealth() - victim.getAbsorptionAmount();
+	}
 }

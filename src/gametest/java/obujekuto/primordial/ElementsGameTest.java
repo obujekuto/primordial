@@ -30,24 +30,130 @@ public class ElementsGameTest {
 		return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, id));
 	}
 
-	@GameTest
-	public void elementsFollowTheHitAndPoisonNeverKills(GameTestHelper helper) {
+	private static net.minecraft.server.level.ServerPlayer attacker(GameTestHelper helper, String element, int rank) {
 		var player = helper.makeMockServerPlayerInLevel();
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
-		sword.enchant(enchantment(helper, Primordial.id("withering")), 10);
+		sword.enchant(enchantment(helper, Primordial.id(element)), rank);
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
-		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(pig.getHealth(), 4f, Component.literal("a 4 damage hit and wither X's 2 more"));
+		return player;
+	}
 
-		var poisoned = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 3));
-		poisoned.setHealth(5.5f);
-		ItemStack dagger = new ItemStack(Items.IRON_SWORD);
-		dagger.enchant(enchantment(helper, Primordial.id("venomous")), 10);
-		player.setItemInHand(InteractionHand.MAIN_HAND, dagger);
-		poisoned.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(poisoned.getHealth(), 1f, Component.literal("poison stops the pig at 1 health"));
-		helper.succeed();
+	/** A Common mob without armor and with room to be hurt. */
+	private static <T extends net.minecraft.world.entity.Mob> T target(GameTestHelper helper, net.minecraft.world.entity.EntityType<T> type, int x, int z) {
+		T mob = helper.spawnWithNoFreeWill(type, new BlockPos(x, 2, z));
+		obujekuto.primordial.mob.MobRarity.assign(mob, obujekuto.primordial.core.data.MobData.COMMON);
+		mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+		mob.setHealth(100);
+		return mob;
+	}
+
+	private static void close(double actual, double expected, String what) {
+		if (Math.abs(actual - expected) > 0.02) {
+			throw new net.minecraft.gametest.framework.GameTestAssertException(Component.literal(what + ": " + actual + ", expected " + expected), 0);
+		}
+	}
+
+	private static double share(String enchantment) {
+		var config = obujekuto.primordial.core.config.PrimordialConfig.get();
+		return config.itemModifiers().getOrDefault(enchantment, config.vanillaEnchants().get(enchantment)).max();
+	}
+
+	@GameTest(maxTicks = 300)
+	public void elementsDealTheirShareOverTime(GameTestHelper helper) {
+		var level = helper.getLevel();
+		int x = 1;
+		for (String element : List.of("fire_aspect", "venomous", "withering", "frostbitten")) {
+			var player = attacker(helper, element, 10);
+			var cow = target(helper, EntityTypes.COW, x, 1);
+			x += 2;
+			cow.hurtServer(level, player.damageSources().playerAttack(player), 10);
+			close(cow.getHealth(), 90, element + " adds nothing to the hit");
+			helper.runAfterDelay(30, () -> helper.assertTrue(cow.getHealth() < 90, Component.literal(element + " started")));
+			helper.runAfterDelay(260, () -> close(cow.getHealth(), 90 - 10 * share(element), element + " in total"));
+		}
+		helper.runAfterDelay(261, helper::succeed);
+	}
+
+	@GameTest(maxTicks = 300)
+	public void elementsFollowTheDamageAfterArmorAndEveryHitCounts(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = attacker(helper, "withering", 10);
+		var pig = target(helper, EntityTypes.PIG, 1, 1);
+		pig.getAttribute(Attributes.ARMOR).setBaseValue(15);
+		pig.hurtServer(level, player.damageSources().playerAttack(player), 10);
+		double first = 100 - pig.getHealth();
+		helper.assertTrue(first < 9, Component.literal("armor cuts the hit"));
+		helper.runAfterDelay(25, () -> {
+			double before = pig.getHealth();
+			pig.hurtServer(level, player.damageSources().playerAttack(player), 10);
+			close(before - pig.getHealth(), first, "a wither tick takes nothing off the next hit");
+		});
+		helper.runAfterDelay(290, () -> {
+			close(pig.getHealth(), 100 - 2 * first * (1 + share("withering")), "both hits' wither");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 160)
+	public void poisonNeverKillsAndWeakensHealing(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = attacker(helper, "venomous", 10);
+		var pig = target(helper, EntityTypes.PIG, 1, 1);
+		pig.setHealth(12);
+		pig.hurtServer(level, player.damageSources().playerAttack(player), 10);
+		helper.runAfterDelay(100, () -> {
+			close(pig.getHealth(), 1, "poison stops at 1 health");
+			pig.heal(10);
+			close(pig.getHealth(), 6, "half the healing");
+			pig.removeEffect(MobEffects.POISON);
+		});
+		helper.runAfterDelay(105, () -> {
+			double before = pig.getHealth();
+			pig.heal(10);
+			close(pig.getHealth(), before + 10, "milk ends it");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void fireSpreadsOnceToMonstersOnly(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = attacker(helper, "fire_aspect", 10);
+		var first = target(helper, EntityTypes.CREEPER, 3, 3);
+		var touching = target(helper, EntityTypes.CREEPER, 3, 3);
+		var cow = target(helper, EntityTypes.COW, 3, 3);
+		var away = target(helper, EntityTypes.CREEPER, 6, 6);
+		first.hurtServer(level, player.damageSources().playerAttack(player), 10);
+		helper.runAfterDelay(40, () -> {
+			helper.assertTrue(first.isOnFire() && touching.isOnFire(), Component.literal("the touching creeper burns"));
+			helper.assertTrue(touching.getHealth() < 100, Component.literal("and is hurt"));
+			helper.assertFalse(cow.isOnFire() || away.isOnFire(), Component.literal("animals and mobs further away don't"));
+			first.clearFire();
+		});
+		helper.runAfterDelay(42, () -> {
+			double before = first.getHealth();
+			helper.runAfterDelay(40, () -> {
+				close(first.getHealth(), before, "water puts it out");
+				helper.succeed();
+			});
+		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void frostSlowsByRank(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var weak = target(helper, EntityTypes.COW, 1, 1);
+		var strong = target(helper, EntityTypes.COW, 4, 4);
+		double speed = weak.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		var one = attacker(helper, "frostbitten", 5);
+		var two = attacker(helper, "frostbitten", 10);
+		weak.hurtServer(level, one.damageSources().playerAttack(one), 5);
+		strong.hurtServer(level, two.damageSources().playerAttack(two), 5);
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(Math.abs(weak.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed - 0.9) < 1e-3, Component.literal("10% slower at V"));
+			helper.assertTrue(Math.abs(strong.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed - 0.8) < 1e-3, Component.literal("20% slower at X"));
+			helper.succeed();
+		});
 	}
 
 	@GameTest
@@ -171,7 +277,7 @@ public class ElementsGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 200)
 	public void countersCutTheirDamageAndKeepEffectsOff(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var player = helper.makeMockServerPlayerInLevel();
@@ -180,12 +286,11 @@ public class ElementsGameTest {
 		player.setItemInHand(InteractionHand.MAIN_HAND, sword);
 		var hardened = proof(helper, "hardened");
 		hardened.hurtServer(level, player.damageSources().playerAttack(player), 4);
-		helper.assertValueEqual(hardened.getHealth(), (float) (8 - 4 * (1 - value("hardened"))), Component.literal("less than 4 physical, all of 2 poison"));
+		helper.assertValueEqual(hardened.getHealth(), (float) (hardened.getMaxHealth() - 4 * (1 - value("hardened"))), Component.literal("less than 4 physical"));
 		helper.assertTrue(hardened.hasEffect(MobEffects.POISON), Component.literal("Hardened can be poisoned"));
 
 		var poisonproof = proof(helper, "poisonproof");
 		poisonproof.hurtServer(level, player.damageSources().playerAttack(player), 4);
-		helper.assertTrue(Math.abs(poisonproof.getHealth() - (6 - 2 * (1 - value("poisonproof")))) < 1e-3, Component.literal("4 physical and less than 2 poison, health " + poisonproof.getHealth()));
 		helper.assertFalse(poisonproof.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
 		var witherproof = proof(helper, "witherproof");
 		witherproof.addEffect(new MobEffectInstance(MobEffects.WITHER, 100));
@@ -197,7 +302,10 @@ public class ElementsGameTest {
 		var fireproof = proof(helper, "fireproof");
 		fireproof.igniteForSeconds(5);
 		helper.assertFalse(fireproof.isOnFire(), Component.literal("burning"));
-		helper.succeed();
+		helper.runAfterDelay(140, () -> {
+			close(poisonproof.getHealth(), poisonproof.getMaxHealth() - 4 * (1 + share("venomous") * (1 - value("poisonproof"))), "a little of the poison");
+			helper.succeed();
+		});
 	}
 
 	private static double value(String modifier) {
@@ -208,6 +316,7 @@ public class ElementsGameTest {
 		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 2, 1));
 		obujekuto.primordial.mob.MobRarity.assign(pig, new obujekuto.primordial.core.data.MobData(obujekuto.primordial.rarity.Rarity.UNCOMMON,
 				List.of(modifier)));
+		pig.setHealth(pig.getMaxHealth());
 		return pig;
 	}
 

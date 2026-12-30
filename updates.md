@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Elements over time (2026-12-30):** elements add nothing to the hit and deal a share of the damage after armor over 6 or 12 seconds. Fire spreads
+  between monsters, poison cuts healing, frost slows. Uncommon mobs have more health and damage, and Rare and stronger ones hit harder (coredoc
+  sections 3 and 4).
 - **Curse of Sealing, smiths and grindstone (2026-12-30):** sealed items never gain enchantments. Armorers, toolsmiths and weaponsmiths sell plain, enchanted
   and sealed gear, 80% of the enchanted gear mobs spawned with drops sealed, and dangerous chests have 10% for a strong sealed item. The grindstone
   removes the first (top slot) or last (bottom slot) enchantment and no longer repairs (coredoc sections 7 and 14).

@@ -52,10 +52,10 @@
 	},
 	"fire_aspect": {
 		"name": "Fire Aspect",
-		"description": "Sets targets on fire and adds Fire damage",
-		"min": 0.8,
-		"max": 8,
-		"unit": "{}s Burning",
+		"description": "Burns the target over 6 s and spreads between monsters",
+		"min": 0.045,
+		"max": 0.45,
+		"unit": "{}% Fire Damage",
 		"enabled": true,
 		"items": [
 			"sword",
@@ -66,10 +66,10 @@
 	},
 	"flame": {
 		"name": "Flame",
-		"description": "Arrows set targets on fire and adds Fire damage",
-		"min": 1,
-		"max": 10,
-		"unit": "{}s Burning",
+		"description": "Arrows burn the target over 6 s, and the fire spreads between monsters",
+		"min": 0.045,
+		"max": 0.45,
+		"unit": "{}% Fire Damage",
 		"enabled": true,
 		"items": [
 			"bow",

@@ -32,8 +32,8 @@ import obujekuto.primordial.rarity.Rarity;
 
 /**
  * Rolls a rarity and modifiers for every mob that can hurt a player the first time it enters a world, stores them,
- * and makes Rare and stronger mobs tougher (max health through an attribute modifier, damage dealt through
- * {@link #scaleDamage}) and permanent: they never despawn. The Ender Dragon, Wither and Warden are always Legendary. Area fatigue lowers the chance of Rare and stronger.
+ * makes Uncommon and stronger mobs tougher (max health through an attribute modifier, damage dealt through
+ * {@link #scaleDamage}) and Rare and stronger ones permanent: they never despawn. The Ender Dragon, Wither and Warden are always Legendary. Area fatigue lowers the chance of Rare and stronger.
  * Mobs from spawners, spawn eggs, breeding and commands stay Common.
  */
 public final class MobRarity {
@@ -197,7 +197,7 @@ public final class MobRarity {
 		return (int) Math.round(experience * multiplier);
 	}
 
-	/** Damage of Rare and stronger attackers except bosses, for every kind of hit: melee, projectiles, explosions. */
+	/** Damage of Uncommon and stronger attackers except bosses, for every kind of hit: melee, projectiles, explosions. */
 	public static float scaleDamage(float amount, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob attacker) || isBoss(attacker)) {
 			return amount;

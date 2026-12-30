@@ -4,9 +4,15 @@ import obujekuto.primordial.core.config.Range;
 
 /** Elements, resistances and the caps and timings of combat modifiers, shared by items and mobs. */
 public record CombatConfig(
-		@Range(min = 0, max = 10) double elementDamagePerRank,
 		@Range(min = 0, max = 10) double mobElementMult,
 		@Range(min = 0, max = 1) double secondaryElementShare,
+		@Range(min = 1, max = 60) double fireSeconds,
+		@Range(min = 1, max = 60) double poisonSeconds,
+		@Range(min = 1, max = 60) double witherSeconds,
+		@Range(min = 1, max = 60) double frostSeconds,
+		@Range(min = 0, max = 20) int fireSpread,
+		@Range(min = 0, max = 1) double poisonHealing,
+		@Range(min = 0, max = 1) double frostSpeed,
 		@Range(min = 0, max = 1) double physicalMainChance,
 		@Range(min = 0, max = 1) double resistanceCap,
 		@Range(min = 0, max = 1) double thornedMaxFraction,

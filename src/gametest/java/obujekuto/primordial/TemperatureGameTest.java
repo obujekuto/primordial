@@ -252,10 +252,11 @@ public class TemperatureGameTest {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
 		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
 		setBody(player, 0);
-		ItemEffects.freezingHit(player);
+		int ticks = ItemEffects.freezingHit(player, 240);
 		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), -10.0, Component.literal("chilled by 10"));
-		helper.assertValueEqual(player.getEffect(MobEffects.FREEZING).getDuration(), 98,
-				Component.literal("12 of leather's 40 cuts 30% of the 7 seconds"));
+		helper.assertValueEqual(ticks, 168, Component.literal("12 of leather's 40 cuts 30% of the 12 seconds"));
+		ItemEffects.freezingHit(player, 240);
+		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), -10.0, Component.literal("one chill per cooldown"));
 		helper.succeed();
 	}
 

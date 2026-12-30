@@ -10,7 +10,6 @@ public record TemperatureConfig(
 		@Range(min = 1, max = 72_000) int heatStrokeInterval,
 		@Range(min = 0, max = 1000) double heatStrokeMin,
 		@Range(min = 0, max = 1000) double heatStrokeMax,
-		@Range(min = 0, max = 3600) int freezingHitSeconds,
 		@Range(min = 0, max = 3600) int freezingHitCooldown,
 		@Range(min = -100, max = 100) double envSnowy,
 		@Range(min = -100, max = 100) double comfortable,

@@ -71,10 +71,14 @@
 			"unit": "%",
 			"notes": "The End never gets safer than this"
 		},
+		"health_mult_uncommon": {
+			"name": "Uncommon mob health",
+			"unit": "x",
+			"notes": "Common mobs have vanilla health"
+		},
 		"health_mult_rare": {
 			"name": "Rare mob health",
-			"unit": "x",
-			"notes": "Common and Uncommon mobs have vanilla health"
+			"unit": "x"
 		},
 		"health_mult_epic": {
 			"name": "Epic mob health",
@@ -113,10 +117,14 @@
 			"unit": "HP",
 			"notes": "Vanilla: 500"
 		},
+		"damage_mult_uncommon": {
+			"name": "Uncommon mob damage",
+			"unit": "x",
+			"notes": "Common mobs deal vanilla damage"
+		},
 		"damage_mult_rare": {
 			"name": "Rare mob damage",
-			"unit": "x",
-			"notes": "Common and Uncommon mobs deal vanilla damage"
+			"unit": "x"
 		},
 		"damage_mult_epic": {
 			"name": "Epic mob damage",
@@ -143,20 +151,49 @@
 		}
 	},
 	"combat": {
-		"element_damage_per_rank": {
-			"name": "Fire Aspect and Flame damage per rank",
-			"unit": "%",
-			"notes": "Share of the hit added as Fire damage per rank"
-		},
 		"mob_element_mult": {
 			"name": "Mob element damage multiplier",
 			"unit": "x",
-			"notes": "Multiplies the element damage that Fiery, Venomous, Withering and Frostbitten mobs roll"
+			"notes": "Multiplies the total damage of Fiery, Venomous, Withering and Frostbitten mobs"
 		},
 		"secondary_element_share": {
 			"name": "Mobs' second damage type",
 			"unit": "%",
-			"notes": "Share of a full hit that a Rare or stronger mob's second damage type deals. Weapons hold only one."
+			"notes": "Share of its damage and extra effect that a Rare or stronger mob's second element has. Weapons hold only one."
+		},
+		"fire_seconds": {
+			"name": "Fire duration",
+			"unit": "sec",
+			"notes": "The total damage is spread evenly over this, once a second"
+		},
+		"poison_seconds": {
+			"name": "Poison duration",
+			"unit": "sec",
+			"notes": "Can't kill"
+		},
+		"wither_seconds": {
+			"name": "Wither duration",
+			"unit": "sec"
+		},
+		"frost_seconds": {
+			"name": "Frost duration",
+			"unit": "sec",
+			"notes": "Insulation shortens it on players"
+		},
+		"fire_spread": {
+			"name": "Fire spreads to",
+			"unit": "mobs",
+			"notes": "Most hostile mobs one burning mob can light by touching them. Theirs does not spread"
+		},
+		"poison_healing": {
+			"name": "Poison healing cut",
+			"unit": "%",
+			"notes": "At rank X and from mobs; a tenth of it per rank on weapons"
+		},
+		"frost_speed": {
+			"name": "Frost slowness",
+			"unit": "%",
+			"notes": "At rank X and from mobs; a tenth of it per rank on weapons"
 		},
 		"physical_main_chance": {
 			"name": "Physical main damage",
@@ -166,7 +203,7 @@
 		"resistance_cap": {
 			"name": "Resistance cap",
 			"unit": "%",
-			"notes": "Highest Fire, Poison, Wither or Frost resistance"
+			"notes": "Highest Fire, Poison, Wither or Frost resistance. It cuts damage and extra effects, not duration"
 		},
 		"thorned_max_fraction": {
 			"name": "Thorned reflection cap",
@@ -186,7 +223,7 @@
 		"frost_attack_speed": {
 			"name": "Frost attack speed",
 			"unit": "%",
-			"notes": "Slower attacks while Freezing"
+			"notes": "Slower attacks: players while Freezing, mobs at rank X, a tenth of it per rank"
 		},
 		"stun_seconds": {
 			"name": "Stun duration",
@@ -307,15 +344,10 @@
 			"unit": "HP",
 			"notes": "Never above fire damage"
 		},
-		"freezing_hit_seconds": {
-			"name": "Freezing hit duration",
-			"unit": "seconds",
-			"notes": "How long a Freezing hit's effect lasts"
-		},
 		"freezing_hit_cooldown": {
-			"name": "Freezing hit cooldown",
+			"name": "Freezing hit chill cooldown",
 			"unit": "seconds",
-			"notes": "A target can't be frozen by hits again for this long"
+			"notes": "A hit can't chill a player's body again for this long"
 		},
 		"env_snowy": {
 			"name": "Snowy biome",

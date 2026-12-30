@@ -111,7 +111,7 @@ public final class VanillaRanks {
 			Map.entry(THORNS, 0.45), Map.entry(RESPIRATION, 45.0), Map.entry(DEPTH_STRIDER, 1.0),
 			Map.entry(FROST_WALKER, 4.0), Map.entry(SOUL_SPEED, 0.4), Map.entry(SWIFT_SNEAK, 0.45),
 			Map.entry(SHARPNESS, 3.0), Map.entry(SMITE, 12.5), Map.entry(BANE_OF_ARTHROPODS, 12.5),
-			Map.entry(KNOCKBACK, 2.0), Map.entry(FIRE_ASPECT, 8.0), Map.entry(LOOTING, 3.0),
+			Map.entry(KNOCKBACK, 2.0), Map.entry(FIRE_ASPECT, 0.45), Map.entry(LOOTING, 3.0),
 			Map.entry(SWEEPING_EDGE, 0.75), Map.entry(LUNGE, 3.0), Map.entry(DENSITY, 2.5),
 			Map.entry(BREACH, 0.6), Map.entry(WIND_BURST, 16.0), Map.entry(IMPALING, 12.5),
 			Map.entry(LOYALTY, 3.0), Map.entry(RIPTIDE, 3.0), Map.entry(POWER, 1.5),
@@ -119,7 +119,7 @@ public final class VanillaRanks {
 			Map.entry(LUCK_OF_THE_SEA, 3.0), Map.entry(LURE, 15.0), Map.entry(MENDING, 2.0));
 	/** What one-level vanilla enchantments do, in the sheet's unit: Silk Touch always works. */
 	private static final Map<String, Double> ONE_LEVEL_VALUE = Map.of("aqua_affinity", 1.0, "channeling", 1.0, "infinity", 1.0, "silk_touch", 1.0,
-			"mending", 2.0, "flame", 5.0, "multishot", 1.0);
+			"mending", 2.0, "flame", 0.225, "multishot", 1.0);
 	/** Enchantments whose rank is a level plus a chance of one more: 0.3 Fortune per rank, so Fortune V is II and a 50% chance of III. */
 	private static final Set<ResourceKey<Enchantment>> FRACTIONAL = Set.of(FORTUNE, LOOTING, LUCK_OF_THE_SEA);
 	/** Multishot: at most two extra arrows, in a cluster this many degrees wide, each dealing this share of the damage. */
@@ -149,6 +149,9 @@ public final class VanillaRanks {
 		} else if (key.equals(SILK_TOUCH)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.BLOCK_EXPERIENCE).clear();
 			builder.withEffect(EnchantmentEffectComponents.BLOCK_EXPERIENCE, new MultiplyValue(LevelBasedValue.lookup(SILK_TOUCH_XP, LevelBasedValue.constant(1))));
+		} else if (key.equals(FIRE_ASPECT)) {
+			// Elements sets the target on fire
+			accessor.primordial$effects(EnchantmentEffectComponents.POST_ATTACK).clear();
 		} else if (key.equals(CHANNELING)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.POST_ATTACK).clear();
 			accessor.primordial$effects(EnchantmentEffectComponents.HIT_BLOCK).clear();
@@ -422,10 +425,9 @@ public final class VanillaRanks {
 		return 0;
 	}
 
-	/** Flame: a burning arrow sets its target alight for the rank's seconds. */
+	/** Flame: a burning arrow sets its target alight for as long as the Fire element lasts. */
 	public static float flameSeconds(AbstractArrow arrow, float seconds) {
-		int flame = rank(arrow.getWeaponItem(), FLAME);
-		return flame > 0 ? (float) value(FLAME, flame) : seconds;
+		return rank(arrow.getWeaponItem(), FLAME) > 0 ? (float) PrimordialConfig.get().combat().fireSeconds() : seconds;
 	}
 
 	/**

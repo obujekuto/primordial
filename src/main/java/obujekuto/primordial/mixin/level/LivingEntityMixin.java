@@ -82,7 +82,7 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 	/**
 	 * No Fabric event can change damage, so Rare and stronger, and Brutal attackers scale it here.
 	 * Reflected damage (Thorned, Spiked, Thorns) is already a share of a scaled hit, so only a mark on its target adds
-	 * to it. An element hit is a share of a physical one that has the mark's bonus in it.
+	 * to it. An element is a share of a hit that has the mark's bonus in it.
 	 */
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float primordial$scaleDamage(float amount, @Local(argsOnly = true) DamageSource source) {
@@ -131,15 +131,15 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 		}
 	}
 
-	/** Grievous: no healing above half health near a Grievous mob. */
+	/** Poison weakens healing. Grievous: none above half health near a Grievous mob. */
 	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
 	private float primordial$grievous(float amount) {
-		return obujekuto.primordial.mob.MobAbilities.grievous(amount, (LivingEntity) (Object) this);
+		return obujekuto.primordial.mob.MobAbilities.grievous(Elements.healing(amount, (LivingEntity) (Object) this), (LivingEntity) (Object) this);
 	}
 
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
 	private MobEffectInstance primordial$resilient(MobEffectInstance effect) {
-		return Elements.shortenEffect(ItemEffects.resilient(effect, (LivingEntity) (Object) this), (LivingEntity) (Object) this);
+		return Elements.shortenEffect(effect, (LivingEntity) (Object) this);
 	}
 
 	/** Poisonproof, Witherproof and Frostproof mobs never get their element's effect. */
@@ -149,6 +149,12 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 		if (element != null && Elements.keepsOff((LivingEntity) (Object) this, element)) {
 			cir.setReturnValue(false);
 		}
+	}
+
+	/** Frost brings its own slowness in place of vanilla's, which grows while something freezes. */
+	@ModifyExpressionValue(method = "updateFrozenEffectMovementSpeedPenalty", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getTicksFrozen()I"))
+	private int primordial$frostSlowness(int ticksFrozen) {
+		return Elements.replacesFreezing((LivingEntity) (Object) this) ? 0 : ticksFrozen;
 	}
 
 	/** Fireproof mobs never catch fire. */

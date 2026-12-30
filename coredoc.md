@@ -169,13 +169,25 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 
 Besides the physical hit there are four elements: fire, frost, poison and wither.
 
-- A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add a hit of that element on top of each physical hit. A weapon holds only one of these enchantments. A mob's main element hits in full and a second one deals a third (`secondary_element_share`).
-- A weapon's element adds 5% of the hit per rank, 50% at X (frost half that, since it also slows).
+- A weapon's element enchantment (Fire Aspect or Flame, Frostbitten, Venomous, Withering) and a mob's element modifier (Fiery, Frostbitten, Venomous, Withering) add nothing to the hit itself. They start damage over time, worth a share of the health the hit took after armor. A weapon holds only one of these enchantments. A mob's main element counts in full and a second one a third (`secondary_element_share`).
+
+| Element | Weapon, per rank | Weapon, rank X | Mob | Lasts | Extra, at rank X and from mobs |
+|---|---:|---:|---:|---:|---|
+| Poison | 7% | 70% | 80% | 6 s | The target heals 50% less, from anything. Never kills |
+| Fire | 4.5% | 45% | 75% | 6 s | A burning mob lights up to 3 hostile mobs it touches |
+| Wither | 6% | 60% | 80% | 12 s | Almost nothing is immune |
+| Frost | 2.5% | 25% | 30% | 12 s | 20% slower movement, 30% slower attacks |
+
+- The damage comes once a second, through armor and the hurt cooldown, and doesn't use that cooldown up. Every hit runs its own timer, so fast and slow weapons both get their full share. Different elements run together.
+- The healing cut and the slowness grow by a tenth per rank. The strongest hit counts; they don't add up. The attack slowness on a player is always the full 30%, because it belongs to the Freezing effect.
+- Fire that spread doesn't spread again. It never reaches players, villagers, pets or animals, and never sets blocks alight.
+- The target shows vanilla's flames, Poison, Wither or Freezing. While an element runs, it replaces vanilla's own damage of that effect. Losing the effect ends the element: water or rain puts out fire, milk ends the rest.
+- Mobs have no attack speed, so frost makes them skip part of their goals' ticks. Mobs with a brain, such as piglins, only move slower.
+- The shares are balanced so the four score about the same on a tough mob: total damage, less for a slow one, times the extra effect and the share of mob kinds it works on.
 - Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by 75%.
-- Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, while the element that follows the hit stays whole. It doesn't roll on the Ender Dragon, Wither or Warden.
+- Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, and the element that follows is smaller with it. It doesn't roll on the Ender Dragon, Wither or Warden.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage (at most 80%, `resistance_cap`) and shorten its effect. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. Melee and Projectile Protection take the same share off the hit's knockback. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
-- Poison never kills. Frost hits lightly but slows attacks while the target is Freezing.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage and its extra (at most 80%, `resistance_cap`), and shorten Poison, Wither and Freezing from other causes, such as potions. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. Melee and Projectile Protection take the same share off the hit's knockback. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
 
 ---
 
@@ -296,13 +308,14 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 
 ### Health and damage
 
-Common and Uncommon mobs have vanilla health and damage; their modifiers change them. Rare and stronger mobs are tougher:
+Common mobs have vanilla health and damage. Every rarity above is tougher, before modifiers:
 
 | Rarity | Health | At least | Damage |
 |---|---:|---:|---:|
-| Rare | ×2 | 60 | ×1.2 |
-| Epic | ×3 | 150 | ×1.4 |
-| Legendary | ×6 | 600 | ×1.6 |
+| Uncommon | ×1.5 | | ×1.1 |
+| Rare | ×2 | 60 | ×1.25 |
+| Epic | ×3 | 150 | ×1.5 |
+| Legendary | ×6 | 600 | ×1.8 |
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 
@@ -543,7 +556,7 @@ Primordial uses the vanilla **Freezing** status effect (`minecraft:freezing`, ad
 
 - **A Freezing body gets the effect.** At a body temperature of −20 °C or colder the player has the Freezing effect for as long as they stay there.
 - **Insulation decides Freezing, not leather.** Primordial removes the vanilla rule that any leather armor piece cancels the effect. A Freezing hit from a mob lasts less the better the player is insulated: a full leather set's insulation (after wetness) stops it entirely (`freezing_insulation`).
-- A Freezing hit (the **Frostbitten** mob modifier) also lowers the victim's body temperature by 10 °C at once, so the attack actually chills the player rather than only applying a debuff.
+- A Freezing hit (the **Frostbitten** mob modifier) also lowers the victim's body temperature by 10 °C at once, at most once every 5 seconds (`freezing_hit_cooldown`), so the attack actually chills the player rather than only applying a debuff.
 - While the Freezing effect is active, the body warms up half as fast (`freezing_slows_warming`).
 - Freeze damage to players is scaled by `temperature_damage`.
 
@@ -984,7 +997,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Marking | The bite marks its target, which takes more damage from everyone, the owner included |
 | Sharpness | Stronger bite |
 | Stunning | The bite may stun |
-| Frostbitten, Venomous, Withering | The bite adds that element, one per armor |
+| Frostbitten, Venomous, Withering | The bite starts that element, one per armor |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
 | Melee, Projectile and Blast Protection | Less of that damage, and less knockback from it |

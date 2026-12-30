@@ -49,6 +49,22 @@ public class MobMixin {
 		}
 	}
 
+	/** Frost: goals skip some of their ticks, so attacks come slower. */
+	@WrapOperation(method = "serverAiStep", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/ai/goal/GoalSelector;tickRunningGoals(Z)V", ordinal = 1))
+	private void primordial$frost(GoalSelector goals, boolean all, Operation<Void> original) {
+		if (!obujekuto.primordial.item.Elements.skipsGoals((Mob) (Object) this)) {
+			original.call(goals, all);
+		}
+	}
+
+	@WrapOperation(method = "serverAiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/goal/GoalSelector;tick()V", ordinal = 1))
+	private void primordial$frost(GoalSelector goals, Operation<Void> original) {
+		if (!obujekuto.primordial.item.Elements.skipsGoals((Mob) (Object) this)) {
+			original.call(goals);
+		}
+	}
+
 	@Inject(method = "aiStep", at = @At("TAIL"))
 	private void primordial$tickModifiers(CallbackInfo ci) {
 		Mob self = (Mob) (Object) this;

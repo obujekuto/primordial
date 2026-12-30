@@ -6,7 +6,6 @@
 	"heat_stroke_interval": 40,
 	"heat_stroke_min": 1.5,
 	"heat_stroke_max": 2,
-	"freezing_hit_seconds": 7,
 	"freezing_hit_cooldown": 5,
 	"env_snowy": -40,
 	"comfortable": 15,

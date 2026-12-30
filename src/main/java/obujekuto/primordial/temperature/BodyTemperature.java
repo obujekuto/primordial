@@ -193,13 +193,15 @@ public final class BodyTemperature {
 	}
 
 	/** A Freezing hit on a player chills the body and lasts less the better they're insulated: shortest at a full leather set's insulation. */
-	public static int freezingHit(LivingEntity victim, int ticks) {
+	public static int freezingHit(LivingEntity victim, int ticks, boolean chill) {
 		if (!(victim instanceof ServerPlayer player) || !PrimordialConfig.get().systems().temperature()) {
 			return ticks;
 		}
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
-		player.setAttached(PrimordialData.PLAYER, data.withTemperature(Math.max(-100, data.temperature() + config.freezingHitChill())));
+		if (chill) {
+			player.setAttached(PrimordialData.PLAYER, data.withTemperature(Math.max(-100, data.temperature() + config.freezingHitChill())));
+		}
 		double leather = LEATHER.stream().mapToInt(id -> PrimordialConfig.get().insulation().getOrDefault(id, 0)).sum();
 		double share = leather > 0 ? Math.clamp(effectiveInsulation(player) / leather, 0, 1) : 0;
 		return (int) Math.round(ticks * (1 - config.freezingInsulation() * share));

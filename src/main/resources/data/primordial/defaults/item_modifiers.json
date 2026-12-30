@@ -617,10 +617,10 @@
 	},
 	"frostbitten": {
 		"name": "Frostbitten",
-		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Frost Damage",
+		"description": "Freezes the target over 12 s and slows its movement and attacks",
+		"min": 0.025,
+		"max": 0.25,
+		"unit": "{}% Frost Damage",
 		"enabled": true,
 		"items": [
 			"sword",
@@ -655,10 +655,10 @@
 	},
 	"venomous": {
 		"name": "Venomous",
-		"description": "Adds Poison damage to hits and applies Poison",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Poison Damage",
+		"description": "Poisons the target over 6 s. It heals less, but poison never kills",
+		"min": 0.07,
+		"max": 0.7,
+		"unit": "{}% Poison Damage",
 		"enabled": true,
 		"items": [
 			"sword",
@@ -694,10 +694,10 @@
 	},
 	"withering": {
 		"name": "Withering",
-		"description": "Adds Wither damage to hits and applies Wither",
-		"min": 0.05,
-		"max": 0.5,
-		"unit": "+{}% Wither Damage",
+		"description": "Withers the target over 12 s",
+		"min": 0.06,
+		"max": 0.6,
+		"unit": "{}% Wither Damage",
 		"enabled": true,
 		"items": [
 			"sword",

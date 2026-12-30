@@ -89,7 +89,7 @@ public class MobModifierGameTest {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "armored", "hulking", "shielded");
 		double baseArmor = zombie.getAttribute(Attributes.ARMOR).getBaseValue();
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.ARMOR), baseArmor + value("armored"), Component.literal("armor"));
-		helper.assertValueEqual(zombie.getMaxHealth(), (float) (20 * (1 + value("hulking"))), Component.literal("hulking health"));
+		helper.assertValueEqual(zombie.getMaxHealth(), (float) (20 * (obujekuto.primordial.core.config.PrimordialConfig.get().danger().healthMultUncommon() + value("hulking"))), Component.literal("hulking health"));
 		helper.assertValueEqual(zombie.getAttributeValue(Attributes.SCALE), 1 + value("hulking") / 2, Component.literal("hulking scale"));
 		helper.assertValueEqual(zombie.getAbsorptionAmount(), (float) (value("shielded") * zombie.getMaxHealth()), Component.literal("shield"));
 
@@ -108,11 +108,11 @@ public class MobModifierGameTest {
 		IronGolem golem = golem(helper);
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
-		// brutal raises the hit, then venomous follows with a share of that as poison
-		double hit = 2 * (1 + value("brutal"));
-		close(helper, before - golem.getHealth(), hit * (1 + value("venomous")), "brutal and poison damage");
+		// brutal and Uncommon raise the hit, venomous adds nothing at once
+		double hit = 2 * (1 + value("brutal")) * obujekuto.primordial.core.config.PrimordialConfig.get().danger().damageMultUncommon();
+		close(helper, before - golem.getHealth(), hit, "brutal");
 		helper.assertTrue(golem.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
-		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), (int) Math.round(20 * (2 + 4 * value("venomous"))), Component.literal("poison ticks"));
+		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), 122, Component.literal("poison ticks"));
 		close(helper, zombie.getHealth(), 5 + hit * value("vampiric"), "vampiric heal");
 		helper.succeed();
 	}
@@ -177,7 +177,7 @@ public class MobModifierGameTest {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "fiery");
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 4);
 		// half of 4, then the zombie's own armor takes a little more off
-		helper.assertTrue(zombie.getHealth() >= 18 && zombie.getHealth() < 18.2, Component.literal("half fire damage: " + zombie.getHealth()));
+		helper.assertTrue(zombie.getHealth() >= zombie.getMaxHealth() - 2 && zombie.getHealth() < zombie.getMaxHealth() - 1.8, Component.literal("half fire damage: " + zombie.getHealth()));
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
 		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1);
 		helper.assertTrue(pig.getRemainingFireTicks() > 0, Component.literal("pig ignited"));
@@ -229,7 +229,7 @@ public class MobModifierGameTest {
 	@GameTest
 	public void summonerCallsCopiesBelowHalfHealth(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "summoner");
-		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 12);
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 18);
 		helper.assertTrue(zombie.getAttached(PrimordialData.MOB).summoned(), Component.literal("marked as summoned"));
 		var zombies = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(5));
 		int copies = (int) obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get("summoner").value();
@@ -247,7 +247,7 @@ public class MobModifierGameTest {
 	@GameTest
 	public void summonedCopiesDealHalfDamage(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "summoner");
-		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 12);
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 18);
 		Zombie copy = helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(5), other -> other != zombie).getFirst();
 		float[] lost = new float[2];
 		Zombie[] attackers = {copy, helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1))};

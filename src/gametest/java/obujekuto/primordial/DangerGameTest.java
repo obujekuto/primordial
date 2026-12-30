@@ -221,7 +221,7 @@ public class DangerGameTest {
 	public void raritiesHaveAMinimumHealth(GameTestHelper helper) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		MobRarity.assign(zombie, new MobData(Rarity.UNCOMMON, List.of()));
-		helper.assertValueEqual(zombie.getMaxHealth(), 20f, Component.literal("Uncommon"));
+		helper.assertValueEqual(zombie.getMaxHealth(), 30f, Component.literal("Uncommon"));
 		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of()));
 		helper.assertValueEqual(Math.round(zombie.getMaxHealth()), 60, Component.literal("Rare"));
 		MobRarity.assign(zombie, new MobData(Rarity.EPIC, List.of()));

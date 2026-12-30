@@ -68,19 +68,19 @@ public class ItemEffectGameTest {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "venomous"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 44, Component.literal("2.2 seconds of Poison at rank I"));
+		helper.assertValueEqual(pig.getEffect(MobEffects.POISON).getDuration(), 122, Component.literal("6 seconds of Poison"));
 		helper.succeed();
 	}
 
 	@GameTest
-	public void freezingHitsHaveACooldown(GameTestHelper helper) {
+	public void everyFreezingHitFreezes(GameTestHelper helper) {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "frostbitten"));
 		Pig pig = pig(helper);
 		pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
 		helper.assertTrue(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing applied"));
 		pig.removeEffect(MobEffects.FREEZING);
 		helper.assertTrue(pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 3), Component.literal("second hit lands"));
-		helper.assertFalse(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again within the cooldown"));
+		helper.assertTrue(pig.hasEffect(MobEffects.FREEZING), Component.literal("Freezing again"));
 		helper.succeed();
 	}
 
@@ -179,7 +179,7 @@ public class ItemEffectGameTest {
 		});
 	}
 
-	@GameTest(maxTicks = 40)
+	@GameTest(maxTicks = 200)
 	public void marksCountOnceForElementHits(GameTestHelper helper) {
 		ServerPlayer marker = playerHolding(helper, TestItems.enchanted(helper, Items.BOW, 10, "marking"));
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 10, "venomous"));
@@ -187,8 +187,10 @@ public class ItemEffectGameTest {
 		pig.hurtServer(helper.getLevel(), marker.damageSources().playerAttack(marker), 1);
 		helper.runAfterDelay(20, () -> {
 			pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
-			helper.assertTrue(Math.abs(pig.getMaxHealth() - pig.getHealth() - 1 - 3.9) < 1e-3, Component.literal("2 physical and 1 poison, both 30% higher, health " + pig.getHealth()));
-			helper.succeed();
+			helper.runAfterDelay(130, () -> {
+				helper.assertTrue(Math.abs(pig.getMaxHealth() - pig.getHealth() - 1 - 2.6 * 1.7) < 1e-2, Component.literal("2 physical and 70% of it as poison, both 30% higher, health " + pig.getHealth()));
+				helper.succeed();
+			});
 		});
 	}
 

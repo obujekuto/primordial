@@ -95,7 +95,7 @@ public class WolfGameTest {
 		helper.assertTrue(target.hasEffect(MobEffects.GLOWING), Component.literal("the bite marks"));
 		helper.assertTrue(Math.abs(ItemEffects.markedDamage(10, target) - 13) < 1e-4, Component.literal("everyone hits a marked target 30% harder"));
 		float lost = target.getMaxHealth() - target.getHealth();
-		helper.assertTrue(lost > 8, Component.literal("4 bite, 4 Sharpness and poison: " + lost));
+		helper.assertTrue(lost >= 8 && target.hasEffect(MobEffects.POISON), Component.literal("4 bite, 4 Sharpness, and poison to come: " + lost));
 		helper.succeed();
 	}
 

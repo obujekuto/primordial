@@ -692,8 +692,8 @@
 	},
 	"fiery": {
 		"name": "Fiery",
-		"description": "Adds Fire damage to hits and sets the target on fire",
-		"value": 0.7,
+		"description": "Hits burn the target over 6 s",
+		"value": 0.75,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -734,8 +734,8 @@
 	},
 	"frostbitten": {
 		"name": "Frostbitten",
-		"description": "Adds Frost damage to hits and applies the vanilla Freezing effect",
-		"value": 0.7,
+		"description": "Hits freeze the target over 12 s and slow its movement and attacks",
+		"value": 0.3,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -940,8 +940,8 @@
 	},
 	"venomous": {
 		"name": "Venomous",
-		"description": "Adds Poison damage to hits and applies Poison",
-		"value": 0.7,
+		"description": "Hits poison the target over 6 s. It heals less, but poison never kills",
+		"value": 0.8,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
@@ -2073,8 +2073,8 @@
 	},
 	"withering": {
 		"name": "Withering",
-		"description": "Adds Wither damage to hits and applies Wither",
-		"value": 0.7,
+		"description": "Hits wither the target over 12 s",
+		"value": 0.8,
 		"unit": "% of hit",
 		"enabled": true,
 		"mobs": [
