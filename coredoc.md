@@ -1120,6 +1120,8 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (pie, cake) or an eighth of one (soups and stews, which stack to 8, `soup_stack` in `world.json`) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
 
+Every food's tooltip has a row of hunger icons and a gold row of saturation icons, two points an icon, rounded to half an icon. Cake shows one slice and `×7`. The rows are vanilla's own sprites as text, added only to the copy of an item that is sent to clients (`FoodTooltip`): the stacks on the server stay plain, so food stacks as before, and `/primordial reload` updates the rows. The copy also carries our values in its food component, which AppleSkin reads. The creative menu is made by the client, so food there has no rows until it is in the inventory.
+
 | Food | Vanilla (hunger / saturation) | Primordial | Regeneration (s) | Why |
 |---|---|---|---:|---|
 | Apple | 4 / 2.4 | 4 / 2.4 |  | From leaves; hard to farm |

@@ -12,6 +12,7 @@
 			"obujekuto.primordial.BrokenItemGameTest",
 			"obujekuto.primordial.DangerGameTest",
 			"obujekuto.primordial.DataGameTest",
+			"obujekuto.primordial.FoodGameTest",
 			"obujekuto.primordial.ItemEffectGameTest",
 			"obujekuto.primordial.ItemModifierGameTest",
 			"obujekuto.primordial.LootGameTest",

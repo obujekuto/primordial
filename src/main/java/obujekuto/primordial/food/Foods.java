@@ -19,6 +19,7 @@ import obujekuto.primordial.core.config.PrimordialConfig;
  */
 public final class Foods {
 	private static final Set<Item> SOUPS = Set.of(Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW);
+	static final FoodProperties VANILLA_CAKE_SLICE = new FoodProperties(2, 0.4f, false);
 
 	private Foods() {
 	}
@@ -34,6 +35,10 @@ public final class Foods {
 	public static FoodProperties of(Item item, FoodProperties vanilla) {
 		FoodValues values = PrimordialConfig.get().food().get(BuiltInRegistries.ITEM.getKey(item).toString());
 		return values == null ? vanilla : new FoodProperties(values.nutrition(), (float) values.saturation(), vanilla.canAlwaysEat());
+	}
+
+	static boolean isRebalanced(Item item) {
+		return PrimordialConfig.get().food().containsKey(BuiltInRegistries.ITEM.getKey(item).toString());
 	}
 
 	/** Regeneration I for the food's regen seconds; a longer one already running stays. */

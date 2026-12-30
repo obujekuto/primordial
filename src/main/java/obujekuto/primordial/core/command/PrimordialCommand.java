@@ -174,6 +174,8 @@ public final class PrimordialCommand {
 		}
 		config.warnings().forEach(Primordial.LOGGER::warn);
 		source.sendSuccess(() -> Component.literal("Config reloaded"), true);
+		// food tooltips show values from the config
+		source.getServer().getPlayerList().getPlayers().forEach(player -> player.containerMenu.sendAllDataToRemote());
 		// enchantments are built once at server start
 		List<String> restart = new ArrayList<>();
 		if (before.enchanting().maxRank() != config.enchanting().maxRank()) {

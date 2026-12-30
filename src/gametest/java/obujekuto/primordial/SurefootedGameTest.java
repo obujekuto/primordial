@@ -38,7 +38,7 @@ public class SurefootedGameTest {
 	}
 
 	/** What the player's client was sent since the last call, bundles unpacked. */
-	private static List<Object> sent(ServerPlayer player) {
+	static List<Object> sent(ServerPlayer player) {
 		try {
 			var connection = ServerCommonPacketListenerImpl.class.getDeclaredField("connection");
 			connection.setAccessible(true);
