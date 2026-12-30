@@ -13,6 +13,7 @@ public record WorldConfig(
 		boolean phantomInsomnia,
 		boolean dragonElytra,
 		boolean sleepClearsWeather,
+		@Range(min = 1, max = 99) int soupStack,
 		@Range(min = 1, max = 1440) double dayMinutes,
 		@Range(min = 1, max = 1440) double nightMinutes,
 		boolean anvilFreeRepairs,
@@ -20,9 +21,5 @@ public record WorldConfig(
 		@Range(min = 0, max = 1) double killerBunnyChance,
 		@Range(min = 0, max = 1) double killerBunnyMinDanger,
 		boolean dogsKeepUp,
-		boolean ownersHurtDogs,
-		boolean plantsHurtDogs,
-		@Range(min = 0, max = 1440) double dogHealMinutes,
-		boolean wolfArmorSoftensHits,
 		boolean dogArmorMending) {
 }

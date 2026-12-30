@@ -596,7 +596,27 @@
 		"spring_autumn_clear_weather": {
 			"name": "Clear weather in spring and autumn",
 			"unit": "×",
-			"notes": "Shorter clear spells between rains. Summer and winter keep vanilla weather"
+			"notes": "Shorter clear spells between rains"
+		},
+		"rain_min_days": {
+			"name": "Rain lasts, shortest",
+			"unit": "days",
+			"notes": "1 day = 20 minutes"
+		},
+		"rain_max_days": {
+			"name": "Rain lasts, longest",
+			"unit": "days",
+			"notes": "1 day = 20 minutes"
+		},
+		"clear_min_days": {
+			"name": "Clear weather between rains, shortest",
+			"unit": "days",
+			"notes": "1 day = 20 minutes"
+		},
+		"clear_max_days": {
+			"name": "Clear weather between rains, longest",
+			"unit": "days",
+			"notes": "1 day = 20 minutes"
 		},
 		"seasonal_day_length": {
 			"name": "Seasonal day length",
@@ -758,6 +778,10 @@
 			"name": "Sleeping clears the weather",
 			"unit": "1 = yes"
 		},
+		"soup_stack": {
+			"name": "Soups and stews per stack",
+			"unit": "items"
+		},
 		"day_minutes": {
 			"name": "Day length",
 			"unit": "min",
@@ -792,25 +816,6 @@
 			"name": "Dogs keep up with their owner",
 			"unit": "1 = yes",
 			"notes": "Standing dogs follow through portals and any distance, once the owner stands on the ground"
-		},
-		"owners_hurt_dogs": {
-			"name": "Dogs can be hurt by their owner",
-			"unit": "1 = yes",
-			"notes": "Hits, arrows and explosions"
-		},
-		"plants_hurt_dogs": {
-			"name": "Dogs can be hurt by cactus and berry bushes",
-			"unit": "1 = yes"
-		},
-		"dog_heal_minutes": {
-			"name": "Dogs heal fully in",
-			"unit": "min",
-			"notes": "Starts after 10 s without being hurt; 0 = off"
-		},
-		"wolf_armor_softens_hits": {
-			"name": "Wolf armor softens the hits it takes",
-			"unit": "1 = yes",
-			"notes": "Its armor points and protections save durability; vanilla loses it all"
 		},
 		"dog_armor_mending": {
 			"name": "Mending repairs a dog's armor",

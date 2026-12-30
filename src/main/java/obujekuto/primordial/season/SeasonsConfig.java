@@ -10,5 +10,9 @@ public record SeasonsConfig(
 		@Range(min = 0, max = 1) double springTwinChance,
 		@Range(min = 0, max = 1) double winterNightSpawns,
 		@Range(min = 0.1, max = 1) double springAutumnClearWeather,
+		@Range(min = 0.01, max = 100) double rainMinDays,
+		@Range(min = 0.01, max = 100) double rainMaxDays,
+		@Range(min = 0.01, max = 100) double clearMinDays,
+		@Range(min = 0.01, max = 100) double clearMaxDays,
 		boolean seasonalDayLength) {
 }

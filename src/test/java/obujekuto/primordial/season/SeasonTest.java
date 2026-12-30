@@ -26,7 +26,7 @@ class SeasonTest {
 
 	@Test
 	void springAndAutumnRainMoreOften() {
-		SeasonsConfig config = new SeasonsConfig(24, 0, 1.5, 0.5, 0.25, 0.5, 0.5, false);
+		SeasonsConfig config = new SeasonsConfig(24, 0, 1.5, 0.5, 0.25, 0.5, 0.5, 0.25, 1, 0.5, 10, false);
 		assertEquals(0.5, Season.SPRING.clearWeather(config));
 		assertEquals(0.5, Season.AUTUMN.clearWeather(config));
 		assertEquals(1, Season.SUMMER.clearWeather(config));

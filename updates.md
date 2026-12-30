@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Less rain, plainer dogs (2026-12-30):** rain lasts 0.25 to 1 day, 0.5 to 10 days apart (Seasons rows on Settings). Dogs lost their
+  protection from their owner and cactus, their self-healing and the softer hits on wolf armor. Soups and stews stack to 8. Ironman names
+  start with a skull.
 - **Brewing rebalance (2026-12-30):** one ingredient per potion, three ranks and three longer durations, stacks of 16, mixing, unstable brews,
   seven new potions, Luck on loot, enchanting and brewing, and clerics that sell ingredients (coredoc section 25). New are the
   Brewing rows on Settings and the Potions sheet.

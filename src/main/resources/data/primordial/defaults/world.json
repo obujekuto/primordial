@@ -9,6 +9,7 @@
 	"phantom_insomnia": false,
 	"dragon_elytra": true,
 	"sleep_clears_weather": false,
+	"soup_stack": 8,
 	"day_minutes": 20,
 	"night_minutes": 10,
 	"anvil_free_repairs": true,
@@ -16,9 +17,5 @@
 	"killer_bunny_chance": 0.01,
 	"killer_bunny_min_danger": 0.25,
 	"dogs_keep_up": true,
-	"owners_hurt_dogs": false,
-	"plants_hurt_dogs": false,
-	"dog_heal_minutes": 3,
-	"wolf_armor_softens_hits": true,
 	"dog_armor_mending": true
 }

@@ -97,53 +97,21 @@ public class WolfGameTest {
 	}
 
 	@GameTest
-	public void wolfArmorSoftensHitsAndBreaks(GameTestHelper helper) {
-		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		ItemStack plain = new ItemStack(Items.WOLF_ARMOR);
-		ItemStack protective = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "melee_protection");
+	public void wolfArmorTakesHitsWholeAndBreaks(GameTestHelper helper) {
+		ItemStack armor = new ItemStack(Items.WOLF_ARMOR);
 		var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 2, 3));
 		MobRarity.assign(zombie, MobData.COMMON);
 		var hit = helper.getLevel().damageSources().mobAttack(zombie);
-		Wolf wolf = dog(helper, owner, plain);
-		Wolf guarded = dog(helper, owner, protective);
+		Wolf wolf = dog(helper, helper.makeMockServerPlayerInLevel(), armor);
 		// worn armor counts from the next tick
 		helper.runAfterDelay(2, () -> {
 			wolf.hurtServer(helper.getLevel(), hit, 20);
-			guarded.hurtServer(helper.getLevel(), hit, 20);
-			helper.assertTrue(plain.getDamageValue() < 20 && plain.getDamageValue() > 0, Component.literal("armor points save durability: " + plain.getDamageValue()));
-			helper.assertTrue(protective.getDamageValue() < plain.getDamageValue(), Component.literal("Melee Protection saves more: " + protective.getDamageValue()));
+			helper.assertValueEqual(armor.getDamageValue(), 20, Component.literal("durability lost"));
 			helper.assertValueEqual(wolf.getHealth(), wolf.getMaxHealth(), Component.literal("health behind armor"));
-			plain.setDamageValue(plain.getMaxDamage());
+			armor.setDamageValue(armor.getMaxDamage());
 			// harder than the last hit, so its cooldown lets the difference through
 			wolf.hurtServer(helper.getLevel(), hit, 40);
 			helper.assertTrue(wolf.getHealth() < wolf.getMaxHealth(), Component.literal("Broken armor takes no hits"));
-			helper.succeed();
-		});
-	}
-
-	@GameTest
-	public void ownersAndPlantsSpareDogs(GameTestHelper helper) {
-		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		ServerPlayer other = helper.makeMockServerPlayerInLevel();
-		Wolf wolf = dog(helper, owner, ItemStack.EMPTY);
-		wolf.setOrderedToSit(true);
-		var sources = helper.getLevel().damageSources();
-		helper.assertFalse(wolf.hurtServer(helper.getLevel(), sources.playerAttack(owner), 5), Component.literal("owner"));
-		helper.assertFalse(wolf.hurtServer(helper.getLevel(), sources.cactus(), 1), Component.literal("cactus"));
-		helper.assertTrue(wolf.isOrderedToSit(), Component.literal("keeps sitting"));
-		helper.assertTrue(wolf.hurtServer(helper.getLevel(), sources.playerAttack(other), 5), Component.literal("someone else"));
-		helper.succeed();
-	}
-
-	@GameTest(maxTicks = 400)
-	public void dogsHealOutOfAFight(GameTestHelper helper) {
-		Wolf wolf = dog(helper, helper.makeMockServerPlayerInLevel(), ItemStack.EMPTY);
-		wolf.setOrderedToSit(true);
-		wolf.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 10);
-		float hurt = wolf.getHealth();
-		helper.runAfterDelay(150, () -> helper.assertValueEqual(wolf.getHealth(), hurt, Component.literal("not yet")));
-		helper.runAfterDelay(300, () -> {
-			helper.assertTrue(wolf.getHealth() > hurt, Component.literal("healing"));
 			helper.succeed();
 		});
 	}
@@ -177,6 +145,20 @@ public class WolfGameTest {
 		orb.playerTouch(owner);
 		helper.assertValueEqual(armor.getDamageValue(), 0, Component.literal("30 durability from 10 XP"));
 		helper.assertValueEqual(owner.totalExperience, 10, Component.literal("the rest goes to the owner"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void farDogsGetNoMending(GameTestHelper helper) {
+		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "mending");
+		armor.setDamageValue(30);
+		Wolf wolf = dog(helper, owner, armor);
+		owner.snapTo(wolf.position().add(20, 0, 0));
+		owner.takeXpDelay = 0;
+		new ExperienceOrb(helper.getLevel(), owner.getX(), owner.getY(), owner.getZ(), 20).playerTouch(owner);
+		helper.assertValueEqual(armor.getDamageValue(), 30, Component.literal("20 blocks away"));
+		helper.assertValueEqual(owner.totalExperience, 20, Component.literal("the owner keeps it all"));
 		helper.succeed();
 	}
 

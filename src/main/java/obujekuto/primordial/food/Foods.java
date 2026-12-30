@@ -1,11 +1,16 @@
 package obujekuto.primordial.food;
 
+import java.util.Set;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
@@ -13,7 +18,16 @@ import obujekuto.primordial.core.config.PrimordialConfig;
  * missing from the file keep vanilla values. Cake counts per slice under minecraft:cake.
  */
 public final class Foods {
+	private static final Set<Item> SOUPS = Set.of(Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW);
+
 	private Foods() {
+	}
+
+	/** Soups and stews stack to {@code soup_stack}, set on every stack because a vanilla client only knows the items' own size of 1. */
+	public static void stackSoup(Holder<Item> item, PatchedDataComponentMap components) {
+		if (SOUPS.contains(item.value())) {
+			components.set(DataComponents.MAX_STACK_SIZE, PrimordialConfig.get().world().soupStack());
+		}
 	}
 
 	/** What eating {@code item} restores: its food.json values, or {@code vanilla}. */

@@ -41,7 +41,7 @@ public enum Season {
 		};
 	}
 
-	/** Spring and autumn shorten vanilla's clear spells between rains; summer and winter keep vanilla weather. */
+	/** Spring and autumn shorten the clear spells between rains. */
 	public double clearWeather(SeasonsConfig config) {
 		return this == SPRING || this == AUTUMN ? config.springAutumnClearWeather() : 1;
 	}

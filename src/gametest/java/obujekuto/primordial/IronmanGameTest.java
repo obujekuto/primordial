@@ -29,6 +29,7 @@ public class IronmanGameTest {
 		player.setExperienceLevels(20);
 		helper.assertTrue(player.getAttachedOrCreate(PrimordialData.PLAYER).ironman(), Component.literal("an Ironman after confirming"));
 		helper.assertValueEqual(player.getMaxHealth(), 10f, Component.literal("half health"));
+		helper.assertValueEqual(player.getDisplayName().getString(), "💀 " + player.getScoreboardName(), Component.literal("name"));
 		helper.assertValueEqual(player.getExperienceReward(helper.getLevel(), null), 0, Component.literal("an Ironman drops no XP"));
 
 		// respawning copies the player into a fresh one; mock players share a UUID, so copy by hand instead of PlayerList.respawn

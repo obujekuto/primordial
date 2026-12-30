@@ -29,7 +29,7 @@ import obujekuto.primordial.core.data.PrimordialData;
 /**
  * Ironman: a player's own opt-in, at level 1 or below. They live with {@code ironman_health_mult} of their max health,
  * and when they die all their items are destroyed and all their XP is lost, none of either dropped. Their name is dark
- * red, and the server hears when they fall (and how long they lasted, past an hour). Only an operator can turn it off.
+ * red behind a skull, and the server hears when they fall (and how long they lasted, past an hour). Only an operator can turn it off.
  */
 public final class Ironman {
 	private static final String TEAM = "primordial_ironman";
@@ -53,7 +53,7 @@ public final class Ironman {
 				long played = playTime(player);
 				long minutes = (played - player.getAttachedOrCreate(PrimordialData.PLAYER).ironmanSince()) / 20 / 60;
 				String lasted = minutes >= 60 ? " after " + minutes / 60 + "h " + minutes % 60 + "m" : "";
-				player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(player.getGameProfile().name()
+				player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal("💀 " + player.getGameProfile().name()
 						+ " fell as an Ironman" + lasted).withStyle(ChatFormatting.DARK_RED), false);
 				// the next life counts from here
 				player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withIronman(true, played));
@@ -114,7 +114,7 @@ public final class Ironman {
 	}
 
 	/**
-	 * The Ironman health cut, and a dark red name in the player list, chat and above the head through a vanilla team.
+	 * The Ironman health cut, and a skull and dark red name in the player list, chat and above the head through a vanilla team.
 	 * The health cut is not saved with the player, so a changed multiplier applies at the next join.
 	 */
 	private static void show(ServerPlayer player, boolean on) {
@@ -132,6 +132,7 @@ public final class Ironman {
 			team = scoreboard.addPlayerTeam(TEAM);
 			team.setColor(java.util.Optional.of(net.minecraft.world.scores.TeamColor.DARK_RED));
 		}
+		team.setPlayerPrefix(Component.literal("💀 "));
 		String name = player.getScoreboardName();
 		if (on) {
 			scoreboard.addPlayerToTeam(name, team);

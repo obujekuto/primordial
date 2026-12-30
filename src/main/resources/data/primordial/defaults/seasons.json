@@ -6,5 +6,9 @@
 	"spring_twin_chance": 0.25,
 	"winter_night_spawns": 0.5,
 	"spring_autumn_clear_weather": 0.5,
+	"rain_min_days": 0.25,
+	"rain_max_days": 1,
+	"clear_min_days": 0.5,
+	"clear_max_days": 10,
 	"seasonal_day_length": false
 }

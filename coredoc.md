@@ -609,7 +609,7 @@ Seasons are the main source of immersion and long-term planning.
 - Four seasons of at least 20 in-game days each. Default: **24 days**, three full moon cycles, so a season always changes on the same moon phase. A year is 96 days, at most 48 hours of play, and less in practice because players sleep through most nights. Season length is configurable, with a minimum of 20.
 - A 24-day winter is up to 12 hours of play without outdoor crops, so greenhouses and food storage are essential, not optional.
 - The season is shared by the whole server and shown on the scoreboard.
-- **Weather.** Spring and autumn rain more often: each clear spell between rains is drawn as in vanilla and then multiplied by `spring_autumn_clear_weather` (0.5), so it rains about 1.7 times as often. Summer and winter keep vanilla's cycle. The season also decides whether it rains or snows.
+- **Weather.** Rain lasts 0.25 to 1 day (`rain_min_days`, `rain_max_days`) and comes 0.5 to 10 days apart (`clear_min_days`, `clear_max_days`), rarer and shorter than in vanilla (0.5 to 1 and 0.5 to 7.5), since sleeping doesn't end it. These are vanilla days of 20 real minutes, so 5 to 20 minutes of rain and 10 to 200 without. Spring and autumn rain more often: their clear spells are multiplied by `spring_autumn_clear_weather` (0.5), so 0.25 to 5 days. The season also decides whether it rains or snows.
 
 ### What changes
 
@@ -662,7 +662,7 @@ An optional resource pack could add more later (custom sounds, seasonal textures
 
 Death works as in vanilla: items and some XP drop where you fell.
 
-**Ironman** is a player's own opt-in, only at level 1 or below: `/primordial ironman` explains it, and `/primordial ironman confirm` within 30 seconds turns it on. An Ironman has half max health; on death all their items are destroyed (armor and offhand included, whatever keepInventory says) and all their XP is lost, none of it dropped, and their name shows dark red so others can tell. The server hears when one falls, and how long that life lasted once it passes an hour (play time, so it survives relogs and restarts). Only an operator can turn it off.
+**Ironman** is a player's own opt-in, only at level 1 or below: `/primordial ironman` explains it, and `/primordial ironman confirm` within 30 seconds turns it on. An Ironman has half max health; on death all their items are destroyed (armor and offhand included, whatever keepInventory says) and all their XP is lost, none of it dropped, and their name shows dark red behind a skull (💀) so others can tell. The server hears when one falls, and how long that life lasted once it passes an hour (play time, so it survives relogs and restarts). Only an operator can turn it off.
 
 ### XP and enchanting
 
@@ -958,7 +958,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Frostbitten, Venomous, Withering | The bite adds that element, one per armor |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
-| Melee, Projectile and Blast Protection, Feather Falling | That damage wears the armor less |
+| Melee, Projectile and Blast Protection | Knocked back less by it |
 | Thorns | Hurts attackers |
 | Unbreaking | The armor lasts longer, tool-style |
 | Mending | Repairs with XP its owner picks up within 16 blocks, after their own gear |
@@ -967,15 +967,14 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-Wolf armor takes a hit whole, so its armor points, toughness and protections lower the durability the hit costs. Broken armor takes no hits: the wolf is hurt until it is repaired.
+As in vanilla, wolf armor takes a hit whole and loses as much durability as the hit's damage. Armor points, toughness and protections don't soften it, so Reinforced, Tough and Feather Falling do next to nothing on a wolf. Broken armor takes no hits: the wolf is hurt until it is repaired.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 
 - **Keeps up** (`dogs_keep_up`): a dog that isn't sitting, leashed or riding keeps its chunk loaded while its owner is online, like an ender pearl, so it teleports to them from any distance once they stand somewhere it can. It follows through portals and after a respawn too.
-- **Safe from its owner** (`owners_hurt_dogs`): their hits, arrows and explosions do nothing to it. Sweeps never did.
-- **Safe from plants** (`plants_hurt_dogs`): no damage from cactus and berry bushes.
-- **Heals** (`dog_heal_minutes`): from 10 s after the last hit, fully in 3 minutes. Grievous mobs hold it back like any healing.
-- **Softer hits on armor** (`wolf_armor_softens_hits`) and **Mending on the wolf** (`dog_armor_mending`), as above.
+- **Mending on the wolf** (`dog_armor_mending`), as above.
+
+Nothing else protects it: its owner's hits, arrows and explosions hurt it, and so does cactus. It heals only by being fed.
 
 ---
 
@@ -1114,14 +1113,14 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 ## 24. Food
 
-Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (stews, pie, cake) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
+Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (pie, cake) or an eighth of one (soups and stews, which stack to 8, `soup_stack` in `world.json`) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
 
 | Food | Vanilla (hunger / saturation) | Primordial | Regeneration (s) | Why |
 |---|---|---|---:|---|
 | Apple | 4 / 2.4 | 4 / 2.4 |  | From leaves; hard to farm |
 | Baked potato | 5 / 6 | 4 / 3 |  | Auto potato farm and smelter; stacks to 64 |
 | Beetroot | 1 / 1.2 | 1 / 1.2 |  | Raw crop |
-| Beetroot soup | 6 / 7.2 | 8 / 10 | 5 | Six beetroots and a bowl; one per slot |
+| Beetroot soup | 6 / 7.2 | 8 / 10 | 5 | Six beetroots and a bowl; stacks to 8 |
 | Bread | 5 / 6 | 4 / 4 |  | Villager wheat farms; one craft |
 | Cake | 2 / 0.4 | 3 / 3 | 3 | Per slice. Milk, sugar, eggs and wheat; placed as a block |
 | Carrot | 3 / 3.6 | 2 / 1.2 |  | Raw crop; villager farms |
@@ -1140,7 +1139,7 @@ Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey,
 | Melon slice | 2 / 1.2 | 1 / 0.6 |  | Fully automatic |
 | Mushroom stew | 6 / 7.2 | 7 / 8 | 3 | Mooshrooms give it for a bowl |
 | Pumpkin pie | 8 / 4.8 | 8 / 8 | 5 | Pumpkin, sugar and egg: three farms |
-| Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; one per slot |
+| Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; stacks to 8 |
 | Rotten flesh | 4 / 0.8 | 2 / 0.4 |  | Zombie farms drop stacks |
 | Sweet berries | 2 / 0.4 | 1 / 0.4 |  | Auto-harvested |
 
