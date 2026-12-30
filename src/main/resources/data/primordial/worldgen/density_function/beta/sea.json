@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "primordial:sea_size",
+    "base_height": {
+      "type": "primordial:beta_land",
+      "output": "base_height"
+    }
+  }
+}

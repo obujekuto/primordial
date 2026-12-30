@@ -12,6 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -20,6 +22,7 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import obujekuto.primordial.core.config.ConfigLoader;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -78,17 +81,17 @@ public class TerrainGameTest {
 		helper.succeed();
 	}
 
-	/** Counts biomes over 25,600 × 25,600 blocks of two worlds. */
+	/** Counts biomes over 12,800 × 12,800 blocks of eight worlds. */
 	@GameTest
 	public void everyBiomeIsFindable(GameTestHelper helper) {
 		var registries = helper.getLevel().registryAccess();
 		var beta = BetaTerrain.generator(vanilla(helper), registries);
 		Set<String> found = new HashSet<>();
-		for (long seed : new long[] {1, 42}) {
+		for (long seed = 1; seed <= 8; seed++) {
 			var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), seed, beta, HEIGHT);
 			var biomes = beta.getBiomeSource().createResolver(state.createClimateSampler(SamplerContext.builder().enableCaches().build()));
-			for (int x = -12800; x < 12800; x += 160) {
-				for (int z = -12800; z < 12800; z += 160) {
+			for (int x = -6400; x < 6400; x += 160) {
+				for (int z = -6400; z < 6400; z += 160) {
 					for (int y : List.of(160, 0, -40)) {
 						found.add(biomes.getNoiseBiome(x >> 2, y >> 2, z >> 2).getRegisteredName());
 					}
@@ -138,6 +141,49 @@ public class TerrainGameTest {
 			int top = beta.getBaseColumn(ground[0], ground[1], HEIGHT, state).findTopSolidBlockY();
 			helper.assertTrue(Math.abs(top - ground[2]) <= 1, Component.literal("ground at Y " + top + " instead of " + ground[2] + " at " + ground[0] + ", " + ground[1]));
 		}
+		helper.succeed();
+	}
+
+	/** Both spots are water: one in a sea about 1,000 blocks wide, one in a small bay. */
+	@GameTest
+	public void onlyLargeSeasAreOcean(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		var beta = BetaTerrain.generator(vanilla(helper), registries);
+		var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 42, beta, HEIGHT);
+		var biomes = beta.getBiomeSource().createCachingResolver(state);
+		helper.assertTrue(biomes.getNoiseBiome(-750 >> 2, 15, -700 >> 2).is(BiomeTags.IS_DEEP_OCEAN), Component.literal("large sea is deep ocean"));
+		helper.assertTrue(biomes.getNoiseBiome(-1600 >> 2, 15, -1650 >> 2).is(BiomeTags.IS_RIVER), Component.literal("small bay is river"));
+		helper.succeed();
+	}
+
+	/** A monument clears its square up to the surface, so shallows next to it would show straight walls. */
+	@GameTest
+	public void monumentsStandInDeepWater(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var registries = level.registryAccess();
+		var beta = BetaTerrain.generator(vanilla(helper), registries);
+		var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 42, beta, HEIGHT);
+		var climate = state.createClimateSampler(SamplerContext.builder().enableCaches().build());
+		var monument = registries.getOrThrow(BuiltinStructures.OCEAN_MONUMENT);
+		int found = 0;
+		for (int x = -96; x <= 96; x += 12) {
+			for (int z = -96; z <= 96; z += 12) {
+				var start = monument.value().generate(monument, level.dimension(), registries, beta, beta.getBiomeSource(), climate, state,
+						level.getStructureTemplateManager(), 42, new ChunkPos(x, z), HEIGHT, monument.value().biomes()::contains);
+				if (start == null) {
+					continue;
+				}
+				found++;
+				var box = start.getBoundingBox();
+				for (int side = 0; side <= 56; side += 8) {
+					for (int[] rim : new int[][] {{side, -1}, {side, 58}, {-1, side}, {58, side}}) {
+						int floor = beta.getBaseColumn(box.minX() + rim[0], box.minZ() + rim[1], HEIGHT, state).findTopSolidBlockY();
+						helper.assertTrue(floor < 55, Component.literal("sea floor at Y " + floor + " beside the monument at " + box.getCenter().toShortString()));
+					}
+				}
+			}
+		}
+		helper.assertTrue(found > 0, Component.literal("no monument in seed 42"));
 		helper.succeed();
 	}
 }

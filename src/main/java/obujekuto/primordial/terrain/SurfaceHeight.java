@@ -42,13 +42,9 @@ public record SurfaceHeight(DensityFunction density) implements DensityFunction 
 		return CODEC;
 	}
 
-	private record Known(int blockX, int blockZ, float height) {
-	}
-
-	/** Remembers heights: biomes, structures and water levels ask for the same spots over and over. Threads may overwrite each other's. */
-	private record Sampler(DensitySampler density, Known[] known) implements DensitySampler {
+	private record Sampler(DensitySampler density, ColumnCache heights) implements DensitySampler {
 		Sampler(DensitySampler density) {
-			this(density, new Known[1 << 16]);
+			this(density, new ColumnCache(4));
 		}
 
 		@Override
@@ -63,14 +59,10 @@ public record SurfaceHeight(DensityFunction density) implements DensityFunction 
 
 		@Override
 		public float sampleValue(SamplerContext context, int blockX, int blockY, int blockZ) {
-			int slot = Math.floorDiv(blockX, 4) & 255 | (Math.floorDiv(blockZ, 4) & 255) << 8;
-			Known found = known[slot];
-			if (found == null || found.blockX != blockX || found.blockZ != blockZ) {
-				int top = top(context, blockX, HALF, blockZ); // most land is above the middle, which saves reading the rest
-				found = new Known(blockX, blockZ, Math.max(top >= 0 ? top : top(context, blockX, 0, blockZ), 0));
-				known[slot] = found;
-			}
-			return found.height;
+			return heights.get(blockX, blockZ, (x, z) -> {
+				int top = top(context, x, HALF, z); // most land is above the middle, which saves reading the rest
+				return Math.max(top >= 0 ? top : top(context, x, 0, z), 0);
+			});
 		}
 
 		/** The highest solid block in the half that starts at {@code minY}, or -1. */

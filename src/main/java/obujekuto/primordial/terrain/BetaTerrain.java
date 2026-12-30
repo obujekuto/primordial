@@ -51,6 +51,8 @@ public final class BetaTerrain {
 	public static void register() {
 		register("beta_land", BetaLand.CODEC);
 		register("surface_height", SurfaceHeight.CODEC);
+		register("sea_size", SeaSize.CODEC);
+		register("deep_sea", DeepSea.CODEC);
 		register("biome_shape", BiomeShape.CODEC);
 	}
 

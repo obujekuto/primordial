@@ -24,9 +24,6 @@ public record BetaLand(Output output) implements DensityFunction {
 	public static final MapCodec<BetaLand> CODEC = Output.CODEC.fieldOf("output").xmap(BetaLand::new, BetaLand::output);
 	/** Beta's density is 128 times vanilla's. */
 	private static final double UNIT = 128;
-	/** Below this height the sea floor is stretched deeper, so the coasts keep Beta's shape. */
-	private static final double DEEPENED_BELOW = 56;
-	private static final double DEEPENING = 0.3;
 
 	public enum Output implements StringRepresentable {
 		PULL, BASE_HEIGHT;
@@ -73,12 +70,7 @@ public record BetaLand(Output output) implements DensityFunction {
 	/** @param baseHeight in cells of 8 blocks */
 	private record Column(double baseHeight, double hilliness) {
 		float pull(int blockY) {
-			double y = blockY;
-			if (y < DEEPENED_BELOW) {
-				double ocean = Math.clamp((62 - baseHeight * 8) / 2, 0, 1);
-				y = DEEPENED_BELOW - (DEEPENED_BELOW - y) * Mth.lerp(ocean, 1, DEEPENING);
-			}
-			double above = (y / 8 - baseHeight) * 12 / hilliness;
+			double above = (blockY / 8.0 - baseHeight) * 12 / hilliness;
 			return (float) (-(above < 0 ? above * 4 : above) / UNIT);
 		}
 	}
