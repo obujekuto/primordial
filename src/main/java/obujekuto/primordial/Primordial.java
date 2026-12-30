@@ -58,6 +58,7 @@ public class Primordial implements ModInitializer {
 		NuggetEconomy.register();
 		Travel.register();
 		WorldTweaks.register();
+		obujekuto.primordial.terrain.BetaTerrain.register();
 		KillRules.register();
 		Advancements.register();
 		Sidebar.register(); // its Danger line first

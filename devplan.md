@@ -43,6 +43,7 @@ obujekuto.primordial
 ├── enchanting/                  top rank and enchantments per item
 ├── temperature/                 environment temperature, body temperature and states, insulation, wetness, heat sources
 ├── season/                      calendar, crop and breeding rules, seasonal biome swapping, melting
+├── terrain/                     Beta 1.7.3 terrain in the Overworld
 ├── quest/                       Quest Books, task types and progress
 ├── patrol/                      pillager patrol composition
 ├── food/                        food values
@@ -61,6 +62,7 @@ src/main/resources/
 └── data/primordial/
     ├── defaults/                built-in default values (exported from modifiers.xlsx)
     ├── worldgen/biome/          seasonal biome variants (generated)
+    ├── worldgen/                Beta terrain: noise settings, density functions and caves
     ├── tags/                    biome and item tags, including the variants
     ├── advancement/             the three advancement tabs and recipe book unlocks (generated)
     ├── loot_table/              loot injections

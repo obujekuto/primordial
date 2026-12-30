@@ -1,0 +1,124 @@
+{
+  "sea_level": 63,
+  "disable_mob_generation": false,
+  "legacy_random_source": true,
+  "default_fluid": "minecraft:water",
+  "material_rule": "minecraft:overworld",
+  "noise": {
+    "min_y": -64,
+    "height": 384
+  },
+  "noise_router": {
+    "temperature": "minecraft:overworld/temperature",
+    "vegetation": "minecraft:overworld/vegetation",
+    "continents": "primordial:beta/continents",
+    "erosion": "primordial:beta/erosion",
+    "depth": "primordial:beta/depth",
+    "ridges": "primordial:beta/ridges",
+    "chunk_surface_level": "primordial:beta/surface_level",
+    "final_density": "primordial:beta/final_density"
+  },
+  "aquifers": {
+    "barrier": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_barrier",
+      "xz_scale": 1.0,
+      "y_scale": 0.5
+    },
+    "exclusion": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:sub",
+        "left": -0.225,
+        "right": "primordial:beta/erosion"
+      },
+      "right": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:sub",
+          "left": "primordial:beta/depth",
+          "right": 0.9
+        },
+        "right": 0.0
+      }
+    },
+    "fluid_level_floodedness": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:noise",
+        "noise": "minecraft:aquifer_fluid_level_floodedness",
+        "xz_scale": 1.0,
+        "y_scale": 0.67
+      },
+      "right": {
+        "type": "minecraft:gradient",
+        "axis": "y",
+        "from_coordinate": 0,
+        "from_value": 0.0,
+        "to_coordinate": 16,
+        "to_value": -2.0
+      }
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "xz_scale": 1.0,
+      "y_scale": 0.7142857142857143
+    },
+    "lava": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_lava",
+      "xz_scale": 1.0,
+      "y_scale": 1.0
+    },
+    "surface_level": "primordial:beta/surface_level"
+  },
+  "spawn_target": [
+    {
+      "primordial:beta/continents": [
+        -0.11,
+        1.0
+      ],
+      "primordial:beta/ridges": [
+        -1.0,
+        -0.16
+      ]
+    },
+    {
+      "primordial:beta/continents": [
+        -0.11,
+        1.0
+      ],
+      "primordial:beta/ridges": [
+        0.16,
+        1.0
+      ]
+    }
+  ],
+  "debug_functions": [
+    {
+      "function": "primordial:beta/height",
+      "label": "Beta Height"
+    },
+    {
+      "function": "primordial:beta/base_height",
+      "label": "Beta Base Height"
+    },
+    {
+      "function": "primordial:beta/continents",
+      "label": "Continents"
+    },
+    {
+      "function": "primordial:beta/erosion",
+      "label": "Erosion"
+    },
+    {
+      "function": "primordial:beta/ridges",
+      "label": "Ridges"
+    },
+    {
+      "function": "primordial:beta/depth",
+      "label": "Depth"
+    }
+  ]
+}

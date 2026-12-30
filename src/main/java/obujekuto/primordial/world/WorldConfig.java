@@ -21,5 +21,6 @@ public record WorldConfig(
 		@Range(min = 0, max = 1) double killerBunnyChance,
 		@Range(min = 0, max = 1) double killerBunnyMinDanger,
 		boolean dogsKeepUp,
-		boolean dogArmorMending) {
+		boolean dogArmorMending,
+		boolean betaTerrain) {
 }

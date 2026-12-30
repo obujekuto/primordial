@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:upscale",
+    "input": {
+      "type": "primordial:beta_land",
+      "output": "base_height"
+    },
+    "x": {
+      "cell_size": 4,
+      "mode": "interpolate_linear"
+    },
+    "y": {
+      "cell_size": 1,
+      "mode": "interpolate_linear"
+    },
+    "z": {
+      "cell_size": 4,
+      "mode": "interpolate_linear"
+    }
+  }
+}

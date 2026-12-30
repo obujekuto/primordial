@@ -35,7 +35,8 @@
 			"obujekuto.primordial.LauncherGameTest",
 			"obujekuto.primordial.MobAbilityGameTest",
 			"obujekuto.primordial.MobAttackGameTest",
-			"obujekuto.primordial.SurefootedGameTest"
+			"obujekuto.primordial.SurefootedGameTest",
+			"obujekuto.primordial.TerrainGameTest"
 		]
 	},
 	"depends": {

@@ -17,5 +17,6 @@
 	"killer_bunny_chance": 0.01,
 	"killer_bunny_min_danger": 0.25,
 	"dogs_keep_up": true,
-	"dog_armor_mending": true
+	"dog_armor_mending": true,
+	"beta_terrain": true
 }

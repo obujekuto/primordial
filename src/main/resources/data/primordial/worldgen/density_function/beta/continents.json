@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "primordial:biome_shape",
+    "output": "continents",
+    "height": "primordial:beta/height",
+    "broad_height": "primordial:beta/broad_height",
+    "base_height": "primordial:beta/base_height",
+    "continents": "minecraft:overworld/continents",
+    "erosion": "minecraft:overworld/erosion",
+    "ridges": "minecraft:overworld/ridges"
+  }
+}

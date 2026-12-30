@@ -821,6 +821,11 @@
 			"name": "Mending repairs a dog's armor",
 			"unit": "1 = yes",
 			"notes": "With XP the owner's own gear doesn't need, within 16 blocks"
+		},
+		"beta_terrain": {
+			"name": "Beta 1.7.3 terrain in the Overworld",
+			"unit": "1 = yes",
+			"notes": "Applies after a restart. Changing it in a world that has been played leaves cliffs where new chunks meet old ones. Worlds older than the mod keep their terrain"
 		}
 	},
 	"quests": {

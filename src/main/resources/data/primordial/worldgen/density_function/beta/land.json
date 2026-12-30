@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "primordial:beta_land",
+      "output": "pull"
+    },
+    "right": "minecraft:overworld/base_3d_noise"
+  }
+}

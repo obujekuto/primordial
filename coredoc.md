@@ -29,6 +29,7 @@ Primordial is a server-side Fabric mod that adds seasons, a survival temperature
 23. [Villager quests](#23-villager-quests)
 24. [Food](#24-food)
 25. [Brewing](#25-brewing)
+26. [Terrain](#26-terrain)
 
 The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`](modifiers.xlsx).
 
@@ -766,7 +767,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `chest_danger.json` | Danger per structure chest loot table |
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, dogs |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, dogs, Beta terrain |
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
 | `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
@@ -1231,3 +1232,19 @@ A Cleric sells everything of its level, so its trades cover most ingredients (`d
 | Master | Magma cream (6), ghast tear (10), dragon's breath (8, 2 per restock), bottle o' enchanting (3) |
 
 Blaze powder, rabbit's feet, echo shards and popped chorus fruit aren't sold, so the Nether, the deep dark and the End still matter.
+
+---
+
+## 26. Terrain
+
+The Overworld has the hills and caves of Beta 1.7.3 above Y 0 and today's caves, ores and deepslate below, with every current biome and structure (`beta_terrain` in `world.json`, on by default). The Nether and the End are untouched: the Nether's shape still is Beta's.
+
+- **Which worlds.** Worlds made with the mod installed. A world that already existed keeps its terrain, whatever the setting. Large Biomes, Amplified, flat and custom worlds are left alone.
+- **Turning it on or off** applies after a restart, to new chunks only. They won't line up with the old ones; the server log says so once.
+- **Shape.** The formula is Beta's, with Beta's order of random numbers, so a seed should give Beta's land. This hasn't been compared with a real Beta world. About two thirds is land, half of it below Y 70, and nothing reaches Y 128, which leaves the rest of the height for building. Sea level is today's Y 63, one lower than Beta's. The sea floor is deeper than Beta's far from the coast, for ocean structures.
+- **Caves.** Beta's caves run from the surface down to Y 0. Today's caves, with their biomes, water and lava, close between Y 24 and Y 8.
+- **Biomes** come from vanilla's own table and climate. Primordial only tells it how high, how hilly and how far from the sea the land is (`BiomeShape`): oceans lie in the sea, beaches on the shore, plateaus and windswept hills on high ground, slopes and peaks on the highest. Rivers are the small waters inland, as Beta had no rivers.
+- **Structures** generate about as often as in vanilla. An Ocean Monument moves up to 4 chunks to find water deep and wide enough, because Beta's seas are narrow.
+- **Speed.** New chunks take as long as vanilla's.
+
+Without the mod, a world opens with vanilla terrain in new chunks.
