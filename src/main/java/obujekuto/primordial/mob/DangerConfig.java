@@ -31,6 +31,7 @@ public record DangerConfig(
 		@Range(min = 0, max = 1) double damageEveningRare,
 		@Range(min = 0, max = 1) double damageEveningEpic,
 		@Range(min = 0, max = 1) double damageEveningLegendary,
+		@Range(min = 0, max = 1) double damageMinStep,
 		@Range(min = 0, max = 1) double legendaryMinDanger,
 		@Range(min = 0, max = 1000) double legendaryCooldownDays,
 		@Range(min = 0, max = 1000) int regionRareCap) {

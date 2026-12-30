@@ -206,19 +206,26 @@ public final class MobRarity {
 			return amount;
 		}
 		MobData data = attacker.getAttached(PrimordialData.MOB);
-		return data == null ? amount : (float) (amount * PrimordialConfig.get().danger().damageMult(data.rarity()) * evening(attacker, data.rarity(), source));
+		return data == null ? amount : (float) (amount * damageFactor(attacker, data.rarity(), source));
 	}
 
-	/** Pulls weak and strong mobs' hits toward their damage target, more the rarer they are. */
-	private static double evening(Mob attacker, Rarity rarity, DamageSource source) {
+	/**
+	 * The rarity's multiplier, with weak and strong mobs' hits pulled toward their damage target, more the rarer they
+	 * are. Every rarity hits at least damage_min_step harder than the one below.
+	 */
+	private static double damageFactor(Mob attacker, Rarity rarity, DamageSource source) {
 		var config = PrimordialConfig.get();
 		DamageTarget targets = config.damageTargets().get(BuiltInRegistries.ENTITY_TYPE.getKey(attacker.getType()).toString());
-		if (targets == null) {
-			return 1;
-		}
 		boolean melee = source.is(ItemEffects.MELEE);
-		double target = melee ? targets.meleeTarget() : source.is(DamageTypeTags.IS_PROJECTILE) ? targets.rangedTarget() : 0;
-		double hit = melee ? attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) : targets.rangedHit();
-		return target > 0 && hit > 0 ? Math.pow(target / hit, config.danger().damageEvening(rarity)) : 1;
+		double target = targets == null ? 0 : melee ? targets.meleeTarget() : source.is(DamageTypeTags.IS_PROJECTILE) ? targets.rangedTarget() : 0;
+		double hit = target == 0 ? 0 : melee ? attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) : targets.rangedHit();
+		double distance = target > 0 && hit > 0 ? target / hit : 1;
+		double factor = 1;
+		for (Rarity step : Rarity.values()) {
+			if (step != Rarity.COMMON && step.compareTo(rarity) <= 0) {
+				factor = Math.max(factor * (1 + config.danger().damageMinStep()), config.danger().damageMult(step) * Math.pow(distance, config.danger().damageEvening(step)));
+			}
+		}
+		return factor;
 	}
 }

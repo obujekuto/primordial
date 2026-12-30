@@ -341,7 +341,7 @@ Common mobs have vanilla health and damage. Every rarity above is tougher, befor
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 
-**Damage evens out with rarity** (Mob damage sheet, `damage_targets.json`), so a Legendary Zombie is a threat and a Legendary Vindicator isn't four times worse. Each mob has a target hit: 5 damage per second for melee and 3 for shots, times the seconds between its hits on Hard. Its hits are multiplied by (target / its own hit) ^ share, before difficulty and the multiplier above:
+**Damage evens out with rarity** (Mob damage sheet, `damage_targets.json`), so a Legendary Zombie is a threat and a Legendary Vindicator isn't four times worse. Each mob has a target hit: 5 damage per second for melee and 3 for shots, times the seconds between its hits on Hard. Its hits are multiplied by the multiplier above and (target / its own hit) ^ share. Every rarity hits at least 5% harder than the same mob one rarity lower (`damage_min_step`), on every difficulty:
 
 | Rarity | Share |
 |---|---:|
@@ -351,7 +351,19 @@ The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a 
 | Epic | 45% |
 | Legendary | 60% |
 
-For example, a Legendary Zombie's hit goes from 3 to 4.1 and a Legendary Vindicator's from 13 to 7.3, then both get ×1.6. A melee hit is compared with the mob's attack damage, so a better weapon still hits harder, but less so on rarer mobs. These keep their own damage and only get the multiplier: explosions (Creepers, Ghasts), magic (Witches, Evokers), Phantoms, Vexes, Shulkers, Breezes, nautiluses and neutral mobs. Bosses get neither.
+Hits before difficulty, for Common / Uncommon / Rare / Epic / Legendary:
+
+| Mob | Hit |
+|---|---|
+| Spider | 2 / 2.5 / 3.3 / 4.5 / 5.5 |
+| Zombie | 3 / 3.6 / 4.4 / 5.7 / 6.5 |
+| Enderman | 7 / 7.4 / 7.9 / 9.0 / 9.5 |
+| Wither Skeleton, Piglin with a sword | 8 / 8.4 / 8.8 / 9.7 / 10.2 |
+| Vindicator, Piglin Brute | 13 / 13.7 / 14.3 / 15.0 / 15.8 |
+| Ravager | 12 / 12.6 / 13.2 / 14.6 / 15.3 |
+| Skeleton's arrow | 4 / 4.7 / 5.6 / 7.2 / 8.2 |
+
+The Mob damage sheet lists every mob. A melee hit is compared with the mob's attack damage, so a better weapon still hits harder, but less so on rarer mobs. These keep their own damage and only get the multiplier: explosions (Creepers, Ghasts), magic (Witches, Evokers), Phantoms, Vexes, Shulkers, Breezes, nautiluses and neutral mobs. Bosses get neither.
 
 The Ender Dragon, Wither and Warden are always Legendary, however they appear. They have their own health instead of the multiplier and minimum: the Ender Dragon 350 (vanilla 200), the Wither 525 (300) and the Warden 875 (500). They keep vanilla's damage and their own names, and can still leave: a Warden digs back down. Their modifiers follow the danger where they appear, so one fought in settled land has few and weak ones. Their books don't wait for the region cooldown. The dragon and the Wither never roll Regenerating, since crystals and the Wither itself already heal them, and have less health because they are hard to hit: the dragon flies, takes a quarter of the damage outside its head and neck and ignores arrows while perched, and the Wither flies and ignores arrows below half health.
 

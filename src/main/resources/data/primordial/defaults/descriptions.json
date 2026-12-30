@@ -151,6 +151,11 @@
 			"name": "Legendary mob damage evened out",
 			"unit": "%"
 		},
+		"damage_min_step": {
+			"name": "Least damage step per rarity",
+			"unit": "%",
+			"notes": "Every rarity hits at least this much harder than the same mob one rarity lower"
+		},
 		"legendary_min_danger": {
 			"name": "Legendary mobs from danger",
 			"unit": "%",

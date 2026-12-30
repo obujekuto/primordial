@@ -280,8 +280,36 @@ public class DangerGameTest {
 		helper.assertTrue(Math.abs(MobRarity.scaleDamage(3, sources.mobAttack(zombie)) - 6.52) < 0.01, Component.literal("Legendary zombie"));
 		helper.assertTrue(Math.abs(MobRarity.scaleDamage(4, arrow) - 8.16) < 0.01, Component.literal("Legendary skeleton's arrow"));
 		helper.assertTrue(Math.abs(MobRarity.scaleDamage(10, sources.explosion(zombie, zombie)) - 16) < 0.01, Component.literal("explosions only get the multiplier"));
-		double weapon = brute.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-		helper.assertTrue(Math.abs(MobRarity.scaleDamage(13, sources.mobAttack(brute)) - 13 * Math.pow(5 / weapon, 0.6) * 1.6) < 0.01, Component.literal("Legendary brute"));
+		helper.assertTrue(Math.abs(MobRarity.scaleDamage(13, sources.mobAttack(brute)) - 13 * Math.pow(1.05, 4)) < 0.01, Component.literal("Legendary brute: four steps of 5%"));
+		helper.succeed();
+	}
+
+	/** Every mob with a damage target, with every kind of hit, and with a weapon that makes it much stronger. */
+	@GameTest
+	public void everyRarityHitsHarderThanTheOneBelow(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var sources = level.damageSources();
+		for (String id : obujekuto.primordial.core.config.PrimordialConfig.get().damageTargets().keySet()) {
+			var mob = (net.minecraft.world.entity.Mob) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.parse(id))
+					.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			var arrow = sources.arrow(new net.minecraft.world.entity.projectile.arrow.Arrow(level, mob, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null), mob);
+			var attack = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+			for (double damage : new double[] {1, 6, 13, 30}) {
+				if (attack != null) {
+					attack.setBaseValue(damage);
+				}
+				for (var source : List.of(sources.mobAttack(mob), arrow, sources.explosion(mob, mob))) {
+					float below = 0;
+					for (Rarity rarity : Rarity.values()) {
+						mob.setAttached(obujekuto.primordial.core.data.PrimordialData.MOB, new MobData(rarity, List.of()));
+						float hit = MobRarity.scaleDamage(10, source);
+						helper.assertTrue(hit >= below * 1.0499f, Component.literal(rarity + " " + id + " " + source.getMsgId() + " at " + damage + ": " + hit + " after " + below));
+						below = hit;
+					}
+				}
+			}
+			mob.discard();
+		}
 		helper.succeed();
 	}
 

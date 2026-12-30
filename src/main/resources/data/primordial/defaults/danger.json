@@ -25,6 +25,7 @@
 	"damage_evening_rare": 0.3,
 	"damage_evening_epic": 0.45,
 	"damage_evening_legendary": 0.6,
+	"damage_min_step": 0.05,
 	"legendary_min_danger": 0.9,
 	"legendary_cooldown_days": 3,
 	"region_rare_cap": 4
