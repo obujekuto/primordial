@@ -189,6 +189,29 @@ public class MobAttackGameTest {
 		});
 	}
 
+	@GameTest(maxTicks = 300)
+	public void aPlayersHitRevealsAnIllusoryMob(GameTestHelper helper) {
+		floor(helper);
+		var target = plain(helper, EntityTypes.IRON_GOLEM, 6, 6);
+		Zombie zombie = caster(helper, "illusory", target);
+		zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+		var player = helper.makeMockServerPlayerInLevel();
+		int wait = (int) (obujekuto.primordial.core.config.PrimordialConfig.get().combat().illusoryHitCooldownSeconds() * 20);
+		MobAbilities.tick(zombie);
+		helper.runAfterDelay(25, () -> {
+			List<Zombie> decoys = decoys(helper, zombie);
+			helper.assertValueEqual(decoys.size(), 4, Component.literal("decoys"));
+			zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1);
+			helper.runAfterDelay(2, () -> check(helper, !zombie.isInvisible() && decoys.stream().allMatch(Mob::isRemoved), "revealed"));
+			helper.runAfterDelay(wait - 2, () -> check(helper, !zombie.isInvisible() && decoys(helper, zombie).isEmpty(), "not again before the wait"));
+			helper.runAfterDelay(wait + 1, () -> MobAbilities.tick(zombie));
+			helper.runAfterDelay(wait + 26, () -> {
+				check(helper, zombie.isInvisible() && decoys(helper, zombie).size() == 4, "hidden again");
+				helper.succeed();
+			});
+		});
+	}
+
 	@GameTest(maxTicks = 60)
 	public void decoysGoWithTheMob(GameTestHelper helper) {
 		floor(helper);

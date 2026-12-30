@@ -56,6 +56,7 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 
@@ -124,6 +125,17 @@ public final class MobAttacks {
 			MIRRORS.entrySet().removeIf(entry -> mirror(entry.getKey(), entry.getValue()));
 		});
 		AttackEntityCallback.EVENT.register(MobAttacks::strikeThrough);
+		// a player's hit on a hidden mob ends its trick, and the next one waits illusory_hit_cooldown_seconds instead of the rest of its usual time
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
+			if (source.getEntity() instanceof Player && MIRRORS.containsKey(victim)) {
+				Mob mob = (Mob) victim;
+				mob.removeEffect(MobEffects.INVISIBILITY);
+				long wait = Math.round(PrimordialConfig.get().combat().illusoryHitCooldownSeconds() * 20);
+				CASTS.get(mob).put("illusory", mob.level().getGameTime() - MIRROR_EVERY_TICKS + wait);
+				cloud(mob, (ServerLevel) mob.level());
+				sound(mob, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WOUND_UP.clear();
 			RAMS.clear();
@@ -339,7 +351,7 @@ public final class MobAttacks {
 		showEquipment(mob, level, false);
 	}
 
-	/** Each tick the decoys follow the mob. A hit pulls them into it, and a moment later they spread out anew. True when it is over. */
+	/** Each tick the decoys follow the mob. Damage that isn't a player's pulls them into it, and a moment later they spread out anew. True when it is over. */
 	private static boolean mirror(Mob mob, Mirror mirror) {
 		ServerLevel level = (ServerLevel) mob.level();
 		if (!mob.isAlive() || mob.isRemoved() || !mob.hasEffect(MobEffects.INVISIBILITY) || level.getGameTime() >= mirror.until()

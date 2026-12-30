@@ -191,7 +191,7 @@ Mobs can spawn with random modifiers according to their rarity: 60 by default (M
 |---|---|---|---|---:|
 | **Fanged** | Evoker | A line of fangs toward you, or two rings when you are within 3 blocks. 6 damage, every 8 s | 16 fangs, 1.25 blocks apart | 0.5 |
 | **Vexing** | Evoker | Calls 2 vexes with 4 health, at most every 40 s and never while its last ones live. No loot, XP or area fatigue from them | last 30 s | 0.75 |
-| **Illusory** | Illusioner | The mob turns invisible, gear and nameplate too, among 4 decoys that face and move as it does, up to 3 blocks away. Only the mob can hurt or be hurt; arrows fly through decoys, and a swing at one hits the mob if it stands behind. A hit on the mob pulls the decoys into it, then they spread out anew. Every 30 s | last 20 s | 0.5 |
+| **Illusory** | Illusioner | The mob turns invisible, gear and nameplate too, among 4 decoys that face and move as it does, up to 3 blocks away. Only the mob can hurt or be hurt; arrows fly through decoys, and a swing at one hits the mob if it stands behind. A player's hit on the mob reveals it, and it can hide again `illusory_hit_cooldown_seconds` (5) later; other damage only pulls the decoys into it before they spread out anew. Every 30 s if no player hits it | last 20 s | 0.5 |
 | **Booming** | Warden | A sonic boom after a 1.7 s charge you can hear, within 15 blocks, every 10 s. Blocks stop it, unlike the Warden's. Never at a stunned or levitating target | 8 damage | 0.75 |
 | **Gusting** | Breeze | Wind charges: 1 damage and a strong push | 6 a minute | 0.25 |
 | **Homing** | Shulker | One homing bullet at a time, at most every 12 s: 4 damage and Levitation. Hitting it destroys it | 10 s of Levitation | 0.5 |
@@ -235,7 +235,7 @@ Unsettled land gets wilder with its distance from world spawn. Vanilla also reco
 ```
 settled = min(1, settled hours / settle_hours)           settle_hours default 10
 wild    = gradient_start_danger + (1 − gradient_start_danger)
-          × min(1, blocks past the spawn area / gradient_blocks)      defaults 0.2 and 920
+          × min(1, blocks past the spawn area / gradient_blocks)      defaults 0.2 and 2420
 danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 ```
 
@@ -245,16 +245,16 @@ danger  = max(dimension floor, wild × (1 − settled) ^ settle_curve)
 |---|---:|---|
 | up to 80 | 0 | only Common mobs |
 | just past 80 | 0.20 | Uncommon and stronger mobs |
-| 140 | 0.25 | the Killer Bunny, Vindicators in patrols |
-| 430 | 0.50 | Evokers and Ravagers in patrols |
-| 720 | 0.76 | Illusioners in patrols |
-| 890 | 0.90 | Legendary mobs |
-| 1,000 and more | 1 | everything at full odds |
+| 240 | 0.25 | the Killer Bunny, Vindicators in patrols |
+| 990 | 0.50 | Evokers and Ravagers in patrols |
+| 1,750 | 0.75 | Illusioners in patrols |
+| 2,200 | 0.90 | Legendary mobs |
+| 2,500 and more | 1 | everything at full odds |
 
 - After `settle_hours` of play nearby, a chunk is fully settled. In the Overworld that is danger 0: only Common mobs.
 - **Abandoned land turns wild again.** While no player is near, a chunk loses settled hours evenly: a fully settled one is as wild as its distance makes it after `abandon_hours` (default 96), a half-settled one after half that. Someone returning settles it again from what's left. Hours are counted like settling's, in time the server runs. A chunk's settled hours are recorded with it every 10 minutes of play there.
 - **Spawn area.** Chunks within `spawn_safe_radius_chunks` (default 5) of world spawn are always fully settled, whatever their inhabited time: no modified mobs at all.
-- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75). A Nether block counts as 8, as with portals, so a portal leads to land about as wild as where it stands: the floor up to about 53 blocks from below world spawn, danger 1 from 125. The End has no gradient: it is danger 1 everywhere until settled.
+- **Nether and End** never fully settle. Their danger has a floor (`nether_danger_floor` 0.5, `end_danger_floor` 0.75). A Nether block counts as 8, as with portals, so a portal leads to land about as wild as where it stands: the floor up to about 123 blocks from below world spawn, danger 1 from 313. The End has no gradient: it is danger 1 everywhere until settled.
 
 ### Vanilla's regional difficulty
 

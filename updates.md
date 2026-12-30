@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Full danger from 2,500 blocks, Illusory revealed by a hit (2026-12-30):** `gradient_blocks` 2420 (was 920), so full danger starts 2,500
+  blocks from spawn, not 1,000. A player's hit ends Illusory's trick, and the mob can hide again 5 s later
+  (`illusory_hit_cooldown_seconds`).
 - **Food tooltips (2026-12-30):** every food shows its hunger and saturation as rows of icons, from `food.json` or vanilla (coredoc section 24).
 - **Berry bushes hurt nothing (2026-12-30):** mobs are safe in them too, not only players (`berry_bushes_hurt`).
 - **Wolf armor works like player armor (2026-12-30):** the wolf takes the damage, cut by armor, toughness and protections, and the armor wears

@@ -12,5 +12,6 @@
 	"player_stun_seconds": 0.75,
 	"stun_immunity_seconds": 5,
 	"mob_stun_immunity_seconds": 3,
-	"warding_amplifier": 1
+	"warding_amplifier": 1,
+	"illusory_hit_cooldown_seconds": 5
 }

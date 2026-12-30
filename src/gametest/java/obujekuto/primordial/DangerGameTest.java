@@ -44,13 +44,13 @@ public class DangerGameTest {
 	public void dangerRisesWithDistanceFromSpawn(GameTestHelper helper) {
 		var level = helper.getLevel();
 		BlockPos spawn = level.getRespawnData().pos();
-		// the safe area reaches 80 blocks; danger is 0.2 there and 1 at 1000 blocks
-		for (var expected : java.util.Map.of(0, 0.0, 310, 0.4, 540, 0.6, 1000, 1.0, 50_000, 1.0).entrySet()) {
+		// the safe area reaches 80 blocks; danger is 0.2 there and 1 at 2500 blocks
+		for (var expected : java.util.Map.of(0, 0.0, 685, 0.4, 1290, 0.6, 2500, 1.0, 50_000, 1.0).entrySet()) {
 			helper.assertTrue(Math.abs(Danger.wild(level, spawn.east(expected.getKey())) - expected.getValue()) < 1e-9,
 					Component.literal(expected.getKey() + " blocks out: " + Danger.wild(level, spawn.east(expected.getKey()))));
 		}
 		var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
-		BlockPos portal = new BlockPos((spawn.getX() + 540) / 8, 64, spawn.getZ() / 8);
+		BlockPos portal = new BlockPos((spawn.getX() + 1290) / 8, 64, spawn.getZ() / 8);
 		helper.assertTrue(Math.abs(Danger.wild(nether, portal) - 0.6) < 0.015, Component.literal("a Nether block counts as 8: " + Danger.wild(nether, portal)));
 		var end = level.getServer().getLevel(net.minecraft.world.level.Level.END);
 		helper.assertValueEqual(Danger.wild(end, BlockPos.ZERO), 1.0, Component.literal("the End is wild everywhere"));

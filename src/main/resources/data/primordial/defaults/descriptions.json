@@ -59,7 +59,7 @@
 		"gradient_blocks": {
 			"name": "Distance to full danger",
 			"unit": "blocks",
-			"notes": "From the safe area's edge, 80 blocks from spawn, until unsettled land is fully dangerous: 920 makes it 1,000 blocks from spawn. A Nether block counts as 8; the End is always fully dangerous until settled"
+			"notes": "From the safe area's edge, 80 blocks from spawn, until unsettled land is fully dangerous: 2420 makes it 2,500 blocks from spawn. A Nether block counts as 8; the End is always fully dangerous until settled"
 		},
 		"nether_danger_floor": {
 			"name": "Nether danger floor",
@@ -212,6 +212,11 @@
 			"name": "Warding Resistance amplifier",
 			"unit": "amplifier",
 			"notes": "1 = Resistance II; never on the warding mob itself"
+		},
+		"illusory_hit_cooldown_seconds": {
+			"name": "Illusory cooldown after a hit",
+			"unit": "sec",
+			"notes": "A player's hit reveals an Illusory mob, and it cannot hide again for this long"
 		}
 	},
 	"rarity": {
