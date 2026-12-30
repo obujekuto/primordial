@@ -97,4 +97,19 @@ public class TerrainGameTest {
 		helper.assertTrue(low > land * 0.8, Component.literal("low land in " + low + " of " + land));
 		helper.succeed();
 	}
+
+	/** X, Z and ground height read from the Beta 1.7.3 client's own terrain for seed 42. */
+	private static final int[][] BETA_GROUND = {{-592, -2176, 67}, {-624, -1904, 68}, {-608, -1632, 85}, {-592, -1360, 79}, {-624, -1088, 63}, {-608, -816, 66}, {-592, -544, 62}, {-624, -272, 62}, {-624, 544, 71}, {-608, 816, 70}, {-592, 1088, 75}, {-608, 1632, 71}, {-592, 1904, 62}};
+
+	@GameTest
+	public void seedsGiveBetasLand(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		var beta = BetaTerrain.generator(vanilla(helper), registries);
+		var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 42, beta, HEIGHT);
+		for (int[] ground : BETA_GROUND) {
+			int top = beta.getBaseColumn(ground[0], ground[1], HEIGHT, state).findTopSolidBlockY();
+			helper.assertTrue(Math.abs(top - ground[2]) <= 1, Component.literal("ground at Y " + top + " instead of " + ground[2] + " at " + ground[0] + ", " + ground[1]));
+		}
+		helper.succeed();
+	}
 }
