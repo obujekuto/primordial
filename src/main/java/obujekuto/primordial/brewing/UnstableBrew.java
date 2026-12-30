@@ -1,12 +1,12 @@
 package obujekuto.primordial.brewing;
 
-import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -14,22 +14,20 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.FireworkExplosion;
-import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
- * The last two seconds of a brew that may fail: hissing and smoke, the same either way. The ingredient is already gone.
- * Bottles taken out in time stay as they were; the rest get fireworks and the potion, or one of the failures.
+ * The last two seconds of a brew that may fail: a hiss, then smoke, the same either way. The ingredient is already gone.
+ * Bottles taken out in time stay as they were; the rest get sparks and the potion, or one of the failures.
  */
 public final class UnstableBrew {
 	public static final int TICKS = 40;
-	private static final byte FIREWORK_EXPLODES = 17;
+	/** The sharp hiss isn't among them: it means the last two seconds. */
+	private static final List<SoundEvent> ROUGH = List.of(SoundEvents.LAVA_AMBIENT, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT,
+			SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundEvents.CAMPFIRE_CRACKLE, SoundEvents.BREWING_STAND_BREW);
 	private static final double RADIUS = 3;
 
 	private final Brewing.Plan plan;
@@ -44,12 +42,24 @@ public final class UnstableBrew {
 		this.bottles = bottles.stream().map(ItemStack::copy).toList();
 	}
 
+	/** Called every tick of a brew that may fail; plays one now and then, about every second. */
+	public static void roughSounds(ServerLevel level, BlockPos pos) {
+		if (level.getRandom().nextInt(20) == 0) {
+			level.playSound(null, pos, ROUGH.get(level.getRandom().nextInt(ROUGH.size())), SoundSource.BLOCKS, 0.7f, 0.6f + level.getRandom().nextFloat() * 0.4f);
+		}
+	}
+
+	public int ticksLeft() {
+		return left;
+	}
+
 	/** One tick; true when it is over. */
 	public boolean tick(ServerLevel level, BlockPos pos, List<ItemStack> slots) {
 		Vec3 center = Vec3.atCenterOf(pos);
 		if (left == TICKS) {
-			level.playSound(null, pos, SoundEvents.CREEPER_PRIMED, SoundSource.BLOCKS, 1, 0.7f);
+			level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1, 1);
 		}
+		roughSounds(level, pos);
 		level.sendParticles(ParticleTypes.SMOKE, center.x, center.y + 0.4, center.z, 3, 0.15, 0.1, 0.15, 0.02);
 		if (IntStream.range(0, bottles.size()).noneMatch(slot -> left(slots, slot))) {
 			return true;
@@ -66,7 +76,10 @@ public final class UnstableBrew {
 				}
 			}
 			level.levelEvent(1035, pos, 0);
-			firework(level, center, PotionItems.contents(made).getColor() & 0xFFFFFF);
+			level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.6f, 1.5f);
+			level.sendParticles(ParticleTypes.FIREWORK, center.x, center.y + 0.4, center.z, 20, 0.1, 0.1, 0.1, 0.1);
+			level.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, PotionItems.contents(made).getColor() | 0xFF000000),
+					center.x, center.y + 0.6, center.z, 20, 0.3, 0.3, 0.3, 0);
 			return true;
 		}
 		BrewingConfig config = PrimordialConfig.get().brewing();
@@ -83,7 +96,7 @@ public final class UnstableBrew {
 					slots.set(slot, PotionItems.strange(slots.get(slot).getItem(), level.getRandom()));
 				}
 			}
-			level.levelEvent(1035, pos, 0);
+			level.playSound(null, pos, SoundEvents.WITCH_CELEBRATE, SoundSource.BLOCKS, 1, 1);
 		}
 		return true;
 	}
@@ -97,17 +110,6 @@ public final class UnstableBrew {
 		for (int slot = 0; slot < bottles.size(); slot++) {
 			slots.set(slot, ItemStack.EMPTY);
 		}
-	}
-
-	/** Clients draw the burst; the server deals no damage. */
-	private static void firework(ServerLevel level, Vec3 center, int color) {
-		ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
-		rocket.set(DataComponents.FIREWORKS, new Fireworks(0,
-				List.of(new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(color), IntList.of(), false, false))));
-		FireworkRocketEntity firework = new FireworkRocketEntity(level, center.x, center.y + 0.7, center.z, rocket);
-		level.addFreshEntity(firework);
-		level.broadcastEntityEvent(firework, FIREWORK_EXPLODES);
-		firework.discard();
 	}
 
 	private static void cloud(ServerLevel level, Vec3 center) {

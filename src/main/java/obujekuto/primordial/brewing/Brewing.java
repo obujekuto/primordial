@@ -19,16 +19,15 @@ public final class Brewing {
 			Items.GUNPOWDER, Items.DRAGON_BREATH);
 
 	/**
-	 * @param results  one per bottle slot; empty where the bottle stays as it is
-	 * @param failure  chance to fail before fuel and Luck, the riskiest bottle's
-	 * @param unstable builds up before it ends, however it ends
-	 * @param blast    potions of different types: always the blast
+	 * @param results one per bottle slot; empty where the bottle stays as it is
+	 * @param failure chance to fail before fuel and Luck, the riskiest bottle's
+	 * @param blast   potions of different types: always the blast
 	 */
-	public record Plan(List<ItemStack> results, double failure, boolean unstable, boolean blast) {
-		/** The chance to fail; a sure failure stays sure. */
+	public record Plan(List<ItemStack> results, double failure, boolean blast) {
+		/** The chance to fail; a safe brew stays safe and a sure failure sure. */
 		public double failure(boolean fueled, double luck) {
 			BrewingConfig config = PrimordialConfig.get().brewing();
-			return failure >= 1 ? 1 : Math.clamp(failure - (fueled ? config.fuelFailureCut() : 0) - luck * config.luckFailureCut(), 0, 1);
+			return failure <= 0 || failure >= 1 ? failure : Math.clamp(failure - (fueled ? config.fuelFailureCut() : 0) - luck * config.luckFailureCut(), 0, 1);
 		}
 	}
 
@@ -60,7 +59,7 @@ public final class Brewing {
 			return null;
 		}
 		if (mixing && bottles.stream().anyMatch(bottle -> PotionItems.isPotion(bottle) && PotionItems.contents(bottle).hasEffects() && !bottle.is(ingredient.getItem()))) {
-			return new Plan(Collections.nCopies(bottles.size(), ItemStack.EMPTY), 1, true, true);
+			return new Plan(Collections.nCopies(bottles.size(), ItemStack.EMPTY), 1, true);
 		}
 		List<Result> results = bottles.stream().map(bottle -> !PotionItems.isPotion(bottle) ? Result.NONE
 				: mixing ? mix(bottle, ingredient) : brew(bottle, ingredient.getItem())).toList();
@@ -68,7 +67,7 @@ public final class Brewing {
 			return null;
 		}
 		double failure = results.stream().mapToDouble(Result::failure).max().orElse(0);
-		return new Plan(results.stream().map(Result::stack).toList(), failure, failure > 0, false);
+		return new Plan(results.stream().map(Result::stack).toList(), failure, false);
 	}
 
 	/** The ingredient's effects join the bottle's; potions that share one don't mix, nor do instant ones. */

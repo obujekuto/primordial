@@ -152,6 +152,7 @@ public class BrewingGameTest {
 		helper.assertTrue(splash.is(Items.SPLASH_POTION) && PotionItems.doses(splash).size() == 2, Component.literal("gunpowder works on a mix"));
 		helper.assertTrue(plan(splash, haste).blast(), Component.literal("different types explode, even with a shared effect"));
 		helper.assertTrue(plan(water(), haste) == null, Component.literal("water doesn't mix"));
+		helper.assertValueEqual(plan(water(), new ItemStack(Items.SUGAR)).failure(false, -5), 0.0, Component.literal("a safe brew stays safe"));
 		helper.assertValueEqual(two.failure(true, 3), 0.0, Component.literal("blaze powder and Luck III"));
 		helper.assertTrue(Math.abs(two.failure(false, -1) - 0.25) < 1e-9, Component.literal("Bad Luck"));
 		helper.succeed();
@@ -186,7 +187,10 @@ public class BrewingGameTest {
 		BrewingStandBlockEntity stand = stand(helper, swift, new ItemStack(Items.GLOWSTONE_DUST), true);
 		tick(helper, stand, config().fueledBrewSeconds() * 20 + 1 - UnstableBrew.TICKS);
 		helper.assertTrue(stand.getItem(3).isEmpty(), Component.literal("the ingredient is lost when it builds up"));
+		int before = stand.saveWithoutMetadata(helper.getLevel().registryAccess()).getShortOr("BrewTime", (short) 0);
 		tick(helper, stand, 5);
+		int after = stand.saveWithoutMetadata(helper.getLevel().registryAccess()).getShortOr("BrewTime", (short) 0);
+		helper.assertValueEqual(before - after, 5, Component.literal("the arrow keeps its pace"));
 		helper.assertTrue(ItemStack.matches(stand.getItem(1), swift), Component.literal("bottles are as before"));
 		for (int slot = 0; slot < 3; slot++) {
 			stand.setItem(slot, ItemStack.EMPTY);

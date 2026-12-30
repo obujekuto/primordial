@@ -1211,11 +1211,12 @@ Nether wart makes rank II and popped chorus fruit rank III. Gunpowder and dragon
 
 - **Mixing:** a finished potion in the ingredient slot adds its effects to all three bottles, each with its own rank and duration. Potions that share an effect don't mix, and neither do Healing and Harming. A mix can't be upgraded and has its parts' longest cooldown.
 - Blaze powder and each level of Luck take off 5 points, each level of Bad Luck adds 5; 100% stays 100%. The Luck is that of the player who has the stand open when the brew starts.
-- One roll decides for all three bottles. The last 2 seconds hiss and smoke whether it fails or not, and the ingredient is gone by then. Bottles taken out in time stay as they were.
-- **Success:** a harmless firework in the potion's color.
+- A brew that can fail bubbles and crackles roughly from its start, about once a second. One that can't, also thanks to blaze powder and Luck, sounds and ends like any other.
+- One roll decides for all three bottles. A sharp hiss starts the last 2 seconds, which smoke whether it fails or not, and the ingredient is gone by then. Bottles taken out in time stay as they were.
+- **Success:** the level-up chime, with sparks and swirls in the potion's color.
 - **Poison cloud** (50% of failures): the bottles are lost; Poison II within 3 blocks for 10 s.
 - **Blast** (30%): the bottles are lost, up to 6 damage within 3 blocks, Bad Luck for 10 minutes for players it hurts. The stand drops; no other block breaks.
-- **Strange Potions** (20%): each bottle gets a random effect and rank that shows once drunk, some of them without a recipe.
+- **Strange Potions** (20%): each bottle gets a random effect and rank that shows once drunk, some of them without a recipe. A witch cackles.
 
 ### Luck
 

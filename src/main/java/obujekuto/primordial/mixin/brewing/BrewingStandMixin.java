@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The brewing stand runs {@link Brewing}'s recipes: slowly without blaze powder, and with a build-up when the brew may fail. */
+/** The brewing stand runs {@link Brewing}'s recipes: slowly without blaze powder, and roughly when the brew may fail. */
 @Mixin(BrewingStandBlockEntity.class)
 public abstract class BrewingStandMixin {
 	@Unique
@@ -85,11 +85,11 @@ public abstract class BrewingStandMixin {
 		}
 		List<ItemStack> bottles = items.subList(0, INGREDIENT);
 		if (primordial$unstable != null) {
-			// the arrow jumps
-			brewTime = 1 + level.getRandom().nextInt(totalBrewTime);
 			if (primordial$unstable.tick(level, pos, bottles)) {
 				primordial$unstable = null;
 				brewTime = 0;
+			} else {
+				brewTime = Math.min(primordial$unstable.ticksLeft(), totalBrewTime);
 			}
 			((BlockEntity) (Object) this).setChanged();
 		} else {
@@ -105,9 +105,13 @@ public abstract class BrewingStandMixin {
 						totalBrewTime = fast;
 					}
 					brewTime--;
-					if (plan.unstable() && brewTime <= UnstableBrew.TICKS) {
+					double failure = plan.failure(totalBrewTime <= fast, primordial$luck);
+					if (failure > 0) {
+						UnstableBrew.roughSounds(level, pos);
+					}
+					if (failure > 0 && brewTime <= UnstableBrew.TICKS) {
 						brewTime = Math.max(1, brewTime);
-						primordial$unstable = new UnstableBrew(plan, level.getRandom().nextDouble() < plan.failure(totalBrewTime <= fast, primordial$luck), bottles);
+						primordial$unstable = new UnstableBrew(plan, level.getRandom().nextDouble() < failure, bottles);
 						primordial$useIngredient(level, pos);
 					} else if (brewTime == 0) {
 						for (int slot = 0; slot < bottles.size(); slot++) {
