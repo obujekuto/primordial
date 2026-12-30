@@ -4,12 +4,12 @@
 		"saturation": 7.2
 	},
 	"minecraft:cooked_porkchop": {
-		"nutrition": 6,
-		"saturation": 12.8
+		"nutrition": 8,
+		"saturation": 9.6
 	},
 	"minecraft:golden_carrot": {
 		"nutrition": 3,
-		"saturation": 14.4
+		"saturation": 12
 	},
 	"minecraft:cooked_beef": {
 		"nutrition": 6,
@@ -60,12 +60,12 @@
 		"saturation": 3.6
 	},
 	"minecraft:beetroot": {
-		"nutrition": 2,
-		"saturation": 2.4
+		"nutrition": 1,
+		"saturation": 1.2
 	},
 	"minecraft:potato": {
-		"nutrition": 3,
-		"saturation": 3.6
+		"nutrition": 2,
+		"saturation": 1.2
 	},
 	"minecraft:chorus_fruit": {
 		"nutrition": 4,
@@ -104,8 +104,8 @@
 		"saturation": 0.8
 	},
 	"minecraft:beetroot_soup": {
-		"nutrition": 12,
-		"saturation": 14.4
+		"nutrition": 8,
+		"saturation": 7.2
 	},
 	"minecraft:mushroom_stew": {
 		"nutrition": 8,

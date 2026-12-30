@@ -1217,7 +1217,7 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 Food is judged by two things. Hunger fills the bar. Saturation keeps it full, and it also heals: with a full hunger bar, vanilla's saturation boost heals 1 HP for every 1.5 saturation, up to 2 HP a second. In a fight, saturation is what counts, so the Food sheet lists the boost of every food. The mod leaves the mechanic itself alone.
 
-Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew and pumpkin pie are cheap. Beetroot soup restores what its six beetroots do. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 16 (`soup_stack` in `world.json`). Suspicious stew with Saturation is the strongest food, so only a golden dandelion makes it: the recipes with dandelions and blue orchids are removed, and brown mooshrooms refuse those flowers. Farmers no longer sell it either; shipwreck chests can still have it. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
+Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew and pumpkin pie are cheap. Beetroot soup restores 2 hunger more than its six beetroots. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 16 (`soup_stack` in `world.json`). Suspicious stew with Saturation is the strongest food, so only a golden dandelion makes it: the recipes with dandelions and blue orchids are removed, and brown mooshrooms refuse those flowers. Farmers no longer sell it either; shipwreck chests can still have it. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
 
 "Full stack" is the hunger and saturation of one full slot together.
 
@@ -1226,8 +1226,8 @@ Every food's tooltip has a row of hunger icons and a gold row of saturation icon
 | Food | Stack | Vanilla (hunger / saturation) | Primordial | Boost, vanilla (HP) | Boost (HP) | Full stack | Why |
 |---|---:|---|---|---:|---:|---:|---|
 | Pumpkin pie | 64 | 8 / 4.8 | 8 / 7.2 | 3.2 | 4.8 | 973 | Three ingredients, but easy to farm automatically |
-| Cooked porkchop | 64 | 8 / 12.8 | 6 / 12.8 | 8.5 | 8.5 | 1203 | The best plain meat. Pigs only drop porkchops so they are better than alternative meats. |
-| Golden carrot | 64 | 6 / 14.4 | 3 / 14.4 | 9.6 | 9.6 | 1114 | Heals a lot but fills little |
+| Cooked porkchop | 64 | 8 / 12.8 | 8 / 9.6 | 8.5 | 6.4 | 1126 | The best plain meat. Pigs only drop porkchops so they are better than alternative meats. |
+| Golden carrot | 64 | 6 / 14.4 | 3 / 12 | 9.6 | 8 | 960 | Heals a lot but fills little |
 | Steak | 64 | 8 / 12.8 | 6 / 9.6 | 8.5 | 6.4 | 998 | Cows drop Leather along with Raw Beef |
 | Cooked mutton | 64 | 6 / 9.6 | 6 / 9.6 | 6.4 | 6.4 | 998 | Sheep drop wool along with Raw Mutton |
 | Cooked salmon | 64 | 6 / 9.6 | 6 / 9.6 | 6.4 | 6.4 | 998 | A rarer catch than cod |
@@ -1241,8 +1241,8 @@ Every food's tooltip has a row of hunger icons and a gold row of saturation icon
 | Apple | 64 | 4 / 2.4 | 4 / 4.8 | 1.6 | 3.2 | 563 | Falls from trees; a fair early snack, harder to get than crops |
 | Suspicious stew (saturation effect) | 16 | 13 / 21.2 | 13 / 21.2 | 14.1 | 14.1 | 547 | The stew and its flower together; the strongest boost; crafted only with a golden dandelion |
 | Carrot | 64 | 3 / 3.6 | 3 / 3.6 | 2.4 | 2.4 | 422 | Raw crop |
-| Beetroot | 64 | 1 / 1.2 | 2 / 2.4 | 0.8 | 1.6 | 282 | Raw crop; better as soup |
-| Potato | 64 | 1 / 0.6 | 3 / 3.6 | 0.4 | 2.4 | 422 | Raw crop; better baked |
+| Beetroot | 64 | 1 / 1.2 | 1 / 1.2 | 0.8 | 0.8 | 141 | Raw crop; better as soup |
+| Potato | 64 | 1 / 0.6 | 2 / 1.2 | 0.4 | 0.8 | 205 | Raw crop; better baked |
 | Chorus fruit | 64 | 4 / 2.4 | 4 / 2.4 | 1.6 | 1.6 | 410 | Grows only in the End, but farms well there |
 | Rabbit stew | 16 | 10 / 12 | 10 / 14.4 | 8 | 9.6 | 390 | The most work of any food; only 16 fit in a slot |
 | Raw porkchop | 64 | 3 / 1.8 | 4 / 1.8 | 1.2 | 1.2 | 371 | Raw meat; better cooked |
@@ -1252,7 +1252,7 @@ Every food's tooltip has a row of hunger icons and a gold row of saturation icon
 | Raw rabbit | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
 | Raw mutton | 64 | 2 / 1.2 | 3 / 1.8 | 0.8 | 1.2 | 307 | Raw meat; better cooked |
 | Rotten flesh | 64 | 4 / 0.8 | 4 / 0.8 | 0.5 | 0.5 | 307 | Zombies drop stacks of it |
-| Beetroot soup | 16 | 6 / 7.2 | 12 / 14.4 | 4.8 | 9.6 | 422 | Restores as much as its six beetroots; only 16 fit in a slot |
+| Beetroot soup | 16 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 243 | Restores as much as its six beetroots; only 16 fit in a slot |
 | Mushroom stew | 16 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 243 | Easy to make, so it fills more than it heals; only 16 fit in a slot |
 | Suspicious stew | 16 | 6 / 7.2 | 6 / 7.2 | 4.8 | 4.8 | 211 | Flower can add 7 hunger and 14 saturation |
 | Poisonous potato | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Not meant as a meal |
