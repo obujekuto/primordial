@@ -9,5 +9,16 @@
 	"table_enchantability_bonus": 0.01,
 	"anvil_combine_levels": 1,
 	"anvil_high_rank_levels": 5,
-	"anvil_move_levels": 1
+	"anvil_move_levels": 1,
+	"smith_min_ranks": 3,
+	"smith_max_ranks": 9,
+	"sealed_smith_min_ranks": 12,
+	"sealed_smith_max_ranks": 16,
+	"sealed_smith_diamond_min_ranks": 20,
+	"sealed_smith_diamond_max_ranks": 24,
+	"sealed_chest_min_ranks": 15,
+	"sealed_chest_max_ranks": 19,
+	"sealed_chest_diamond_min_ranks": 28,
+	"sealed_chest_diamond_max_ranks": 34,
+	"sealed_top_rank": 6
 }

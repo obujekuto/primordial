@@ -25,7 +25,7 @@ import obujekuto.primordial.rarity.Rarity;
 /**
  * Enchanted books from Rare and stronger mobs a player killed, on the ground like any drop (Legendary mobs always drop
  * one, with an enchantment at rank X); enchanted gear and books in naturally generated chests, rarer in more
- * dangerous structures. Mobs drop gear only the vanilla way, from what they wear.
+ * dangerous structures, and sealed gear in the dangerous ones. Mobs drop gear only the vanilla way, from what they wear.
  */
 public final class LootDrops {
 	private LootDrops() {
@@ -78,15 +78,21 @@ public final class LootDrops {
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			Identifier id = table.unwrapKey().map(ResourceKey::identifier).orElse(null);
-			if (id == null || !id.getPath().startsWith("chests/") || !context.hasParameter(LootContextParams.ORIGIN) || !PrimordialConfig.get().systems().loot()
-					|| context.getRandom().nextDouble() >= PrimordialConfig.get().loot().chestItemChance()) {
+			if (id == null || !id.getPath().startsWith("chests/") || !context.hasParameter(LootContextParams.ORIGIN) || !PrimordialConfig.get().systems().loot()) {
+				return;
+			}
+			LootConfig config = PrimordialConfig.get().loot();
+			double danger = chestDanger(id);
+			ThreadLocalRandom random = ThreadLocalRandom.current();
+			var registries = context.getLevel().registryAccess();
+			if (danger >= config.chestSealedMinDanger() && random.nextDouble() < config.chestSealedChance()) {
+				drops.add(ModifiedGear.sealed(danger >= 0.9 && random.nextBoolean(), registries, random));
+			}
+			if (random.nextDouble() >= config.chestItemChance()) {
 				return;
 			}
 			// Uncommon in safe structures, Rare more often the more dangerous it is, and Epic now and then in the worst
-			double danger = chestDanger(id);
-			ThreadLocalRandom random = ThreadLocalRandom.current();
 			Rarity rarity = danger >= 0.9 && random.nextDouble() < 0.25 ? Rarity.EPIC : random.nextDouble() < danger ? Rarity.RARE : Rarity.UNCOMMON;
-			var registries = context.getLevel().registryAccess();
 			drops.add(random.nextBoolean() ? ModifiedGear.gear(rarity, registries, random) : ModifiedGear.book(rarity, registries, random));
 		});
 	}

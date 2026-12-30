@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Curse of Sealing, smiths and grindstone (2026-12-30):** sealed items never gain enchantments. Armorers, toolsmiths and weaponsmiths sell plain, enchanted
+  and sealed gear, 80% of the enchanted gear mobs spawned with drops sealed, and dangerous chests have 10% for a strong sealed item. The grindstone
+  removes the first (top slot) or last (bottom slot) enchantment and no longer repairs (coredoc sections 7 and 14).
 - **Rare and stronger mobs leave gear on the ground (2026-12-30):** they never pick up anything with durability. Piglins still barter.
 - **Eight enchantments per item (2026-12-30):** `max_enchantments` 8 (was 10). Curses come on top. The Overloaded advancement asks for eight.
 - **Full danger from 2,500 blocks, Illusory revealed by a hit (2026-12-30):** `gradient_blocks` 2420 (was 920), so full danger starts 2,500

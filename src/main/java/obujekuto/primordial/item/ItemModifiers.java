@@ -246,7 +246,7 @@ public final class ItemModifiers {
 	}
 
 	/** Enchantments on gear, or stored in an enchanted book. */
-	private static java.util.Map<Holder<Enchantment>, Integer> enchantments(ItemStack stack) {
+	static java.util.Map<Holder<Enchantment>, Integer> enchantments(ItemStack stack) {
 		var stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
 		var enchantments = stored != null && !stored.isEmpty() ? stored : stack.getEnchantments();
 		java.util.Map<Holder<Enchantment>, Integer> map = new java.util.LinkedHashMap<>();
@@ -263,7 +263,7 @@ public final class ItemModifiers {
 
 	/**
 	 * Colors the item's name by its rarity and writes its lore: the piece's insulation, what each Primordial
-	 * enchantment does that the attribute lines don't show, and the Broken line. Enchanted books only get the color.
+	 * enchantment does that the attribute lines don't show, and the sealed and Broken lines. Enchanted books only get the color.
 	 */
 	public static void draw(ItemStack stack) {
 		ItemData old = ItemData.get(stack).orElse(ItemData.DEFAULT);
@@ -305,6 +305,9 @@ public final class ItemModifiers {
 				lore.add(Component.literal(ModifierRolls.format(value, modifier.unit())).withStyle(style -> style.withColor(ChatFormatting.BLUE).withItalic(false)));
 			}
 		}
+		if (Sealing.isSealed(stack)) {
+			lore.add(Sealing.LORE);
+		}
 		if (old.broken()) {
 			lore.add(BrokenItems.LORE);
 		}
@@ -315,15 +318,23 @@ public final class ItemModifiers {
 	}
 
 	/**
-	 * Enchants loot gear or a book for a rarity: random enchantments, at most max_enchantments, until their ranks add up
-	 * to a sum inside the rarity's span (Legendary: up to half again its threshold). A weapon's first enchantment may be
-	 * an element at a high rank, its main damage type.
+	 * Enchants loot gear or a book for a rarity: its ranks add up to a sum inside the rarity's span (Legendary: up to
+	 * half again its threshold).
 	 */
 	public static void enchant(ItemStack stack, Rarity rarity, HolderLookup.Provider registries, RandomGenerator random) {
 		var config = PrimordialConfig.get();
 		int[] span = config.rarity().rankSums(rarity);
 		int high = rarity == Rarity.LEGENDARY ? span[0] + span[0] / 2 : span[1];
 		int target = span[0] + (high > span[0] ? random.nextInt(high - span[0] + 1) : 0);
+		enchant(stack, target, config.enchanting().maxRank(), registries, random);
+	}
+
+	/**
+	 * Random enchantments, at most max_enchantments and none above rank {@code highest}, until their ranks add up to
+	 * {@code target}. A weapon's first enchantment may be an element at a high rank, its main damage type.
+	 */
+	public static void enchant(ItemStack stack, int target, int highest, HolderLookup.Provider registries, RandomGenerator random) {
+		var config = PrimordialConfig.get();
 		int max = config.enchanting().maxEnchantments();
 		if (target > 0 && !stack.is(Items.ENCHANTED_BOOK) && WEAPONS.contains(type(stack)) && random.nextDouble() >= config.combat().physicalMainChance()) {
 			List<Holder<Enchantment>> elements = registries.lookupOrThrow(Registries.ENCHANTMENT).listElements()
@@ -332,7 +343,7 @@ public final class ItemModifiers {
 					.map(enchantment -> (Holder<Enchantment>) enchantment).toList();
 			if (!elements.isEmpty()) {
 				Holder<Enchantment> element = elements.get(random.nextInt(elements.size()));
-				int top = Math.min(element.value().getMaxLevel(), target);
+				int top = Math.min(element.value().getMaxLevel(), Math.min(target, highest));
 				stack.enchant(element, random.nextInt((top + 1) / 2, top + 1));
 			}
 		}
@@ -341,7 +352,7 @@ public final class ItemModifiers {
 			int slotsLeft = max - enchantmentCount(stack);
 			// ranks lean high enough to reach the target in the slots left, never past it
 			if (!addRandom(stack, registries, top -> {
-				int cap = Math.min(top, remaining);
+				int cap = Math.min(Math.min(top, highest), remaining);
 				int floor = Math.min(cap, Math.max(1, (int) Math.ceil((double) remaining / slotsLeft)));
 				return random.nextInt(floor, cap + 1);
 			}, random)) {

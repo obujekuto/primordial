@@ -7,5 +7,11 @@
 	"book_chance_epic": 0.35,
 	"chest_item_chance": 0.35,
 	"chest_danger_other": 0.5,
+	"mob_sealed_chance": 0.8,
+	"chest_sealed_chance": 0.1,
+	"chest_sealed_min_danger": 0.3,
+	"smith_enchanted_chance": 0.35,
+	"smith_sealed_chance": 0.3,
+	"sealed_price": 1.5,
 	"ore_nuggets": true
 }

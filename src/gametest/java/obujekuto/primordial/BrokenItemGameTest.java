@@ -127,11 +127,8 @@ public class BrokenItemGameTest {
 		helper.setBlock(pos, Blocks.GRINDSTONE);
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		GrindstoneMenu menu = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)));
-		menu.getSlot(1).set(new ItemStack(Items.IRON_SWORD));
-		menu.getSlot(0).set(brokenAfterOneHit(helper, new ItemStack(Items.IRON_SWORD)));
+		menu.getSlot(0).set(brokenAfterOneHit(helper, TestItems.enchanted(helper, Items.IRON_SWORD, 1, "savage")));
 		helper.assertTrue(menu.getSlot(2).getItem().isEmpty(), Component.literal("no grindstone result"));
-		menu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
-		helper.assertFalse(menu.getSlot(2).getItem().isEmpty(), Component.literal("two working swords combine"));
 		helper.succeed();
 	}
 

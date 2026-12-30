@@ -15,6 +15,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.item.Sealing;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,7 +29,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 /**
  * Anvil rules: vanilla makes the result, the price is Primordial's. Only ranks an item gains cost levels, there is no
  * prior-work penalty, no result has more than {@code max_enchantments} enchantments, {@code anvil_free_repairs} makes
- * repairs free, and {@code anvil_never_too_expensive} caps the cost at 39, the most a vanilla client shows without
+ * repairs free, sealed items gain no enchantments and pass none on, and {@code anvil_never_too_expensive} caps the cost at 39, the most a vanilla client shows without
  * "Too expensive!".
  */
 @Mixin(AnvilMenu.class)
@@ -99,6 +100,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 			cost.set(price);
 			// a result that changes nothing would only eat the second item
 			if (price > CLIENT_MAX_COST || !repaired && !renamed && after.equals(before)
+					|| Sealing.isSealed(self.getSlot(1).getItem()) || Sealing.isSealed(left) && !after.equals(before)
 					|| ItemModifiers.enchantmentCount(result) > config.enchanting().maxEnchantments()) {
 				self.getSlot(2).set(ItemStack.EMPTY);
 				cost.set(0);

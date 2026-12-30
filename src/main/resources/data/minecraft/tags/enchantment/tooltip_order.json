@@ -1,6 +1,7 @@
 {
 	"replace": false,
 	"values": [
+		"primordial:sealing_curse",
 		"primordial:riptide",
 		"primordial:channeling",
 		"primordial:wind_burst",

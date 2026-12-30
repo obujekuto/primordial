@@ -344,11 +344,13 @@ Rare and stronger mobs sometimes drop an enchanted book:
 - **One drop per mob.** The book lands on the ground like any drop; anyone can pick it up. Kill XP drops as vanilla orbs.
 - **Player kills only.** As with vanilla kill XP, a player (or their tamed wolf) must have hurt the mob shortly before it died. Mobs nobody fought drop no books.
 - Vanilla drops are never changed or reduced. Gunpowder, bone and iron farms keep working.
-- Mobs drop gear only the vanilla way, from what they wear. Enchanted gear comes from chests, the enchanting table and books.
+- Mobs drop gear only the vanilla way, from what they wear. 80% of the enchanted gear they spawned with drops with Curse of Sealing (`mob_sealed_chance`, section 14). Gear they picked up always drops, as it was.
 
 ### Chest loot
 
 Chests in generated structures can hold an enchanted item or book (`chest_item_chance`, 35%). A chest rolls its loot once, so its rarity follows how dangerous the structure is, not the area: the Chest loot sheet (`chest_danger.json`) gives each structure's chests a danger from 0 to 1. Ancient cities, end cities and bastion treasure are 1, villages 0; the rest lie between. Loot is Uncommon at 0 and Rare more often the higher it is; from 0.9, a quarter is Epic. An entry covers every chest loot table whose id starts with it, the longest match counting; structures not listed use `chest_danger_other` (0.5).
+
+On top of that, chests with danger 0.3 or more (`chest_sealed_min_danger`) have a 10% chance (`chest_sealed_chance`) of a sealed weapon, tool or piece of armor, stronger than a smith's: iron with 15–19 ranks, or from danger 0.9 half the time diamond with 28–34. Shields, elytra, tridents, maces and fishing rods don't come sealed.
 
 ### Area fatigue
 
@@ -696,9 +698,29 @@ Prices are settings in `enchanting.json`.
 
 Costs stop at 39, because vanilla's client writes "Too expensive!" from 40 up (`anvil_never_too_expensive`). A combination that would change nothing gives no result, so it can't eat the second item.
 
+**Grindstone.** It takes one item and removes one enchantment: the first in the item's list from the top slot, the last from the bottom slot. Two items at once give nothing, so it no longer repairs. It pays vanilla's XP for the enchantment it removes. Curses are skipped and stay. Books work the same way, and a book that loses its last enchantment becomes a plain book. Broken items must be repaired first. Vanilla's client shows its own result, every enchantment gone, until the server's answer arrives.
+
+**Curse of Sealing** (`primordial:sealing_curse`). A sealed item never gains another enchantment or a higher rank:
+
+- The anvil refuses books and enchanted items on it, and refuses it as the second item, so its enchantments can't move to a clean one. Repairs with materials or a plain item, renaming, Mending and the netherite upgrade still work.
+- The enchanting table refuses it, as it does any enchanted item, even after the grindstone took every enchantment off.
+- The grindstone removes its enchantments but pays no XP, or players could buy sealed gear and grind it for levels.
+- Its lore says "Can't gain enchantments" in red. Like other curses it counts toward neither the 8 enchantments nor the rarity.
+- It comes only on gear from smiths, mobs and chests (below and section 7), never on books, and never on wolf armor.
+
 The enchanting table and villagers offer Primordial enchantments alongside the ranked copies of vanilla's (section 3). Higher ranks come from books dropped by Rare and stronger mobs, chest loot, and combining in an anvil, up to X.
 
-Villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
+**Smiths.** Every weapon, tool and piece of armor an armorer, toolsmith or weaponsmith offers is rolled as one of three kinds:
+
+| Kind | Chance | Ranks in all | Price |
+|---|---:|---|---|
+| Plain | 35% | None | Vanilla's price without enchantments |
+| Enchanted | 35% (`smith_enchanted_chance`) | 3–9, each III at most | 5–19 emeralds more, as in vanilla |
+| Sealed | 30% (`smith_sealed_chance`) | 12–16, diamond 20–24, each VI at most (`sealed_top_rank`) | 1.5 times an enchanted one's (`sealed_price`), twice the diamonds, sold once per restock |
+
+With `ore_nuggets` iron gear costs three times the emeralds and diamond gear also costs diamonds, whatever its kind. No price passes 64 emeralds. Sealed gear may go above rank III because its enchantments can't leave it.
+
+Other villagers and wandering traders sell enchantments up to rank III (`trade_rank`), or lower where vanilla's top rank is lower (Fire Aspect II, Mending I). A book's price follows its rank, as in vanilla, and offers reroll as in vanilla.
 
 ### Durability and broken items
 

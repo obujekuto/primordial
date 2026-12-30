@@ -16,6 +16,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.item.ItemModifiers;
+import obujekuto.primordial.item.Sealing;
 import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.Rarity;
 
@@ -25,6 +26,9 @@ public final class ModifiedGear {
 	private static final Set<String> TOOLS = Set.of("sword", "axe", "spear", "pickaxe", "shovel", "hoe");
 	/** Gear with no materials that only comes as Epic or Legendary loot. */
 	private static final Set<String> LATE = Set.of("elytra", "mace", "trident");
+	/** Gear chests hold sealed. */
+	private static final List<String> SEALED = List.of("sword", "axe", "spear", "bow", "crossbow", "pickaxe", "shovel", "hoe",
+			"helmet", "chestplate", "leggings", "boots");
 	/** Item ids of types with one item, where it differs from the type name. */
 	private static final Map<String, String> SINGLE = Map.of("fishing_rod", "fishing_rod");
 
@@ -52,6 +56,19 @@ public final class ModifiedGear {
 		}
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
 		ItemModifiers.enchant(stack, rarity, registries, random);
+		return stack;
+	}
+
+	/** A sealed piece of iron or diamond gear for a chest. Bows and crossbows only differ in ranks. */
+	public static ItemStack sealed(boolean diamond, HolderLookup.Provider registries, RandomGenerator random) {
+		String type = SEALED.get(random.nextInt(SEALED.size()));
+		String id = type.endsWith("bow") ? type : (diamond ? "diamond_" : "iron_") + type;
+		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
+		var config = PrimordialConfig.get().enchanting();
+		int ranks = diamond ? random.nextInt(config.sealedChestDiamondMinRanks(), config.sealedChestDiamondMaxRanks() + 1)
+				: random.nextInt(config.sealedChestMinRanks(), config.sealedChestMaxRanks() + 1);
+		ItemModifiers.enchant(stack, ranks, config.sealedTopRank(), registries, random);
+		Sealing.seal(stack, registries);
 		return stack;
 	}
 

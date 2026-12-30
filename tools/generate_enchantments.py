@@ -118,6 +118,13 @@ def main():
                 enchantment["exclusive_set"] = f"#primordial:exclusive_set/{name}"
         write(ENCHANTMENTS / f"{id_}.json", enchantment)
 
+    # Curse of Sealing blocks new enchantments in code (Sealing.java); it is in no tag that hands enchantments out
+    write(ENCHANTMENTS / "sealing_curse.json", {
+        "anvil_cost": 8, "description": {"text": "Curse of Sealing"}, "effects": {},
+        "max_cost": {"base": 50, "per_level_above_first": 0}, "max_level": 1, "min_cost": {"base": 25, "per_level_above_first": 0},
+        "slots": ["any"], "supported_items": "#minecraft:enchantable/vanishing", "weight": 1})
+    write(VANILLA_TAGS / "curse.json", {"replace": False, "values": ["primordial:sealing_curse"]})
+
     for tag in SWAPPED_TAGS:
         values = swapped(vanilla_tag(tag))
         if tag == "non_treasure":
@@ -128,7 +135,7 @@ def main():
     # the client lists enchantments in this tag in its order: the copies where vanilla has the originals, then the
     # modifiers alphabetically, as their lore lines are
     order = [swap[v] for v in vanilla_tag("tooltip_order") if v in swap and v not in REPLACED]
-    write(VANILLA_TAGS / "tooltip_order.json", {"replace": False, "values": order + [f"primordial:{id_}" for id_ in sorted(modifiers)]})
+    write(VANILLA_TAGS / "tooltip_order.json", {"replace": False, "values": ["primordial:sealing_curse"] + order + [f"primordial:{id_}" for id_ in sorted(modifiers)]})
     print(f"{len(modifiers)} enchantments, {len(copies)} copies of vanilla's")
 
 

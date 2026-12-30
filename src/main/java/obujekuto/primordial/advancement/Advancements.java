@@ -105,7 +105,7 @@ public final class Advancements {
 		});
 	}
 
-	/** Good as New: a Broken item went in and a working one came out of an anvil, grindstone or crafting grid. */
+	/** Good as New: a Broken item went in and a working one came out of an anvil or crafting grid. */
 	public static void repaired(Player player, Iterable<ItemStack> inputs, ItemStack taken) {
 		boolean wasBroken = false;
 		for (ItemStack input : inputs) {

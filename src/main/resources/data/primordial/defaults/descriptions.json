@@ -668,6 +668,36 @@
 			"unit": "%",
 			"notes": "Chests not on the Chest loot sheet, such as those of structures from other mods"
 		},
+		"mob_sealed_chance": {
+			"name": "Mob gear drops that are sealed",
+			"unit": "%",
+			"notes": "Enchanted gear the mob spawned with. Gear it picked up stays as it was"
+		},
+		"chest_sealed_chance": {
+			"name": "Chest sealed gear chance",
+			"unit": "%",
+			"notes": "On top of the enchanted item chance. Iron, and half of it diamond from danger 90%"
+		},
+		"chest_sealed_min_danger": {
+			"name": "Chest sealed gear from danger",
+			"unit": "%",
+			"notes": "Chest loot sheet"
+		},
+		"smith_enchanted_chance": {
+			"name": "Smiths: gear that is enchanted",
+			"unit": "%",
+			"notes": "Armorers, toolsmiths and weaponsmiths. The rest is plain or sealed"
+		},
+		"smith_sealed_chance": {
+			"name": "Smiths: gear that is sealed",
+			"unit": "%",
+			"notes": "Sold once per restock"
+		},
+		"sealed_price": {
+			"name": "Sealed gear price",
+			"unit": "×",
+			"notes": "Times the emeralds of enchanted gear. Diamonds are doubled"
+		},
 		"ore_nuggets": {
 			"name": "Ores smelt into one nugget",
 			"unit": "1 = yes",
@@ -729,6 +759,55 @@
 			"name": "Anvil: move an enchantment onto gear",
 			"unit": "levels",
 			"notes": "For each rank the gear gains. Merging different enchantments between books is free"
+		},
+		"smith_min_ranks": {
+			"name": "Smiths: enchanted gear, fewest ranks",
+			"unit": "ranks",
+			"notes": "All ranks on the item added up"
+		},
+		"smith_max_ranks": {
+			"name": "Smiths: enchanted gear, most ranks",
+			"unit": "ranks",
+			"notes": "No enchantment above the highest rank villagers sell"
+		},
+		"sealed_smith_min_ranks": {
+			"name": "Smiths: sealed gear, fewest ranks",
+			"unit": "ranks",
+			"notes": "Everything but diamond"
+		},
+		"sealed_smith_max_ranks": {
+			"name": "Smiths: sealed gear, most ranks",
+			"unit": "ranks",
+			"notes": "Everything but diamond"
+		},
+		"sealed_smith_diamond_min_ranks": {
+			"name": "Smiths: sealed diamond gear, fewest ranks",
+			"unit": "ranks"
+		},
+		"sealed_smith_diamond_max_ranks": {
+			"name": "Smiths: sealed diamond gear, most ranks",
+			"unit": "ranks"
+		},
+		"sealed_chest_min_ranks": {
+			"name": "Chests: sealed iron gear, fewest ranks",
+			"unit": "ranks"
+		},
+		"sealed_chest_max_ranks": {
+			"name": "Chests: sealed iron gear, most ranks",
+			"unit": "ranks"
+		},
+		"sealed_chest_diamond_min_ranks": {
+			"name": "Chests: sealed diamond gear, fewest ranks",
+			"unit": "ranks"
+		},
+		"sealed_chest_diamond_max_ranks": {
+			"name": "Chests: sealed diamond gear, most ranks",
+			"unit": "ranks"
+		},
+		"sealed_top_rank": {
+			"name": "Sealed gear, highest rank",
+			"unit": "rank",
+			"notes": "For one enchantment"
 		}
 	},
 	"hud": {

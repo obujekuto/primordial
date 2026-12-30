@@ -77,9 +77,11 @@ public final class FishingEffects {
 			return;
 		}
 		if (mob.getRandom().nextFloat() < mob.getDropChances().byEquipment(EquipmentSlot.MAINHAND)) {
-			if (!mob.getDropChances().isPreserved(EquipmentSlot.MAINHAND) && weapon.isDamageableItem()) {
+			boolean preserved = mob.getDropChances().isPreserved(EquipmentSlot.MAINHAND);
+			if (!preserved && weapon.isDamageableItem()) {
 				weapon.setDamageValue(weapon.getMaxDamage() - mob.getRandom().nextInt(1 + mob.getRandom().nextInt(Math.max(weapon.getMaxDamage() - 3, 1))));
 			}
+			Sealing.sealDrop(mob, weapon, preserved);
 			mob.spawnAtLocation((ServerLevel) mob.level(), weapon.copy());
 		}
 		mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);

@@ -26,7 +26,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 ### [Items](https://github.com/obujekuto/primordial/wiki/Items)
 
 - **[Enchantments](https://github.com/obujekuto/primordial/wiki/Enchantments).** There are 116 enchantments with ten ranks each, and 77 of them are new. For example, they can cut down whole trees, mine whole ore veins or give Night Vision in the dark. An item holds up to eight, and curses don't count.
-- **[Enchanting](https://github.com/obujekuto/primordial/wiki/Enchanting).** The green number in the enchanting table is the price in levels. Every level needs the same 50 experience points.
+- **[Enchanting](https://github.com/obujekuto/primordial/wiki/Enchanting).** The green number in the enchanting table is the price in levels. Every level needs the same 50 experience points. The grindstone removes one enchantment at a time, and items with the Curse of Sealing are strong but can never gain new enchantments.
 - **[Elements](https://github.com/obujekuto/primordial/wiki/Elements).** Fire, frost, poison and wither damage, on mobs and on your weapons.
 - **[Brewing](https://github.com/obujekuto/primordial/wiki/Brewing).** Most potions need only one ingredient, and they can last up to 32 minutes. Potions stack to 16 and can be mixed, but a mix can fail and explode.
 - **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. The elytra lets players hover and fly slowly, for building and for reaching ores in caves.
