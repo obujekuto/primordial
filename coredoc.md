@@ -334,7 +334,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 
 ### Health and damage
 
-Common mobs have vanilla health and damage. Every rarity above is tougher, before modifiers:
+Common mobs have vanilla health and damage, except that Vindicators and Piglin Brutes hit for 10 with their axes instead of 13 (`damage_vindicator`, `damage_piglin_brute`), 15 on Hard. Without the axe that leaves 2 and 4. Every rarity above is tougher, before modifiers:
 
 | Rarity | Health | At least | Damage |
 |---|---:|---:|---:|
@@ -345,7 +345,7 @@ Common mobs have vanilla health and damage. Every rarity above is tougher, befor
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
 
-**Damage evens out with rarity** (Mob damage sheet, `damage_targets.json`), so a Legendary Zombie is a threat and a Legendary Vindicator isn't four times worse. Each mob has a target hit: 5 damage per second for melee and 3 for shots, times the seconds between its hits on Hard. Its hits are multiplied by the multiplier above and (target / its own hit) ^ share. Every rarity hits at least 5% harder than the same mob one rarity lower (`damage_min_step`), on every difficulty:
+**Damage evens out with rarity** (Mob damage sheet, `damage_targets.json`), so a Legendary Zombie is a threat and a Legendary Vindicator isn't three times worse. Each mob has a target hit: 5 damage per second for melee and 3 for shots, times the seconds between its hits on Hard. Its hits are multiplied by the multiplier above and (target / its own hit) ^ share. Every rarity hits at least 5% harder than the same mob one rarity lower (`damage_min_step`), on every difficulty:
 
 | Rarity | Share |
 |---|---:|
@@ -363,7 +363,7 @@ Hits before difficulty, for Common / Uncommon / Rare / Epic / Legendary:
 | Zombie | 3 / 3.6 / 4.4 / 5.7 / 6.5 |
 | Enderman | 7 / 7.4 / 7.9 / 9.0 / 9.5 |
 | Wither Skeleton, Piglin with a sword | 8 / 8.4 / 8.8 / 9.7 / 10.2 |
-| Vindicator, Piglin Brute | 13 / 13.7 / 14.3 / 15.0 / 15.8 |
+| Vindicator, Piglin Brute | 10 / 10.5 / 11.0 / 11.6 / 12.2 |
 | Ravager | 12 / 12.6 / 13.2 / 14.6 / 15.3 |
 | Skeleton's arrow | 4 / 4.7 / 5.6 / 7.2 / 8.2 |
 

@@ -23,6 +23,8 @@ public record DangerConfig(
 		@Range(min = 1, max = 1024) double healthEnderDragon,
 		@Range(min = 1, max = 1024) double healthWither,
 		@Range(min = 1, max = 1024) double healthWarden,
+		@Range(min = 0, max = 1000) double damageVindicator,
+		@Range(min = 0, max = 1000) double damagePiglinBrute,
 		@Range(min = 1, max = 100) double damageMultUncommon,
 		@Range(min = 1, max = 100) double damageMultRare,
 		@Range(min = 1, max = 100) double damageMultEpic,
@@ -56,7 +58,7 @@ public record DangerConfig(
 		};
 	}
 
-	/** Damage multiplier of a mob of this rarity; Common mobs keep vanilla damage. */
+	/** Damage multiplier of a mob of this rarity; Common mobs keep their own damage. */
 	public double damageMult(Rarity rarity) {
 		return switch (rarity) {
 			case COMMON -> 1;

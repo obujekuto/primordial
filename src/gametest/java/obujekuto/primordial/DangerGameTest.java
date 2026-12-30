@@ -284,6 +284,27 @@ public class DangerGameTest {
 		helper.succeed();
 	}
 
+	/** Vindicators and Piglin Brutes hit for 10 with their axes, 13 in vanilla, and each rarity 5% harder. */
+	@GameTest
+	public void vindicatorsAndBrutesHitForTheConfiguredDamage(GameTestHelper helper) {
+		var danger = obujekuto.primordial.core.config.PrimordialConfig.get().danger();
+		var vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, new BlockPos(1, 2, 1));
+		vindicator.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+		var brute = helper.spawnWithNoFreeWill(EntityTypes.PIGLIN_BRUTE, new BlockPos(3, 2, 1));
+		brute.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_AXE));
+		helper.runAfterDelay(2, () -> {
+			for (var mob : List.of(vindicator, brute)) {
+				double expected = mob == vindicator ? danger.damageVindicator() : danger.damagePiglinBrute();
+				double hit = mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+				helper.assertTrue(Math.abs(hit - expected) < 1e-3, Component.literal(mob.getType() + " hits for " + hit));
+				MobRarity.assign(mob, new MobData(Rarity.LEGENDARY, List.of()));
+				float legendary = MobRarity.scaleDamage((float) hit, mob.damageSources().mobAttack(mob));
+				helper.assertTrue(Math.abs(legendary - 10 * Math.pow(1.05, 4)) < 0.01, Component.literal("Legendary " + mob.getType() + " hits for " + legendary));
+			}
+			helper.succeed();
+		});
+	}
+
 	/** Every mob with a damage target, with every kind of hit, and with a weapon that makes it much stronger. */
 	@GameTest
 	public void everyRarityHitsHarderThanTheOneBelow(GameTestHelper helper) {

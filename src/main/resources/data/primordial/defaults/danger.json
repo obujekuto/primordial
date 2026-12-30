@@ -17,6 +17,8 @@
 	"health_ender_dragon": 350,
 	"health_wither": 525,
 	"health_warden": 875,
+	"damage_vindicator": 10,
+	"damage_piglin_brute": 10,
 	"damage_mult_uncommon": 1.1,
 	"damage_mult_rare": 1.25,
 	"damage_mult_epic": 1.5,

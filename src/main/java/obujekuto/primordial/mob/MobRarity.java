@@ -61,6 +61,14 @@ public final class MobRarity {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			// the configured hit is with the axe they spawn with, which adds 8 (iron) or 6 (golden)
+			if (PrimordialConfig.get().systems().danger() && entity instanceof Mob mob) {
+				if (mob.getType() == EntityTypes.VINDICATOR) {
+					mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(0, PrimordialConfig.get().danger().damageVindicator() - 8));
+				} else if (mob.getType() == EntityTypes.PIGLIN_BRUTE) {
+					mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(0, PrimordialConfig.get().danger().damagePiglinBrute() - 6));
+				}
+			}
 			if (entity instanceof Mob mob && isBoss(mob) && PrimordialConfig.get().systems().danger()) {
 				loadBoss(mob, level);
 			} else if (entity instanceof Mob mob && !mob.hasAttached(PrimordialData.MOB) && rolls(mob) && PrimordialConfig.get().systems().danger()) {

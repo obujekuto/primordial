@@ -117,10 +117,20 @@
 			"unit": "HP",
 			"notes": "Vanilla: 500"
 		},
+		"damage_vindicator": {
+			"name": "Vindicator damage",
+			"unit": "HP",
+			"notes": "With its iron axe, on Normal. Vanilla: 13"
+		},
+		"damage_piglin_brute": {
+			"name": "Piglin Brute damage",
+			"unit": "HP",
+			"notes": "With its golden axe, on Normal. Vanilla: 13"
+		},
 		"damage_mult_uncommon": {
 			"name": "Uncommon mob damage",
 			"unit": "x",
-			"notes": "Common mobs deal vanilla damage"
+			"notes": "Common mobs deal vanilla damage, except Vindicators and Piglin Brutes"
 		},
 		"damage_mult_rare": {
 			"name": "Rare mob damage",

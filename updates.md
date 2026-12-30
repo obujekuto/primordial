@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Weaker Vindicators and Piglin Brutes (2026-12-30):** they hit for 10 instead of 13, 15 on Hard (coredoc section 4).
 - **Armor and mob damage (2026-12-30):** one armor formula without a cap, no toughness and no Tough enchantment, sets of at most 20 armor, and mob damage that evens out
   as mobs get rarer, each rarity hitting at least 5% harder than the one below. Melee, Projectile and Blast Protection add armor. Legendary damage ×1.6, Armored +3 (coredoc sections 3 and 4).
 - **Wither Skeleton archers (2026-12-30):** 5% of Wither Skeletons spawn with a bow, and roll ranged modifiers from their own column (coredoc section 4).
