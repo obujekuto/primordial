@@ -1217,7 +1217,7 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 Food is judged by two things. Hunger fills the bar. Saturation keeps it full, and it also heals: with a full hunger bar, vanilla's saturation boost heals 1 HP for every 1.5 saturation, up to 2 HP a second. In a fight, saturation is what counts, so the Food sheet lists the boost of every food. The mod leaves the mechanic itself alone.
 
-Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew and pumpkin pie are cheap. Beetroot soup restores 2 hunger more than its six beetroots. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 16 (`soup_stack` in `world.json`). Suspicious stew with Saturation is the strongest food, so only a golden dandelion makes it: the recipes with dandelions and blue orchids are removed, and brown mooshrooms refuse those flowers. Farmers no longer sell it either; shipwreck chests can still have it. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
+Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew and pumpkin pie are cheap. Beetroot soup restores a bit more than its six beetroots. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 16 (`soup_stack` in `world.json`). Suspicious stew with Saturation is the strongest food, so only a golden dandelion makes it: the recipes with dandelions and blue orchids are removed, and brown mooshrooms refuse those flowers. Farmers no longer sell it either; shipwreck chests can still have it. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
 
 "Full stack" is the hunger and saturation of one full slot together.
 
@@ -1252,7 +1252,7 @@ Every food's tooltip has a row of hunger icons and a gold row of saturation icon
 | Raw rabbit | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
 | Raw mutton | 64 | 2 / 1.2 | 3 / 1.8 | 0.8 | 1.2 | 307 | Raw meat; better cooked |
 | Rotten flesh | 64 | 4 / 0.8 | 4 / 0.8 | 0.5 | 0.5 | 307 | Zombies drop stacks of it |
-| Beetroot soup | 16 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 243 | Restores as much as its six beetroots; only 16 fit in a slot |
+| Beetroot soup | 16 | 6 / 7.2 | 8 / 9.6 | 4.8 | 6.4 | 282 | Restores a bit more than its six beetroots; only 16 fit in a slot |
 | Mushroom stew | 16 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 243 | Easy to make, so it fills more than it heals; only 16 fit in a slot |
 | Suspicious stew | 16 | 6 / 7.2 | 6 / 7.2 | 4.8 | 4.8 | 211 | Flower can add 7 hunger and 14 saturation |
 | Poisonous potato | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Not meant as a meal |
