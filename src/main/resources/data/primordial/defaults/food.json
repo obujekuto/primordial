@@ -1,7 +1,7 @@
 {
 	"minecraft:apple": {
 		"nutrition": 4,
-		"saturation": 2
+		"saturation": 2.4
 	},
 	"minecraft:baked_potato": {
 		"nutrition": 4,
@@ -9,7 +9,7 @@
 	},
 	"minecraft:beetroot": {
 		"nutrition": 1,
-		"saturation": 1
+		"saturation": 1.2
 	},
 	"minecraft:beetroot_soup": {
 		"nutrition": 10,
@@ -24,12 +24,12 @@
 		"saturation": 5
 	},
 	"minecraft:carrot": {
-		"nutrition": 2,
-		"saturation": 2
+		"nutrition": 3,
+		"saturation": 3.6
 	},
 	"minecraft:chorus_fruit": {
 		"nutrition": 4,
-		"saturation": 2
+		"saturation": 2.4
 	},
 	"minecraft:cooked_chicken": {
 		"nutrition": 4,
@@ -61,14 +61,14 @@
 	},
 	"minecraft:dried_kelp": {
 		"nutrition": 1,
-		"saturation": 0
+		"saturation": 0.6
 	},
 	"minecraft:enchanted_golden_apple": {
 		"nutrition": 4,
 		"saturation": 10
 	},
 	"minecraft:glow_berries": {
-		"nutrition": 1,
+		"nutrition": 2,
 		"saturation": 1
 	},
 	"minecraft:golden_apple": {
@@ -84,8 +84,8 @@
 		"saturation": 2
 	},
 	"minecraft:melon_slice": {
-		"nutrition": 1,
-		"saturation": 1
+		"nutrition": 2,
+		"saturation": 1.2
 	},
 	"minecraft:mushroom_stew": {
 		"nutrition": 8,
@@ -93,15 +93,15 @@
 	},
 	"minecraft:poisonous_potato": {
 		"nutrition": 2,
-		"saturation": 0
+		"saturation": 1.2
 	},
 	"minecraft:potato": {
 		"nutrition": 1,
-		"saturation": 0
+		"saturation": 0.6
 	},
 	"minecraft:pufferfish": {
 		"nutrition": 1,
-		"saturation": 0
+		"saturation": 0.2
 	},
 	"minecraft:pumpkin_pie": {
 		"nutrition": 8,
@@ -113,39 +113,39 @@
 	},
 	"minecraft:beef": {
 		"nutrition": 3,
-		"saturation": 1
+		"saturation": 1.8
 	},
 	"minecraft:chicken": {
 		"nutrition": 2,
-		"saturation": 1
+		"saturation": 1.2
 	},
 	"minecraft:cod": {
 		"nutrition": 2,
-		"saturation": 0
+		"saturation": 0.4
 	},
 	"minecraft:mutton": {
 		"nutrition": 2,
-		"saturation": 1
+		"saturation": 1.2
 	},
 	"minecraft:porkchop": {
 		"nutrition": 3,
-		"saturation": 1
+		"saturation": 1.8
 	},
 	"minecraft:rabbit": {
 		"nutrition": 3,
-		"saturation": 1
+		"saturation": 1.8
 	},
 	"minecraft:salmon": {
 		"nutrition": 2,
-		"saturation": 0
+		"saturation": 0.4
 	},
 	"minecraft:rotten_flesh": {
-		"nutrition": 2,
-		"saturation": 0
+		"nutrition": 4,
+		"saturation": 0.8
 	},
 	"minecraft:spider_eye": {
 		"nutrition": 2,
-		"saturation": 1
+		"saturation": 3.2
 	},
 	"minecraft:cooked_beef": {
 		"nutrition": 7,
@@ -156,11 +156,11 @@
 		"saturation": 4
 	},
 	"minecraft:sweet_berries": {
-		"nutrition": 1,
+		"nutrition": 2,
 		"saturation": 1
 	},
 	"minecraft:tropical_fish": {
 		"nutrition": 1,
-		"saturation": 0
+		"saturation": 0.2
 	}
 }
