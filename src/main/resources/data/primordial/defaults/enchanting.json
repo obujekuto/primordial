@@ -1,6 +1,6 @@
 {
 	"max_rank": 10,
-	"max_enchantments": 10,
+	"max_enchantments": 8,
 	"trade_rank": 3,
 	"table_levels_per_rank": 1.5,
 	"table_top_rank": 3,

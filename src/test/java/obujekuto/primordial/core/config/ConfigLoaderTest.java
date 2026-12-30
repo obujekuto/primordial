@@ -94,7 +94,7 @@ class ConfigLoaderTest {
 
 	@Test
 	void reloadPicksUpChangedFiles() throws IOException {
-		assertEquals(10, ConfigLoader.read(dir).enchanting().maxEnchantments());
+		assertEquals(8, ConfigLoader.read(dir).enchanting().maxEnchantments());
 		write("enchanting", "{\"max_enchantments\": 5}");
 		assertEquals(5, ConfigLoader.read(dir).enchanting().maxEnchantments());
 	}

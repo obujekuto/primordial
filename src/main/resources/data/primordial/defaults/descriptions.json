@@ -683,7 +683,7 @@
 		"max_enchantments": {
 			"name": "Max enchantments per item",
 			"unit": "enchantments",
-			"notes": "Anvils refuse to go past it."
+			"notes": "Curses don't count. Anvils refuse to go past it."
 		},
 		"trade_rank": {
 			"name": "Highest rank villagers sell",

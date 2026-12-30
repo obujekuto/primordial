@@ -235,7 +235,7 @@ public final class ItemModifiers {
 		return null;
 	}
 
-	/** Enchantments that count toward the ten an item may hold: all but curses. */
+	/** Enchantments that count toward {@code max_enchantments}: all but curses. */
 	public static int enchantmentCount(ItemStack stack) {
 		return (int) enchantments(stack).keySet().stream().filter(enchantment -> !enchantment.is(EnchantmentTags.CURSE)).count();
 	}

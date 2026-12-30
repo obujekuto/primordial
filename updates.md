@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Eight enchantments per item (2026-12-30):** `max_enchantments` 8 (was 10). Curses come on top. The Overloaded advancement asks for eight.
 - **Full danger from 2,500 blocks, Illusory revealed by a hit (2026-12-30):** `gradient_blocks` 2420 (was 920), so full danger starts 2,500
   blocks from spawn, not 1,000. A player's hit ends Illusory's trick, and the mob can hide again 5 s later
   (`illusory_hit_cooldown_seconds`).

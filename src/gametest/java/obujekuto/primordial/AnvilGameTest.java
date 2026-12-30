@@ -12,7 +12,9 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import obujekuto.primordial.item.ItemModifiers;
 
 public class AnvilGameTest {
 	private static AnvilMenu anvil(GameTestHelper helper, ItemStack left, ItemStack right) {
@@ -60,6 +62,19 @@ public class AnvilGameTest {
 	@GameTest
 	public void costsStopBelowTooExpensive(GameTestHelper helper) {
 		price(helper, new ItemStack(Items.DIAMOND_SWORD), enchanted(helper, Items.ENCHANTED_BOOK, "sharpness", 10, "savage", 10, "swift_strike", 10, "looting", 10), 39, "capped cost");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void itemsHoldEightEnchantmentsAndCursesOnTop(GameTestHelper helper) {
+		ItemStack sword = enchanted(helper, Items.DIAMOND_SWORD, "sharpness", 1, "savage", 1, "swift_strike", 1, "looting", 1, "unbreaking", 1, "keen", 1, "knockback", 1);
+		ItemStack full = anvil(helper, sword, enchanted(helper, Items.ENCHANTED_BOOK, "executing", 1)).getSlot(2).getItem();
+		helper.assertValueEqual(ItemModifiers.enchantmentCount(full), 8, Component.literal("an eighth enchantment"));
+		helper.assertTrue(anvil(helper, full, enchanted(helper, Items.ENCHANTED_BOOK, "mending", 1)).getSlot(2).getItem().isEmpty(), Component.literal("no ninth"));
+		ItemStack curse = new ItemStack(Items.ENCHANTED_BOOK);
+		curse.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.VANISHING_CURSE), 1);
+		ItemStack cursed = anvil(helper, full, curse).getSlot(2).getItem();
+		helper.assertValueEqual(cursed.getEnchantments().size(), 9, Component.literal("a curse on top of eight"));
 		helper.succeed();
 	}
 

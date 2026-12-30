@@ -205,8 +205,8 @@ public final class Advancements {
 					|| stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream().anyMatch(entry -> entry.getIntValue() >= 10)) {
 				grant(player, "treasure/rank_x");
 			}
-			if (ItemModifiers.enchantmentCount(stack) >= 10) {
-				grant(player, "treasure/ten");
+			if (ItemModifiers.enchantmentCount(stack) >= 8) {
+				grant(player, "treasure/full");
 			}
 			Optional<ItemData> found = ItemData.get(stack);
 			if (found.isEmpty()) {

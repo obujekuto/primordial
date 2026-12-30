@@ -64,7 +64,7 @@ ROWS = [
     ("treasure/epic_set", "Fully Kitted", "Wear four Epic armor pieces at once", "netherite_helmet", "challenge", "treasure/epic", False, None),
     ("treasure/book", "Spoils", "Get an enchanted book from a Rare or stronger mob", "enchanted_book", "task", "treasure/root", False, None),
     ("treasure/rank_x", "To the Max", "Get an enchantment to rank X", "experience_bottle", "goal", "treasure/book", False, None),
-    ("treasure/ten", "Overloaded", "Have ten enchantments on one item", "enchanting_table", "challenge", "treasure/rank_x", False, None),
+    ("treasure/full", "Overloaded", "Have eight enchantments on one item", "enchanting_table", "challenge", "treasure/rank_x", False, None),
 ]
 
 COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",

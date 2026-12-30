@@ -27,7 +27,7 @@ public class LootItemGameTest {
 			for (Rarity rarity : List.of(Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY)) {
 				ItemStack book = ModifiedGear.book(rarity, registries, random);
 				helper.assertValueEqual(ItemData.get(book).orElseThrow().rarity(), rarity, Component.literal("book " + book.get(DataComponents.STORED_ENCHANTMENTS)));
-				helper.assertTrue(ItemModifiers.enchantmentCount(book) <= 10, Component.literal("at most 10 enchantments"));
+				helper.assertTrue(ItemModifiers.enchantmentCount(book) <= 8, Component.literal("at most 8 enchantments"));
 
 				ItemStack gear = ModifiedGear.gear(rarity, registries, random);
 				String id = BuiltInRegistries.ITEM.getKey(gear.getItem()).getPath();

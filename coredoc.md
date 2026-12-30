@@ -86,7 +86,7 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 - A mob's rarity is rolled once when it spawns and stored on it (section 5). An element only counts when it fills a modifier slot.
 - An item's rarity follows the **sum of its enchantment ranks**, vanilla and Primordial alike, curses excluded: Sharpness V and Unbreaking III make 8, Uncommon. Enchanted books follow the same rule, so a book's name colour shows how good it is. The thresholds are configurable (`rarity.item_rare_from` and so on).
-- Ranks go up to X, and an item holds at most 10 enchantments.
+- Ranks go up to X, and an item holds at most 8 enchantments (`max_enchantments`). Curses come on top and add nothing to its rarity.
 
 ---
 
@@ -721,7 +721,7 @@ Every enchantment has ranks I to X. Its effect grows evenly with rank, from Rank
 Ideas that give experienced players new goals, roughly in order of value for effort.
 
 1. **Legendary hunts (built).** Rare, named, with a boss bar and a guaranteed prize. Players roam the wild looking for them.
-2. **Perfecting gear.** Ranks up to X and ten enchantments per item make "my perfect boots" a long-term project.
+2. **Perfecting gear.** Ranks up to X and eight enchantments per item make "my perfect boots" a long-term project.
 3. **Raising a wolf.** Wolf armor takes enchantments, so a wolf grows with the gear you give it (section 22).
 4. **Seasonal expeditions.** Some places are only safe in some seasons: deserts in winter, snowy mountains in summer. Players plan trips around the calendar.
 5. **Seasonal events (later).** A rare winter-only Legendary, or summer heat waves, once the base systems are stable.
@@ -908,7 +908,7 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 | `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic or better | challenge | epic |
 | `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | A Rare or stronger mob drops a book for the player | task | root |
 | `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
-| `treasure/ten` | Overloaded | Have ten enchantments on one item | Item with 10 enchantments in inventory | challenge | rank_x |
+| `treasure/full` | Overloaded | Have eight enchantments on one item | Item with 8 enchantments, curses not counted, in inventory | challenge | rank_x |
 
 ### Totals
 
