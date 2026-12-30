@@ -1,10 +1,13 @@
 package obujekuto.primordial.mixin.mob;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ServerLevelAccessor;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.mob.MobModifiers;
@@ -58,6 +61,13 @@ public class MobMixin {
 		if (self.tickCount % 20 == 0) {
 			MobModifiers.tick(self);
 		}
+	}
+
+	/** Rare and stronger mobs leave gear on the ground. */
+	@WrapOperation(method = "aiStep", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/Mob;wantsToPickUp(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Z"))
+	private boolean primordial$leaveGear(Mob self, ServerLevel level, ItemStack stack, Operation<Boolean> original) {
+		return !obujekuto.primordial.mob.MobRarity.leavesGear(self, stack) && original.call(self, level, stack);
 	}
 
 	/**

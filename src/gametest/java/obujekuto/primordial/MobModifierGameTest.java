@@ -50,6 +50,40 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void rareMobsLeaveGearOnTheGround(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		Zombie uncommon = zombie(helper, Rarity.UNCOMMON);
+		Zombie rare = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(6, 2, 1));
+		var piglin = helper.spawn(EntityTypes.PIGLIN, new BlockPos(1, 2, 6));
+		var ingotPiglin = helper.spawn(EntityTypes.PIGLIN, new BlockPos(6, 2, 6));
+		for (var mob : List.of(rare, piglin, ingotPiglin)) {
+			MobRarity.assign(mob, new MobData(Rarity.RARE, List.of()));
+		}
+		var gear = new java.util.HashMap<net.minecraft.world.entity.Mob, net.minecraft.world.entity.item.ItemEntity>();
+		for (var mob : List.of(uncommon, rare, piglin, ingotPiglin)) {
+			mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+			mob.setCanPickUpLoot(true);
+			mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+			mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+			var item = mob == ingotPiglin ? net.minecraft.world.item.Items.GOLD_INGOT
+					: mob == piglin ? net.minecraft.world.item.Items.GOLDEN_SWORD : net.minecraft.world.item.Items.DIAMOND_SWORD;
+			gear.put(mob, mob.spawnAtLocation(helper.getLevel(), item.getDefaultInstance()));
+		}
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(gear.get(uncommon).isRemoved() && !uncommon.getMainHandItem().isEmpty(), Component.literal("Uncommon picks up the sword"));
+			helper.assertTrue(gear.get(rare).isAlive() && rare.getMainHandItem().isEmpty(), Component.literal("Rare leaves the sword"));
+			helper.assertTrue(gear.get(piglin).isAlive() && !piglin.getBrain().hasMemoryValue(
+					net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM), Component.literal("a Rare piglin ignores a golden sword"));
+			helper.assertTrue(gear.get(ingotPiglin).isRemoved(), Component.literal("a Rare piglin still takes gold ingots"));
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void attributesApplyAndReplace(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "armored", "hulking", "shielded");

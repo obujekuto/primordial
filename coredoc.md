@@ -292,6 +292,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 - **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula on the regional difficulty above, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids keep vanilla's waves.
 - **The Killer Bunny.** A rabbit spawning naturally where danger is at least 25% turns into vanilla's Killer Bunny 1% of the time (`world.json`), and rolls rarity and modifiers from its own column.
 - **Rare and stronger mobs never despawn.** Walking away to make them despawn and respawn as a new roll doesn't work.
+- **Rare and stronger mobs never pick up gear.** Anything with durability stays on the ground, so a dead player's kit can't arm them. They keep the gear they spawned with. Common and Uncommon mobs pick up gear as in vanilla. Rare piglins ignore golden gear but still take gold ingots, so they barter as usual.
 
 ### Health and damage
 

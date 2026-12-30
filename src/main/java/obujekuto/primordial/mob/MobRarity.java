@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
+import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
@@ -46,6 +48,12 @@ public final class MobRarity {
 	private static final int FULL_CUBE_SIZE = 4;
 
 	private MobRarity() {
+	}
+
+	/** Rare and stronger mobs never pick up gear (anything with durability), so a player's lost kit can't arm them. */
+	public static boolean leavesGear(Mob mob, ItemStack stack) {
+		MobData data = mob.getAttached(PrimordialData.MOB);
+		return data != null && data.rarity().compareTo(Rarity.RARE) >= 0 && stack.has(DataComponents.MAX_DAMAGE);
 	}
 
 	public static void register() {
