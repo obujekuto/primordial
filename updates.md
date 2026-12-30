@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Berry bushes hurt nothing (2026-12-30):** mobs are safe in them too, not only players (`berry_bushes_hurt`).
 - **Wolf armor works like player armor (2026-12-30):** the wolf takes the damage, cut by armor, toughness and protections, and the armor wears
   a quarter of it per hit. New on it: Rallying, Brisk, Striding, Depth Strider, Soul Speed and Respiration (33 in all). No curses.
 - **Less rain, plainer dogs (2026-12-30):** rain lasts 0.25 to 1 day, 0.5 to 10 days apart (Seasons rows on Settings). Dogs lost their

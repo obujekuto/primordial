@@ -753,7 +753,7 @@
 			"notes": "1 = vanilla"
 		},
 		"berry_bushes_hurt": {
-			"name": "Sweet berry bushes hurt players",
+			"name": "Sweet berry bushes hurt players and mobs",
 			"unit": "1 = yes"
 		},
 		"enderman_griefing": {

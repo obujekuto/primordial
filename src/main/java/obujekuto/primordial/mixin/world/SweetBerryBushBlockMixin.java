@@ -14,10 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(SweetBerryBushBlock.class)
 public class SweetBerryBushBlockMixin {
-	/** Players still get slowed in berry bushes, but only hurt with {@code berry_bushes_hurt}, and less often in Surefooted boots. */
+	/** Berry bushes still slow players and mobs, but only hurt them with {@code berry_bushes_hurt}, and players less often in Surefooted boots. */
 	@WrapOperation(method = "entityInside", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
 	private boolean primordial$harmless(Entity entity, ServerLevel level, DamageSource source, float amount, Operation<Boolean> original) {
-		return entity instanceof Player player && (!PrimordialConfig.get().world().berryBushesHurt() || level.getRandom().nextDouble() < Surefooted.value(player)) ? false : original.call(entity, level, source, amount);
+		return PrimordialConfig.get().world().berryBushesHurt()
+				&& !(entity instanceof Player player && level.getRandom().nextDouble() < Surefooted.value(player))
+				&& original.call(entity, level, source, amount);
 	}
 }

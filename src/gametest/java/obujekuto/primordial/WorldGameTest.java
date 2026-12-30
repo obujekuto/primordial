@@ -105,6 +105,18 @@ public class WorldGameTest {
 	}
 
 	@GameTest
+	public void berryBushesDontHurtMobs(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 1, 1);
+		var bush = Blocks.SWEET_BERRY_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3);
+		var pig = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.PIG, pos);
+		// bushes only hurt what moves
+		pig.xOld = pig.getX() - 1;
+		bush.entityInside(helper.getLevel(), helper.absolutePos(pos), pig, net.minecraft.world.entity.InsideBlockEffectApplier.NOOP, true);
+		helper.assertValueEqual(pig.getHealth(), pig.getMaxHealth(), Component.literal("health"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void berryBushesDontHurtPlayers(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		helper.setBlock(pos.below(), Blocks.GRASS_BLOCK);
