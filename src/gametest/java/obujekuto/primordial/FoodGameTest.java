@@ -3,7 +3,9 @@ package obujekuto.primordial;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.HashedPatchMap;
 import net.minecraft.network.HashedStack;
@@ -11,8 +13,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.HashOps;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -43,7 +50,7 @@ public class FoodGameTest {
 		helper.assertTrue(beef.getComponentsPatch().isEmpty(), Component.literal("the server's stack stays plain"));
 
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.GOLDEN_APPLE))),
-				List.of("2: 4 hunger", "5: 10 saturation"), Component.literal("golden apple"));
+				List.of("3: 5 hunger", "5: 10 saturation"), Component.literal("golden apple"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.CAKE))),
 				List.of("4: 5 hunger ×7", "3: 3 saturation ×7"), Component.literal("cake, per slice"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.RABBIT_STEW))),
@@ -92,6 +99,27 @@ public class FoodGameTest {
 		helper.assertTrue(SurefootedGameTest.sent(player).stream().anyMatch(FoodGameTest::isBread), Component.literal("bread without a tooltip is sent back"));
 		player.connection.handleSetCreativeModeSlot(new ServerboundSetCreativeModeSlotPacket(36, FoodTooltip.shown(new ItemStack(Items.BREAD))));
 		helper.assertFalse(SurefootedGameTest.sent(player).stream().anyMatch(FoodGameTest::isBread), Component.literal("bread with one is not"));
+		player.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void onlyGoldenDandelionsMakeSaturationStew(GameTestHelper helper) {
+		var recipes = helper.getLevel().recipeAccess();
+		for (String flower : List.of("golden_dandelion", "dandelion", "blue_orchid", "oxeye_daisy")) {
+			boolean craftable = recipes.byKey(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("suspicious_stew_from_" + flower))).isPresent();
+			helper.assertValueEqual(craftable, flower.equals("golden_dandelion") || flower.equals("oxeye_daisy"), Component.literal("stew from " + flower));
+		}
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		for (var flower : List.of(Items.DANDELION, Items.BLUE_ORCHID, Items.GOLDEN_DANDELION)) {
+			var cow = helper.spawnWithNoFreeWill(EntityTypes.MOOSHROOM, new BlockPos(1, 2, 1));
+			cow.setComponent(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(flower));
+			cow.mobInteract(player, InteractionHand.MAIN_HAND);
+			helper.assertValueEqual(player.getMainHandItem().isEmpty(), flower == Items.GOLDEN_DANDELION, Component.literal("mooshroom eats " + flower));
+			cow.discard();
+		}
 		player.discard();
 		helper.succeed();
 	}

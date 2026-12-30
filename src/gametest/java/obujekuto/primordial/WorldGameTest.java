@@ -40,21 +40,21 @@ public class WorldGameTest {
 	}
 
 	@GameTest
-	public void soupsStackToEight(GameTestHelper helper) {
+	public void soupsStackToSixteen(GameTestHelper helper) {
 		for (var soup : new net.minecraft.world.item.Item[] {Items.MUSHROOM_STEW, Items.RABBIT_STEW, Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW}) {
-			helper.assertValueEqual(new ItemStack(soup).getMaxStackSize(), 8, Component.literal(soup + " stack"));
+			helper.assertValueEqual(new ItemStack(soup).getMaxStackSize(), 16, Component.literal(soup + " stack"));
 		}
 		helper.assertFalse(new ItemStack(Items.MUSHROOM_STEW).getComponentsPatch().isEmpty(), Component.literal("vanilla clients are told"));
-		helper.assertValueEqual(recipeResult(helper, Identifier.withDefaultNamespace("mushroom_stew")).getMaxStackSize(), 8, Component.literal("crafted"));
+		helper.assertValueEqual(recipeResult(helper, Identifier.withDefaultNamespace("mushroom_stew")).getMaxStackSize(), 16, Component.literal("crafted"));
 		var player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 17; i++) {
 			player.getInventory().add(new ItemStack(Items.MUSHROOM_STEW));
 		}
-		helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 8, Component.literal("first slot"));
+		helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 16, Component.literal("first slot"));
 		helper.assertValueEqual(player.getInventory().getItem(1).getCount(), 1, Component.literal("second slot"));
 		player.getInventory().setItem(0, player.getInventory().getItem(0).finishUsingItem(helper.getLevel(), player));
-		helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 7, Component.literal("one eaten"));
+		helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 15, Component.literal("one eaten"));
 		helper.assertValueEqual(player.getInventory().countItem(Items.BOWL), 1, Component.literal("bowl back"));
 		helper.succeed();
 	}

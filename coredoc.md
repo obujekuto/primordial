@@ -1217,7 +1217,7 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 Food is judged by two things. Hunger fills the bar. Saturation keeps it full, and it also heals: with a full hunger bar, vanilla's saturation boost heals 1 HP for every 1.5 saturation, up to 2 HP a second. In a fight, saturation is what counts, so the Food sheet lists the boost of every food. The mod leaves the mechanic itself alone.
 
-Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew costs two mushrooms. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 8 (`soup_stack` in `world.json`). Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
+Good meals boost by 6 to 10 HP, staples (bread, baked potato, cod) by 4. Food that is quick to eat or easy to make fills more than it heals: cake is eaten a slice per click, and mushroom stew and pumpkin pie are cheap. Beetroot soup restores what its six beetroots do. Food that is weak in vanilla (under 10 hunger and saturation together) never restores less than there. Soups and stews stack to 16 (`soup_stack` in `world.json`). Suspicious stew with Saturation is the strongest food, so only a golden dandelion makes it: the recipes with dandelions and blue orchids are removed, and brown mooshrooms refuse those flowers. Farmers and shipwrecks can still have it, as in vanilla. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
 
 "Full stack" is the hunger and saturation of one full slot together.
 
@@ -1225,48 +1225,48 @@ Every food's tooltip has a row of hunger icons and a gold row of saturation icon
 
 | Food | Stack | Vanilla (hunger / saturation) | Primordial | Boost, vanilla (HP) | Boost (HP) | Full stack | Why |
 |---|---:|---|---|---:|---:|---:|---|
-| Suspicious stew (saturation effect) | 8 | 13 / 21.2 | 13 / 21.2 | 14.1 | 14.1 | 274 | The stew and its flower together; the strongest boost |
-| Rabbit stew | 8 | 10 / 12 | 10 / 14.4 | 8 | 9.6 | 195 | The most work of any food; only 8 fit in a slot |
-| Cooked porkchop | 64 | 8 / 12.8 | 8 / 12.8 | 8.5 | 8.5 | 1331 | The best plain meat |
-| Pumpkin pie | 64 | 8 / 4.8 | 8 / 12.8 | 3.2 | 8.5 | 1331 | Three ingredients; heals as much as a porkchop |
-| Mushroom stew | 8 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 122 | Easy to make, so it fills more than it heals; only 8 fit in a slot |
-| Steak | 64 | 8 / 12.8 | 6 / 9.6 | 8.5 | 6.4 | 998 | Breed and cook |
-| Cooked mutton | 64 | 6 / 9.6 | 6 / 9.6 | 6.4 | 6.4 | 998 | Sheep give less meat than cows and pigs |
+| Pumpkin pie | 64 | 8 / 4.8 | 8 / 7.2 | 3.2 | 4.8 | 973 | Three ingredients, but easy to farm automatically |
+| Cooked porkchop | 64 | 8 / 12.8 | 6 / 12.8 | 8.5 | 8.5 | 1203 | The best plain meat. Pigs only drop porkchops so they are better than alternative meats. |
+| Golden carrot | 64 | 6 / 14.4 | 3 / 14.4 | 9.6 | 9.6 | 1114 | Heals a lot but fills little |
+| Steak | 64 | 8 / 12.8 | 6 / 9.6 | 8.5 | 6.4 | 998 | Cows drop Leather along with Raw Beef |
+| Cooked mutton | 64 | 6 / 9.6 | 6 / 9.6 | 6.4 | 6.4 | 998 | Sheep drop wool along with Raw Mutton |
 | Cooked salmon | 64 | 6 / 9.6 | 6 / 9.6 | 6.4 | 6.4 | 998 | A rarer catch than cod |
 | Cooked chicken | 64 | 6 / 7.2 | 6 / 9.6 | 4.8 | 6.4 | 998 | Chicken farms run on their own |
-| Beetroot soup | 8 | 6 / 7.2 | 6 / 9.6 | 4.8 | 6.4 | 125 | Six beetroots and a bowl; only 8 fit in a slot |
-| Honey bottle | 16 | 6 / 1.2 | 6 / 2 | 0.8 | 1.3 | 128 | Bees do the work, but only 16 fit in a slot |
-| Cooked rabbit | 64 | 5 / 6 | 6 / 9.6 | 4 | 6.4 | 998 | Rabbits are hard to find, so it heals as much as steak |
-| Cooked cod | 64 | 5 / 6 | 5 / 6 | 4 | 4 | 704 | The most common catch; as in vanilla |
-| Cake (single slice) | 1 | 2 / 0.4 | 5 / 3 | 0.3 | 2 | 56 | Eaten in one click, so it fills more than it heals; one cake fills a slot |
-| Golden carrot | 64 | 6 / 14.4 | 4 / 12.8 | 9.6 | 8.5 | 1075 | Heals a lot but fills little |
-| Suspicious stew | 8 | 6 / 7.2 | 6 / 7.2 | 4.8 | 4.8 | 106 | As in vanilla; its flower can add 7 hunger and 14 saturation |
-| Bread | 64 | 5 / 6 | 5 / 6 | 4 | 4 | 704 | Three wheat and no smelting; as in vanilla |
-| Baked potato | 64 | 5 / 6 | 5 / 6 | 4 | 4 | 704 | Cheap to farm and smelt; as in vanilla |
-| Enchanted golden apple | 64 | 4 / 9.6 | 4 / 9.6 | 6.4 | 6.4 | 870 | Too rare to be a meal |
-| Golden apple | 64 | 4 / 9.6 | 4 / 9.6 | 6.4 | 6.4 | 870 | Costs eight gold ingots; not an everyday meal |
-| Apple | 64 | 4 / 2.4 | 4 / 2.4 | 1.6 | 1.6 | 410 | Falls from trees; a fair early snack |
-| Chorus fruit | 64 | 4 / 2.4 | 4 / 2.4 | 1.6 | 1.6 | 410 | Grows only in the End, but farms well there |
-| Rotten flesh | 64 | 4 / 0.8 | 4 / 0.8 | 0.5 | 0.5 | 307 | Zombies drop stacks of it |
+| Cooked rabbit | 64 | 5 / 6 | 6 / 9.6 | 4 | 6.4 | 998 | Rabbits are rarely utilized |
+| Enchanted golden apple | 64 | 4 / 9.6 | 5 / 9.6 | 6.4 | 6.4 | 934 | Too rare to be a meal |
+| Golden apple | 64 | 4 / 9.6 | 5 / 9.6 | 6.4 | 6.4 | 934 | Costs eight gold ingots; not an everyday meal |
+| Cooked cod | 64 | 5 / 6 | 6 / 6 | 4 | 4 | 768 | The most common catch |
+| Baked potato | 64 | 5 / 6 | 5 / 6 | 4 | 4 | 704 | Cheap to farm and smelt |
+| Bread | 64 | 5 / 6 | 5 / 6 | 4 | 4 | 704 | Three wheat and no smelting |
+| Apple | 64 | 4 / 2.4 | 4 / 4.8 | 1.6 | 3.2 | 563 | Falls from trees; a fair early snack, harder to get than crops |
+| Suspicious stew (saturation effect) | 16 | 13 / 21.2 | 13 / 21.2 | 14.1 | 14.1 | 547 | The stew and its flower together; the strongest boost; crafted only with a golden dandelion |
 | Carrot | 64 | 3 / 3.6 | 3 / 3.6 | 2.4 | 2.4 | 422 | Raw crop |
-| Raw beef | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
-| Raw porkchop | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
-| Raw rabbit | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
+| Beetroot | 64 | 1 / 1.2 | 2 / 2.4 | 0.8 | 1.6 | 282 | Raw crop; better as soup |
+| Potato | 64 | 1 / 0.6 | 3 / 3.6 | 0.4 | 2.4 | 422 | Raw crop; better baked |
+| Chorus fruit | 64 | 4 / 2.4 | 4 / 2.4 | 1.6 | 1.6 | 410 | Grows only in the End, but farms well there |
+| Rabbit stew | 16 | 10 / 12 | 10 / 14.4 | 8 | 9.6 | 390 | The most work of any food; only 16 fit in a slot |
+| Raw porkchop | 64 | 3 / 1.8 | 4 / 1.8 | 1.2 | 1.2 | 371 | Raw meat; better cooked |
+| Melon slice | 64 | 2 / 1.2 | 3 / 2.4 | 0.8 | 1.6 | 346 | Melon farms run on their own, little use for melons |
 | Spider eye | 64 | 2 / 3.2 | 2 / 3.2 | 2.1 | 2.1 | 333 | Not meant as a meal |
-| Melon slice | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Melon farms run on their own |
+| Raw beef | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
+| Raw rabbit | 64 | 3 / 1.8 | 3 / 1.8 | 1.2 | 1.2 | 307 | Raw meat; better cooked |
+| Raw mutton | 64 | 2 / 1.2 | 3 / 1.8 | 0.8 | 1.2 | 307 | Raw meat; better cooked |
+| Rotten flesh | 64 | 4 / 0.8 | 4 / 0.8 | 0.5 | 0.5 | 307 | Zombies drop stacks of it |
+| Beetroot soup | 16 | 6 / 7.2 | 12 / 14.4 | 4.8 | 9.6 | 422 | Restores as much as its six beetroots; only 16 fit in a slot |
+| Mushroom stew | 16 | 6 / 7.2 | 8 / 7.2 | 4.8 | 4.8 | 243 | Easy to make, so it fills more than it heals; only 16 fit in a slot |
+| Suspicious stew | 16 | 6 / 7.2 | 6 / 7.2 | 4.8 | 4.8 | 211 | Flower can add 7 hunger and 14 saturation |
 | Poisonous potato | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Not meant as a meal |
 | Raw chicken | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Raw meat; better cooked |
-| Raw mutton | 64 | 2 / 1.2 | 2 / 1.2 | 0.8 | 0.8 | 205 | Raw meat; better cooked |
-| Cookie | 64 | 2 / 0.4 | 2 / 1 | 0.3 | 0.7 | 192 | One craft makes eight |
-| Glow berries | 64 | 2 / 0.4 | 2 / 1 | 0.3 | 0.7 | 192 | Grow back on their own |
-| Sweet berries | 64 | 2 / 0.4 | 2 / 1 | 0.3 | 0.7 | 192 | Grow back on their own |
-| Raw cod | 64 | 2 / 0.4 | 2 / 0.4 | 0.3 | 0.3 | 154 | Raw fish; better cooked |
-| Raw salmon | 64 | 2 / 0.4 | 2 / 0.4 | 0.3 | 0.3 | 154 | Raw fish; better cooked |
-| Beetroot | 64 | 1 / 1.2 | 1 / 1.2 | 0.8 | 0.8 | 141 | Raw crop; better as soup |
+| Cookie | 64 | 2 / 0.4 | 2 / 1.2 | 0.3 | 0.8 | 205 | One craft makes eight |
+| Glow berries | 64 | 2 / 0.4 | 2 / 1.2 | 0.3 | 0.8 | 205 | Grow back on their own |
+| Sweet berries | 64 | 2 / 0.4 | 2 / 1.2 | 0.3 | 0.8 | 205 | Grow back on their own |
+| Raw cod | 64 | 2 / 0.4 | 2 / 1.2 | 0.3 | 0.8 | 205 | Raw fish; better cooked |
+| Raw salmon | 64 | 2 / 0.4 | 2 / 1.2 | 0.3 | 0.8 | 205 | Raw fish; better cooked |
+| Tropical fish | 64 | 1 / 0.2 | 2 / 1.2 | 0.1 | 0.8 | 205 | Cannot be cooked |
+| Honey bottle | 16 | 6 / 1.2 | 6 / 2 | 0.8 | 1.3 | 128 | Bees do the work, but only 16 fit in a slot |
 | Dried kelp | 64 | 1 / 0.6 | 1 / 0.6 | 0.4 | 0.4 | 102 | Kelp farms run on their own |
-| Potato | 64 | 1 / 0.6 | 1 / 0.6 | 0.4 | 0.4 | 102 | Raw crop; better baked |
 | Pufferfish | 64 | 1 / 0.2 | 1 / 0.2 | 0.1 | 0.1 | 77 | Not meant as a meal |
-| Tropical fish | 64 | 1 / 0.2 | 1 / 0.2 | 0.1 | 0.1 | 77 | Cannot be cooked |
+| Cake (single slice) | 1 | 2 / 0.4 | 5 / 3 | 0.3 | 2 | 56 | Eaten in one click, so it fills more than it heals; one cake fills a slot |
 | Cake (all slices together) |  | 14 / 2.8 | 35 / 21 | 1.9 | 14 |  | Seven slices |
 
 ---

@@ -402,10 +402,11 @@ FOOD_IDS = {
 
 
 def export_food():
-    """Food sheet: from row 4, the food's name, stack size and vanilla values (for reference), then hunger and saturation."""
+    """Food sheet: below the "Food" header, the food's name, stack size and vanilla values (for reference), then hunger and saturation."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Food"]
     food = {}
-    for row in sheet.iter_rows(min_row=4, values_only=True):
+    header = next(cell.row for cell in sheet["A"] if cell.value == "Food")
+    for row in sheet.iter_rows(min_row=header + 1, values_only=True):
         name = row[0] and FOOD_IDS.get(row[0], row[0].lower())
         if not name:
             continue

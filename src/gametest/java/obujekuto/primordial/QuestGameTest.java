@@ -295,8 +295,8 @@ public class QuestGameTest {
 		player.getFoodData().setFoodLevel(0);
 		player.getFoodData().setSaturation(0);
 		new ItemStack(Items.GOLDEN_CARROT).finishUsingItem(helper.getLevel(), player);
-		helper.assertValueEqual(player.getFoodData().getFoodLevel(), 4, Component.literal("golden carrot fills 4"));
-		helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 4f, Component.literal("saturation capped by food"));
+		helper.assertValueEqual(player.getFoodData().getFoodLevel(), 3, Component.literal("golden carrot fills 3"));
+		helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 3f, Component.literal("saturation capped by food"));
 		player.getFoodData().setFoodLevel(0);
 		new ItemStack(Items.RABBIT_STEW).finishUsingItem(helper.getLevel(), player);
 		helper.assertValueEqual(player.getFoodData().getFoodLevel(), 10, Component.literal("rabbit stew feeds 10"));
