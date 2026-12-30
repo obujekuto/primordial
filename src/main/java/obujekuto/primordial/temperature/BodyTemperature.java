@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -45,7 +46,8 @@ import obujekuto.primordial.season.Seasons;
  * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
  * they feel: the environment after their insulation and wetness. The body's state slows them when Frigid or Hot,
  * makes them hungrier away from Comfortable, pulses Darkness when Hot, freezes them when Freezing and gives them heat
- * stroke when Overheating. In Creative and Spectator the values change the same way, without any of the effects.
+ * stroke when Overheating. In Creative and Spectator, for a player's
+ * first minutes and shortly after each death, the values change the same way, without any of the effects.
  */
 public final class BodyTemperature {
 	private static final Identifier SPEED = Primordial.id("temperature_speed");
@@ -81,6 +83,11 @@ public final class BodyTemperature {
 				}
 			}
 		});
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			if (!alive) {
+				respawned(newPlayer);
+			}
+		});
 		// the body's temperature, not the outside's, colored by its state: the color changes where the effects do
 		Sidebar.addLine("temperature", Component.literal("Temperature"), player -> {
 			if (!PrimordialConfig.get().systems().temperature()) {
@@ -105,7 +112,24 @@ public final class BodyTemperature {
 		return TemperatureState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), PrimordialConfig.get().temperature());
 	}
 
-	/** One second: wetness changes, the body follows the environment, then the state's effects are applied in Survival and Adventure. */
+	/** After a death: a comfortable, dry body and a short protection, or what is left of a longer one. */
+	public static void respawned(ServerPlayer player) {
+		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
+		player.setAttached(PrimordialData.PLAYER, data.withTemperature(PlayerData.DEFAULT.temperature()).withWetness(0)
+				.withProtection(Math.max(protection(data), PrimordialConfig.get().temperature().respawnProtection() * 60)));
+	}
+
+	/** Seconds left before temperature affects the player. */
+	private static int protection(PlayerData data) {
+		return data.protection().orElse(PrimordialConfig.get().temperature().newPlayerProtection() * 60);
+	}
+
+	/** Whether the body's temperature does anything to the player: in Survival and Adventure, once their protection is over. */
+	public static boolean affects(ServerPlayer player) {
+		return player.gameMode().isSurvival() && protection(player.getAttachedOrCreate(PrimordialData.PLAYER)) <= 0;
+	}
+
+	/** One second: wetness changes, the body follows the environment, then the state's effects are applied if temperature affects the player. */
 	public static void tick(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
@@ -122,7 +146,10 @@ public final class BodyTemperature {
 		}
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
-		if (!player.gameMode().isSurvival()) {
+		if (!affects(player)) {
+			if (player.gameMode().isSurvival()) {
+				player.setAttached(PrimordialData.PLAYER, player.getAttached(PrimordialData.PLAYER).withProtection(protection(data) - 1));
+			}
 			slow(player, Attributes.MOVEMENT_SPEED, SPEED, 0);
 			slow(player, Attributes.BLOCK_BREAK_SPEED, MINING, 0);
 			HEAT_STROKE_TICKS.remove(player);
@@ -152,7 +179,7 @@ public final class BodyTemperature {
 	 * Called for every bit of exhaustion a player causes.
 	 */
 	public static float scaleExhaustion(ServerPlayer player, float exhaustion) {
-		if (!PrimordialConfig.get().systems().temperature() || player.isCreative() || player.isSpectator()) {
+		if (!PrimordialConfig.get().systems().temperature() || !affects(player)) {
 			return exhaustion;
 		}
 		int away = switch (state(player)) {
@@ -305,7 +332,7 @@ public final class BodyTemperature {
 		boolean sky = level.canSeeSky(pos);
 		boolean dryHot = !biome.hasPrecipitation() && baseTemperature >= 2.0f;
 
-		Double listed = base.unwrapKey().map(key -> PrimordialConfig.get().biomes().get(key.identifier().toString())).orElse(null);
+		Double listed = listed(base);
 		double temperature = level.dimension() == Level.END ? config.envEnd()
 				: listed != null ? listed
 				: level.dimension() == Level.NETHER ? config.envNether()
@@ -333,6 +360,11 @@ public final class BodyTemperature {
 			temperature += config.envWater();
 		}
 		return temperature;
+	}
+
+	/** The biome's temperature in biomes.json, or null if it isn't there. */
+	static Double listed(Holder<Biome> base) {
+		return base.unwrapKey().map(key -> PrimordialConfig.get().biomes().get(key.identifier().toString())).orElse(null);
 	}
 
 	public static double heatSource(ServerPlayer player) {

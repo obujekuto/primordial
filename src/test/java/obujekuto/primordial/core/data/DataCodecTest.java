@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class DataCodecTest {
 	@Test
 	void valuesRoundTrip() {
-		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, Optional.of(false), true, 72000));
+		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, Optional.of(false), true, 72000, Optional.of(300)));
 		roundTrip(MobData.CODEC, new MobData(Rarity.EPIC, List.of("hasted")));
 		roundTrip(MobData.CODEC, new MobData(Rarity.LEGENDARY, List.of()).withName("Gorefang, the Hollow Maw"));
 		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(5)));

@@ -14,7 +14,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 
 - **[Terrain](https://github.com/obujekuto/primordial/wiki/Terrain).** New worlds have the hills and caves of Beta 1.7.3, with every biome and structure of today. Deep caves stay as they are, and so does the land in worlds made before Primordial was installed.
 - **[Seasons](https://github.com/obujekuto/primordial/wiki/Seasons).** Four seasons of 24 days change the colors, the weather and the farming of 20 biomes. In winter, snow covers the land and crops grow only in greenhouses.
-- **[Temperature](https://github.com/obujekuto/primordial/wiki/Temperature).** Players get cold in cold biomes and hot in hot ones. Leather armor keeps them warm, but less so when it is wet. In Creative and Spectator the temperature still changes, but does nothing to the player.
+- **[Temperature](https://github.com/obujekuto/primordial/wiki/Temperature).** Players get cold in cold biomes and hot in hot ones. Leather armor keeps them warm, but less so when it is wet. In Creative and Spectator the temperature still changes, but does nothing to the player. New worlds start in a mild biome, and temperature leaves players alone for their first 20 minutes and for 5 minutes after each death.
 - **[Danger](https://github.com/obujekuto/primordial/wiki/Danger).** Monsters are stronger farther from spawn, up to 2,500 blocks away. Places where players live slowly become safe, and become dangerous again after they leave.
 
 ### [Mobs](https://github.com/obujekuto/primordial/wiki/Mobs)

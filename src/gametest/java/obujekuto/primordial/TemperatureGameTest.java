@@ -34,6 +34,7 @@ public class TemperatureGameTest {
 		new EmbeddedChannel(connection);
 		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
 		player.setGameMode(GameType.CREATIVE);
+		unprotect(player);
 		Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(pos));
 		player.snapTo(at.x, at.y, at.z, 0, 0);
 		return player;
@@ -182,6 +183,10 @@ public class TemperatureGameTest {
 		helper.succeed();
 	}
 
+	private static void unprotect(ServerPlayer player) {
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withProtection(0));
+	}
+
 	private static void setBody(ServerPlayer player, double body) {
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(body));
 	}
@@ -283,6 +288,7 @@ public class TemperatureGameTest {
 	public void hungerGrowsAwayFromComfortable(GameTestHelper helper) {
 		// mock players are always creative, and creative players take no extra hunger
 		ServerPlayer player = net.fabricmc.fabric.api.entity.FakePlayer.get(helper.getLevel());
+		unprotect(player);
 		setBody(player, 15);
 		helper.assertValueEqual(BodyTemperature.scaleExhaustion(player, 1), 1f, Component.literal("Comfortable"));
 		setBody(player, 0);
@@ -349,5 +355,45 @@ public class TemperatureGameTest {
 			player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void newAndRespawnedPlayersAreProtected(GameTestHelper helper) {
+		var config = obujekuto.primordial.core.config.PrimordialConfig.get().temperature();
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setAttached(PrimordialData.PLAYER, obujekuto.primordial.core.data.PlayerData.DEFAULT);
+		player.setGameMode(GameType.SURVIVAL);
+		helper.assertValueEqual(protectedSeconds(helper, player), config.newPlayerProtection() * 60, Component.literal("seconds for a new player"));
+
+		setBody(player, -60);
+		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withWetness(90));
+		BodyTemperature.respawned(player);
+		var data = player.getAttachedOrCreate(PrimordialData.PLAYER);
+		helper.assertValueEqual(data.temperature(), 15.0, Component.literal("a comfortable body"));
+		helper.assertValueEqual(data.wetness(), 0, Component.literal("a dry body"));
+		helper.assertValueEqual(protectedSeconds(helper, player), config.respawnProtection() * 60, Component.literal("seconds after a death"));
+
+		player.setAttached(PrimordialData.PLAYER, data.withProtection(100_000));
+		BodyTemperature.respawned(player);
+		helper.assertValueEqual(player.getAttachedOrCreate(PrimordialData.PLAYER).protection().orElseThrow(), 100_000, Component.literal("a longer one is kept"));
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
+		helper.succeed();
+	}
+
+	/** Ticks a freezing player until temperature affects them. */
+	private static int protectedSeconds(GameTestHelper helper, ServerPlayer player) {
+		int seconds = 0;
+		while (!BodyTemperature.affects(player)) {
+			setBody(player, -60);
+			BodyTemperature.tick(player);
+			helper.assertFalse(player.hasEffect(MobEffects.FREEZING), Component.literal("no Freezing while protected"));
+			helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("temperature_speed")) == null,
+					Component.literal("not slowed while protected"));
+			seconds++;
+		}
+		BodyTemperature.tick(player);
+		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("Freezing once it's over"));
+		player.removeAllEffects();
+		return seconds;
 	}
 }

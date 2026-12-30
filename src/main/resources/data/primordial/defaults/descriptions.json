@@ -349,6 +349,30 @@
 			"unit": "seconds",
 			"notes": "A hit can't chill a player's body again for this long"
 		},
+		"new_player_protection": {
+			"name": "New player protection",
+			"unit": "minutes",
+			"notes": "Temperature doesn't affect a player for this long after they first join"
+		},
+		"respawn_protection": {
+			"name": "Protection after a death",
+			"unit": "minutes",
+			"notes": "The body also starts comfortable and dry"
+		},
+		"spawn_min_c": {
+			"name": "Spawn biome, coldest",
+			"unit": "°C",
+			"notes": "New worlds put their spawn in a biome between these two, by the Biomes sheet"
+		},
+		"spawn_max_c": {
+			"name": "Spawn biome, hottest",
+			"unit": "°C"
+		},
+		"spawn_search_blocks": {
+			"name": "Spawn search distance",
+			"unit": "blocks",
+			"notes": "With no such biome this close, the mildest one is used"
+		},
 		"env_snowy": {
 			"name": "Snowy biome",
 			"unit": "°C",

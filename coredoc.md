@@ -593,6 +593,15 @@ One controller handles all temperature damage, so two systems never punish the s
 - Temperature affects players in Survival and Adventure. In Creative and Spectator the body temperature and wetness keep changing, but cause no effects, slowness, damage or extra hunger, and count for no temperature advancements or Endure quests.
 - Back in Survival at a dangerous temperature, the usual 7 seconds pass before the first damage.
 
+### Starting out
+
+Without gear, a player starting at 15 °C dies in 51 to 103 seconds in the cold places that can kill: at any hour in Snowy Taiga, Ice Spikes and the snowy mountains, at night on Snowy Plains, and in Taiga on winter nights. That is too short to find 24 leather or make a campfire, so:
+
+- **Mild world spawn.** A new world's spawn moves to the nearest land whose biome is 9 to 22 °C in the biome table (`spawn_min_c`, `spawn_max_c`), in Beta and vanilla terrain alike. The search goes 4,000 blocks each way (`spawn_search_blocks`); with no such land it takes the mildest. Existing worlds keep their spawn.
+- **New players** aren't affected by temperature for their first 20 minutes of play in Survival or Adventure (`new_player_protection`). The sidebar still shows the body's real temperature.
+- **After a death** the body starts at 15 °C and dry, with 5 minutes of the same protection (`respawn_protection`), or what is left of the first 20 if that is longer.
+- Protection covers what the body's temperature does. Freezing hits from mobs and powder snow still hurt.
+
 ---
 
 ## 12. Player HUD

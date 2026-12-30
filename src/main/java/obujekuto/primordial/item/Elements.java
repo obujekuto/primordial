@@ -348,7 +348,7 @@ public final class Elements {
 	/** Whether Frost's own damage and slowness stand in for vanilla's, which powder snow and a Freezing body keep. */
 	public static boolean replacesFreezing(LivingEntity victim) {
 		return active(victim, Element.FROST) && !victim.isInPowderSnow
-				&& !(victim instanceof ServerPlayer player && BodyTemperature.state(player) == TemperatureState.FREEZING);
+				&& !(victim instanceof ServerPlayer player && BodyTemperature.affects(player) && BodyTemperature.state(player) == TemperatureState.FREEZING);
 	}
 
 	/**

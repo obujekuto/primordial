@@ -12,6 +12,7 @@ import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.advancements.AdvancementHolder;
@@ -57,10 +58,12 @@ public final class Advancements {
 	}
 
 	public static void register() {
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			LAST_STATE.remove(handler.player.getUUID());
-			WAS_EXTREME.remove(handler.player.getUUID());
-			WAS_SOAKED.remove(handler.player.getUUID());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
+		// a new body is dry and comfortable, which isn't warming up or drying off
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			if (!alive) {
+				forget(newPlayer);
+			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LAST_STATE.clear();
@@ -133,6 +136,12 @@ public final class Advancements {
 		}
 	}
 
+	private static void forget(ServerPlayer player) {
+		LAST_STATE.remove(player.getUUID());
+		WAS_EXTREME.remove(player.getUUID());
+		WAS_SOAKED.remove(player.getUUID());
+	}
+
 	private static void temperature(ServerPlayer player) {
 		var config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
@@ -146,7 +155,7 @@ public final class Advancements {
 		if (state.hot()) {
 			grant(player, "survival/warm");
 		}
-		if (data.temperature() >= config.heatStrokeAt()) {
+		if (data.temperature() >= config.heatStrokeAt() && BodyTemperature.affects(player)) {
 			grant(player, "survival/heat_stroke");
 		}
 		if (player.hasEffect(MobEffects.FREEZING)) {

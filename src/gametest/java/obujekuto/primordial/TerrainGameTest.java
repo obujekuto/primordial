@@ -15,12 +15,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import obujekuto.primordial.core.config.ConfigLoader;
+import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.temperature.MildSpawn;
 import obujekuto.primordial.terrain.BetaTerrain;
 
 public class TerrainGameTest {
@@ -46,6 +49,31 @@ public class TerrainGameTest {
 			helper.assertTrue(BetaTerrain.isBeta(BetaTerrain.overworld(overworld, registries, newWorld, false).generator()), Component.literal("turned on again"));
 			helper.assertTrue(BetaTerrain.overworld(overworld, registries, oldWorld, false) == overworld, Component.literal("world older than the mod"));
 			helper.assertTrue(BetaTerrain.overworld(overworld, registries, oldWorld, false) == overworld, Component.literal("older world, started again"));
+		}
+		helper.succeed();
+	}
+
+	/** New worlds, with Beta terrain and without, start on land between the config's temperatures. */
+	@GameTest
+	public void newWorldsSpawnInMildBiomes(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		var config = PrimordialConfig.get().temperature();
+		for (var generator : List.of(BetaTerrain.generator(vanilla(helper), registries), vanilla(helper))) {
+			int moved = 0;
+			for (long seed = 1; seed <= 20; seed++) {
+				var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), seed, generator, HEIGHT);
+				var origin = generator.getOrigin(state);
+				var spawn = MildSpawn.find(generator, state, HEIGHT, origin);
+				int x = spawn.getMiddleBlockX();
+				int z = spawn.getMiddleBlockZ();
+				int y = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, HEIGHT, state);
+				String biome = generator.getBiomeSource().createCachingResolver(state).getNoiseBiome(x >> 2, y >> 2, z >> 2).getRegisteredName();
+				double temperature = PrimordialConfig.get().biomes().get(biome);
+				moved += spawn.equals(origin) ? 0 : 1;
+				helper.assertTrue(y >= generator.getSeaLevel(), Component.literal("seed " + seed + " on land, got Y " + y));
+				helper.assertTrue(temperature >= config.spawnMinC() && temperature <= config.spawnMaxC(), Component.literal("seed " + seed + ": " + biome));
+			}
+			helper.assertTrue(moved > 0, Component.literal("vanilla's own choice isn't always mild"));
 		}
 		helper.succeed();
 	}
