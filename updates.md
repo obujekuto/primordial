@@ -17,7 +17,7 @@ Nothing open.
 
 - **Food balance redone (2026-12-30):** every food has a hunger and a saturation on the Food sheet, set by effort, stack size and
   how much its saturation heals at full hunger; weak food is never below vanilla.
-  Soups and stews stack to 16, and Saturation stew needs a golden dandelion.
+  Soups and stews stack to 16, and Saturation stew needs a golden dandelion; farmers no longer sell it.
   Meals no longer give Regeneration (coredoc section 24).
 - **Weaker Vindicators and Piglin Brutes (2026-12-30):** they hit for 10 instead of 13, 15 on Hard (coredoc section 4).
 - **Armor and mob damage (2026-12-30):** one armor formula without a cap, no toughness and no Tough enchantment, sets of at most 20 armor, and mob damage that evens out

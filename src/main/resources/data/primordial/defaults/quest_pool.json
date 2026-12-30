@@ -63,139 +63,6 @@
 		"text": "Slay a Legendary monster",
 		"story": "Hrrrm! A monster with a glow like a sunset walked past my window. I shut the window. Please go deal with it. I will watch from the window."
 	},
-	"armorer_smelt_armor": {
-		"profession": "armorer",
-		"type": "smelt",
-		"targets": [
-			[
-				"minecraft:iron_helmet",
-				"minecraft:iron_chestplate",
-				"minecraft:iron_leggings",
-				"minecraft:iron_boots"
-			],
-			[
-				"minecraft:golden_helmet",
-				"minecraft:golden_chestplate",
-				"minecraft:golden_leggings",
-				"minecraft:golden_boots"
-			],
-			[
-				"minecraft:chainmail_helmet",
-				"minecraft:chainmail_chestplate",
-				"minecraft:chainmail_leggings",
-				"minecraft:chainmail_boots"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 31,
-		"count": 3,
-		"reward": 1,
-		"text": "Smelt {target}",
-		"story": "Hrmm. Old armor everywhere. I trip on it at night. Put some in a furnace and melt it down, would you? My toes thank you."
-	},
-	"armorer_repair": {
-		"profession": "armorer",
-		"type": "repair",
-		"targets": [
-			[
-				"#armor"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 31,
-		"count": 3,
-		"reward": 1,
-		"text": "Repair armor at an anvil",
-		"story": "Hrrm. People wear armor until it falls off. Makes me sad. Take some worn pieces to an anvil and fix them up. Good armor deserves it."
-	},
-	"armorer_shield": {
-		"profession": "armorer",
-		"type": "block",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 19,
-		"count": 20,
-		"reward": 2,
-		"text": "Block attacks with a shield",
-		"story": "Hmm, hmm. My cousin says shields are for cowards. Go block some hits with one and come back alive. Then I will tell my cousin he is wrong."
-	},
-	"armorer_arrows": {
-		"profession": "armorer",
-		"type": "block",
-		"targets": [
-			[
-				"minecraft:arrow"
-			],
-			[
-				"minecraft:spectral_arrow"
-			],
-			[
-				"minecraft:trident"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 19,
-		"count": 10,
-		"reward": 2,
-		"text": "Block arrows with a shield",
-		"story": "Hrrm! A skeleton shot my hat. My good hat! Show me a shield can stop arrows. If it works, I will wear one on my head."
-	},
-	"armorer_iron_golem": {
-		"profession": "armorer",
-		"type": "summon",
-		"targets": [
-			[
-				"minecraft:iron_golem"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 55,
-		"count": 1,
-		"reward": 3,
-		"text": "Build iron golems",
-		"story": "Hrrrm. Our golem looks lonely. He gives flowers to nobody. Build another iron golem, please. They can stand around together."
-	},
-	"armorer_captain": {
-		"profession": "armorer",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:pillager"
-			]
-		],
-		"picks": 0,
-		"with": "captain",
-		"chance": 41,
-		"count": 1,
-		"reward": 5,
-		"text": "Slay patrol captains",
-		"story": "Hrrm! The one with the banner on his head. He points, and the others shoot. No banner man, no pointing. Please get rid of him."
-	},
-	"armorer_trim": {
-		"profession": "armorer",
-		"type": "trim",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 45,
-		"count": 1,
-		"reward": 3,
-		"text": "Trim armor",
-		"story": "Hmm. My armor is strong but it is boring. You go to far places. Put a fancy trim on some armor, so I know it can be done. Ooh, hrm."
-	},
 	"armorer_raid": {
 		"profession": "armorer",
 		"type": "raid",
@@ -237,64 +104,1181 @@
 		"text": "Forge {target}",
 		"story": "Hrmm. I dream about black armor that does not burn. My hands shake too much to make it. You do it. I only want to know it is real."
 	},
-	"butcher_livestock": {
+	"fisherman_elder_guardian": {
+		"profession": "fisherman",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:elder_guardian"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 17,
+		"count": 1,
+		"reward": 7,
+		"text": "Slay elder guardians",
+		"story": "Hrrm! I saw a gray ghost fish and then my arms went weak. For a whole day! I could not lift my soup. Go beat the old one. For my soup."
+	},
+	"weaponsmith_champions": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:evoker"
+			],
+			[
+				"minecraft:ravager"
+			],
+			[
+				"minecraft:illusioner"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 6,
+		"count": 1,
+		"reward": 7,
+		"text": "Slay {target} with melee",
+		"story": "Hrrrm! I heard an {target} laugh behind the hill. My sword fell over by itself. That is bad luck. Go and end it, up close. Please hurry."
+	},
+	"weaponsmith_epic": {
+		"profession": "weaponsmith",
+		"type": "kill",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "epic",
+		"chance": 6,
+		"count": 1,
+		"reward": 7,
+		"text": "Slay Epic monsters",
+		"story": "Hmm... It glows purple, and the birds went quiet. My best sword is not enough. It needs somebody holding it. Hrm. Somebody like you."
+	},
+	"farmer_ravagers": {
+		"profession": "farmer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:ravager"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 18,
+		"count": 1,
+		"reward": 7,
+		"text": "Slay ravagers",
+		"story": "Hrrm! A big gray cow ran through my wheat. It was NOT a cow. It ate the fence too. Please stop it before the carrots."
+	},
+	"butcher_killer_bunny": {
 		"profession": "butcher",
 		"type": "kill",
 		"targets": [
 			[
-				"minecraft:chicken"
-			],
-			[
-				"minecraft:pig"
-			],
-			[
-				"minecraft:cow"
-			],
-			[
-				"minecraft:sheep"
+				"minecraft:rabbit"
 			]
 		],
-		"picks": 1,
-		"with": "",
-		"chance": 39,
-		"count": 8,
-		"reward": 1,
-		"text": "Slay {target}",
-		"story": "Hrrm. Market day is soon and my hook is empty. There are plenty of {target} around. You know what to do. I will look away. I always cry."
+		"picks": 0,
+		"with": "killer",
+		"chance": 37,
+		"count": 1,
+		"reward": 6,
+		"text": "Slay the Killer Bunny",
+		"story": "Do not laugh. Hrrm. A white rabbit. Red eyes. It chased me up a tree and it WAITED. Please. I only sell pork now. Get it for me."
 	},
-	"butcher_cook": {
-		"profession": "butcher",
-		"type": "smelt",
+	"cartographer_great_structures": {
+		"profession": "cartographer",
+		"type": "visit",
 		"targets": [
 			[
-				"minecraft:beef"
+				"minecraft:monument"
 			],
 			[
-				"minecraft:porkchop"
+				"minecraft:mansion"
 			],
 			[
-				"minecraft:mutton"
-			],
-			[
-				"minecraft:chicken"
-			],
-			[
-				"minecraft:rabbit"
-			],
-			[
-				"minecraft:cod"
-			],
-			[
-				"minecraft:salmon"
+				"minecraft:ancient_city"
 			]
 		],
 		"picks": 1,
 		"with": "",
-		"chance": 38,
+		"chance": 33,
+		"count": 1,
+		"reward": 6,
+		"text": "Find a {target}",
+		"story": "Hmm. My master looked for a {target} all his life. He found a nice rock. Hrm. Go find it for him. I will put his name on the map."
+	},
+	"cartographer_end_city": {
+		"profession": "cartographer",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:end_city"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 14,
+		"count": 1,
+		"reward": 6,
+		"text": "Find an End city",
+		"story": "Hrrrm. Past the dragon there are purple towers. And a boat that flies! Nobody believes me. Go and see them. Then two of us know."
+	},
+	"toolsmith_diamond": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:diamond_ore",
+				"minecraft:deepslate_diamond_ore"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 28,
+		"count": 6,
+		"reward": 6,
+		"text": "Mine diamond ore",
+		"story": "Hmm! Blue sparkle in the dark. I saw it once, when I was small. Then the lamp went out. Go mine diamond ore, and tell me it was real."
+	},
+	"toolsmith_emerald": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:emerald_ore",
+				"minecraft:deepslate_emerald_ore"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 20,
+		"count": 1,
+		"reward": 6,
+		"text": "Mine emerald ore",
+		"story": "Hrrrm. We all trade emeralds. Where do they come FROM? Nobody knows! Go up in the mountains and mine the ore. Then you can tell me."
+	},
+	"toolsmith_ancient_debris": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:ancient_debris"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 17,
+		"count": 1,
+		"reward": 6,
+		"text": "Mine ancient debris",
+		"story": "Hrrm. There is a metal so old it forgot its name. It is far down in the hot place. Dig some out. Watch the lava. My cousin did not."
+	},
+	"weaponsmith_fortress": {
+		"profession": "weaponsmith",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:wither_skeleton"
+			],
+			[
+				"minecraft:blaze"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 9,
+		"count": [
+			4,
+			6
+		],
+		"reward": 6,
+		"text": "Slay {target}",
+		"story": "Hrrrm. A dark castle in the hot place. Black bones and flying fire. I made a sword just for this. Then I sat down. You go."
+	},
+	"librarian_ancient_city": {
+		"profession": "librarian",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:ancient_city"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 32,
+		"count": 1,
+		"reward": 6,
+		"text": "Find an ancient city",
+		"story": "Hrrrm. A whole city under the ground, and nobody wrote down why it is empty. That is a bad sign. Go look. Read quietly."
+	},
+	"armorer_captain": {
+		"profession": "armorer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:pillager"
+			]
+		],
+		"picks": 0,
+		"with": "captain",
+		"chance": 41,
+		"count": 1,
+		"reward": 5,
+		"text": "Slay patrol captains",
+		"story": "Hrrm! The one with the banner on his head. He points, and the others shoot. No banner man, no pointing. Please get rid of him."
+	},
+	"butcher_zoglins": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:zoglin"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 58,
+		"count": 1,
+		"reward": 5,
+		"text": "Slay zoglins",
+		"story": "Hrrrm. A hoglin came through a portal and went bad. Bad like old fish. But angry. It can't stay like that. Put it to rest, please."
+	},
+	"cartographer_rare_biomes": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			[
+				"minecraft:mushroom_fields"
+			],
+			[
+				"minecraft:deep_dark"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 48,
+		"count": 1,
+		"reward": 5,
+		"text": "Map the {target}",
+		"story": "Hrrrm hm! No map in any village shows the {target}. Think of it. Mine would be the first. My brother would be so jealous. Please go map it."
+	},
+	"cleric_cure": {
+		"profession": "cleric",
+		"type": "cure",
+		"targets": [
+			[
+				"minecraft:zombie_villager"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 27,
+		"count": 1,
+		"reward": 5,
+		"text": "Cure zombie villagers",
+		"story": "Hrrm... He was a good neighbor. Now he is green and he groans. Give him the weak potion and a golden apple. Please bring one of us back."
+	},
+	"cleric_ghasts": {
+		"profession": "cleric",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:ghast"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 27,
+		"count": 3,
+		"reward": 5,
+		"text": "Slay ghasts",
+		"story": "Hmm. Have you heard them cry? The ghasts, in the hot place. So big and so sad. Give them some rest. Watch out, they cry fire."
+	},
+	"cleric_end_crystal": {
+		"profession": "cleric",
+		"type": "destroy",
+		"targets": [
+			[
+				"minecraft:end_crystal"
+			]
+		],
+		"picks": 0,
+		"with": "natural",
+		"chance": 8,
+		"count": 1,
+		"reward": 5,
+		"text": "Destroy End crystals",
+		"story": "Hrrrm. The dragon has shiny stones on tall towers, and they make it well again. That is cheating! Break them for me. Stand far away."
+	},
+	"fisherman_guardians": {
+		"profession": "fisherman",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:guardian"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 78,
+		"count": 5,
+		"reward": 5,
+		"text": "Slay guardians",
+		"story": "Hrrrm. Fish with one eye. They stare and then you burn. No fisherman goes near the big sea temple now. Go hunt some of them. Blink a lot."
+	},
+	"fletcher_flyers": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			[
+				"minecraft:phantom"
+			],
+			[
+				"minecraft:blaze"
+			],
+			[
+				"minecraft:ghast"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 43,
+		"count": 4,
+		"reward": 5,
+		"text": "Slay {target} with arrows",
+		"story": "Hmm. A sword can't reach the sky. I told the weaponsmith that, and he got angry. Shoot down some {target} and prove me right."
+	},
+	"librarian_vault": {
+		"profession": "librarian",
+		"type": "open",
+		"targets": [
+			[
+				"minecraft:vault"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 63,
+		"count": 3,
+		"reward": 5,
+		"text": "Unlock trial vaults",
+		"story": "Hrrm. A box that opens for you only once. I read about it. It must have secrets. Or snacks! Find the key and open some of them."
+	},
+	"weaponsmith_rare": {
+		"profession": "weaponsmith",
+		"type": "kill",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "rare",
+		"chance": 28,
+		"count": 4,
+		"reward": 5,
+		"text": "Slay Rare monsters",
+		"story": "Hrrrm. Some monsters shine a little, and the swords bounce off. I say it is the monster. The people say it is my swords. Go beat a few."
+	},
+	"weaponsmith_tough": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:enderman"
+			],
+			[
+				"minecraft:blaze"
+			],
+			[
+				"minecraft:breeze"
+			],
+			[
+				"minecraft:wither_skeleton"
+			],
+			[
+				"minecraft:piglin_brute"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 23,
+		"count": 4,
+		"reward": 5,
+		"text": "Slay {target} with melee",
+		"story": "Hmm. A zombie is easy. My grandmother hit one with a pan. But {target}? She ran. Go cut some down. Then I will brag about you to her."
+	},
+	"weaponsmith_trial": {
+		"profession": "weaponsmith",
+		"type": "trial",
+		"targets": [
+			[
+				"minecraft:trial_spawner"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 23,
+		"count": 3,
+		"reward": 5,
+		"text": "Clear trial spawners",
+		"story": "Hrrm. There is a cage in the copper halls. It spits out monsters until it gets tired. Go make it tired. I want to know if you or it naps first."
+	},
+	"armorer_warband": {
+		"profession": "armorer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:pillager"
+			],
+			[
+				"minecraft:vindicator"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 35,
+		"count": [
+			7,
+			4
+		],
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrm! First come the ones who shoot. Then the ones with axes. Always together, like a bad family. Please make them stop."
+	},
+	"cleric_restless": {
+		"profession": "cleric",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:husk"
+			],
+			[
+				"minecraft:drowned"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 33,
+		"count": [
+			7,
+			7
+		],
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrrm. Some dead walk in the sand. Some walk in the sea. None of them stay in bed. Tuck them in for me, please."
+	},
+	"fletcher_bones": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			[
+				"minecraft:skeleton"
+			],
+			[
+				"minecraft:stray"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 52,
+		"count": [
+			12,
+			6
+		],
+		"reward": 5,
+		"text": "Slay {target} with arrows",
+		"story": "Hrrm! Skeletons shoot MY arrows at me. The cold ones too, and those sting. Shoot them back. Fair is fair."
+	},
+	"toolsmith_deep_ores": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:gold_ore",
+				"minecraft:deepslate_gold_ore"
+			],
+			[
+				"minecraft:redstone_ore",
+				"minecraft:deepslate_redstone_ore"
+			],
+			[
+				"minecraft:lapis_ore",
+				"minecraft:deepslate_lapis_ore"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 30,
+		"count": [
+			6,
+			9,
+			5
+		],
+		"reward": 5,
+		"text": "Mine {target}",
+		"story": "Hmm! Shiny things live deep down. I hear them at night. Clink, clink. Or it is the cat. Go dig some out and tell me."
+	},
+	"farmer_night_guard": {
+		"profession": "farmer",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:creeper"
+			],
+			[
+				"minecraft:spider",
+				"minecraft:cave_spider"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 77,
+		"count": [
+			7,
+			7
+		],
+		"reward": 5,
+		"text": "Slay {target}",
+		"story": "Hrrrm. One blows holes in my field. The other sits in the holes. I only wanted turnips! Please get rid of them both."
+	},
+	"leatherworker_hoglins": {
+		"profession": "leatherworker",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:hoglin"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 43,
+		"count": 7,
+		"reward": 5,
+		"text": "Slay hoglins",
+		"story": "Hmm. The best hide walks around in the hot place. It has teeth, and it is still using the hide. Go have a word with a few."
+	},
+	"leatherworker_friends": {
+		"profession": "leatherworker",
+		"type": "tame",
+		"targets": [
+			[
+				"minecraft:wolf"
+			],
+			[
+				"minecraft:cat"
+			],
+			[
+				"minecraft:horse",
+				"minecraft:donkey",
+				"minecraft:mule"
+			],
+			[
+				"minecraft:parrot"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 52,
+		"count": [
+			1,
+			1,
+			1,
+			1
+		],
+		"reward": 5,
+		"text": "Tame a {target}",
+		"story": "Hrrm. One friend is nice. But who does the friend talk to? You need two. Not the same kind, or they only gossip."
+	},
+	"mason_endermen": {
+		"profession": "mason",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:enderman"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 52,
+		"count": 7,
+		"reward": 5,
+		"text": "Slay endermen",
+		"story": "Hrrm! Somebody tall is taking my blocks. One by one! I looked at him and he got very angry. Go and slay some. Look at their feet."
+	},
+	"mason_bastion": {
+		"profession": "mason",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:bastion_remnant"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 43,
+		"count": 1,
+		"reward": 5,
+		"text": "Find a bastion remnant",
+		"story": "Hmm. The pig people built big, out of black stone, and it still stands. Mine leans. Go find one. Bring gold, they like gold."
+	},
+	"shepherd_phantoms": {
+		"profession": "shepherd",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:phantom"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 48,
+		"count": 6,
+		"reward": 5,
+		"text": "Slay phantoms",
+		"story": "Hrrrm. I count sheep and I still can't sleep. Then the flying things come. They only want the tired ones. That is me! Help."
+	},
+	"shepherd_strays": {
+		"profession": "shepherd",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:stray"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 47,
+		"count": 9,
+		"reward": 5,
+		"text": "Slay strays",
+		"story": "Hrrm. I took the flock up to the snow. Bony men in rags shot at us, and now the sheep walk slow. Please go clear the hill."
+	},
+	"butcher_polar_bear": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:polar_bear"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 15,
+		"count": 1,
+		"reward": 4,
+		"text": "Slay polar bears",
+		"story": "Hmm. A trader told me about a white bear, as big as my shop. I said no. He said yes. Go hunt one and tell me who is right."
+	},
+	"butcher_nether_game": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:hoglin"
+			],
+			[
+				"minecraft:strider"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 11,
+		"count": 4,
+		"reward": 4,
+		"text": "Slay {target}",
+		"story": "Hrrm! They say {target} live in the hot place. The meat must be half cooked already! Go hunt there. Smart, yes? Hm. I am not going."
+	},
+	"cartographer_far_biomes": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			[
+				"minecraft:cherry_grove"
+			],
+			[
+				"minecraft:badlands",
+				"minecraft:eroded_badlands",
+				"minecraft:wooded_badlands"
+			],
+			[
+				"minecraft:snowy_slopes",
+				"minecraft:frozen_peaks",
+				"minecraft:jagged_peaks"
+			],
+			[
+				"minecraft:frozen_ocean",
+				"minecraft:deep_frozen_ocean"
+			],
+			[
+				"minecraft:ice_spikes"
+			],
+			[
+				"minecraft:pale_garden"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 13,
+		"count": 1,
+		"reward": 4,
+		"text": "Map the {target}",
+		"story": "Hmm. People ask me about the {target}. I say, oh yes, very nice. Hrm. I have never been. Go open an empty map there, before they find out."
+	},
+	"cartographer_landmarks": {
+		"profession": "cartographer",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:ruined_portal",
+				"minecraft:ruined_portal_desert",
+				"minecraft:ruined_portal_jungle",
+				"minecraft:ruined_portal_mountain",
+				"minecraft:ruined_portal_ocean",
+				"minecraft:ruined_portal_swamp"
+			],
+			[
+				"minecraft:desert_pyramid"
+			],
+			[
+				"minecraft:jungle_pyramid"
+			],
+			[
+				"minecraft:igloo"
+			],
+			[
+				"minecraft:swamp_hut"
+			],
+			[
+				"minecraft:pillager_outpost"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 15,
+		"count": 1,
+		"reward": 4,
+		"text": "Find a {target}",
+		"story": "Hmm, hmm. A trader swears he slept in a {target}. He also eats dirt. Go and find one for me, so I know what to draw."
+	},
+	"cartographer_trial_chambers": {
+		"profession": "cartographer",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:trial_chambers"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 12,
+		"count": 1,
+		"reward": 4,
+		"text": "Find a trial chamber",
+		"story": "Hrrm! I put my ear on the ground and heard clanking. Copper, I think. A big old place, far down. Find it. I will draw it from up here."
+	},
+	"cartographer_nether_structures": {
+		"profession": "cartographer",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:fortress"
+			],
+			[
+				"minecraft:bastion_remnant"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 10,
+		"count": 1,
+		"reward": 4,
+		"text": "Find a {target}",
+		"story": "Hrrrm. I am drawing a map of the hot place. So far it is all red. They say there is a {target}. Find it, so I can draw something else."
+	},
+	"cleric_purge": {
+		"profession": "cleric",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:witch"
+			],
+			[
+				"minecraft:phantom"
+			],
+			[
+				"minecraft:zombified_piglin"
+			],
+			[
+				"minecraft:vex"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 30,
+		"count": 6,
+		"reward": 4,
+		"text": "Slay {target}",
+		"story": "Hrrrm. I ring my little bell at {target} and they do not care. Not one bit. Bells are not enough. You try. With something sharper."
+	},
+	"farmer_rare_breeds": {
+		"profession": "farmer",
+		"type": "breed",
+		"targets": [
+			[
+				"minecraft:turtle"
+			],
+			[
+				"minecraft:mooshroom"
+			],
+			[
+				"minecraft:sniffer"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 25,
+		"count": 1,
+		"reward": 4,
+		"text": "Breed {target}",
+		"story": "Hmm. Everybody has cows. Boring! I want to know what a {target} baby looks like. Go make a pair fall in love. Tell me if it is cute."
+	},
+	"fisherman_wrecks": {
+		"profession": "fisherman",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:shipwreck",
+				"minecraft:shipwreck_beached"
+			],
+			[
+				"minecraft:ocean_ruin_cold",
+				"minecraft:ocean_ruin_warm"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 9,
+		"count": 1,
+		"reward": 4,
+		"text": "Find a {target}",
+		"story": "Hrrrm. My grandfather had a boat. Then he did not. Go look at a {target} down there. If you see a very small hat, it was his."
+	},
+	"fisherman_treasure": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"treasure"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 7,
+		"count": 2,
+		"reward": 4,
+		"text": "Catch treasure",
+		"story": "Hrrm! Old Hmmrk pulled a magic book out of the pond. A BOOK! He won't stop talking. Fish up some treasure, so he will be quiet."
+	},
+	"fisherman_axolotl": {
+		"profession": "fisherman",
+		"type": "bucket",
+		"targets": [
+			[
+				"minecraft:axolotl_bucket"
+			],
+			[
+				"minecraft:tadpole_bucket"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 6,
+		"count": 1,
+		"reward": 4,
+		"text": "Catch {target}",
+		"story": "Hmm! There is an {target} in my dreams. It smiles at me. Go scoop one up in a bucket, please. Do not wake it. Hrm, it is so small."
+	},
+	"fletcher_raiders": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			[
+				"minecraft:pillager"
+			],
+			[
+				"minecraft:witch"
+			],
+			[
+				"minecraft:creeper"
+			],
+			[
+				"minecraft:spider",
+				"minecraft:cave_spider"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 30,
+		"count": 6,
+		"reward": 4,
+		"text": "Slay {target} with arrows",
+		"story": "Hrrm! I had a nice fence. Now I have half a fence. I blame {target}. Go shoot some down. Use good arrows. Mine, if you can."
+	},
+	"fletcher_longshot": {
+		"profession": "fletcher",
+		"type": "kill_bow_distance",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "40",
+		"chance": 21,
+		"count": 1,
+		"reward": 4,
+		"text": "Slay from 40 blocks with arrows",
+		"story": "Hrrm hm. My father hit a monster from 40 blocks away. He says so at every dinner. EVERY dinner. Please go do it too. Then he can stop."
+	},
+	"librarian_sculk": {
+		"profession": "librarian",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:sculk"
+			],
+			[
+				"minecraft:sculk_sensor"
+			],
+			[
+				"minecraft:sculk_shrieker"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 17,
+		"count": 24,
+		"reward": 4,
+		"text": "Mine {target}",
+		"story": "Hrrrm. It is dark blue and it listens. I do not want to be listened to. Go down there and break up some {target}. Shh. Walk softly."
+	},
+	"librarian_top_offer": {
+		"profession": "librarian",
+		"type": "enchant",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "30",
+		"chance": 9,
+		"count": 2,
+		"reward": 4,
+		"text": "Enchant at a level 30 offer",
+		"story": "Hmm! The strongest letters are at the bottom of the table. I am too scared to touch them. Hrm. You look brave. Or silly. Go try them."
+	},
+	"mason_brush": {
+		"profession": "mason",
+		"type": "brush",
+		"targets": [
+			[
+				"minecraft:suspicious_sand"
+			],
+			[
+				"minecraft:suspicious_gravel"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 21,
+		"count": 5,
+		"reward": 4,
+		"text": "Brush suspicious blocks",
+		"story": "Hmm. Old masons left their pots in the sand. Good pots! Take a brush and dig gently. Gently! My cousin used a shovel. We do not talk now."
+	},
+	"mason_trail_ruins": {
+		"profession": "mason",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:trail_ruins"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 17,
+		"count": 1,
+		"reward": 4,
+		"text": "Find trail ruins",
+		"story": "Hmm. There were masons before me. Their houses sank in the mud. Go find one of the old places. I want to know if my house will sink."
+	},
+	"toolsmith_rare_ores": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:gold_ore",
+				"minecraft:deepslate_gold_ore",
+				"minecraft:nether_gold_ore"
+			],
+			[
+				"minecraft:redstone_ore",
+				"minecraft:deepslate_redstone_ore"
+			],
+			[
+				"minecraft:lapis_ore",
+				"minecraft:deepslate_lapis_ore"
+			],
+			[
+				"minecraft:nether_quartz_ore"
+			],
+			[
+				"minecraft:amethyst_cluster"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 11,
 		"count": 12,
-		"reward": 1,
-		"text": "Cook raw {target}",
-		"story": "Hmm! My smoker is full and people are hungry. Cook some raw {target} for me? Do not burn it. I burned mine. Hrm."
+		"reward": 4,
+		"text": "Mine {target}",
+		"story": "Hrrm hm! Iron is good. But {target}! Ooh. My father talked about it in his sleep. Go and mine some. I want to dream about it too."
+	},
+	"weaponsmith_illagers": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:pillager"
+			],
+			[
+				"minecraft:vindicator"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 27,
+		"count": 6,
+		"reward": 4,
+		"text": "Slay {target} with melee",
+		"story": "Hrrm! Those {target} look like us. But they are gray and they never say sorry. Go cut some down. With a blade. Arrows are too polite."
+	},
+	"fisherman_colors": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:tropical_fish"
+			],
+			[
+				"minecraft:pufferfish"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 7,
+		"count": [
+			3,
+			3
+		],
+		"reward": 4,
+		"text": "Catch {target}",
+		"story": "Hmm! The small bright one and the round angry one. I bet they are friends. Go catch some of both. Do not eat the round one."
+	},
+	"toolsmith_shopping": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:coal_ore",
+				"minecraft:deepslate_coal_ore"
+			],
+			[
+				"minecraft:copper_ore",
+				"minecraft:deepslate_copper_ore"
+			],
+			[
+				"minecraft:iron_ore",
+				"minecraft:deepslate_iron_ore"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 13,
+		"count": [
+			15,
+			12,
+			12
+		],
+		"reward": 4,
+		"text": "Mine {target}",
+		"story": "Hrrrm. I wrote a list of ores. Then the goat ate it. I still know two of them! Go dig, before I forget those too."
+	},
+	"weaponsmith_night_shift": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:zombie",
+				"minecraft:husk",
+				"minecraft:drowned",
+				"minecraft:zombie_villager"
+			],
+			[
+				"minecraft:skeleton",
+				"minecraft:stray",
+				"minecraft:bogged"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 27,
+		"count": [
+			9,
+			6
+		],
+		"reward": 4,
+		"text": "Slay {target} with melee",
+		"story": "Hrrm. At night the green ones knock and the bony ones shoot. I hide under the bed. There is a spider there. Go fix it."
+	},
+	"armorer_iron_golem": {
+		"profession": "armorer",
+		"type": "summon",
+		"targets": [
+			[
+				"minecraft:iron_golem"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 55,
+		"count": 1,
+		"reward": 3,
+		"text": "Build iron golems",
+		"story": "Hrrrm. Our golem looks lonely. He gives flowers to nobody. Build another iron golem, please. They can stand around together."
+	},
+	"armorer_trim": {
+		"profession": "armorer",
+		"type": "trim",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 45,
+		"count": 1,
+		"reward": 3,
+		"text": "Trim armor",
+		"story": "Hmm. My armor is strong but it is boring. You go to far places. Put a fancy trim on some armor, so I know it can be done. Ooh, hrm."
 	},
 	"butcher_game": {
 		"profession": "butcher",
@@ -334,169 +1318,6 @@
 		"text": "Slay wild wolves",
 		"story": "Hrrrm. I count the sheep at night. Each night I count less. It is the wild wolves. Go and thin them out. Not the ones with a collar!"
 	},
-	"butcher_polar_bear": {
-		"profession": "butcher",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:polar_bear"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 15,
-		"count": 1,
-		"reward": 4,
-		"text": "Slay polar bears",
-		"story": "Hmm. A trader told me about a white bear, as big as my shop. I said no. He said yes. Go hunt one and tell me who is right."
-	},
-	"butcher_killer_bunny": {
-		"profession": "butcher",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:rabbit"
-			]
-		],
-		"picks": 0,
-		"with": "killer",
-		"chance": 37,
-		"count": 1,
-		"reward": 6,
-		"text": "Slay the Killer Bunny",
-		"story": "Do not laugh. Hrrm. A white rabbit. Red eyes. It chased me up a tree and it WAITED. Please. I only sell pork now. Get it for me."
-	},
-	"butcher_nether_game": {
-		"profession": "butcher",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:hoglin"
-			],
-			[
-				"minecraft:strider"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 11,
-		"count": 4,
-		"reward": 4,
-		"text": "Slay {target}",
-		"story": "Hrrm! They say {target} live in the hot place. The meat must be half cooked already! Go hunt there. Smart, yes? Hm. I am not going."
-	},
-	"butcher_zoglins": {
-		"profession": "butcher",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:zoglin"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 58,
-		"count": 1,
-		"reward": 5,
-		"text": "Slay zoglins",
-		"story": "Hrrrm. A hoglin came through a portal and went bad. Bad like old fish. But angry. It can't stay like that. Put it to rest, please."
-	},
-	"cartographer_near_biomes": {
-		"profession": "cartographer",
-		"type": "map",
-		"targets": [
-			[
-				"minecraft:desert"
-			],
-			[
-				"minecraft:swamp"
-			],
-			[
-				"minecraft:savanna",
-				"minecraft:savanna_plateau",
-				"minecraft:windswept_savanna"
-			],
-			[
-				"minecraft:jungle",
-				"minecraft:sparse_jungle",
-				"minecraft:bamboo_jungle"
-			],
-			[
-				"minecraft:mangrove_swamp"
-			],
-			[
-				"minecraft:taiga"
-			],
-			[
-				"minecraft:birch_forest"
-			],
-			[
-				"minecraft:dark_forest"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 50,
-		"count": 1,
-		"reward": 2,
-		"text": "Map the {target}",
-		"story": "Hrrm. My map has a hole in it. I spilled soup. The {target} was there, I think. Go there and open an empty map. No soup this time."
-	},
-	"cartographer_far_biomes": {
-		"profession": "cartographer",
-		"type": "map",
-		"targets": [
-			[
-				"minecraft:cherry_grove"
-			],
-			[
-				"minecraft:badlands",
-				"minecraft:eroded_badlands",
-				"minecraft:wooded_badlands"
-			],
-			[
-				"minecraft:snowy_slopes",
-				"minecraft:frozen_peaks",
-				"minecraft:jagged_peaks"
-			],
-			[
-				"minecraft:frozen_ocean",
-				"minecraft:deep_frozen_ocean"
-			],
-			[
-				"minecraft:ice_spikes"
-			],
-			[
-				"minecraft:pale_garden"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 13,
-		"count": 1,
-		"reward": 4,
-		"text": "Map the {target}",
-		"story": "Hmm. People ask me about the {target}. I say, oh yes, very nice. Hrm. I have never been. Go open an empty map there, before they find out."
-	},
-	"cartographer_rare_biomes": {
-		"profession": "cartographer",
-		"type": "map",
-		"targets": [
-			[
-				"minecraft:mushroom_fields"
-			],
-			[
-				"minecraft:deep_dark"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 48,
-		"count": 1,
-		"reward": 5,
-		"text": "Map the {target}",
-		"story": "Hrrrm hm! No map in any village shows the {target}. Think of it. Mine would be the first. My brother would be so jealous. Please go map it."
-	},
 	"cartographer_villages": {
 		"profession": "cartographer",
 		"type": "visit",
@@ -525,42 +1346,6 @@
 		"text": "Find a {target}",
 		"story": "Hrrm. My aunt moved to a {target}. Or was it an uncle? Go have a look at one. Not this village. I looked here already."
 	},
-	"cartographer_landmarks": {
-		"profession": "cartographer",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:ruined_portal",
-				"minecraft:ruined_portal_desert",
-				"minecraft:ruined_portal_jungle",
-				"minecraft:ruined_portal_mountain",
-				"minecraft:ruined_portal_ocean",
-				"minecraft:ruined_portal_swamp"
-			],
-			[
-				"minecraft:desert_pyramid"
-			],
-			[
-				"minecraft:jungle_pyramid"
-			],
-			[
-				"minecraft:igloo"
-			],
-			[
-				"minecraft:swamp_hut"
-			],
-			[
-				"minecraft:pillager_outpost"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 15,
-		"count": 1,
-		"reward": 4,
-		"text": "Find a {target}",
-		"story": "Hmm, hmm. A trader swears he slept in a {target}. He also eats dirt. Go and find one for me, so I know what to draw."
-	},
 	"cartographer_travel": {
 		"profession": "cartographer",
 		"type": "travel_distance",
@@ -576,79 +1361,6 @@
 		"reward": 3,
 		"text": "Travel on foot",
 		"story": "Hrrm. How long is a long walk? I must know, for the map. Go walk a lot and count. Do not use a horse. A horse can't count."
-	},
-	"cartographer_trial_chambers": {
-		"profession": "cartographer",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:trial_chambers"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 12,
-		"count": 1,
-		"reward": 4,
-		"text": "Find a trial chamber",
-		"story": "Hrrm! I put my ear on the ground and heard clanking. Copper, I think. A big old place, far down. Find it. I will draw it from up here."
-	},
-	"cartographer_nether_structures": {
-		"profession": "cartographer",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:fortress"
-			],
-			[
-				"minecraft:bastion_remnant"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 10,
-		"count": 1,
-		"reward": 4,
-		"text": "Find a {target}",
-		"story": "Hrrrm. I am drawing a map of the hot place. So far it is all red. They say there is a {target}. Find it, so I can draw something else."
-	},
-	"cartographer_great_structures": {
-		"profession": "cartographer",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:monument"
-			],
-			[
-				"minecraft:mansion"
-			],
-			[
-				"minecraft:ancient_city"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 33,
-		"count": 1,
-		"reward": 6,
-		"text": "Find a {target}",
-		"story": "Hmm. My master looked for a {target} all his life. He found a nice rock. Hrm. Go find it for him. I will put his name on the map."
-	},
-	"cartographer_end_city": {
-		"profession": "cartographer",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:end_city"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 14,
-		"count": 1,
-		"reward": 6,
-		"text": "Find an End city",
-		"story": "Hrrrm. Past the dragon there are purple towers. And a boat that flies! Nobody believes me. Go and see them. Then two of us know."
 	},
 	"cleric_heal_zombies": {
 		"profession": "cleric",
@@ -719,63 +1431,6 @@
 		"text": "Brew potions of {target}",
 		"story": "Hmm. My brewing stand made a bad smell and the neighbors talk. You brew potions of {target} for a while. At your house. Hrm."
 	},
-	"cleric_purge": {
-		"profession": "cleric",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:witch"
-			],
-			[
-				"minecraft:phantom"
-			],
-			[
-				"minecraft:zombified_piglin"
-			],
-			[
-				"minecraft:vex"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 30,
-		"count": 6,
-		"reward": 4,
-		"text": "Slay {target}",
-		"story": "Hrrrm. I ring my little bell at {target} and they do not care. Not one bit. Bells are not enough. You try. With something sharper."
-	},
-	"cleric_cure": {
-		"profession": "cleric",
-		"type": "cure",
-		"targets": [
-			[
-				"minecraft:zombie_villager"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 27,
-		"count": 1,
-		"reward": 5,
-		"text": "Cure zombie villagers",
-		"story": "Hrrm... He was a good neighbor. Now he is green and he groans. Give him the weak potion and a golden apple. Please bring one of us back."
-	},
-	"cleric_ghasts": {
-		"profession": "cleric",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:ghast"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 27,
-		"count": 3,
-		"reward": 5,
-		"text": "Slay ghasts",
-		"story": "Hmm. Have you heard them cry? The ghasts, in the hot place. So big and so sad. Give them some rest. Watch out, they cry fire."
-	},
 	"cleric_respawn_anchor": {
 		"profession": "cleric",
 		"type": "activate",
@@ -792,21 +1447,1041 @@
 		"text": "Charge a respawn anchor",
 		"story": "Hrrm. A block that eats glowstone and remembers you. I do not like it. But I want to know. Charge one up. NOT in this village."
 	},
-	"cleric_end_crystal": {
-		"profession": "cleric",
-		"type": "destroy",
+	"farmer_winter_harvest": {
+		"profession": "farmer",
+		"type": "break",
 		"targets": [
 			[
-				"minecraft:end_crystal"
+				"minecraft:wheat",
+				"minecraft:carrots",
+				"minecraft:potatoes",
+				"minecraft:beetroots"
 			]
 		],
 		"picks": 0,
-		"with": "natural",
-		"chance": 8,
+		"with": "winter",
+		"chance": 45,
+		"count": 24,
+		"reward": 3,
+		"text": "Harvest crops in winter",
+		"story": "Hrrrm. Snow on the field and the pot is empty. Winter is long. Can you still bring in a harvest? My children eat like ravagers."
+	},
+	"fisherman_exotic": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:tropical_fish"
+			],
+			[
+				"minecraft:pufferfish"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 15,
+		"count": 4,
+		"reward": 3,
+		"text": "Catch {target}",
+		"story": "Hmm! My son says {target} are real. I say fish are brown. Go catch some. If he is right, I must say sorry. Hrm. I hope he is wrong."
+	},
+	"fisherman_rain": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "raining",
+		"chance": 15,
+		"count": 7,
+		"reward": 3,
+		"text": "Catch anything in the rain",
+		"story": "Hrrm. Fish bite better in the rain. But my wool gets wet, and then I smell like a sheep. You go fish in the rain. I will stay dry."
+	},
+	"fisherman_ice_fishing": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "winter",
+		"chance": 13,
+		"count": 7,
+		"reward": 3,
+		"text": "Catch anything in winter",
+		"story": "Hmm. In winter my fingers go blue and the rod falls in. But people want fish in winter too. Go fish in the cold for me. Wear gloves."
+	},
+	"fisherman_dolphins_grace": {
+		"profession": "fisherman",
+		"type": "swim_distance",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "dolphins_grace",
+		"chance": 13,
+		"count": 450,
+		"reward": 3,
+		"text": "Swim with dolphins",
+		"story": "Hrrm. I saw a man swim as fast as a horse. There were dolphins with him. Is it magic? Go swim with them and find out. I can't swim."
+	},
+	"fletcher_undead": {
+		"profession": "fletcher",
+		"type": "kill_bow",
+		"targets": [
+			[
+				"minecraft:skeleton",
+				"minecraft:stray",
+				"minecraft:bogged"
+			],
+			[
+				"minecraft:zombie",
+				"minecraft:husk",
+				"minecraft:drowned"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 49,
+		"count": 8,
+		"reward": 3,
+		"text": "Slay {target} with arrows",
+		"story": "Hrrrm. Every night {target} come and scratch on my door. All I have is a door. Shoot some of them down from far away, please."
+	},
+	"leatherworker_tame": {
+		"profession": "leatherworker",
+		"type": "tame",
+		"targets": [
+			[
+				"minecraft:wolf"
+			],
+			[
+				"minecraft:cat"
+			],
+			[
+				"minecraft:horse",
+				"minecraft:donkey",
+				"minecraft:mule"
+			],
+			[
+				"minecraft:parrot"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 59,
 		"count": 1,
-		"reward": 5,
-		"text": "Destroy End crystals",
-		"story": "Hrrrm. The dragon has shiny stones on tall towers, and they make it well again. That is cheating! Break them for me. Stand far away."
+		"reward": 3,
+		"text": "Tame a {target}",
+		"story": "Hrrm. It is quiet in my shop. I talk to the cauldron. You should not end up like me. Go make friends with a {target}. It helps."
+	},
+	"leatherworker_odd_mounts": {
+		"profession": "leatherworker",
+		"type": "ride_distance",
+		"targets": [
+			[
+				"minecraft:pig"
+			],
+			[
+				"minecraft:strider"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 41,
+		"count": 300,
+		"reward": 3,
+		"text": "Ride a {target}",
+		"story": "Hmm, hmm! Everybody rides a horse. My uncle rode a {target}. He was the best uncle. Go ride one far, for him. Bring a stick with a snack."
+	},
+	"librarian_enchant": {
+		"profession": "librarian",
+		"type": "enchant",
+		"targets": [
+			[
+				"*"
+			],
+			[
+				"minecraft:book"
+			],
+			[
+				"#armor"
+			],
+			[
+				"#weapon"
+			],
+			[
+				"#tool"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 35,
+		"count": 2,
+		"reward": 3,
+		"text": "Enchant {target} at a table",
+		"story": "Hrrm. The glowing letters on the table make my nose itch. But I must know what they do! You enchant some things. I will sneeze over here."
+	},
+	"librarian_stronghold": {
+		"profession": "librarian",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:stronghold"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 28,
+		"count": 1,
+		"reward": 3,
+		"text": "Find a stronghold",
+		"story": "Hmm! There is a library under the ground. A big one. Nobody has cleaned it for a thousand years! I can't stop thinking of the dust. Go see."
+	},
+	"librarian_the_end": {
+		"profession": "librarian",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:the_end"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 11,
+		"count": 1,
+		"reward": 3,
+		"text": "Visit the End",
+		"story": "Hrrm. Every book has an end. But this one is a PLACE. I read it twice. Go there and look around. Then I can stop reading that page."
+	},
+	"mason_silverfish": {
+		"profession": "mason",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:silverfish"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 38,
+		"count": 8,
+		"reward": 3,
+		"text": "Slay silverfish",
+		"story": "Hrrm! I hit a stone and the stone had legs. LEGS. I dropped my hammer on my foot. Go kill those silverfish. I like stones without legs."
+	},
+	"mason_obsidian": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:obsidian"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 24,
+		"count": 12,
+		"reward": 3,
+		"text": "Mine obsidian",
+		"story": "Hrrrm. I hit the black stone all morning. I broke my pick. I did not break the stone. You have better tools. Go teach it a lesson."
+	},
+	"shepherd_goats": {
+		"profession": "shepherd",
+		"type": "breed",
+		"targets": [
+			[
+				"minecraft:goat"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 46,
+		"count": 3,
+		"reward": 3,
+		"text": "Breed goats",
+		"story": "Hrrm. A goat pushed me off a hill. I was not angry. I was impressed! The world needs more goats. Climb up there and breed some."
+	},
+	"toolsmith_common_ores": {
+		"profession": "toolsmith",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:coal_ore",
+				"minecraft:deepslate_coal_ore"
+			],
+			[
+				"minecraft:copper_ore",
+				"minecraft:deepslate_copper_ore"
+			],
+			[
+				"minecraft:iron_ore",
+				"minecraft:deepslate_iron_ore"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 19,
+		"count": 16,
+		"reward": 3,
+		"text": "Mine {target}",
+		"story": "Hrrm. The forge is cold and the old mine is empty. Go dig up some {target}. Keep what you find. I just like to hear the picks again."
+	},
+	"toolsmith_caves": {
+		"profession": "toolsmith",
+		"type": "map",
+		"targets": [
+			[
+				"minecraft:lush_caves"
+			],
+			[
+				"minecraft:dripstone_caves"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 19,
+		"count": 1,
+		"reward": 3,
+		"text": "Map the {target}",
+		"story": "Hmm! A miner told me about the {target}. He would not stop talking. Go down there and open an empty map. I want to see it too."
+	},
+	"toolsmith_mineshaft": {
+		"profession": "toolsmith",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:mineshaft"
+			],
+			[
+				"minecraft:mineshaft_mesa"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 19,
+		"count": 1,
+		"reward": 3,
+		"text": "Find a mineshaft",
+		"story": "Hrrm. My uncle dug a long tunnel and forgot where. He forgets a lot. Go and find an old mineshaft. If there are spiders, it is his."
+	},
+	"toolsmith_nether": {
+		"profession": "toolsmith",
+		"type": "visit",
+		"targets": [
+			[
+				"minecraft:the_nether"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 19,
+		"count": 1,
+		"reward": 3,
+		"text": "Visit the Nether",
+		"story": "Hrrrm. My forge is never hot enough. They say there is a place where EVERYTHING is hot. Go see it for me. My eyebrows can't take it."
+	},
+	"weaponsmith_common": {
+		"profession": "weaponsmith",
+		"type": "kill_melee",
+		"targets": [
+			[
+				"minecraft:zombie",
+				"minecraft:husk",
+				"minecraft:drowned",
+				"minecraft:zombie_villager"
+			],
+			[
+				"minecraft:skeleton",
+				"minecraft:stray",
+				"minecraft:bogged"
+			],
+			[
+				"minecraft:spider",
+				"minecraft:cave_spider"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 46,
+		"count": 12,
+		"reward": 3,
+		"text": "Slay {target} with melee",
+		"story": "Hrrrm. More {target} every night, and I can't sleep. I make swords. I do not swing them. You do the swinging. Up close, so I hear about it."
+	},
+	"fisherman_stew": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:cod"
+			],
+			[
+				"minecraft:salmon"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 15,
+		"count": [
+			6,
+			4
+		],
+		"reward": 3,
+		"text": "Catch {target}",
+		"story": "Hrrm. My wife wants pink fish. I want gray fish. We do not talk now. Go catch both, please. Save our dinner."
+	},
+	"shepherd_flock": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			[
+				"white"
+			],
+			[
+				"gray"
+			],
+			[
+				"light_gray"
+			],
+			[
+				"black"
+			],
+			[
+				"brown"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 54,
+		"count": [
+			4,
+			4,
+			4,
+			4,
+			4
+		],
+		"reward": 3,
+		"text": "Shear {target} sheep",
+		"story": "Hmm. I want to knit a hat with stripes. You can't make stripes with one color. I tried. Go give two kinds of sheep a haircut."
+	},
+	"farmer_nether_wart": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:nether_wart"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 30,
+		"count": 24,
+		"reward": 3,
+		"text": "Harvest nether wart",
+		"story": "Hmm. The cleric wants red warts for soup. I said no, he said it is not soup. Could you grow some and pick them? I do not want to know what it is for."
+	},
+	"armorer_shield": {
+		"profession": "armorer",
+		"type": "block",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 19,
+		"count": 20,
+		"reward": 2,
+		"text": "Block attacks with a shield",
+		"story": "Hmm, hmm. My cousin says shields are for cowards. Go block some hits with one and come back alive. Then I will tell my cousin he is wrong."
+	},
+	"armorer_arrows": {
+		"profession": "armorer",
+		"type": "block",
+		"targets": [
+			[
+				"minecraft:arrow"
+			],
+			[
+				"minecraft:spectral_arrow"
+			],
+			[
+				"minecraft:trident"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 19,
+		"count": 10,
+		"reward": 2,
+		"text": "Block arrows with a shield",
+		"story": "Hrrm! A skeleton shot my hat. My good hat! Show me a shield can stop arrows. If it works, I will wear one on my head."
+	},
+	"cartographer_near_biomes": {
+		"profession": "cartographer",
+		"type": "map",
+		"targets": [
+			[
+				"minecraft:desert"
+			],
+			[
+				"minecraft:swamp"
+			],
+			[
+				"minecraft:savanna",
+				"minecraft:savanna_plateau",
+				"minecraft:windswept_savanna"
+			],
+			[
+				"minecraft:jungle",
+				"minecraft:sparse_jungle",
+				"minecraft:bamboo_jungle"
+			],
+			[
+				"minecraft:mangrove_swamp"
+			],
+			[
+				"minecraft:taiga"
+			],
+			[
+				"minecraft:birch_forest"
+			],
+			[
+				"minecraft:dark_forest"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 50,
+		"count": 1,
+		"reward": 2,
+		"text": "Map the {target}",
+		"story": "Hrrm. My map has a hole in it. I spilled soup. The {target} was there, I think. Go there and open an empty map. No soup this time."
+	},
+	"farmer_specialty": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:cocoa"
+			],
+			[
+				"minecraft:sugar_cane"
+			],
+			[
+				"minecraft:sweet_berry_bush"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 8,
+		"count": 20,
+		"reward": 2,
+		"text": "Harvest {target}",
+		"story": "Hrrm hm. Wheat, wheat, wheat. I am tired of wheat. Go harvest some {target}, so I can hear about something new."
+	},
+	"farmer_bees": {
+		"profession": "farmer",
+		"type": "breed",
+		"targets": [
+			[
+				"minecraft:bee"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 8,
+		"count": 3,
+		"reward": 2,
+		"text": "Breed bees",
+		"story": "Hmm! No bees, no flowers. No flowers, sad golem. Give the bees some flowers so they make little bees. Do not hit them. I hit one once."
+	},
+	"fisherman_fish": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"minecraft:cod"
+			],
+			[
+				"minecraft:salmon"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 34,
+		"count": 6,
+		"reward": 2,
+		"text": "Catch {target}",
+		"story": "Hrrm. I sat all day. No bites. I think the fish know my face. They do not know yours! Go catch some {target}."
+	},
+	"fisherman_junk": {
+		"profession": "fisherman",
+		"type": "fish",
+		"targets": [
+			[
+				"junk"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 33,
+		"count": 4,
+		"reward": 2,
+		"text": "Catch junk",
+		"story": "Hrrrm! I caught a boot. Then I caught the other boot. They do not fit. Fish the junk out of the water, please, before I get a hat."
+	},
+	"fisherman_dolphin": {
+		"profession": "fisherman",
+		"type": "feed",
+		"targets": [
+			[
+				"minecraft:dolphin"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 33,
+		"count": 1,
+		"reward": 2,
+		"text": "Feed dolphins",
+		"story": "Hmm, hmm! A dolphin laughed at my boat. I want to be friends. Give it a fish and say it is from me. Hrm. Say my boat is good."
+	},
+	"leatherworker_ride": {
+		"profession": "leatherworker",
+		"type": "ride_distance",
+		"targets": [
+			[
+				"minecraft:horse",
+				"minecraft:donkey",
+				"minecraft:mule"
+			],
+			[
+				"minecraft:camel"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 15,
+		"count": 800,
+		"reward": 2,
+		"text": "Ride a {target}",
+		"story": "Hmm! I sewed a saddle and nobody says if it is good. Sit on a {target} and ride far. Then tell me how your bottom feels. Hrm."
+	},
+	"leatherworker_cold": {
+		"profession": "leatherworker",
+		"type": "endure",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "cold",
+		"chance": 12,
+		"count": 240,
+		"reward": 2,
+		"text": "Stay warm in freezing weather",
+		"story": "Hrrm. I say my coats keep out the cold. But I only tried them by the fire. Dress warm, go stand in real cold, and do not freeze."
+	},
+	"leatherworker_heat": {
+		"profession": "leatherworker",
+		"type": "endure",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "hot",
+		"chance": 10,
+		"count": 240,
+		"reward": 2,
+		"text": "Stay cool in scorching heat",
+		"story": "Hrrrm. Leather in the sun is very sweaty. How do the desert people do it? Go where it is burning hot and stay cool. Then tell me how."
+	},
+	"mason_quarry": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:stone"
+			],
+			[
+				"minecraft:deepslate"
+			],
+			[
+				"minecraft:granite",
+				"minecraft:diorite",
+				"minecraft:andesite"
+			],
+			[
+				"minecraft:tuff"
+			],
+			[
+				"minecraft:calcite"
+			],
+			[
+				"minecraft:dripstone_block",
+				"minecraft:pointed_dripstone"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 17,
+		"count": 64,
+		"reward": 2,
+		"text": "Mine {target}",
+		"story": "Hrrm. This village stands on my grandfather's stones. They are getting thin. Go break out some {target}. It is good for the arms too."
+	},
+	"mason_copper_golem": {
+		"profession": "mason",
+		"type": "summon",
+		"targets": [
+			[
+				"minecraft:copper_golem"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 13,
+		"count": 1,
+		"reward": 2,
+		"text": "Build copper golems",
+		"story": "Hrrm hm. I saw a tiny copper man tidy up a chest. My chests are a mess. Go build one, so I can see how it is done. He is so little!"
+	},
+	"shepherd_shear": {
+		"profession": "shepherd",
+		"type": "shear",
+		"targets": [
+			[
+				"white"
+			],
+			[
+				"orange"
+			],
+			[
+				"magenta"
+			],
+			[
+				"light_blue"
+			],
+			[
+				"yellow"
+			],
+			[
+				"lime"
+			],
+			[
+				"pink"
+			],
+			[
+				"gray"
+			],
+			[
+				"light_gray"
+			],
+			[
+				"cyan"
+			],
+			[
+				"purple"
+			],
+			[
+				"blue"
+			],
+			[
+				"brown"
+			],
+			[
+				"green"
+			],
+			[
+				"red"
+			],
+			[
+				"black"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 14,
+		"count": 5,
+		"reward": 2,
+		"text": "Shear {target} sheep",
+		"story": "Hrrm. A lady wants a {target} sweater. All my sheep hid when I said it. Go find some sheep in that color and give them a haircut."
+	},
+	"weaponsmith_crits": {
+		"profession": "weaponsmith",
+		"type": "critical_hit",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 38,
+		"count": 12,
+		"reward": 2,
+		"text": "Land critical hits",
+		"story": "Hmm! Jump, then hit on the way down. It hits harder. I told the farmer and he fell over. Go show me it works. Land some good ones."
+	},
+	"butcher_big_order": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:chicken"
+			],
+			[
+				"minecraft:pig"
+			],
+			[
+				"minecraft:cow"
+			],
+			[
+				"minecraft:sheep"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 23,
+		"count": [
+			5,
+			5,
+			5,
+			5
+		],
+		"reward": 2,
+		"text": "Slay {target}",
+		"story": "Hmm. A big feast is coming and they want two kinds of meat. Two! I only have one arm for chopping. Help me out?"
+	},
+	"farmer_soup": {
+		"profession": "farmer",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:wheat"
+			],
+			[
+				"minecraft:carrots"
+			],
+			[
+				"minecraft:potatoes"
+			],
+			[
+				"minecraft:beetroots"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 9,
+		"count": [
+			20,
+			20,
+			20,
+			20
+		],
+		"reward": 2,
+		"text": "Harvest {target}",
+		"story": "Hmm, hmm. One crop is a snack. Two crops is a soup! Go bring in the harvest. I already have the spoon. Hrm."
+	},
+	"leatherworker_barn": {
+		"profession": "leatherworker",
+		"type": "breed",
+		"targets": [
+			[
+				"minecraft:cow"
+			],
+			[
+				"minecraft:rabbit"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 15,
+		"count": [
+			4,
+			4
+		],
+		"reward": 2,
+		"text": "Breed {target}",
+		"story": "Hmm. Big hides for boots. Small hides for tiny boots. I need big ones and small ones. Go feed them. They know what to do."
+	},
+	"mason_floor": {
+		"profession": "mason",
+		"type": "break",
+		"targets": [
+			[
+				"minecraft:granite"
+			],
+			[
+				"minecraft:diorite"
+			],
+			[
+				"minecraft:andesite"
+			]
+		],
+		"picks": 2,
+		"with": "",
+		"chance": 16,
+		"count": [
+			32,
+			32,
+			32
+		],
+		"reward": 2,
+		"text": "Mine {target}",
+		"story": "Hrrm. I dream of a floor with two colors. Pink and gray. Or white! My wife says no. Go break some out before she wakes up."
+	},
+	"cartographer_stroll": {
+		"profession": "cartographer",
+		"type": "travel_distance",
+		"targets": [
+			[
+				"*"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 50,
+		"count": 1000,
+		"reward": 2,
+		"text": "Travel on foot",
+		"story": "Hrrm. My legs are short and my map is small. That is no accident. Go for a walk and tell me if there is more out there."
+	},
+	"cleric_graveyard": {
+		"profession": "cleric",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:zombie"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 25,
+		"count": 6,
+		"reward": 2,
+		"text": "Slay zombies",
+		"story": "Hrrrm. The dead should sleep. These ones walk about and moan under my window. I moan back but it does not help. Put a few to bed for me, please."
+	},
+	"armorer_smelt_armor": {
+		"profession": "armorer",
+		"type": "smelt",
+		"targets": [
+			[
+				"minecraft:iron_helmet",
+				"minecraft:iron_chestplate",
+				"minecraft:iron_leggings",
+				"minecraft:iron_boots"
+			],
+			[
+				"minecraft:golden_helmet",
+				"minecraft:golden_chestplate",
+				"minecraft:golden_leggings",
+				"minecraft:golden_boots"
+			],
+			[
+				"minecraft:chainmail_helmet",
+				"minecraft:chainmail_chestplate",
+				"minecraft:chainmail_leggings",
+				"minecraft:chainmail_boots"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 31,
+		"count": 3,
+		"reward": 1,
+		"text": "Smelt {target}",
+		"story": "Hrmm. Old armor everywhere. I trip on it at night. Put some in a furnace and melt it down, would you? My toes thank you."
+	},
+	"armorer_repair": {
+		"profession": "armorer",
+		"type": "repair",
+		"targets": [
+			[
+				"#armor"
+			]
+		],
+		"picks": 0,
+		"with": "",
+		"chance": 31,
+		"count": 3,
+		"reward": 1,
+		"text": "Repair armor at an anvil",
+		"story": "Hrrm. People wear armor until it falls off. Makes me sad. Take some worn pieces to an anvil and fix them up. Good armor deserves it."
+	},
+	"butcher_livestock": {
+		"profession": "butcher",
+		"type": "kill",
+		"targets": [
+			[
+				"minecraft:chicken"
+			],
+			[
+				"minecraft:pig"
+			],
+			[
+				"minecraft:cow"
+			],
+			[
+				"minecraft:sheep"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 39,
+		"count": 8,
+		"reward": 1,
+		"text": "Slay {target}",
+		"story": "Hrrm. Market day is soon and my hook is empty. There are plenty of {target} around. You know what to do. I will look away. I always cry."
+	},
+	"butcher_cook": {
+		"profession": "butcher",
+		"type": "smelt",
+		"targets": [
+			[
+				"minecraft:beef"
+			],
+			[
+				"minecraft:porkchop"
+			],
+			[
+				"minecraft:mutton"
+			],
+			[
+				"minecraft:chicken"
+			],
+			[
+				"minecraft:rabbit"
+			],
+			[
+				"minecraft:cod"
+			],
+			[
+				"minecraft:salmon"
+			]
+		],
+		"picks": 1,
+		"with": "",
+		"chance": 38,
+		"count": 12,
+		"reward": 1,
+		"text": "Cook raw {target}",
+		"story": "Hmm! My smoker is full and people are hungry. Cook some raw {target} for me? Do not burn it. I burned mine. Hrm."
 	},
 	"farmer_crops": {
 		"profession": "farmer",
@@ -900,291 +2575,6 @@
 		"text": "Fill composters",
 		"story": "Hrrrm. So many old leaves and peels. The bin is hungry and I am busy. Fill up a composter for me. It makes a nice sound. Plop."
 	},
-	"farmer_specialty": {
-		"profession": "farmer",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:cocoa"
-			],
-			[
-				"minecraft:sugar_cane"
-			],
-			[
-				"minecraft:sweet_berry_bush"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 8,
-		"count": 20,
-		"reward": 2,
-		"text": "Harvest {target}",
-		"story": "Hrrm hm. Wheat, wheat, wheat. I am tired of wheat. Go harvest some {target}, so I can hear about something new."
-	},
-	"farmer_bees": {
-		"profession": "farmer",
-		"type": "breed",
-		"targets": [
-			[
-				"minecraft:bee"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 8,
-		"count": 3,
-		"reward": 2,
-		"text": "Breed bees",
-		"story": "Hmm! No bees, no flowers. No flowers, sad golem. Give the bees some flowers so they make little bees. Do not hit them. I hit one once."
-	},
-	"farmer_winter_harvest": {
-		"profession": "farmer",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:wheat",
-				"minecraft:carrots",
-				"minecraft:potatoes",
-				"minecraft:beetroots"
-			]
-		],
-		"picks": 0,
-		"with": "winter",
-		"chance": 45,
-		"count": 24,
-		"reward": 3,
-		"text": "Harvest crops in winter",
-		"story": "Hrrrm. Snow on the field and the pot is empty. Winter is long. Can you still bring in a harvest? My children eat like ravagers."
-	},
-	"farmer_rare_breeds": {
-		"profession": "farmer",
-		"type": "breed",
-		"targets": [
-			[
-				"minecraft:turtle"
-			],
-			[
-				"minecraft:mooshroom"
-			],
-			[
-				"minecraft:sniffer"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 25,
-		"count": 1,
-		"reward": 4,
-		"text": "Breed {target}",
-		"story": "Hmm. Everybody has cows. Boring! I want to know what a {target} baby looks like. Go make a pair fall in love. Tell me if it is cute."
-	},
-	"fisherman_fish": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"minecraft:cod"
-			],
-			[
-				"minecraft:salmon"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 34,
-		"count": 6,
-		"reward": 2,
-		"text": "Catch {target}",
-		"story": "Hrrm. I sat all day. No bites. I think the fish know my face. They do not know yours! Go catch some {target}."
-	},
-	"fisherman_junk": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"junk"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 33,
-		"count": 4,
-		"reward": 2,
-		"text": "Catch junk",
-		"story": "Hrrrm! I caught a boot. Then I caught the other boot. They do not fit. Fish the junk out of the water, please, before I get a hat."
-	},
-	"fisherman_exotic": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"minecraft:tropical_fish"
-			],
-			[
-				"minecraft:pufferfish"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 15,
-		"count": 4,
-		"reward": 3,
-		"text": "Catch {target}",
-		"story": "Hmm! My son says {target} are real. I say fish are brown. Go catch some. If he is right, I must say sorry. Hrm. I hope he is wrong."
-	},
-	"fisherman_rain": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "raining",
-		"chance": 15,
-		"count": 7,
-		"reward": 3,
-		"text": "Catch anything in the rain",
-		"story": "Hrrm. Fish bite better in the rain. But my wool gets wet, and then I smell like a sheep. You go fish in the rain. I will stay dry."
-	},
-	"fisherman_dolphin": {
-		"profession": "fisherman",
-		"type": "feed",
-		"targets": [
-			[
-				"minecraft:dolphin"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 33,
-		"count": 1,
-		"reward": 2,
-		"text": "Feed dolphins",
-		"story": "Hmm, hmm! A dolphin laughed at my boat. I want to be friends. Give it a fish and say it is from me. Hrm. Say my boat is good."
-	},
-	"fisherman_wrecks": {
-		"profession": "fisherman",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:shipwreck",
-				"minecraft:shipwreck_beached"
-			],
-			[
-				"minecraft:ocean_ruin_cold",
-				"minecraft:ocean_ruin_warm"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 9,
-		"count": 1,
-		"reward": 4,
-		"text": "Find a {target}",
-		"story": "Hrrrm. My grandfather had a boat. Then he did not. Go look at a {target} down there. If you see a very small hat, it was his."
-	},
-	"fisherman_treasure": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"treasure"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 7,
-		"count": 2,
-		"reward": 4,
-		"text": "Catch treasure",
-		"story": "Hrrm! Old Hmmrk pulled a magic book out of the pond. A BOOK! He won't stop talking. Fish up some treasure, so he will be quiet."
-	},
-	"fisherman_ice_fishing": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "winter",
-		"chance": 13,
-		"count": 7,
-		"reward": 3,
-		"text": "Catch anything in winter",
-		"story": "Hmm. In winter my fingers go blue and the rod falls in. But people want fish in winter too. Go fish in the cold for me. Wear gloves."
-	},
-	"fisherman_dolphins_grace": {
-		"profession": "fisherman",
-		"type": "swim_distance",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "dolphins_grace",
-		"chance": 13,
-		"count": 450,
-		"reward": 3,
-		"text": "Swim with dolphins",
-		"story": "Hrrm. I saw a man swim as fast as a horse. There were dolphins with him. Is it magic? Go swim with them and find out. I can't swim."
-	},
-	"fisherman_axolotl": {
-		"profession": "fisherman",
-		"type": "bucket",
-		"targets": [
-			[
-				"minecraft:axolotl_bucket"
-			],
-			[
-				"minecraft:tadpole_bucket"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 6,
-		"count": 1,
-		"reward": 4,
-		"text": "Catch {target}",
-		"story": "Hmm! There is an {target} in my dreams. It smiles at me. Go scoop one up in a bucket, please. Do not wake it. Hrm, it is so small."
-	},
-	"fisherman_guardians": {
-		"profession": "fisherman",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:guardian"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 78,
-		"count": 5,
-		"reward": 5,
-		"text": "Slay guardians",
-		"story": "Hrrrm. Fish with one eye. They stare and then you burn. No fisherman goes near the big sea temple now. Go hunt some of them. Blink a lot."
-	},
-	"fisherman_elder_guardian": {
-		"profession": "fisherman",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:elder_guardian"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 17,
-		"count": 1,
-		"reward": 7,
-		"text": "Slay elder guardians",
-		"story": "Hrrm! I saw a gray ghost fish and then my arms went weak. For a whole day! I could not lift my soup. Go beat the old one. For my soup."
-	},
 	"fletcher_arrows": {
 		"profession": "fletcher",
 		"type": "craft",
@@ -1217,93 +2607,6 @@
 		"text": "Hit bullseyes",
 		"story": "Hmm. I made a very good bow. I think. I can't hit the barn with it. Go hit the middle of a target block, so I know it is me."
 	},
-	"fletcher_undead": {
-		"profession": "fletcher",
-		"type": "kill_bow",
-		"targets": [
-			[
-				"minecraft:skeleton",
-				"minecraft:stray",
-				"minecraft:bogged"
-			],
-			[
-				"minecraft:zombie",
-				"minecraft:husk",
-				"minecraft:drowned"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 49,
-		"count": 8,
-		"reward": 3,
-		"text": "Slay {target} with arrows",
-		"story": "Hrrrm. Every night {target} come and scratch on my door. All I have is a door. Shoot some of them down from far away, please."
-	},
-	"fletcher_raiders": {
-		"profession": "fletcher",
-		"type": "kill_bow",
-		"targets": [
-			[
-				"minecraft:pillager"
-			],
-			[
-				"minecraft:witch"
-			],
-			[
-				"minecraft:creeper"
-			],
-			[
-				"minecraft:spider",
-				"minecraft:cave_spider"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 30,
-		"count": 6,
-		"reward": 4,
-		"text": "Slay {target} with arrows",
-		"story": "Hrrm! I had a nice fence. Now I have half a fence. I blame {target}. Go shoot some down. Use good arrows. Mine, if you can."
-	},
-	"fletcher_flyers": {
-		"profession": "fletcher",
-		"type": "kill_bow",
-		"targets": [
-			[
-				"minecraft:phantom"
-			],
-			[
-				"minecraft:blaze"
-			],
-			[
-				"minecraft:ghast"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 43,
-		"count": 4,
-		"reward": 5,
-		"text": "Slay {target} with arrows",
-		"story": "Hmm. A sword can't reach the sky. I told the weaponsmith that, and he got angry. Shoot down some {target} and prove me right."
-	},
-	"fletcher_longshot": {
-		"profession": "fletcher",
-		"type": "kill_bow_distance",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "40",
-		"chance": 21,
-		"count": 1,
-		"reward": 4,
-		"text": "Slay from 40 blocks with arrows",
-		"story": "Hrrm hm. My father hit a monster from 40 blocks away. He says so at every dinner. EVERY dinner. Please go do it too. Then he can stop."
-	},
 	"leatherworker_breed": {
 		"profession": "leatherworker",
 		"type": "breed",
@@ -1333,33 +2636,6 @@
 		"text": "Breed {target}",
 		"story": "Hmm. There used to be more {target} here. They need some food and some quiet. Go help them make a family. Do not stare. It is rude."
 	},
-	"leatherworker_tame": {
-		"profession": "leatherworker",
-		"type": "tame",
-		"targets": [
-			[
-				"minecraft:wolf"
-			],
-			[
-				"minecraft:cat"
-			],
-			[
-				"minecraft:horse",
-				"minecraft:donkey",
-				"minecraft:mule"
-			],
-			[
-				"minecraft:parrot"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 59,
-		"count": 1,
-		"reward": 3,
-		"text": "Tame a {target}",
-		"story": "Hrrm. It is quiet in my shop. I talk to the cauldron. You should not end up like me. Go make friends with a {target}. It helps."
-	},
 	"leatherworker_dye": {
 		"profession": "leatherworker",
 		"type": "dye",
@@ -1375,106 +2651,6 @@
 		"reward": 1,
 		"text": "Dye leather armor",
 		"story": "Hrrrm. Brown boots. Brown hat. Brown pants. I want to see a color before I am old. Dye some leather armor, please. Any color. Not brown."
-	},
-	"leatherworker_ride": {
-		"profession": "leatherworker",
-		"type": "ride_distance",
-		"targets": [
-			[
-				"minecraft:horse",
-				"minecraft:donkey",
-				"minecraft:mule"
-			],
-			[
-				"minecraft:camel"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 15,
-		"count": 800,
-		"reward": 2,
-		"text": "Ride a {target}",
-		"story": "Hmm! I sewed a saddle and nobody says if it is good. Sit on a {target} and ride far. Then tell me how your bottom feels. Hrm."
-	},
-	"leatherworker_cold": {
-		"profession": "leatherworker",
-		"type": "endure",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "cold",
-		"chance": 12,
-		"count": 240,
-		"reward": 2,
-		"text": "Stay warm in freezing weather",
-		"story": "Hrrm. I say my coats keep out the cold. But I only tried them by the fire. Dress warm, go stand in real cold, and do not freeze."
-	},
-	"leatherworker_heat": {
-		"profession": "leatherworker",
-		"type": "endure",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "hot",
-		"chance": 10,
-		"count": 240,
-		"reward": 2,
-		"text": "Stay cool in scorching heat",
-		"story": "Hrrrm. Leather in the sun is very sweaty. How do the desert people do it? Go where it is burning hot and stay cool. Then tell me how."
-	},
-	"leatherworker_odd_mounts": {
-		"profession": "leatherworker",
-		"type": "ride_distance",
-		"targets": [
-			[
-				"minecraft:pig"
-			],
-			[
-				"minecraft:strider"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 41,
-		"count": 300,
-		"reward": 3,
-		"text": "Ride a {target}",
-		"story": "Hmm, hmm! Everybody rides a horse. My uncle rode a {target}. He was the best uncle. Go ride one far, for him. Bring a stick with a snack."
-	},
-	"librarian_enchant": {
-		"profession": "librarian",
-		"type": "enchant",
-		"targets": [
-			[
-				"*"
-			],
-			[
-				"minecraft:book"
-			],
-			[
-				"#armor"
-			],
-			[
-				"#weapon"
-			],
-			[
-				"#tool"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 35,
-		"count": 2,
-		"reward": 3,
-		"text": "Enchant {target} at a table",
-		"story": "Hrrm. The glowing letters on the table make my nose itch. But I must know what they do! You enchant some things. I will sneeze over here."
 	},
 	"librarian_trade": {
 		"profession": "librarian",
@@ -1510,126 +2686,6 @@
 		"reward": 1,
 		"text": "Place {target}",
 		"story": "Hrrrm. My books live on the floor. A chicken sat on one. Put up some shelves in the world, please. Books should be high up."
-	},
-	"librarian_vault": {
-		"profession": "librarian",
-		"type": "open",
-		"targets": [
-			[
-				"minecraft:vault"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 63,
-		"count": 3,
-		"reward": 5,
-		"text": "Unlock trial vaults",
-		"story": "Hrrm. A box that opens for you only once. I read about it. It must have secrets. Or snacks! Find the key and open some of them."
-	},
-	"librarian_stronghold": {
-		"profession": "librarian",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:stronghold"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 28,
-		"count": 1,
-		"reward": 3,
-		"text": "Find a stronghold",
-		"story": "Hmm! There is a library under the ground. A big one. Nobody has cleaned it for a thousand years! I can't stop thinking of the dust. Go see."
-	},
-	"librarian_sculk": {
-		"profession": "librarian",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:sculk"
-			],
-			[
-				"minecraft:sculk_sensor"
-			],
-			[
-				"minecraft:sculk_shrieker"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 17,
-		"count": 24,
-		"reward": 4,
-		"text": "Mine {target}",
-		"story": "Hrrrm. It is dark blue and it listens. I do not want to be listened to. Go down there and break up some {target}. Shh. Walk softly."
-	},
-	"librarian_the_end": {
-		"profession": "librarian",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:the_end"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 11,
-		"count": 1,
-		"reward": 3,
-		"text": "Visit the End",
-		"story": "Hrrm. Every book has an end. But this one is a PLACE. I read it twice. Go there and look around. Then I can stop reading that page."
-	},
-	"librarian_top_offer": {
-		"profession": "librarian",
-		"type": "enchant",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "30",
-		"chance": 9,
-		"count": 2,
-		"reward": 4,
-		"text": "Enchant at a level 30 offer",
-		"story": "Hmm! The strongest letters are at the bottom of the table. I am too scared to touch them. Hrm. You look brave. Or silly. Go try them."
-	},
-	"mason_quarry": {
-		"profession": "mason",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:stone"
-			],
-			[
-				"minecraft:deepslate"
-			],
-			[
-				"minecraft:granite",
-				"minecraft:diorite",
-				"minecraft:andesite"
-			],
-			[
-				"minecraft:tuff"
-			],
-			[
-				"minecraft:calcite"
-			],
-			[
-				"minecraft:dripstone_block",
-				"minecraft:pointed_dripstone"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 17,
-		"count": 64,
-		"reward": 2,
-		"text": "Mine {target}",
-		"story": "Hrrm. This village stands on my grandfather's stones. They are getting thin. Go break out some {target}. It is good for the arms too."
 	},
 	"mason_build": {
 		"profession": "mason",
@@ -1674,150 +2730,6 @@
 		"reward": 1,
 		"text": "Cut stone at a stonecutter",
 		"story": "Hrrrm. My saw goes round and round, and the cat sits next to it all day. I can't work like this! You cut some stone, please."
-	},
-	"mason_silverfish": {
-		"profession": "mason",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:silverfish"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 38,
-		"count": 8,
-		"reward": 3,
-		"text": "Slay silverfish",
-		"story": "Hrrm! I hit a stone and the stone had legs. LEGS. I dropped my hammer on my foot. Go kill those silverfish. I like stones without legs."
-	},
-	"mason_brush": {
-		"profession": "mason",
-		"type": "brush",
-		"targets": [
-			[
-				"minecraft:suspicious_sand"
-			],
-			[
-				"minecraft:suspicious_gravel"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 21,
-		"count": 5,
-		"reward": 4,
-		"text": "Brush suspicious blocks",
-		"story": "Hmm. Old masons left their pots in the sand. Good pots! Take a brush and dig gently. Gently! My cousin used a shovel. We do not talk now."
-	},
-	"mason_copper_golem": {
-		"profession": "mason",
-		"type": "summon",
-		"targets": [
-			[
-				"minecraft:copper_golem"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 13,
-		"count": 1,
-		"reward": 2,
-		"text": "Build copper golems",
-		"story": "Hrrm hm. I saw a tiny copper man tidy up a chest. My chests are a mess. Go build one, so I can see how it is done. He is so little!"
-	},
-	"mason_obsidian": {
-		"profession": "mason",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:obsidian"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 24,
-		"count": 12,
-		"reward": 3,
-		"text": "Mine obsidian",
-		"story": "Hrrrm. I hit the black stone all morning. I broke my pick. I did not break the stone. You have better tools. Go teach it a lesson."
-	},
-	"mason_trail_ruins": {
-		"profession": "mason",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:trail_ruins"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 17,
-		"count": 1,
-		"reward": 4,
-		"text": "Find trail ruins",
-		"story": "Hmm. There were masons before me. Their houses sank in the mud. Go find one of the old places. I want to know if my house will sink."
-	},
-	"shepherd_shear": {
-		"profession": "shepherd",
-		"type": "shear",
-		"targets": [
-			[
-				"white"
-			],
-			[
-				"orange"
-			],
-			[
-				"magenta"
-			],
-			[
-				"light_blue"
-			],
-			[
-				"yellow"
-			],
-			[
-				"lime"
-			],
-			[
-				"pink"
-			],
-			[
-				"gray"
-			],
-			[
-				"light_gray"
-			],
-			[
-				"cyan"
-			],
-			[
-				"purple"
-			],
-			[
-				"blue"
-			],
-			[
-				"brown"
-			],
-			[
-				"green"
-			],
-			[
-				"red"
-			],
-			[
-				"black"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 14,
-		"count": 5,
-		"reward": 2,
-		"text": "Shear {target} sheep",
-		"story": "Hrrm. A lady wants a {target} sweater. All my sheep hid when I said it. Go find some sheep in that color and give them a haircut."
 	},
 	"shepherd_breed": {
 		"profession": "shepherd",
@@ -1883,66 +2795,6 @@
 		"text": "Weave banner patterns",
 		"story": "Hmm. The bad men have a flag. We have no flag. That is not fair. Weave some patterns on a banner. Maybe a sheep? Hrm. Any pattern."
 	},
-	"shepherd_goats": {
-		"profession": "shepherd",
-		"type": "breed",
-		"targets": [
-			[
-				"minecraft:goat"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 46,
-		"count": 3,
-		"reward": 3,
-		"text": "Breed goats",
-		"story": "Hrrm. A goat pushed me off a hill. I was not angry. I was impressed! The world needs more goats. Climb up there and breed some."
-	},
-	"toolsmith_common_ores": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:coal_ore",
-				"minecraft:deepslate_coal_ore"
-			],
-			[
-				"minecraft:copper_ore",
-				"minecraft:deepslate_copper_ore"
-			],
-			[
-				"minecraft:iron_ore",
-				"minecraft:deepslate_iron_ore"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 19,
-		"count": 16,
-		"reward": 3,
-		"text": "Mine {target}",
-		"story": "Hrrm. The forge is cold and the old mine is empty. Go dig up some {target}. Keep what you find. I just like to hear the picks again."
-	},
-	"toolsmith_caves": {
-		"profession": "toolsmith",
-		"type": "map",
-		"targets": [
-			[
-				"minecraft:lush_caves"
-			],
-			[
-				"minecraft:dripstone_caves"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 19,
-		"count": 1,
-		"reward": 3,
-		"text": "Map the {target}",
-		"story": "Hmm! A miner told me about the {target}. He would not stop talking. Go down there and open an empty map. I want to see it too."
-	},
 	"toolsmith_repair": {
 		"profession": "toolsmith",
 		"type": "repair",
@@ -1958,25 +2810,6 @@
 		"reward": 1,
 		"text": "Repair tools at an anvil",
 		"story": "Hrrrm. You people use a pick once and throw it away. It hurts me. Go fix some old tools at an anvil. They worked hard for you."
-	},
-	"toolsmith_mineshaft": {
-		"profession": "toolsmith",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:mineshaft"
-			],
-			[
-				"minecraft:mineshaft_mesa"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 19,
-		"count": 1,
-		"reward": 3,
-		"text": "Find a mineshaft",
-		"story": "Hrrm. My uncle dug a long tunnel and forgot where. He forgets a lot. Go and find an old mineshaft. If there are spiders, it is his."
 	},
 	"toolsmith_deep": {
 		"profession": "toolsmith",
@@ -1994,791 +2827,6 @@
 		"text": "Go below Y -50",
 		"story": "Hmm. How far down is down? I dropped a hammer in a hole and never heard it land. Go below Y -50 and have a look around. Hrm. Hold on tight."
 	},
-	"toolsmith_rare_ores": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:gold_ore",
-				"minecraft:deepslate_gold_ore",
-				"minecraft:nether_gold_ore"
-			],
-			[
-				"minecraft:redstone_ore",
-				"minecraft:deepslate_redstone_ore"
-			],
-			[
-				"minecraft:lapis_ore",
-				"minecraft:deepslate_lapis_ore"
-			],
-			[
-				"minecraft:nether_quartz_ore"
-			],
-			[
-				"minecraft:amethyst_cluster"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 11,
-		"count": 12,
-		"reward": 4,
-		"text": "Mine {target}",
-		"story": "Hrrm hm! Iron is good. But {target}! Ooh. My father talked about it in his sleep. Go and mine some. I want to dream about it too."
-	},
-	"toolsmith_nether": {
-		"profession": "toolsmith",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:the_nether"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 19,
-		"count": 1,
-		"reward": 3,
-		"text": "Visit the Nether",
-		"story": "Hrrrm. My forge is never hot enough. They say there is a place where EVERYTHING is hot. Go see it for me. My eyebrows can't take it."
-	},
-	"toolsmith_diamond": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:diamond_ore",
-				"minecraft:deepslate_diamond_ore"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 28,
-		"count": 6,
-		"reward": 6,
-		"text": "Mine diamond ore",
-		"story": "Hmm! Blue sparkle in the dark. I saw it once, when I was small. Then the lamp went out. Go mine diamond ore, and tell me it was real."
-	},
-	"toolsmith_emerald": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:emerald_ore",
-				"minecraft:deepslate_emerald_ore"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 20,
-		"count": 1,
-		"reward": 6,
-		"text": "Mine emerald ore",
-		"story": "Hrrrm. We all trade emeralds. Where do they come FROM? Nobody knows! Go up in the mountains and mine the ore. Then you can tell me."
-	},
-	"toolsmith_ancient_debris": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:ancient_debris"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 17,
-		"count": 1,
-		"reward": 6,
-		"text": "Mine ancient debris",
-		"story": "Hrrm. There is a metal so old it forgot its name. It is far down in the hot place. Dig some out. Watch the lava. My cousin did not."
-	},
-	"weaponsmith_common": {
-		"profession": "weaponsmith",
-		"type": "kill_melee",
-		"targets": [
-			[
-				"minecraft:zombie",
-				"minecraft:husk",
-				"minecraft:drowned",
-				"minecraft:zombie_villager"
-			],
-			[
-				"minecraft:skeleton",
-				"minecraft:stray",
-				"minecraft:bogged"
-			],
-			[
-				"minecraft:spider",
-				"minecraft:cave_spider"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 46,
-		"count": 12,
-		"reward": 3,
-		"text": "Slay {target} with melee",
-		"story": "Hrrrm. More {target} every night, and I can't sleep. I make swords. I do not swing them. You do the swinging. Up close, so I hear about it."
-	},
-	"weaponsmith_crits": {
-		"profession": "weaponsmith",
-		"type": "critical_hit",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 38,
-		"count": 12,
-		"reward": 2,
-		"text": "Land critical hits",
-		"story": "Hmm! Jump, then hit on the way down. It hits harder. I told the farmer and he fell over. Go show me it works. Land some good ones."
-	},
-	"weaponsmith_illagers": {
-		"profession": "weaponsmith",
-		"type": "kill_melee",
-		"targets": [
-			[
-				"minecraft:pillager"
-			],
-			[
-				"minecraft:vindicator"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 27,
-		"count": 6,
-		"reward": 4,
-		"text": "Slay {target} with melee",
-		"story": "Hrrm! Those {target} look like us. But they are gray and they never say sorry. Go cut some down. With a blade. Arrows are too polite."
-	},
-	"weaponsmith_rare": {
-		"profession": "weaponsmith",
-		"type": "kill",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "rare",
-		"chance": 28,
-		"count": 4,
-		"reward": 5,
-		"text": "Slay Rare monsters",
-		"story": "Hrrrm. Some monsters shine a little, and the swords bounce off. I say it is the monster. The people say it is my swords. Go beat a few."
-	},
-	"weaponsmith_tough": {
-		"profession": "weaponsmith",
-		"type": "kill_melee",
-		"targets": [
-			[
-				"minecraft:enderman"
-			],
-			[
-				"minecraft:blaze"
-			],
-			[
-				"minecraft:breeze"
-			],
-			[
-				"minecraft:wither_skeleton"
-			],
-			[
-				"minecraft:piglin_brute"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 23,
-		"count": 4,
-		"reward": 5,
-		"text": "Slay {target} with melee",
-		"story": "Hmm. A zombie is easy. My grandmother hit one with a pan. But {target}? She ran. Go cut some down. Then I will brag about you to her."
-	},
-	"weaponsmith_trial": {
-		"profession": "weaponsmith",
-		"type": "trial",
-		"targets": [
-			[
-				"minecraft:trial_spawner"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 23,
-		"count": 3,
-		"reward": 5,
-		"text": "Clear trial spawners",
-		"story": "Hrrm. There is a cage in the copper halls. It spits out monsters until it gets tired. Go make it tired. I want to know if you or it naps first."
-	},
-	"weaponsmith_champions": {
-		"profession": "weaponsmith",
-		"type": "kill_melee",
-		"targets": [
-			[
-				"minecraft:evoker"
-			],
-			[
-				"minecraft:ravager"
-			],
-			[
-				"minecraft:illusioner"
-			]
-		],
-		"picks": 1,
-		"with": "",
-		"chance": 6,
-		"count": 1,
-		"reward": 7,
-		"text": "Slay {target} with melee",
-		"story": "Hrrrm! I heard an {target} laugh behind the hill. My sword fell over by itself. That is bad luck. Go and end it, up close. Please hurry."
-	},
-	"weaponsmith_epic": {
-		"profession": "weaponsmith",
-		"type": "kill",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "epic",
-		"chance": 6,
-		"count": 1,
-		"reward": 7,
-		"text": "Slay Epic monsters",
-		"story": "Hmm... It glows purple, and the birds went quiet. My best sword is not enough. It needs somebody holding it. Hrm. Somebody like you."
-	},
-	"armorer_warband": {
-		"profession": "armorer",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:pillager"
-			],
-			[
-				"minecraft:vindicator"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 35,
-		"count": [
-			7,
-			4
-		],
-		"reward": 5,
-		"text": "Slay {target}",
-		"story": "Hrrm! First come the ones who shoot. Then the ones with axes. Always together, like a bad family. Please make them stop."
-	},
-	"butcher_big_order": {
-		"profession": "butcher",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:chicken"
-			],
-			[
-				"minecraft:pig"
-			],
-			[
-				"minecraft:cow"
-			],
-			[
-				"minecraft:sheep"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 23,
-		"count": [
-			5,
-			5,
-			5,
-			5
-		],
-		"reward": 2,
-		"text": "Slay {target}",
-		"story": "Hmm. A big feast is coming and they want two kinds of meat. Two! I only have one arm for chopping. Help me out?"
-	},
-	"cleric_restless": {
-		"profession": "cleric",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:husk"
-			],
-			[
-				"minecraft:drowned"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 33,
-		"count": [
-			7,
-			7
-		],
-		"reward": 5,
-		"text": "Slay {target}",
-		"story": "Hrrrm. Some dead walk in the sand. Some walk in the sea. None of them stay in bed. Tuck them in for me, please."
-	},
-	"farmer_soup": {
-		"profession": "farmer",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:wheat"
-			],
-			[
-				"minecraft:carrots"
-			],
-			[
-				"minecraft:potatoes"
-			],
-			[
-				"minecraft:beetroots"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 9,
-		"count": [
-			20,
-			20,
-			20,
-			20
-		],
-		"reward": 2,
-		"text": "Harvest {target}",
-		"story": "Hmm, hmm. One crop is a snack. Two crops is a soup! Go bring in the harvest. I already have the spoon. Hrm."
-	},
-	"fisherman_stew": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"minecraft:cod"
-			],
-			[
-				"minecraft:salmon"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 15,
-		"count": [
-			6,
-			4
-		],
-		"reward": 3,
-		"text": "Catch {target}",
-		"story": "Hrrm. My wife wants pink fish. I want gray fish. We do not talk now. Go catch both, please. Save our dinner."
-	},
-	"fisherman_colors": {
-		"profession": "fisherman",
-		"type": "fish",
-		"targets": [
-			[
-				"minecraft:tropical_fish"
-			],
-			[
-				"minecraft:pufferfish"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 7,
-		"count": [
-			3,
-			3
-		],
-		"reward": 4,
-		"text": "Catch {target}",
-		"story": "Hmm! The small bright one and the round angry one. I bet they are friends. Go catch some of both. Do not eat the round one."
-	},
-	"fletcher_bones": {
-		"profession": "fletcher",
-		"type": "kill_bow",
-		"targets": [
-			[
-				"minecraft:skeleton"
-			],
-			[
-				"minecraft:stray"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 52,
-		"count": [
-			12,
-			6
-		],
-		"reward": 5,
-		"text": "Slay {target} with arrows",
-		"story": "Hrrm! Skeletons shoot MY arrows at me. The cold ones too, and those sting. Shoot them back. Fair is fair."
-	},
-	"leatherworker_barn": {
-		"profession": "leatherworker",
-		"type": "breed",
-		"targets": [
-			[
-				"minecraft:cow"
-			],
-			[
-				"minecraft:rabbit"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 15,
-		"count": [
-			4,
-			4
-		],
-		"reward": 2,
-		"text": "Breed {target}",
-		"story": "Hmm. Big hides for boots. Small hides for tiny boots. I need big ones and small ones. Go feed them. They know what to do."
-	},
-	"mason_floor": {
-		"profession": "mason",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:granite"
-			],
-			[
-				"minecraft:diorite"
-			],
-			[
-				"minecraft:andesite"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 16,
-		"count": [
-			32,
-			32,
-			32
-		],
-		"reward": 2,
-		"text": "Mine {target}",
-		"story": "Hrrm. I dream of a floor with two colors. Pink and gray. Or white! My wife says no. Go break some out before she wakes up."
-	},
-	"shepherd_flock": {
-		"profession": "shepherd",
-		"type": "shear",
-		"targets": [
-			[
-				"white"
-			],
-			[
-				"gray"
-			],
-			[
-				"light_gray"
-			],
-			[
-				"black"
-			],
-			[
-				"brown"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 54,
-		"count": [
-			4,
-			4,
-			4,
-			4,
-			4
-		],
-		"reward": 3,
-		"text": "Shear {target} sheep",
-		"story": "Hmm. I want to knit a hat with stripes. You can't make stripes with one color. I tried. Go give two kinds of sheep a haircut."
-	},
-	"toolsmith_shopping": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:coal_ore",
-				"minecraft:deepslate_coal_ore"
-			],
-			[
-				"minecraft:copper_ore",
-				"minecraft:deepslate_copper_ore"
-			],
-			[
-				"minecraft:iron_ore",
-				"minecraft:deepslate_iron_ore"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 13,
-		"count": [
-			15,
-			12,
-			12
-		],
-		"reward": 4,
-		"text": "Mine {target}",
-		"story": "Hrrrm. I wrote a list of ores. Then the goat ate it. I still know two of them! Go dig, before I forget those too."
-	},
-	"toolsmith_deep_ores": {
-		"profession": "toolsmith",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:gold_ore",
-				"minecraft:deepslate_gold_ore"
-			],
-			[
-				"minecraft:redstone_ore",
-				"minecraft:deepslate_redstone_ore"
-			],
-			[
-				"minecraft:lapis_ore",
-				"minecraft:deepslate_lapis_ore"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 30,
-		"count": [
-			6,
-			9,
-			5
-		],
-		"reward": 5,
-		"text": "Mine {target}",
-		"story": "Hmm! Shiny things live deep down. I hear them at night. Clink, clink. Or it is the cat. Go dig some out and tell me."
-	},
-	"weaponsmith_night_shift": {
-		"profession": "weaponsmith",
-		"type": "kill_melee",
-		"targets": [
-			[
-				"minecraft:zombie",
-				"minecraft:husk",
-				"minecraft:drowned",
-				"minecraft:zombie_villager"
-			],
-			[
-				"minecraft:skeleton",
-				"minecraft:stray",
-				"minecraft:bogged"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 27,
-		"count": [
-			9,
-			6
-		],
-		"reward": 4,
-		"text": "Slay {target} with melee",
-		"story": "Hrrm. At night the green ones knock and the bony ones shoot. I hide under the bed. There is a spider there. Go fix it."
-	},
-	"weaponsmith_fortress": {
-		"profession": "weaponsmith",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:wither_skeleton"
-			],
-			[
-				"minecraft:blaze"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 9,
-		"count": [
-			4,
-			6
-		],
-		"reward": 6,
-		"text": "Slay {target}",
-		"story": "Hrrrm. A dark castle in the hot place. Black bones and flying fire. I made a sword just for this. Then I sat down. You go."
-	},
-	"farmer_night_guard": {
-		"profession": "farmer",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:creeper"
-			],
-			[
-				"minecraft:spider",
-				"minecraft:cave_spider"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 77,
-		"count": [
-			7,
-			7
-		],
-		"reward": 5,
-		"text": "Slay {target}",
-		"story": "Hrrrm. One blows holes in my field. The other sits in the holes. I only wanted turnips! Please get rid of them both."
-	},
-	"farmer_ravagers": {
-		"profession": "farmer",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:ravager"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 18,
-		"count": 1,
-		"reward": 7,
-		"text": "Slay ravagers",
-		"story": "Hrrm! A big gray cow ran through my wheat. It was NOT a cow. It ate the fence too. Please stop it before the carrots."
-	},
-	"leatherworker_hoglins": {
-		"profession": "leatherworker",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:hoglin"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 43,
-		"count": 7,
-		"reward": 5,
-		"text": "Slay hoglins",
-		"story": "Hmm. The best hide walks around in the hot place. It has teeth, and it is still using the hide. Go have a word with a few."
-	},
-	"leatherworker_friends": {
-		"profession": "leatherworker",
-		"type": "tame",
-		"targets": [
-			[
-				"minecraft:wolf"
-			],
-			[
-				"minecraft:cat"
-			],
-			[
-				"minecraft:horse",
-				"minecraft:donkey",
-				"minecraft:mule"
-			],
-			[
-				"minecraft:parrot"
-			]
-		],
-		"picks": 2,
-		"with": "",
-		"chance": 52,
-		"count": [
-			1,
-			1,
-			1,
-			1
-		],
-		"reward": 5,
-		"text": "Tame a {target}",
-		"story": "Hrrm. One friend is nice. But who does the friend talk to? You need two. Not the same kind, or they only gossip."
-	},
-	"librarian_ancient_city": {
-		"profession": "librarian",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:ancient_city"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 32,
-		"count": 1,
-		"reward": 6,
-		"text": "Find an ancient city",
-		"story": "Hrrrm. A whole city under the ground, and nobody wrote down why it is empty. That is a bad sign. Go look. Read quietly."
-	},
-	"mason_endermen": {
-		"profession": "mason",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:enderman"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 52,
-		"count": 7,
-		"reward": 5,
-		"text": "Slay endermen",
-		"story": "Hrrm! Somebody tall is taking my blocks. One by one! I looked at him and he got very angry. Go and slay some. Look at their feet."
-	},
-	"mason_bastion": {
-		"profession": "mason",
-		"type": "visit",
-		"targets": [
-			[
-				"minecraft:bastion_remnant"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 43,
-		"count": 1,
-		"reward": 5,
-		"text": "Find a bastion remnant",
-		"story": "Hmm. The pig people built big, out of black stone, and it still stands. Mine leans. Go find one. Bring gold, they like gold."
-	},
-	"shepherd_phantoms": {
-		"profession": "shepherd",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:phantom"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 48,
-		"count": 6,
-		"reward": 5,
-		"text": "Slay phantoms",
-		"story": "Hrrrm. I count sheep and I still can't sleep. Then the flying things come. They only want the tired ones. That is me! Help."
-	},
-	"shepherd_strays": {
-		"profession": "shepherd",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:stray"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 47,
-		"count": 9,
-		"reward": 5,
-		"text": "Slay strays",
-		"story": "Hrrm. I took the flock up to the snow. Bony men in rags shot at us, and now the sheep walk slow. Please go clear the hill."
-	},
 	"weaponsmith_repair": {
 		"profession": "weaponsmith",
 		"type": "repair",
@@ -2794,22 +2842,6 @@
 		"reward": 1,
 		"text": "Repair weapons at an anvil",
 		"story": "Hmm. That sword of yours has more holes than cheese. Do not wave it at me! Take some old weapons to an anvil first."
-	},
-	"cartographer_stroll": {
-		"profession": "cartographer",
-		"type": "travel_distance",
-		"targets": [
-			[
-				"*"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 50,
-		"count": 1000,
-		"reward": 2,
-		"text": "Travel on foot",
-		"story": "Hrrm. My legs are short and my map is small. That is no accident. Go for a walk and tell me if there is more out there."
 	},
 	"cleric_bottles": {
 		"profession": "cleric",
@@ -2842,37 +2874,5 @@
 		"reward": 1,
 		"text": "Place candles",
 		"story": "Hmm! It is very dark in here and I prayed to a coat rack for an hour. Put some candles out in the world. The coat rack was a good listener, though."
-	},
-	"cleric_graveyard": {
-		"profession": "cleric",
-		"type": "kill",
-		"targets": [
-			[
-				"minecraft:zombie"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 25,
-		"count": 6,
-		"reward": 2,
-		"text": "Slay zombies",
-		"story": "Hrrrm. The dead should sleep. These ones walk about and moan under my window. I moan back but it does not help. Put a few to bed for me, please."
-	},
-	"farmer_nether_wart": {
-		"profession": "farmer",
-		"type": "break",
-		"targets": [
-			[
-				"minecraft:nether_wart"
-			]
-		],
-		"picks": 0,
-		"with": "",
-		"chance": 30,
-		"count": 24,
-		"reward": 3,
-		"text": "Harvest nether wart",
-		"story": "Hmm. The cleric wants red warts for soup. I said no, he said it is not soup. Could you grow some and pick them? I do not want to know what it is for."
 	}
 }

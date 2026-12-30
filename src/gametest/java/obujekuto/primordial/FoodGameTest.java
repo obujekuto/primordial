@@ -1,5 +1,6 @@
 package obujekuto.primordial;
 
+import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.GameType;
 import obujekuto.primordial.food.FoodTooltip;
 
@@ -110,6 +112,11 @@ public class FoodGameTest {
 			boolean craftable = recipes.byKey(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("suspicious_stew_from_" + flower))).isPresent();
 			helper.assertValueEqual(craftable, flower.equals("golden_dandelion") || flower.equals("oxeye_daisy"), Component.literal("stew from " + flower));
 		}
+		var registries = helper.getLevel().registryAccess();
+		VillagerTrade trade = registries.lookupOrThrow(Registries.VILLAGER_TRADE).getValueOrThrow(
+				ResourceKey.create(Registries.VILLAGER_TRADE, Identifier.withDefaultNamespace("farmer/4/emerald_suspicious_stew")));
+		String sold = VillagerTrade.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), trade).getOrThrow().toString();
+		helper.assertTrue(sold.contains("night_vision") && !sold.contains("saturation"), Component.literal("farmers sell " + sold));
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		player.setGameMode(GameType.SURVIVAL);
 		for (var flower : List.of(Items.DANDELION, Items.BLUE_ORCHID, Items.GOLDEN_DANDELION)) {
