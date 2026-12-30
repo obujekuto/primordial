@@ -45,7 +45,7 @@ import obujekuto.primordial.season.Seasons;
  * Every second each player's wetness rises or dries, and their body temperature (°C) moves toward the temperature
  * they feel: the environment after their insulation and wetness. The body's state slows them when Frigid or Hot,
  * makes them hungrier away from Comfortable, pulses Darkness when Hot, freezes them when Freezing and gives them heat
- * stroke when Overheating.
+ * stroke when Overheating. In Creative and Spectator the values change the same way, without any of the effects.
  */
 public final class BodyTemperature {
 	private static final Identifier SPEED = Primordial.id("temperature_speed");
@@ -76,7 +76,7 @@ public final class BodyTemperature {
 			}
 			// each player once a second, spread over the second
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if ((server.getTickCount() + player.getUUID().hashCode()) % 20 == 0 && !player.isSpectator() && !player.isCreative()) {
+				if ((server.getTickCount() + player.getUUID().hashCode()) % 20 == 0) {
 					tick(player);
 				}
 			}
@@ -105,7 +105,7 @@ public final class BodyTemperature {
 		return TemperatureState.of(player.getAttachedOrCreate(PrimordialData.PLAYER).temperature(), PrimordialConfig.get().temperature());
 	}
 
-	/** One second: wetness changes, the body follows the environment, then the state's effects are applied. */
+	/** One second: wetness changes, the body follows the environment, then the state's effects are applied in Survival and Adventure. */
 	public static void tick(ServerPlayer player) {
 		TemperatureConfig config = PrimordialConfig.get().temperature();
 		PlayerData data = player.getAttachedOrCreate(PrimordialData.PLAYER);
@@ -122,6 +122,12 @@ public final class BodyTemperature {
 		}
 		player.setAttached(PrimordialData.PLAYER, data.withTemperature(body).withWetness(wetness));
 
+		if (!player.gameMode().isSurvival()) {
+			slow(player, Attributes.MOVEMENT_SPEED, SPEED, 0);
+			slow(player, Attributes.BLOCK_BREAK_SPEED, MINING, 0);
+			HEAT_STROKE_TICKS.remove(player);
+			return;
+		}
 		TemperatureState state = TemperatureState.of(body, config);
 		slow(player, Attributes.MOVEMENT_SPEED, SPEED, state.frigid() ? config.coldSlowness() : state.hot() ? config.hotSlowness() : 0);
 		slow(player, Attributes.BLOCK_BREAK_SPEED, MINING, state.frigid() ? config.coldMiningSlowness() : state.hot() ? config.hotMiningSlowness() : 0);

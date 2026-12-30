@@ -1,11 +1,17 @@
 package obujekuto.primordial;
 
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -21,7 +27,13 @@ import obujekuto.primordial.temperature.BodyTemperature;
 
 public class TemperatureGameTest {
 	private static ServerPlayer playerAt(GameTestHelper helper, BlockPos pos) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		// the helper's own mock player always says it's in Creative, whatever its game mode is set to
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+		ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		new EmbeddedChannel(connection);
+		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		player.setGameMode(GameType.CREATIVE);
 		Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(pos));
 		player.snapTo(at.x, at.y, at.z, 0, 0);
 		return player;
@@ -100,6 +112,7 @@ public class TemperatureGameTest {
 	@GameTest
 	public void coldSlowsAndRecovers(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setGameMode(GameType.SURVIVAL);
 		double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(-55));
 		BodyTemperature.tick(player);
@@ -109,6 +122,7 @@ public class TemperatureGameTest {
 		player.setAttached(PrimordialData.PLAYER, player.getAttachedOrCreate(PrimordialData.PLAYER).withTemperature(15));
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), speed, Component.literal("speed back when comfortable"));
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
 		helper.succeed();
 	}
 
@@ -175,17 +189,20 @@ public class TemperatureGameTest {
 	@GameTest
 	public void freezingBodyFreezesEvenInLeather(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setGameMode(GameType.SURVIVAL);
 		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
 		helper.assertTrue(player.canFreeze(), Component.literal("leather no longer stops freezing"));
 		setBody(player, -40);
 		BodyTemperature.tick(player);
 		helper.assertTrue(player.hasEffect(MobEffects.FREEZING), Component.literal("from -20 °C the Freezing effect starts"));
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
 		helper.succeed();
 	}
 
 	@GameTest
 	public void freezingAndOverheatingNameTheDamageZones(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.setGameMode(GameType.SURVIVAL);
 		setBody(player, -18);
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.FRIGID, Component.literal("-18 °C"));
@@ -213,13 +230,14 @@ public class TemperatureGameTest {
 		BodyTemperature.tick(player);
 		helper.assertValueEqual(BodyTemperature.state(player), obujekuto.primordial.temperature.TemperatureState.OVERHEATING, Component.literal("60 °C"));
 		helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), Component.literal("Overheating starts heat stroke"));
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
 		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 100)
 	public void heatStrokeBlindsThenHurtsButNotWhileBurning(GameTestHelper helper) {
 		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
-		// mock players are creative, and no player can be hurt before their client has loaded the world
+		// no player can be hurt before their client has loaded the world
 		player.setGameMode(GameType.SURVIVAL);
 		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		helper.runAfterDelay(61, () -> heatStroke(helper, player));
@@ -244,6 +262,7 @@ public class TemperatureGameTest {
 			BodyTemperature.tick(player);
 		}
 		helper.assertTrue(player.getHealth() < health && player.getHealth() >= health - 2, Component.literal("heat stroke hurts, at most 2"));
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
 		helper.succeed();
 	}
 
@@ -274,5 +293,61 @@ public class TemperatureGameTest {
 		setBody(player, 15);
 		helper.assertValueEqual(BodyTemperature.shownSaturation(player, 5), 5f, Component.literal("and stops when comfortable"));
 		helper.succeed();
+	}
+
+	@GameTest
+	public void onlySurvivalAndAdventureFeelTheTemperature(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		for (GameType mode : GameType.values()) {
+			String name = mode.getName();
+			for (double body : new double[] {-60, 80}) {
+				player.setGameMode(GameType.SURVIVAL);
+				setBody(player, body);
+				BodyTemperature.tick(player);
+				helper.assertTrue(speed.getModifier(Primordial.id("temperature_speed")) != null, Component.literal("slowed in Survival"));
+				player.removeAllEffects();
+
+				player.setGameMode(mode);
+				setBody(player, body);
+				player.isInPowderSnow = true;
+				int wetness = player.getAttachedOrCreate(PrimordialData.PLAYER).wetness();
+				BodyTemperature.tick(player);
+				var data = player.getAttachedOrCreate(PrimordialData.PLAYER);
+				helper.assertTrue(Math.abs(data.temperature()) < Math.abs(body), Component.literal(name + ": the temperature changes from " + body));
+				helper.assertValueEqual(data.wetness(), wetness + 2, Component.literal(name + ": the wetness changes"));
+				helper.assertValueEqual(speed.getModifier(Primordial.id("temperature_speed")) != null, mode.isSurvival(), Component.literal(name + ": slowed"));
+				helper.assertValueEqual(player.hasEffect(body < 0 ? MobEffects.FREEZING : MobEffects.BLINDNESS), mode.isSurvival(),
+						Component.literal(name + ": effect at " + body));
+				helper.assertValueEqual(BodyTemperature.scaleExhaustion(player, 1) > 1, mode.isSurvival(), Component.literal(name + ": extra hunger"));
+			}
+		}
+		player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
+		helper.succeed();
+	}
+
+	/** Back in Survival the damage waits as long as for anyone who just got that hot; Freezing's wait is vanilla's own. */
+	@GameTest(maxTicks = 100)
+	public void backInSurvivalHeatStrokeStartsOver(GameTestHelper helper) {
+		ServerPlayer player = playerAt(helper, new BlockPos(1, 2, 1));
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		helper.runAfterDelay(61, () -> {
+			player.setHealth(player.getMaxHealth());
+			for (GameType mode : new GameType[] {GameType.SURVIVAL, GameType.CREATIVE, GameType.SURVIVAL}) {
+				player.setGameMode(mode);
+				for (int second = 0; second < 6; second++) {
+					setBody(player, 90);
+					BodyTemperature.tick(player);
+				}
+				helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), Component.literal("6 seconds in " + mode.getName()));
+			}
+			for (int second = 0; second < 3; second++) {
+				setBody(player, 90);
+				BodyTemperature.tick(player);
+			}
+			helper.assertTrue(player.getHealth() < player.getMaxHealth(), Component.literal("then it hurts again"));
+			player.setGameMode(GameType.CREATIVE); // so mobs of other tests leave them alone
+			helper.succeed();
+		});
 	}
 }

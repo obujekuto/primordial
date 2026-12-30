@@ -85,7 +85,7 @@ public final class Advancements {
 					}
 					grant(player, "survival/full_year", season.name().toLowerCase(Locale.ROOT));
 				}
-				if (PrimordialConfig.get().systems().temperature()) {
+				if (PrimordialConfig.get().systems().temperature() && player.gameMode().isSurvival()) {
 					temperature(player);
 				}
 				wolves(player);

@@ -590,6 +590,8 @@ One controller handles all temperature damage, so two systems never punish the s
 - Temperature still rises normally while burning, and heat-related effects still apply.
 - Once the player stops burning or leaves lava, heat stroke damage resumes if they are still Overheating.
 - Cold damage is vanilla's freeze damage from the Freezing effect, so it never stacks with a separate cold damage.
+- Temperature affects players in Survival and Adventure. In Creative and Spectator the body temperature and wetness keep changing, but cause no effects, slowness, damage or extra hunger, and count for no temperature advancements or Endure quests.
+- Back in Survival at a dangerous temperature, the usual 7 seconds pass before the first damage.
 
 ---
 
