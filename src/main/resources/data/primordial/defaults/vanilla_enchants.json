@@ -209,9 +209,9 @@
 	"blast_protection": {
 		"name": "Blast Protection",
 		"description": "Less explosion damage and knockback",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "{}% Explosion Resistance",
+		"min": 2,
+		"max": 20,
+		"unit": "+{} Armor against Explosions",
 		"enabled": true,
 		"items": [
 			"helmet",
@@ -239,9 +239,9 @@
 	"projectile_protection": {
 		"name": "Projectile Protection",
 		"description": "Less projectile damage and knockback",
-		"min": 0.04,
-		"max": 0.4,
-		"unit": "{}% Projectile Resistance",
+		"min": 2,
+		"max": 20,
+		"unit": "+{} Armor against Projectiles",
 		"enabled": true,
 		"items": [
 			"helmet",

@@ -260,6 +260,32 @@ public class DangerGameTest {
 	}
 
 	@GameTest
+	public void rarerMobsHitMoreEvenly(GameTestHelper helper) {
+		var sources = helper.getLevel().damageSources();
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+		zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(3);
+		var brute = helper.spawnWithNoFreeWill(EntityTypes.PIGLIN_BRUTE, new BlockPos(3, 2, 1));
+		brute.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(13);
+		var skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(1, 2, 3));
+		var arrow = sources.arrow(new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), skeleton, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null), skeleton);
+		for (var mob : List.of(zombie, brute, skeleton)) {
+			MobRarity.assign(mob, MobData.COMMON);
+		}
+		helper.assertValueEqual(MobRarity.scaleDamage(3, sources.mobAttack(zombie)), 3f, Component.literal("Common mobs keep their damage"));
+		for (var mob : List.of(zombie, brute, skeleton)) {
+			MobRarity.assign(mob, new MobData(Rarity.LEGENDARY, List.of()));
+		}
+		// base damage x (target / base) ^ 0.6 x 1.6
+		helper.assertTrue(Math.abs(MobRarity.scaleDamage(3, sources.mobAttack(zombie)) - 6.52) < 0.01, Component.literal("Legendary zombie"));
+		helper.assertTrue(Math.abs(MobRarity.scaleDamage(4, arrow) - 8.16) < 0.01, Component.literal("Legendary skeleton's arrow"));
+		helper.assertTrue(Math.abs(MobRarity.scaleDamage(10, sources.explosion(zombie, zombie)) - 16) < 0.01, Component.literal("explosions only get the multiplier"));
+		double weapon = brute.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+		helper.assertTrue(Math.abs(MobRarity.scaleDamage(13, sources.mobAttack(brute)) - 13 * Math.pow(5 / weapon, 0.6) * 1.6) < 0.01, Component.literal("Legendary brute"));
+		helper.succeed();
+	}
+
+	@GameTest
 	public void bossesAreLegendaryWithTheirOwnHealth(GameTestHelper helper) {
 		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 350f, EntityTypes.WITHER, 525f, EntityTypes.WARDEN, 875f).entrySet()) {
 			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);

@@ -1,0 +1,157 @@
+{
+	"minecraft:zombie": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:husk": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:zombie_villager": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:drowned": {
+		"melee_target": 5,
+		"ranged_target": 6,
+		"ranged_hit": 8
+	},
+	"minecraft:frostbite": {
+		"melee_target": 7.5,
+		"ranged_target": 3.3,
+		"ranged_hit": 2.5
+	},
+	"minecraft:spider": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:cave_spider": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:silverfish": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:endermite": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:skeleton": {
+		"melee_target": 5,
+		"ranged_target": 6,
+		"ranged_hit": 4
+	},
+	"minecraft:stray": {
+		"melee_target": 5,
+		"ranged_target": 6,
+		"ranged_hit": 4
+	},
+	"minecraft:bogged": {
+		"melee_target": 5,
+		"ranged_target": 10.5,
+		"ranged_hit": 4
+	},
+	"minecraft:parched": {
+		"melee_target": 5,
+		"ranged_target": 10.5,
+		"ranged_hit": 4
+	},
+	"minecraft:wither_skeleton": {
+		"melee_target": 5,
+		"ranged_target": 6,
+		"ranged_hit": 4
+	},
+	"minecraft:creaking": {
+		"melee_target": 10,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:enderman": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:slime": {
+		"melee_target": 2.5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:rabbit": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:pillager": {
+		"melee_target": 0,
+		"ranged_target": 8.1,
+		"ranged_hit": 3.5
+	},
+	"minecraft:vindicator": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:illusioner": {
+		"melee_target": 0,
+		"ranged_target": 6,
+		"ranged_hit": 4
+	},
+	"minecraft:ravager": {
+		"melee_target": 7.5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:piglin": {
+		"melee_target": 5,
+		"ranged_target": 8.1,
+		"ranged_hit": 3.5
+	},
+	"minecraft:piglin_brute": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:zombified_piglin": {
+		"melee_target": 5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:hoglin": {
+		"melee_target": 10,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:zoglin": {
+		"melee_target": 10,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:magma_cube": {
+		"melee_target": 2.5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:blaze": {
+		"melee_target": 5,
+		"ranged_target": 9,
+		"ranged_hit": 5
+	},
+	"minecraft:guardian": {
+		"melee_target": 13.5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	},
+	"minecraft:elder_guardian": {
+		"melee_target": 10.5,
+		"ranged_target": 0,
+		"ranged_hit": 0
+	}
+}

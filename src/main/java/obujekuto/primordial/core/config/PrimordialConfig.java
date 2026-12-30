@@ -45,6 +45,7 @@ public record PrimordialConfig(
 		Map<String, obujekuto.primordial.food.FoodValues> food,
 		Map<String, obujekuto.primordial.temperature.HeatSource> heatSources,
 		Map<String, obujekuto.primordial.patrol.PatrolMember> patrolMembers,
+		Map<String, obujekuto.primordial.mob.DamageTarget> damageTargets,
 		Map<String, obujekuto.primordial.brewing.PotionValues> potions,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {

@@ -106,8 +106,8 @@ public final class VanillaRanks {
 	 * hunger cost) grow along.
 	 */
 	private static final Map<ResourceKey<Enchantment>, Double> VANILLA_TOP_VALUE = Map.ofEntries(
-			Map.entry(BLAST_PROTECTION, 0.32),
-			Map.entry(PROJECTILE_PROTECTION, 0.32), Map.entry(FEATHER_FALLING, 0.48),
+			Map.entry(BLAST_PROTECTION, 16.0),
+			Map.entry(PROJECTILE_PROTECTION, 16.0), Map.entry(FEATHER_FALLING, 0.48),
 			Map.entry(THORNS, 0.45), Map.entry(RESPIRATION, 45.0), Map.entry(DEPTH_STRIDER, 1.0),
 			Map.entry(FROST_WALKER, 4.0), Map.entry(SOUL_SPEED, 0.4), Map.entry(SWIFT_SNEAK, 0.45),
 			Map.entry(SHARPNESS, 3.0), Map.entry(SMITE, 12.5), Map.entry(BANE_OF_ARTHROPODS, 12.5),
@@ -155,6 +155,9 @@ public final class VanillaRanks {
 		} else if (key.equals(CHANNELING)) {
 			accessor.primordial$effects(EnchantmentEffectComponents.POST_ATTACK).clear();
 			accessor.primordial$effects(EnchantmentEffectComponents.HIT_BLOCK).clear();
+		} else if (key.equals(BLAST_PROTECTION) || key.equals(PROJECTILE_PROTECTION)) {
+			// Defense adds them to the armor points
+			accessor.primordial$effects(EnchantmentEffectComponents.DAMAGE_PROTECTION).clear();
 		} else if (VANILLA_TOP_VALUE.containsKey(key)) {
 			double top = VANILLA_TOP_VALUE.get(key);
 			// a one-level enchantment's values are constants, and still its level's
@@ -300,8 +303,8 @@ public final class VanillaRanks {
 			case "unbreaking" -> 1 - 1.0 / (level + 1);
 			// 2 protection points, 8% less fire damage, per level
 			case "fire_protection" -> 0.08 * level;
-			// 1 protection point, 4% less damage, per level
-			case "melee_protection" -> 0.04 * level;
+			// Protection IV becomes rank IV
+			case "melee_protection" -> 2 * level;
 			default -> {
 				if (top == 1) {
 					yield ONE_LEVEL_VALUE.get(id);

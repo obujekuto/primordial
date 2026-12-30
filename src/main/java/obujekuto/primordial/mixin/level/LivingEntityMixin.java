@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.Defense;
 import obujekuto.primordial.item.Elements;
 import obujekuto.primordial.mob.MobAttacks;
 import obujekuto.primordial.mob.MobRarity;
@@ -31,6 +32,7 @@ import obujekuto.primordial.core.data.HealthBeforeHit;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -165,10 +167,16 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 		}
 	}
 
+	@Redirect(method = "getDamageAfterArmorAbsorb", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
+	private float primordial$defense(LivingEntity self, float damage, DamageSource source, float armor, float toughness) {
+		return Defense.absorb(self, damage, source);
+	}
+
 	@ModifyReturnValue(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"))
 	private float primordial$afterArmor(float damage, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		return ItemEffects.meleeProtection(Elements.hardened(damage, self, source), self, source);
+		return Elements.hardened(damage, self, source);
 	}
 
 	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)

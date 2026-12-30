@@ -21,10 +21,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
 import obujekuto.primordial.mob.CombatConfig;
+import obujekuto.primordial.mob.DamageTarget;
 import obujekuto.primordial.mob.DangerConfig;
 import obujekuto.primordial.loot.LootConfig;
 import obujekuto.primordial.player.PlayerConfig;
@@ -61,6 +63,7 @@ public final class ConfigLoader {
 	public static final String FOOD = "food";
 	public static final String HEAT_SOURCES = "heat_sources";
 	public static final String PATROL_MEMBERS = "patrol_members";
+	public static final String DAMAGE_TARGETS = "damage_targets";
 	public static final String POTIONS = "potions";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -176,6 +179,7 @@ public final class ConfigLoader {
 		Map<String, FoodValues> food = readFood(dir, warnings);
 		Map<String, HeatSource> heatSources = readHeatSources(dir, warnings);
 		Map<String, PatrolMember> patrolMembers = readPatrolMembers(dir, warnings);
+		Map<String, DamageTarget> damageTargets = readDamageTargets(dir, warnings);
 		Map<String, PotionValues> potions = readPotions(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
@@ -205,6 +209,7 @@ public final class ConfigLoader {
 				food,
 				heatSources,
 				patrolMembers,
+				damageTargets,
 				potions,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
@@ -491,6 +496,21 @@ public final class ConfigLoader {
 			}
 		}
 		return Map.copyOf(members);
+	}
+
+	/** damage_targets.json: melee_target, ranged_target and ranged_hit per mob id; an entry with a missing or bad field is skipped with a warning. */
+	private static Map<String, DamageTarget> readDamageTargets(Path dir, List<String> warnings) throws IOException {
+		Map<String, DamageTarget> targets = new LinkedHashMap<>();
+		for (var entry : readEntries(dir, DAMAGE_TARGETS, warnings).entrySet()) {
+			JsonObject values = entry.getValue();
+			if (Stream.of("melee_target", "ranged_target", "ranged_hit").allMatch(field -> values.has(field) && values.get(field).getAsDouble() >= 0)) {
+				targets.put(entry.getKey(), new DamageTarget(values.get("melee_target").getAsDouble(), values.get("ranged_target").getAsDouble(),
+						values.get("ranged_hit").getAsDouble()));
+			} else {
+				warnings.add(DAMAGE_TARGETS + ".json: '" + entry.getKey() + "' needs melee_target, ranged_target and ranged_hit from 0, ignored");
+			}
+		}
+		return Map.copyOf(targets);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

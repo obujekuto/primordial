@@ -12,6 +12,7 @@ Writes src/main/resources/data/primordial/defaults/:
   chest_danger.json      the Chest loot sheet: danger per structure chest loot table, 0 to 1
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
+  damage_targets.json    the Mob damage sheet: the hits mobs are evened out toward as they get rarer
   armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
   enchantability.json    the ARMOR REBALANCE sheet, the Enchantability table: per item
   vanilla_enchants.json  the Item modifiers sheet's versions of vanilla enchantments: its rows of Type Vanilla
@@ -107,6 +108,7 @@ def main():
     export_chest_danger()
     export_heat_sources()
     export_patrol_members()
+    export_damage_targets()
     export_armor()
     export_enchantability()
     export_quest_pool()
@@ -217,6 +219,22 @@ def export_patrol_members():
                                    "from_size": int(size or 1)}
     write(OUT / "patrol_members.json", members)
     print(f"Exported {len(members)} patrol members")
+
+
+def export_damage_targets():
+    """Mob damage sheet: the melee hit and shot (columns F and G) each mob is evened out toward, and its shot now (D)."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Mob damage"]
+    rows = list(sheet.iter_rows(max_col=7, values_only=True))
+    header = next(i for i, row in enumerate(rows) if row[0] == "Mob")
+    targets = {}
+    for mob, _, _, ranged_hit, _, melee_target, ranged_target in rows[header + 1:]:
+        if not mob:
+            break
+        entity = "rabbit" if mob == "The Killer Bunny" else mob.lower().replace(" ", "_")
+        targets[minecraft(entity)] = {"melee_target": convert(melee_target or 0, None), "ranged_target": convert(ranged_target or 0, None),
+                                      "ranged_hit": convert(ranged_hit or 0, None)}
+    write(OUT / "damage_targets.json", targets)
+    print(f"Exported damage targets for {len(targets)} mobs")
 
 
 def export_insulation():

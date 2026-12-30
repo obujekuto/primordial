@@ -91,7 +91,7 @@ public final class ItemModifiers {
 			// players mine at 20% underwater without it
 			Map.entry("aqua_affinity", new AttributeEffect(Attributes.SUBMERGED_MINING_SPEED, Operation.ADD_VALUE, value -> value - 0.2, true)),
 			// vanilla's Blast Protection IV: 32% less damage, 60% less knockback
-			Map.entry("blast_protection", new AttributeEffect(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, value -> value * 1.875, true)),
+			Map.entry("blast_protection", new AttributeEffect(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, value -> value * 0.0375, true)),
 			Map.entry("depth_strider", new AttributeEffect(Attributes.WATER_MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, value -> value, true)),
 			// each point is 15 seconds
 			Map.entry("respiration", new AttributeEffect(Attributes.OXYGEN_BONUS, Operation.ADD_VALUE, value -> value / 15, true)),

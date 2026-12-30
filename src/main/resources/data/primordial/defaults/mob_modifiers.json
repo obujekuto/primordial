@@ -608,7 +608,7 @@
 	"armored": {
 		"name": "Armored",
 		"description": "+ armor",
-		"value": 10,
+		"value": 3,
 		"unit": "armor",
 		"enabled": true,
 		"mobs": [

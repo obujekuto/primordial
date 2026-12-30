@@ -5,9 +5,11 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ConversionType;
@@ -26,6 +28,7 @@ import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
+import obujekuto.primordial.item.ItemEffects;
 import obujekuto.primordial.loot.KillRules;
 import obujekuto.primordial.mixin.mob.MobAccessor;
 import obujekuto.primordial.rarity.Rarity;
@@ -203,6 +206,19 @@ public final class MobRarity {
 			return amount;
 		}
 		MobData data = attacker.getAttached(PrimordialData.MOB);
-		return data == null ? amount : (float) (amount * PrimordialConfig.get().danger().damageMult(data.rarity()));
+		return data == null ? amount : (float) (amount * PrimordialConfig.get().danger().damageMult(data.rarity()) * evening(attacker, data.rarity(), source));
+	}
+
+	/** Pulls weak and strong mobs' hits toward their damage target, more the rarer they are. */
+	private static double evening(Mob attacker, Rarity rarity, DamageSource source) {
+		var config = PrimordialConfig.get();
+		DamageTarget targets = config.damageTargets().get(BuiltInRegistries.ENTITY_TYPE.getKey(attacker.getType()).toString());
+		if (targets == null) {
+			return 1;
+		}
+		boolean melee = source.is(ItemEffects.MELEE);
+		double target = melee ? targets.meleeTarget() : source.is(DamageTypeTags.IS_PROJECTILE) ? targets.rangedTarget() : 0;
+		double hit = melee ? attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) : targets.rangedHit();
+		return target > 0 && hit > 0 ? Math.pow(target / hit, config.danger().damageEvening(rarity)) : 1;
 	}
 }

@@ -134,6 +134,23 @@
 			"name": "Legendary mob damage",
 			"unit": "x"
 		},
+		"damage_evening_uncommon": {
+			"name": "Uncommon mob damage evened out",
+			"unit": "%",
+			"notes": "How far weak and strong mobs are pulled toward the target hits on the Mob damage sheet. Common mobs keep their own damage"
+		},
+		"damage_evening_rare": {
+			"name": "Rare mob damage evened out",
+			"unit": "%"
+		},
+		"damage_evening_epic": {
+			"name": "Epic mob damage evened out",
+			"unit": "%"
+		},
+		"damage_evening_legendary": {
+			"name": "Legendary mob damage evened out",
+			"unit": "%"
+		},
 		"legendary_min_danger": {
 			"name": "Legendary mobs from danger",
 			"unit": "%",
@@ -203,7 +220,22 @@
 		"resistance_cap": {
 			"name": "Resistance cap",
 			"unit": "%",
-			"notes": "Highest Fire, Poison, Wither or Frost resistance. It cuts damage and extra effects, not duration"
+			"notes": "Highest Fire, Poison, Wither or Frost resistance, which cuts damage and extra effects, not duration. Also the most knockback Melee and Projectile Protection take off"
+		},
+		"armor_half": {
+			"name": "Defense that halves a hit",
+			"unit": "armor",
+			"notes": "Armor points and the protection against the hit add up to defense, which blocks defense / (defense + this)"
+		},
+		"toughness_half": {
+			"name": "Toughness that halves a big hit",
+			"unit": "toughness",
+			"notes": "Takes toughness / (toughness + this) off the part of a hit that is left above the next row"
+		},
+		"toughness_from": {
+			"name": "Toughness works above",
+			"unit": "% of max health",
+			"notes": "Smaller hits ignore toughness"
 		},
 		"thorned_max_fraction": {
 			"name": "Thorned reflection cap",

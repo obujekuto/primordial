@@ -187,9 +187,30 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 - Every element has mobs that are immune to it. Undead ignore poison and frost; spiders, cave spiders and nautiluses poison; polar bears and snow golems frost; blazes, magma cubes, ghasts, Husks, Parched, wither skeletons, zombified piglins, zoglins, striders, shulkers, vexes, the Warden and the Ender Dragon fire; wither skeletons and the Wither wither. All but Husks and Parched are vanilla's. A mob that rolled an element resists it by half, and Fireproof, Frostproof, Poisonproof and Witherproof mobs by 75%.
 - Those four modifiers also keep their element's effect off the mob: burning (sunlight included), Freezing and powder snow, Poison, Wither. **Hardened** is the same against physical damage: melee hits, arrows, tridents and thrown things do 75% less, after armor, and the element that follows is smaller with it. It doesn't roll on the Ender Dragon, Wither or Warden.
 - 60% of naturally spawned mobs and loot weapons hit physically (`physical_main_chance`); the rest carry a main element. Some mobs always have theirs: blazes, magma cubes, ghasts and husks fire, strays frost, cave spiders and bogged poison, wither skeletons and the Wither wither. Rare and stronger mobs may carry a second element.
-- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage and its extra (at most 80%, `resistance_cap`), and shorten Poison, Wither and Freezing from other causes, such as potions. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. Melee and Projectile Protection take the same share off the hit's knockback. All seven protections (Melee, Projectile, Blast, Fire, Frost, Poison and Wither) give 4% per rank on each piece, 40% at X, and a piece can have only one of them. Each has its own 80% cap, so two pieces at X reach it, and a full set can cap two kinds of damage or cut four by 40%. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
+- Fire, Frost, Poison and Wither Protection on armor, and the Fireproof, Frostproof, Poisonproof and Witherproof mob modifiers, cut that element's damage and its extra (at most 80%, `resistance_cap`), and shorten Poison, Wither and Freezing from other causes, such as potions. Melee Protection (`melee_protection`), which takes vanilla Protection's place, only cuts melee hits: not elements, projectiles, explosions, falls, cactus or anything else. The four element protections give 4% per rank on each piece, 40% at X, with an 80% cap each. Melee, Projectile and Blast Protection add 2 armor per rank against their kind of damage instead, 20 at X (see Armor below). A piece can have only one of the seven. No protection covers magic (evoker fangs, guardian beams, potions of Harming), dragon breath, lightning or sonic booms.
 
 ---
+
+### Armor
+
+One formula, for players, mobs and wolves (`armor_half`, `toughness_half` and `toughness_from` in `combat.json`), balanced for Hard:
+
+- **Defense** is the armor points plus the armor that Melee, Projectile or Blast Protection adds against this hit. It blocks defense / (defense + 10) of the hit, the same share of a small hit as of a big one. There is no cap: each point helps a little less than the last.
+- **Toughness** only softens big hits. What is left above half the target's max health is cut by toughness / (toughness + 10).
+- Breach takes its share off the armor points, up to 60%, and not off protections.
+- Melee and Projectile Protection also take 4% per rank off the hit's knockback, at most 80%. Blast Protection takes off 7.5% per rank.
+- Elements, magic, falls and drowning skip armor, as in vanilla.
+
+| Armor | Blocks | Toughness cuts |
+|---|---:|---:|
+| Leather | 41% | |
+| Iron | 60% | |
+| Diamond | 67% | 44% |
+| Netherite | 67% | 55% |
+| Rank X netherite | 74% | 67% |
+| with 1 / 2 / 4 matching protections X | 83% / 87% / 92% | 67% |
+
+A creeper next to its target does 64.5 on Hard: 26 through plain iron, 16 through diamond, 15 through netherite and 8 through rank X netherite with two pieces of Blast Protection X.
 
 ## 4. Mob modifiers
 
@@ -316,9 +337,21 @@ Common mobs have vanilla health and damage. Every rarity above is tougher, befor
 | Uncommon | ×1.5 | | ×1.1 |
 | Rare | ×2 | 60 | ×1.25 |
 | Epic | ×3 | 150 | ×1.5 |
-| Legendary | ×6 | 600 | ×1.8 |
+| Legendary | ×6 | 600 | ×1.6 |
 
 The minimum keeps a Legendary zombie as much of a fight for rank X weapons as a Legendary Ravager. Slimes and magma cubes that spawn below size 4 get a share of it by size² (size 2 a quarter, size 1 a sixteenth). A tamed wolf loses it and keeps only the multiplier.
+
+**Damage evens out with rarity** (Mob damage sheet, `damage_targets.json`), so a Legendary Zombie is a threat and a Legendary Vindicator isn't four times worse. Each mob has a target hit: 5 damage per second for melee and 3 for shots, times the seconds between its hits on Hard. Its hits are multiplied by (target / its own hit) ^ share, before difficulty and the multiplier above:
+
+| Rarity | Share |
+|---|---:|
+| Common | 0% |
+| Uncommon | 15% |
+| Rare | 30% |
+| Epic | 45% |
+| Legendary | 60% |
+
+For example, a Legendary Zombie's hit goes from 3 to 4.1 and a Legendary Vindicator's from 13 to 7.3, then both get ×1.6. A melee hit is compared with the mob's attack damage, so a better weapon still hits harder, but less so on rarer mobs. These keep their own damage and only get the multiplier: explosions (Creepers, Ghasts), magic (Witches, Evokers), Phantoms, Vexes, Shulkers, Breezes, nautiluses and neutral mobs. Bosses get neither.
 
 The Ender Dragon, Wither and Warden are always Legendary, however they appear. They have their own health instead of the multiplier and minimum: the Ender Dragon 350 (vanilla 200), the Wither 525 (300) and the Warden 875 (500). They keep vanilla's damage and their own names, and can still leave: a Warden digs back down. Their modifiers follow the danger where they appear, so one fought in settled land has few and weak ones. Their books don't wait for the region cooldown. The dragon and the Wither never roll Regenerating, since crystals and the Wither itself already heal them, and have less health because they are hard to hit: the dragon flies, takes a quarter of the damage outside its head and neck and ignores arrows while perched, and the Wither flies and ignores arrows below half health.
 
@@ -799,7 +832,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `primordial.json` | Which systems are on, config version |
 | `danger.json` | Distance gradient, settling, abandoned land, spawn area, dimension floors, Rare and stronger mob stats, Legendary rules |
 | `player.json` | Ironman health, elytra flight, path speed. An elytra is a building tool, an alternative to scaffolding: `elytra_flight_speed` 0.015 is 3.3 blocks a second forward (walking is 4.3) and 2.3 up. Sprint flying is no faster: the client doubles its flying speed when it sprints, so the server halves the speed it sends |
-| `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |
+| `combat.json` | Armor formula, elements, resistances, stuns, Thorned and Vampiric caps |
 | `rarity.json` | Modifier counts per tier, rarity chances, item rarity thresholds, reward multipliers |
 | `item_modifiers.json` | Every Primordial enchantment: Rank I and X, weight, allowed items |
 | `vanilla_enchants.json` | The ranked copies of vanilla enchantments: Rank I and X, weight, on or off, allowed items |
@@ -816,6 +849,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
 | `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, Wither Skeleton archers, dogs, Beta terrain |
+| `damage_targets.json` | The hits each mob is evened out toward as it gets rarer |
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
 | `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
@@ -1012,7 +1046,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Frostbitten, Venomous, Withering | The bite starts that element, one per armor |
 | Vampiric | Heals a share of the damage it deals |
 | Fire, Frost, Poison and Wither Protection | Less damage of that element |
-| Melee, Projectile and Blast Protection | Less of that damage, and less knockback from it |
+| Melee, Projectile and Blast Protection | More armor against that damage, and less knockback from it |
 | Feather Falling | Less fall damage |
 | Thorns | Hurts attackers |
 | Unbreaking | The armor lasts longer, tool-style |
@@ -1020,7 +1054,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 7.6). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
+Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 4.8). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 

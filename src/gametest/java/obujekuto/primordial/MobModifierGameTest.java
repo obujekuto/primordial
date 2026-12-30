@@ -151,8 +151,8 @@ public class MobModifierGameTest {
 		IronGolem golem = golem(helper);
 		float before = golem.getHealth();
 		golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 2);
-		// brutal and Uncommon raise the hit, venomous adds nothing at once
-		double hit = 2 * (1 + value("brutal")) * obujekuto.primordial.core.config.PrimordialConfig.get().danger().damageMultUncommon();
+		// brutal and Uncommon raise the hit, an Uncommon zombie is pulled 15% of the way from 3 to 5, venomous adds nothing at once
+		double hit = 2 * (1 + value("brutal")) * obujekuto.primordial.core.config.PrimordialConfig.get().danger().damageMultUncommon() * Math.pow(5 / 3.0, 0.15);
 		close(helper, before - golem.getHealth(), hit, "brutal");
 		helper.assertTrue(golem.hasEffect(MobEffects.POISON), Component.literal("poisoned"));
 		helper.assertValueEqual(golem.getEffect(MobEffects.POISON).getDuration(), 122, Component.literal("poison ticks"));
@@ -220,7 +220,7 @@ public class MobModifierGameTest {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "fiery");
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 4);
 		// half of 4, then the zombie's own armor takes a little more off
-		helper.assertTrue(zombie.getHealth() >= zombie.getMaxHealth() - 2 && zombie.getHealth() < zombie.getMaxHealth() - 1.8, Component.literal("half fire damage: " + zombie.getHealth()));
+		helper.assertTrue(zombie.getHealth() >= zombie.getMaxHealth() - 2 && zombie.getHealth() < zombie.getMaxHealth() - 1.6, Component.literal("half fire damage: " + zombie.getHealth()));
 		Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 2, 3));
 		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1);
 		helper.assertTrue(pig.getRemainingFireTicks() > 0, Component.literal("pig ignited"));

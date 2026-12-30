@@ -27,6 +27,10 @@ public record DangerConfig(
 		@Range(min = 1, max = 100) double damageMultRare,
 		@Range(min = 1, max = 100) double damageMultEpic,
 		@Range(min = 1, max = 100) double damageMultLegendary,
+		@Range(min = 0, max = 1) double damageEveningUncommon,
+		@Range(min = 0, max = 1) double damageEveningRare,
+		@Range(min = 0, max = 1) double damageEveningEpic,
+		@Range(min = 0, max = 1) double damageEveningLegendary,
 		@Range(min = 0, max = 1) double legendaryMinDanger,
 		@Range(min = 0, max = 1000) double legendaryCooldownDays,
 		@Range(min = 0, max = 1000) int regionRareCap) {
@@ -59,6 +63,17 @@ public record DangerConfig(
 			case RARE -> damageMultRare;
 			case EPIC -> damageMultEpic;
 			case LEGENDARY -> damageMultLegendary;
+		};
+	}
+
+	/** How far a mob of this rarity is pulled toward its target hit in damage_targets.json: 0 not at all, 1 all the way. */
+	public double damageEvening(Rarity rarity) {
+		return switch (rarity) {
+			case COMMON -> 0;
+			case UNCOMMON -> damageEveningUncommon;
+			case RARE -> damageEveningRare;
+			case EPIC -> damageEveningEpic;
+			case LEGENDARY -> damageEveningLegendary;
 		};
 	}
 }

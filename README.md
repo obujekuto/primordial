@@ -20,7 +20,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 ### [Mobs](https://github.com/obujekuto/primordial/wiki/Mobs)
 
 - **[Rarity](https://github.com/obujekuto/primordial/wiki/Rarity).** Monsters can be Common, Uncommon, Rare, Epic or Legendary, with up to six of [60 modifiers](https://github.com/obujekuto/primordial/wiki/Mob-modifiers). For example, they can teleport, call lightning or use the Warden's sonic boom.
-- **[Legendary mobs](https://github.com/obujekuto/primordial/wiki/Legendary-mobs)** have a boss bar and a name of their own, like **Gorefang, the Hollow Maw**, and always drop a book with a rank X enchantment.
+- **[Legendary mobs](https://github.com/obujekuto/primordial/wiki/Legendary-mobs)** have a boss bar and a name of their own, like **Gorefang, the Hollow Maw**, and always drop a book with a rank X enchantment. All of them are dangerous, even Zombies.
 - **[Dogs](https://github.com/obujekuto/primordial/wiki/Wolves)** follow their owner over any distance and through portals, and their armor can be enchanted.
 
 ### [Items](https://github.com/obujekuto/primordial/wiki/Items)
@@ -29,7 +29,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 - **[Enchanting](https://github.com/obujekuto/primordial/wiki/Enchanting).** The green number in the enchanting table is the price in levels. Every level needs the same 50 experience points. The grindstone removes one enchantment at a time, and items with the Curse of Sealing are strong but can never gain new enchantments.
 - **[Elements](https://github.com/obujekuto/primordial/wiki/Elements).** Fire, frost, poison and wither work over time, on mobs and on your weapons. Fire spreads between monsters, poison weakens healing and frost slows.
 - **[Brewing](https://github.com/obujekuto/primordial/wiki/Brewing).** Most potions need only one ingredient, and they can last up to 32 minutes. Potions stack to 16 and can be mixed, but a mix can fail and explode.
-- **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. The elytra lets players hover and fly slowly, for building and for reaching ores in caves.
+- **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. Armor blocks the same share of small and big hits, and toughness softens the biggest ones. The elytra lets players hover and fly slowly, for building and for reaching ores in caves.
 - **[Food](https://github.com/obujekuto/primordial/wiki/Food) and [crafting](https://github.com/obujekuto/primordial/wiki/Crafting).** Food shows how much hunger and saturation it restores. Soups and stews restore more and stack to 8, and there are new recipes.
 
 ### [Players](https://github.com/obujekuto/primordial/wiki/Players)

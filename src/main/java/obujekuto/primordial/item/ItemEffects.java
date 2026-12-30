@@ -85,10 +85,12 @@ public final class ItemEffects {
 	private static final Map<UUID, double[]> VAMPIRIC_HEALED = new HashMap<>();
 
 	/** Avenging: how long the stronger hit waits after a block, and the game time each blocker's runs out. */
+	/** The share of knockback each armor point of Melee and Projectile Protection takes off: 40% per piece at X. */
+	private static final double KNOCKBACK_PER_ARMOR = 0.02;
 	private static final int AVENGING_TICKS = 60;
 	private static final Map<UUID, Long> AVENGING_UNTIL = new HashMap<>();
 
-	private static final TagKey<DamageType> MELEE = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("melee"));
+	public static final TagKey<DamageType> MELEE = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("melee"));
 	/** What Beheading axes can take: the mobs whose head is an item. The dragon doesn't die like other mobs. */
 	private static final Map<EntityType<?>, Item> HEADS = Map.of(EntityTypes.ZOMBIE, Items.ZOMBIE_HEAD, EntityTypes.SKELETON, Items.SKELETON_SKULL,
 			EntityTypes.WITHER_SKELETON, Items.WITHER_SKELETON_SKULL, EntityTypes.CREEPER, Items.CREEPER_HEAD, EntityTypes.PIGLIN, Items.PIGLIN_HEAD);
@@ -388,15 +390,13 @@ public final class ItemEffects {
 		return Math.min(worn(victim, modifier), PrimordialConfig.get().combat().resistanceCap());
 	}
 
-	/** Melee Protection: less damage from melee hits, after armor. Projectile and Blast Protection do theirs the vanilla way. */
-	public static float meleeProtection(float damage, LivingEntity victim, DamageSource source) {
-		return source.is(MELEE) ? (float) (damage * (1 - protection(victim, "melee_protection"))) : damage;
-	}
-
-	/** Melee and Projectile Protection take the same share off the hit's knockback as off its damage. */
+	/** Melee and Projectile Protection: less knockback from those hits, up to the resistance cap. Blast Protection has an attribute for it. */
 	public static double protectedKnockback(double power, LivingEntity victim, DamageSource source) {
-		String modifier = source.is(MELEE) ? "melee_protection" : source.is(DamageTypeTags.IS_PROJECTILE) ? "projectile_protection" : null;
-		return modifier == null ? power : power * (1 - protection(victim, modifier));
+		String modifier = Defense.protection(source);
+		if (modifier == null || modifier.equals("blast_protection")) {
+			return power;
+		}
+		return power * (1 - Math.min(worn(victim, modifier) * KNOCKBACK_PER_ARMOR, PrimordialConfig.get().combat().resistanceCap()));
 	}
 
 	/** Executing: more damage to targets below 30% health. */

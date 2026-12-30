@@ -24,6 +24,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.EnchantingContext;
+import obujekuto.primordial.item.Defense;
 import obujekuto.primordial.item.Elements;
 import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.item.VanillaRanks;
@@ -68,10 +69,10 @@ public class WolfGameTest {
 	public void vanillaCopiesWorkOnWolfArmor(GameTestHelper helper) {
 		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
 		var blast = wolf.damageSources().explosion(null, null);
-		helper.assertValueEqual(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, blast), 0f, Component.literal("no protection unenchanted"));
+		helper.assertValueEqual(Defense.absorb(wolf, 1, blast), 1f, Component.literal("no protection unenchanted"));
 		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 5, "blast_protection", "thorns");
 		wolf.setItemSlot(EquipmentSlot.BODY, armor);
-		helper.assertTrue(EnchantmentHelper.getDamageProtection(helper.getLevel(), wolf, blast) > 0, Component.literal("Blast Protection counts in the body slot"));
+		helper.assertTrue(Math.abs(Defense.absorb(wolf, 1, blast) - 0.5) < 0.01, Component.literal("Blast Protection counts in the body slot"));
 		helper.assertValueEqual(armor.getEnchantments().size(), 2, Component.literal("Blast Protection and Thorns stay on"));
 		helper.succeed();
 	}
@@ -121,7 +122,7 @@ public class WolfGameTest {
 		// worn armor counts from the next tick
 		helper.runAfterDelay(2, () -> {
 			float damage = lost(helper, wolf, 10);
-			helper.assertTrue(Math.abs(damage - 7.6) < 0.01, Component.literal("11 armor cuts 10 damage by 24%: " + damage));
+			helper.assertTrue(Math.abs(damage - 4.76) < 0.01, Component.literal("11 armor cuts 10 damage by 52%: " + damage));
 			helper.assertValueEqual(plain.getDamageValue(), 2, Component.literal("a quarter of the damage wears the armor"));
 			helper.assertTrue(lost(helper, tough, 10) < damage, Component.literal("Tough and Reinforced"));
 			helper.assertTrue(lost(helper, guarded, 10) < damage, Component.literal("Melee Protection"));

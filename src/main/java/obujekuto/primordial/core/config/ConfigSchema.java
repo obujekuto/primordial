@@ -157,6 +157,15 @@ public final class ConfigSchema {
 		member.addProperty("additionalProperties", false);
 		member.addProperty("description", "Draw weight, most per patrol (0 = no cap), lowest danger (0 to 1) and patrol size this mob joins at");
 		write(dir, ConfigLoader.PATROL_MEMBERS, member);
+		JsonObject damage = type("object");
+		JsonObject damageFields = new JsonObject();
+		damageFields.add("melee_target", type("number"));
+		damageFields.add("ranged_target", type("number"));
+		damageFields.add("ranged_hit", type("number"));
+		damage.add("properties", damageFields);
+		damage.addProperty("additionalProperties", false);
+		damage.addProperty("description", "The melee hit and shot this mob is evened out toward as its rarity rises (0 = keeps its own damage), and what its shot does now, before difficulty");
+		write(dir, ConfigLoader.DAMAGE_TARGETS, damage);
 		ConfigLoader.write(dir.resolve(ConfigLoader.ITEM_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.ITEM_MODIFIERS, "items"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.MOB_MODIFIERS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.MOB_MODIFIERS, "mobs"));
 		ConfigLoader.write(dir.resolve(ConfigLoader.VANILLA_ENCHANTS + ".schema.json"), ModifierPoolLoader.schema(ConfigLoader.VANILLA_ENCHANTS, "items"));
