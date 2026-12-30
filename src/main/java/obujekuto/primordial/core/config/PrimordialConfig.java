@@ -32,6 +32,7 @@ public record PrimordialConfig(
 		WorldConfig world,
 		obujekuto.primordial.quest.QuestConfig quests,
 		obujekuto.primordial.patrol.PatrolsConfig patrols,
+		obujekuto.primordial.brewing.BrewingConfig brewing,
 		Map<String, ModifierDefinition> itemModifiers,
 		Map<String, MobModifier> mobModifiers,
 		Map<String, ModifierDefinition> vanillaEnchants,
@@ -44,6 +45,7 @@ public record PrimordialConfig(
 		Map<String, obujekuto.primordial.food.FoodValues> food,
 		Map<String, obujekuto.primordial.temperature.HeatSource> heatSources,
 		Map<String, obujekuto.primordial.patrol.PatrolMember> patrolMembers,
+		Map<String, obujekuto.primordial.brewing.PotionValues> potions,
 		List<ConfigLoader.Override> overrides,
 		List<String> warnings) {
 

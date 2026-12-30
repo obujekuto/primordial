@@ -28,6 +28,7 @@ Primordial is a server-side Fabric mod that adds seasons, a survival temperature
 22. [Wolves](#22-wolves)
 23. [Villager quests](#23-villager-quests)
 24. [Food](#24-food)
+25. [Brewing](#25-brewing)
 
 The modifier list, insulation values and rarity tables live in [`modifiers.xlsx`](modifiers.xlsx).
 
@@ -770,6 +771,8 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
 | `food.json` | Hunger, saturation and Regeneration per food |
+| `brewing.json` | Brewing times, durations, failure chances, Luck |
+| `potions.json` | Ingredient, length, strengths and cooldown per potion |
 
 **Format: JSON.** Minecraft already ships the Gson library, so there are no extra dependencies, and JSON is easy for both the mod and a web editor to read and write. Each file has a `$schema` line pointing to a JSON Schema generated from the mod's code. Editors such as VS Code then show descriptions, valid ranges and autocomplete as you type.
 
@@ -1140,3 +1143,88 @@ Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey,
 | Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; one per slot |
 | Rotten flesh | 4 / 0.8 | 2 / 0.4 |  | Zombie farms drop stacks |
 | Sweet berries | 2 / 0.4 | 1 / 0.4 |  | Auto-harvested |
+
+---
+
+## 25. Brewing
+
+Vanilla potions are slow to make, short and one per slot, so few players use them. Here one ingredient in water bottles makes a rank I potion, and further steps make it longer or stronger. Values come from the Brewing rows on Settings (`brewing.json`) and the Potions sheet (`potions.json`). Everything runs on the server with vanilla's own effects; no resource pack.
+
+| Potion | Ingredient | Brewed from | Length | Ranks I / II / III | Cooldown |
+|---|---|---|---|---|---:|
+| Swiftness | Sugar | Water | Long | 20% / 30% / 40% faster |  |
+| Strength | Blaze powder | Water | Long | 10% / 20% / 30% more melee damage |  |
+| Leaping | Rabbit hide | Water | Long | 0.6, 1.3 and 2 blocks higher, set by the game |  |
+| Regeneration | Ghast tear | Water | Short | 0.4 / 0.8 / 1.2 health per second |  |
+| Healing | Glistering melon slice | Water | Instant | 4 / 8 / 12 health | 20 s |
+| Turtle master | Turtle helmet | Water | Short | 60% less damage; as slow as Slowness III, II and I | 60 s |
+| Harming | Fermented spider eye | Healing or Poison | Instant | 6 / 12 / 18 damage | 2 s |
+| Poison | Spider eye | Water | Short | 0.8 / 1.7 / 2.5 damage per second |  |
+| Slowness | Fermented spider eye | Swiftness or Leaping | Short | 20% / 40% / 60% slower |  |
+| Weakness | Fermented spider eye | Water | Short | 20% / 35% / 50% less melee damage |  |
+| Luck | Rabbit foot | Water | Long | Luck 1, 2 and 3 |  |
+| Bad luck | Fermented spider eye | Luck | Short | Luck -1, -2 and -3 |  |
+| Haste | Echo shard | Water | Short | 20% / 30% / 40% faster mining |  |
+| Absorption | Golden apple | Water | Long | 4 / 8 / 12 extra health | 60 s |
+| Saturation | Golden dandelion | Water | Long | 2 / 4 / 6 hunger per minute |  |
+| Dolphins grace | Nautilus shell | Water | Long | No ranks |  |
+| Night vision | Golden carrot | Water | Long | No ranks |  |
+| Invisibility | Fermented spider eye | Night vision | Long | No ranks |  |
+| Water breathing | Pufferfish | Water | Long | No ranks |  |
+| Fire resistance | Magma cream | Water | Long | No ranks |  |
+| Slow falling | Phantom membrane | Water | Long | No ranks |  |
+| Wind charged | Breeze rod | Water | Short | No ranks |  |
+| Weaving | Cobweb | Water | Short | No ranks |  |
+| Oozing | Slime block | Water | Short | No ranks |  |
+| Infested | Stone | Water | Short | No ranks |  |
+| Freezing | Ice ball | Water | Short | No ranks |  |
+
+The strengths are set on the effects themselves (`EffectStrengths`), so beacons, golden apples, mobs and enchantments share these strengths. Vanilla's own Strength and Weakness I are closest to rank III, so mobs and enchantments that give them use that; a full beacon's Speed, Haste and Strength II are rank III as well. Haste no longer speeds up attacks. Poison never hits more often than every 12 ticks, as hurt players can't take damage more often, and deals more per hit instead.
+
+### Steps
+
+| Step | Long | Short | Ingredient |
+|---|---:|---:|---|
+| 0 | 4 min | 0:30 | |
+| 1 | 8 min | 1:00 | Sugar |
+| 2 | 16 min | 2:00 | Redstone |
+| 3 | 32 min | 4:00 | Glowstone dust |
+
+Nether wart makes rank II and popped chorus fruit rank III. Gunpowder and dragon's breath work as in vanilla, on mixes too. The stand takes 60 s without fuel and 6 s with blaze powder, which lasts 20 brews. Potions and water bottles stack to 16. Potions from loot, witches, piglins and traders become the closest of ours, so they stack with brewed ones.
+
+### Unstable brews
+
+| Brew | Chance to fail |
+|---|---:|
+| One rank or duration step skipped | 20% |
+| Two steps skipped | 50% |
+| Mix with two effects | 20% |
+| Mix with three effects | 50% |
+| Mix with four or more | 100% |
+| Drinkable, splash and lingering potions together | 100%, always the blast |
+
+- **Mixing:** a finished potion in the ingredient slot adds its effects to all three bottles, each with its own rank and duration. Potions that share an effect don't mix, and neither do Healing and Harming. A mix can't be upgraded and has its parts' longest cooldown.
+- Blaze powder and each level of Luck take off 5 points, each level of Bad Luck adds 5; 100% stays 100%. The Luck is that of the player who has the stand open when the brew starts.
+- One roll decides for all three bottles. The last 2 seconds hiss and smoke whether it fails or not, and the ingredient is gone by then. Bottles taken out in time stay as they were.
+- **Success:** a harmless firework in the potion's color.
+- **Poison cloud** (50% of failures): the bottles are lost; Poison II within 3 blocks for 10 s.
+- **Blast** (30%): the bottles are lost, up to 6 damage within 3 blocks, Bad Luck for 10 minutes for players it hurts. The stand drops; no other block breaks.
+- **Strange Potions** (20%): each bottle gets a random effect and rank that shows once drunk, some of them without a recipe.
+
+### Luck
+
+Per level, on top of vanilla's fishing: 5% chance that a mob you kill, a chest, a vault or a brushed block rolls its loot twice, our books and gear included; 5% more ranks from the enchanting table for the same price; 5 points less chance to fail a brew. Bad Luck does the opposite for enchanting and brewing, and gives mobs a 5% chance per level to drop nothing. Mob rarity isn't affected.
+
+### Clerics
+
+A Cleric sells everything of its level, so its trades cover most ingredients (`data/minecraft/villager_trade/cleric`). It buys what it does in vanilla.
+
+| Level | Sells (emeralds) |
+|---|---|
+| Novice | 3 glass bottles (1), 2 gunpowder (1), spider eye (1) |
+| Apprentice | 2 redstone (1), rabbit hide (1), fermented spider eye (2) |
+| Journeyman | Nether wart (2), glistering melon (3), golden carrot (3) |
+| Expert | Glowstone (4), pufferfish (3), phantom membrane (4), nautilus shell (5) |
+| Master | Magma cream (6), ghast tear (10), dragon's breath (8, 2 per restock), bottle o' enchanting (3) |
+
+Blaze powder, rabbit's feet, echo shards and popped chorus fruit aren't sold, so the Nether, the deep dark and the End still matter.

@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.brewing.EffectStrengths;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -347,7 +348,7 @@ public final class MobModifiers {
 			double value = value(attacker, id);
 			Holder<MobEffect> effect = HIT_EFFECTS.get(id);
 			if (effect != null) {
-				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(value * 20)), attacker);
+				victim.addEffect(new MobEffectInstance(effect, (int) Math.round(value * 20), EffectStrengths.likeVanilla(effect)), attacker);
 			}
 			switch (id) {
 				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, value);

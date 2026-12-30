@@ -18,6 +18,7 @@ public class VillagerTradeMixin {
 			return null;
 		}
 		obujekuto.primordial.item.VanillaRanks.convert(offer.getResult(), context.getLevel().registryAccess());
+		obujekuto.primordial.brewing.PotionItems.refresh(offer.getResult());
 		return Trades.cap(NuggetEconomy.adjust(offer));
 	}
 }

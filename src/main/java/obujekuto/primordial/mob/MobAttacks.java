@@ -193,7 +193,7 @@ public final class MobAttacks {
 				case "brewing" -> {
 					Holder<MobEffect> effect = potionFor(target, distance);
 					if (distance < 10 && effect != null && ready(mob, "brewing", POTION_EVERY_TICKS)) {
-						throwPotion(mob, target, new MobEffectInstance(effect, (int) Math.round(value * 20)), level);
+						throwPotion(mob, target, new MobEffectInstance(effect, (int) Math.round(value * 20), obujekuto.primordial.brewing.EffectStrengths.likeVanilla(effect)), level);
 					}
 				}
 				case "draconic" -> {

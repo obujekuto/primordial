@@ -33,6 +33,8 @@ import obujekuto.primordial.rarity.ModifierDefinition;
 import obujekuto.primordial.rarity.RarityConfig;
 import obujekuto.primordial.season.SeasonsConfig;
 import obujekuto.primordial.temperature.TemperatureConfig;
+import obujekuto.primordial.brewing.BrewingConfig;
+import obujekuto.primordial.brewing.PotionValues;
 import obujekuto.primordial.food.FoodValues;
 import obujekuto.primordial.quest.QuestConfig;
 import obujekuto.primordial.quest.QuestTask;
@@ -59,6 +61,7 @@ public final class ConfigLoader {
 	public static final String FOOD = "food";
 	public static final String HEAT_SOURCES = "heat_sources";
 	public static final String PATROL_MEMBERS = "patrol_members";
+	public static final String POTIONS = "potions";
 	static final String DEFAULTS = "/data/primordial/defaults/";
 	static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -85,6 +88,7 @@ public final class ConfigLoader {
 		sections.put("world", WorldConfig.class);
 		sections.put("quests", QuestConfig.class);
 		sections.put("patrols", PatrolsConfig.class);
+		sections.put("brewing", BrewingConfig.class);
 		return sections;
 	}
 
@@ -172,6 +176,7 @@ public final class ConfigLoader {
 		Map<String, FoodValues> food = readFood(dir, warnings);
 		Map<String, HeatSource> heatSources = readHeatSources(dir, warnings);
 		Map<String, PatrolMember> patrolMembers = readPatrolMembers(dir, warnings);
+		Map<String, PotionValues> potions = readPotions(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
 		return new PrimordialConfig(systems,
@@ -187,6 +192,7 @@ public final class ConfigLoader {
 				(WorldConfig) values.get(WorldConfig.class),
 				(QuestConfig) values.get(QuestConfig.class),
 				(PatrolsConfig) values.get(PatrolsConfig.class),
+				(BrewingConfig) values.get(BrewingConfig.class),
 				itemModifiers,
 				mobModifiers,
 				vanillaEnchants,
@@ -199,6 +205,7 @@ public final class ConfigLoader {
 				food,
 				heatSources,
 				patrolMembers,
+				potions,
 				List.copyOf(overrides), List.copyOf(warnings));
 	}
 
@@ -414,6 +421,45 @@ public final class ConfigLoader {
 			}
 		}
 		return Map.copyOf(food);
+	}
+
+	/**
+	 * potions.json: recipe, length, strengths and cooldown per potion. The server's file changes fields of the built-in
+	 * potions; one with a bad field keeps its built-in entry, with a warning.
+	 */
+	private static Map<String, PotionValues> readPotions(Path dir, List<String> warnings) throws IOException {
+		Map<String, PotionValues> potions = new LinkedHashMap<>();
+		builtIn(POTIONS).entrySet().forEach(entry -> potions.put(entry.getKey(), potion(entry.getValue().getAsJsonObject())));
+		for (var entry : readEntries(dir, POTIONS, warnings).entrySet()) {
+			PotionValues builtIn = potions.get(entry.getKey());
+			if (builtIn == null) {
+				warnings.add(POTIONS + ".json: unknown potion '" + entry.getKey() + "', ignored");
+				continue;
+			}
+			try {
+				PotionValues values = potion(entry.getValue());
+				if (values.strengths().size() != builtIn.strengths().size() || values.strengths().stream().anyMatch(strength -> strength <= 0)) {
+					throw new IllegalArgumentException("needs " + builtIn.strengths().size() + " strengths above 0");
+				}
+				if (values.cooldownSeconds() < 0) {
+					throw new IllegalArgumentException("'cooldown_seconds' must be 0 or more");
+				}
+				if (!values.ingredient().matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+					throw new IllegalArgumentException("'ingredient' must be an item id");
+				}
+				potions.put(entry.getKey(), values);
+			} catch (RuntimeException e) {
+				warnings.add(POTIONS + ".json: '" + entry.getKey() + "' " + e.getMessage() + "; using the built-in values");
+			}
+		}
+		return Map.copyOf(potions);
+	}
+
+	private static PotionValues potion(JsonObject values) {
+		return new PotionValues(values.get("ingredient").getAsString(),
+				values.getAsJsonArray("from").asList().stream().map(JsonElement::getAsString).toList(),
+				PotionValues.Length.valueOf(values.get("length").getAsString().toUpperCase(java.util.Locale.ROOT)),
+				values.getAsJsonArray("strengths").asList().stream().map(JsonElement::getAsDouble).toList(), values.get("cooldown_seconds").getAsDouble());
 	}
 
 	/** heat_sources.json: warmth (°C) and reach (blocks) per block id; an entry with a missing or bad field is skipped with a warning. */

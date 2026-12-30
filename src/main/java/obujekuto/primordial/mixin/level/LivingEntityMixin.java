@@ -37,9 +37,28 @@ import net.minecraft.world.item.ItemStack;
 import obujekuto.primordial.item.GearStats;
 
 @Mixin(LivingEntity.class)
-public class LivingEntityMixin implements HealthBeforeHit {
+public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.brewing.LuckyDrops {
 	@Unique
 	private float primordial$healthBeforeHit;
+	@Unique
+	private int primordial$dropRolls = 1;
+
+	@Override
+	public int primordial$dropRolls() {
+		return primordial$dropRolls;
+	}
+
+	/** The killer's Luck may roll a mob's drops twice, Bad Luck not at all. */
+	@WrapOperation(method = "dropAllDeathLoot", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/LivingEntity;dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V"))
+	private void primordial$luckyDrops(LivingEntity self, ServerLevel level, DamageSource source, boolean playerKilled, Operation<Void> original) {
+		if (playerKilled && self instanceof Mob && self.getLastHurtByPlayer() != null) {
+			primordial$dropRolls = obujekuto.primordial.brewing.LuckRolls.mobRolls(self.getLastHurtByPlayer().getLuck(), self.getRandom());
+		}
+		for (int roll = 0; roll < primordial$dropRolls; roll++) {
+			original.call(self, level, source, playerKilled);
+		}
+	}
 
 	@Override
 	public float primordial$healthBeforeHit() {

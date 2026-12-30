@@ -119,6 +119,26 @@ public final class ConfigSchema {
 		food.add("properties", foodFields);
 		food.addProperty("additionalProperties", false);
 		write(dir, ConfigLoader.FOOD, food);
+		JsonObject potion = type("object");
+		JsonObject potionFields = new JsonObject();
+		potionFields.add("ingredient", type("string"));
+		JsonObject from = type("array");
+		from.add("items", type("string"));
+		potionFields.add("from", from);
+		JsonObject length = type("string");
+		JsonArray lengths = new JsonArray();
+		ConfigLoader.enumNames(obujekuto.primordial.brewing.PotionValues.Length.class).forEach(lengths::add);
+		length.add("enum", lengths);
+		potionFields.add("length", length);
+		JsonObject strengths = type("array");
+		strengths.add("items", type("number"));
+		potionFields.add("strengths", strengths);
+		potionFields.add("cooldown_seconds", type("number"));
+		potion.add("properties", potionFields);
+		potion.addProperty("additionalProperties", false);
+		potion.addProperty("description", "Ingredient, what it is brewed from (water, or other potions), length (brewing.json has the times), strength at ranks I to III"
+				+ " and cooldown. New ingredients need /reload");
+		write(dir, ConfigLoader.POTIONS, potion);
 		JsonObject heat = type("object");
 		JsonObject heatFields = new JsonObject();
 		heatFields.add("warmth", type("number"));

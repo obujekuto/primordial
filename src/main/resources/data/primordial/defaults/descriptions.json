@@ -910,6 +910,118 @@
 			"unit": "×"
 		}
 	},
+	"brewing": {
+		"brew_seconds": {
+			"name": "Brewing time without blaze powder",
+			"unit": "s"
+		},
+		"fueled_brew_seconds": {
+			"name": "Brewing time with blaze powder",
+			"unit": "s",
+			"notes": "One blaze powder lasts 20 brews"
+		},
+		"potion_stack": {
+			"name": "Potions per stack",
+			"unit": "items",
+			"notes": "Water bottles too"
+		},
+		"long_seconds_0": {
+			"name": "Long potions last, not extended",
+			"unit": "s",
+			"notes": "Which potions are long or short is on the Potions sheet"
+		},
+		"long_seconds_1": {
+			"name": "Long potions last, with sugar",
+			"unit": "s"
+		},
+		"long_seconds_2": {
+			"name": "Long potions last, with redstone",
+			"unit": "s"
+		},
+		"long_seconds_3": {
+			"name": "Long potions last, with glowstone dust",
+			"unit": "s"
+		},
+		"short_seconds_0": {
+			"name": "Short potions last, not extended",
+			"unit": "s"
+		},
+		"short_seconds_1": {
+			"name": "Short potions last, with sugar",
+			"unit": "s"
+		},
+		"short_seconds_2": {
+			"name": "Short potions last, with redstone",
+			"unit": "s"
+		},
+		"short_seconds_3": {
+			"name": "Short potions last, with glowstone dust",
+			"unit": "s"
+		},
+		"skip_one_failure": {
+			"name": "Failure chance, one step skipped",
+			"unit": "%",
+			"notes": "A rank or duration step"
+		},
+		"skip_two_failure": {
+			"name": "Failure chance, two steps skipped",
+			"unit": "%"
+		},
+		"mix_two_failure": {
+			"name": "Failure chance, mix with two effects",
+			"unit": "%"
+		},
+		"mix_three_failure": {
+			"name": "Failure chance, mix with three effects",
+			"unit": "%",
+			"notes": "Four or more always fail"
+		},
+		"fuel_failure_cut": {
+			"name": "Blaze powder lowers failure by",
+			"unit": "%",
+			"notes": "A sure failure stays sure"
+		},
+		"luck_failure_cut": {
+			"name": "Each level of Luck lowers failure by",
+			"unit": "%",
+			"notes": "Bad Luck raises it as much"
+		},
+		"cloud_weight": {
+			"name": "Failure: poison cloud",
+			"unit": "weight",
+			"notes": "Poison II for 10 s, 3 blocks wide each way"
+		},
+		"blast_weight": {
+			"name": "Failure: blast",
+			"unit": "weight",
+			"notes": "The stand drops, no other block breaks. Mixing drinkable, splash or lingering potions always ends here"
+		},
+		"strange_weight": {
+			"name": "Failure: Strange Potions",
+			"unit": "weight",
+			"notes": "A random effect that shows once drunk"
+		},
+		"blast_damage": {
+			"name": "Blast damage",
+			"unit": "HP",
+			"notes": "Next to the stand; none from 3 blocks"
+		},
+		"blast_bad_luck_minutes": {
+			"name": "Blast's Bad Luck lasts",
+			"unit": "min",
+			"notes": "For players it hits"
+		},
+		"luck_loot_twice": {
+			"name": "Luck: loot rolled twice, per level",
+			"unit": "%",
+			"notes": "Mob kills, chests, vaults and brushing. Bad Luck: as often no mob drops"
+		},
+		"luck_table_ranks": {
+			"name": "Luck: enchanting table ranks, per level",
+			"unit": "%",
+			"notes": "For the same price. Bad Luck: as many fewer"
+		}
+	},
 	"patrols": {
 		"max_spellcasters": {
 			"name": "Spellcasters per patrol",

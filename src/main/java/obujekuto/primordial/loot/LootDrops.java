@@ -16,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.brewing.LuckyDrops;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
@@ -56,20 +57,24 @@ public final class LootDrops {
 				default -> 1;
 			} * config.dropMult() * KillRules.fatigueMultiplier(mob);
 			ThreadLocalRandom random = ThreadLocalRandom.current();
-			if (data.rarity() != Rarity.LEGENDARY && random.nextDouble() >= chance) {
-				return;
+			// a Legendary mob's book is certain, whatever the killer's Luck
+			int rolls = Math.max(((LuckyDrops) mob).primordial$dropRolls(), data.rarity() == Rarity.LEGENDARY ? 1 : 0);
+			for (int roll = 0; roll < rolls; roll++) {
+				if (data.rarity() != Rarity.LEGENDARY && random.nextDouble() >= chance) {
+					continue;
+				}
+				// a book a tier below the mob's or at it, half and half
+				Rarity rarity = random.nextBoolean() ? data.rarity() : Rarity.values()[data.rarity().ordinal() - 1];
+				ItemEntity book = mob.spawnAtLocation(level, data.rarity() == Rarity.LEGENDARY ? ModifiedGear.legendaryBook(rarity, level.registryAccess(), random)
+						: ModifiedGear.book(rarity, level.registryAccess(), random));
+				if (book != null && mob instanceof EnderDragon) {
+					// on the exit portal, where its elytra lands: the dragon may die over the void
+					BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.ZERO);
+					book.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+					book.setDeltaMovement(Vec3.ZERO);
+				}
+				obujekuto.primordial.advancement.Advancements.grant(player, "treasure/book");
 			}
-			// a book a tier below the mob's or at it, half and half
-			Rarity rarity = random.nextBoolean() ? data.rarity() : Rarity.values()[data.rarity().ordinal() - 1];
-			ItemEntity book = mob.spawnAtLocation(level, data.rarity() == Rarity.LEGENDARY ? ModifiedGear.legendaryBook(rarity, level.registryAccess(), random)
-					: ModifiedGear.book(rarity, level.registryAccess(), random));
-			if (book != null && mob instanceof EnderDragon) {
-				// on the exit portal, where its elytra lands: the dragon may die over the void
-				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.ZERO);
-				book.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
-				book.setDeltaMovement(Vec3.ZERO);
-			}
-			obujekuto.primordial.advancement.Advancements.grant(player, "treasure/book");
 		});
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			Identifier id = table.unwrapKey().map(ResourceKey::identifier).orElse(null);

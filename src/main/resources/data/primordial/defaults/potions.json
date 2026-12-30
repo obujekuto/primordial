@@ -1,0 +1,282 @@
+{
+	"swiftness": {
+		"ingredient": "minecraft:sugar",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [
+			0.2,
+			0.3,
+			0.4
+		],
+		"cooldown_seconds": 0
+	},
+	"strength": {
+		"ingredient": "minecraft:blaze_powder",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [
+			0.1,
+			0.2,
+			0.3
+		],
+		"cooldown_seconds": 0
+	},
+	"leaping": {
+		"ingredient": "minecraft:rabbit_hide",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"regeneration": {
+		"ingredient": "minecraft:ghast_tear",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [
+			0.4,
+			0.8,
+			1.2
+		],
+		"cooldown_seconds": 0
+	},
+	"healing": {
+		"ingredient": "minecraft:glistering_melon_slice",
+		"from": [
+			"water"
+		],
+		"length": "instant",
+		"strengths": [
+			4,
+			8,
+			12
+		],
+		"cooldown_seconds": 20
+	},
+	"turtle_master": {
+		"ingredient": "minecraft:turtle_helmet",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 60
+	},
+	"harming": {
+		"ingredient": "minecraft:fermented_spider_eye",
+		"from": [
+			"healing",
+			"poison"
+		],
+		"length": "instant",
+		"strengths": [
+			6,
+			12,
+			18
+		],
+		"cooldown_seconds": 2
+	},
+	"poison": {
+		"ingredient": "minecraft:spider_eye",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [
+			0.8,
+			1.7,
+			2.5
+		],
+		"cooldown_seconds": 0
+	},
+	"slowness": {
+		"ingredient": "minecraft:fermented_spider_eye",
+		"from": [
+			"swiftness",
+			"leaping"
+		],
+		"length": "short",
+		"strengths": [
+			0.2,
+			0.4,
+			0.6
+		],
+		"cooldown_seconds": 0
+	},
+	"weakness": {
+		"ingredient": "minecraft:fermented_spider_eye",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [
+			0.2,
+			0.35,
+			0.5
+		],
+		"cooldown_seconds": 0
+	},
+	"luck": {
+		"ingredient": "minecraft:rabbit_foot",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"bad_luck": {
+		"ingredient": "minecraft:fermented_spider_eye",
+		"from": [
+			"luck"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"haste": {
+		"ingredient": "minecraft:echo_shard",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [
+			0.2,
+			0.3,
+			0.4
+		],
+		"cooldown_seconds": 0
+	},
+	"absorption": {
+		"ingredient": "minecraft:golden_apple",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [
+			4,
+			8,
+			12
+		],
+		"cooldown_seconds": 60
+	},
+	"saturation": {
+		"ingredient": "minecraft:golden_dandelion",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [
+			2,
+			4,
+			6
+		],
+		"cooldown_seconds": 0
+	},
+	"dolphins_grace": {
+		"ingredient": "minecraft:nautilus_shell",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"night_vision": {
+		"ingredient": "minecraft:golden_carrot",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"invisibility": {
+		"ingredient": "minecraft:fermented_spider_eye",
+		"from": [
+			"night_vision"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"water_breathing": {
+		"ingredient": "minecraft:pufferfish",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"fire_resistance": {
+		"ingredient": "minecraft:magma_cream",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"slow_falling": {
+		"ingredient": "minecraft:phantom_membrane",
+		"from": [
+			"water"
+		],
+		"length": "long",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"wind_charged": {
+		"ingredient": "minecraft:breeze_rod",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"weaving": {
+		"ingredient": "minecraft:cobweb",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"oozing": {
+		"ingredient": "minecraft:slime_block",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"infested": {
+		"ingredient": "minecraft:stone",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	},
+	"freezing": {
+		"ingredient": "minecraft:ice_ball",
+		"from": [
+			"water"
+		],
+		"length": "short",
+		"strengths": [],
+		"cooldown_seconds": 0
+	}
+}

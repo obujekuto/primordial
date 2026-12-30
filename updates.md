@@ -15,6 +15,9 @@ Nothing open.
 
 ## Done
 
+- **Brewing rebalance (2026-12-30):** one ingredient per potion, three ranks and three longer durations, stacks of 16, mixing, unstable brews,
+  seven new potions, Luck on loot, enchanting and brewing, and clerics that sell ingredients (coredoc section 25). New are the
+  Brewing rows on Settings and the Potions sheet.
 - **Better dogs and Aleksi's sheet pass (2026-12-25):** wolf armor takes Marking, Sharpness, Stunning, Frostbitten, Venomous, Withering,
   Melee and Projectile Protection and Feather Falling (27 in all). Dogs keep up over any distance and through portals, are safe from their
   owner, cactus and berry bushes, heal out of a fight, and get armor that softens hits and mends with the owner's XP (World rows on

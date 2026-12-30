@@ -20,6 +20,7 @@ Writes src/main/resources/data/primordial/defaults/:
   quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
                          each a list of ids
   food.json              the Food sheet: nutrition, saturation and regeneration per food
+  potions.json           the Potions sheet: ingredient, length, strengths and cooldown per potion
 """
 import json
 import sys
@@ -44,6 +45,7 @@ FILES = {
     "HUD": "hud",
     "World": "world",
     "Quests": "quests",
+    "Brewing": "brewing",
 }
 
 
@@ -109,6 +111,7 @@ def main():
     export_enchantability()
     export_quest_pool()
     export_food()
+    export_potions()
 
 
 # Temperature sheet: environment factor label -> temperature.json key
@@ -383,6 +386,20 @@ def export_food():
         food[minecraft(row[0])] = {"nutrition": int(row[3]), "saturation": convert(float(row[4]), None), "regen_seconds": int(row[5] or 0)}
     write(OUT / "food.json", food)
     print(f"Exported {len(food)} foods")
+
+
+def export_potions():
+    """Potions sheet: from row 4. Brewed from: water, or potions joined by +. Blank ranks: the game or the rank itself sets the strength."""
+    sheet = openpyxl.load_workbook(SHEET, data_only=True)["Potions"]
+    potions = {}
+    for row in sheet.iter_rows(min_row=4, max_col=8, values_only=True):
+        if not row[0]:
+            continue
+        potions[row[0]] = {"ingredient": minecraft(row[1]), "from": row[2].split("+"), "length": row[3],
+                           "strengths": [convert(float(value), None) for value in row[4:7] if value is not None],
+                           "cooldown_seconds": convert(float(row[7] or 0), None)}
+    write(OUT / "potions.json", potions)
+    print(f"Exported {len(potions)} potions")
 
 
 def write(path, data):

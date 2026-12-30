@@ -1,0 +1,9 @@
+{
+	"replace": true,
+	"values": [
+		"minecraft:cleric/3/rabbit_foot_emerald",
+		"minecraft:cleric/3/emerald_nether_wart",
+		"minecraft:cleric/3/emerald_glistering_melon_slice",
+		"minecraft:cleric/3/emerald_golden_carrot"
+	]
+}

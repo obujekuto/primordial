@@ -1,0 +1,9 @@
+{
+	"replace": true,
+	"values": [
+		"minecraft:cleric/1/rotten_flesh_emerald",
+		"minecraft:cleric/1/emerald_glass_bottle",
+		"minecraft:cleric/1/emerald_gunpowder",
+		"minecraft:cleric/1/emerald_spider_eye"
+	]
+}

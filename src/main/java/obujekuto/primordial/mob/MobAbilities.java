@@ -35,6 +35,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.brewing.EffectStrengths;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
@@ -170,7 +171,7 @@ public final class MobAbilities {
 		if (rallying > 0) {
 			for (Mob ally : allies(mob, level, rallying)) {
 				ally.addEffect(new MobEffectInstance(MobEffects.SPEED, 40, 0, true, true));
-				ally.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, 0, true, true));
+				ally.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, EffectStrengths.likeVanilla(MobEffects.STRENGTH), true, true));
 			}
 		}
 		LivingEntity target = mob.getTarget();
@@ -181,7 +182,7 @@ public final class MobAbilities {
 		if (enraging > 0 && mob.tickCount % ENRAGE_EVERY_TICKS < 20) {
 			int ticks = (int) Math.round(enraging * 20);
 			for (Holder<MobEffect> effect : List.of(MobEffects.STRENGTH, MobEffects.SPEED, MobEffects.RESISTANCE)) {
-				mob.addEffect(new MobEffectInstance(effect, ticks, 0, false, true));
+				mob.addEffect(new MobEffectInstance(effect, ticks, EffectStrengths.likeVanilla(effect), false, true));
 			}
 			level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY() + mob.getBbHeight(), mob.getZ(), 4, 0.3, 0.2, 0.3, 0);
 		}

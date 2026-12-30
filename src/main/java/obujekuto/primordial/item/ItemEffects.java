@@ -46,6 +46,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.food.FoodProperties;
+import obujekuto.primordial.brewing.EffectStrengths;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.temperature.BodyTemperature;
 import net.minecraft.resources.Identifier;
@@ -137,7 +138,7 @@ public final class ItemEffects {
 				}
 				double parrying = shield == null ? 0 : value(shield, "parrying");
 				if (parrying > 0) {
-					attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) Math.round(parrying * 20)), victim);
+					attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) Math.round(parrying * 20), EffectStrengths.likeVanilla(MobEffects.WEAKNESS)), victim);
 				}
 				double repelling = shield == null ? 0 : value(shield, "repelling");
 				if (repelling > 0) {
@@ -171,7 +172,7 @@ public final class ItemEffects {
 		for (var effect : HIT_EFFECTS.entrySet()) {
 			double seconds = value(weapon, effect.getKey());
 			if (seconds > 0) {
-				victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20)), attacker);
+				victim.addEffect(new MobEffectInstance(effect.getValue(), (int) Math.round(seconds * 20), EffectStrengths.likeVanilla(effect.getValue())), attacker);
 			}
 		}
 		double marking = value(weapon, "marking");

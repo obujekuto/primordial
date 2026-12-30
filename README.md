@@ -86,6 +86,28 @@ Weaker materials enchant better, gold best of all, so early gear stays worth wea
 
 **Where to find them:** the enchanting table, structure chests (better in more dangerous structures), books from Rare and stronger mobs, and villagers, who sell up to rank III.
 
+## Brewing
+
+Potions stack to 16, last up to 32 minutes and take one ingredient in water bottles, no nether wart first. A brewing stand works without fuel in 60 seconds, or in 6 with blaze powder.
+
+| Add | What it does | Long potions | Short potions |
+|---|---|---:|---:|
+| Ingredient | A rank I potion | 4 min | 0:30 |
+| Sugar | Lasts longer | 8 min | 1:00 |
+| Redstone | Lasts longer still | 16 min | 2:00 |
+| Glowstone dust | Lasts longest | 32 min | 4:00 |
+| Nether wart, then popped chorus fruit | Rank II, then III | | |
+
+- **New potions:** Luck (rabbit's foot), Bad Luck (Luck and a fermented spider eye), Haste (echo shard), Absorption (golden apple), Saturation (golden dandelion), Dolphin's Grace (nautilus shell) and Freezing (ice ball). Leaping now takes rabbit hide.
+- **Mix potions:** put a finished potion in the ingredient slot and its effects join those in the bottles. Two effects fail 20% of the time, three 50%, and four or more always.
+- **Skip steps**, such as glowstone dust right away, with a 20% chance to fail for one step and 50% for two.
+- **Unstable brews hiss and smoke for 2 seconds.** Grab your bottles and lose only the ingredient, or wait for fireworks, a poison cloud, a blast or a Strange Potion.
+- Never mix drinkable, splash and lingering potions with each other: that always explodes.
+- Blaze powder and each level of Luck lower the chance to fail by 5 points.
+- **Luck** also makes mobs, chests, vaults and archaeology drop twice now and then (5% per level) and the enchanting table give 5% more ranks per level.
+- Healing, Absorption, Turtle Master and Harming have a cooldown.
+- **Clerics sell most ingredients**, up to ghast tears and a little dragon's breath from Masters.
+
 ## Villager quests
 
 Every villager with a profession sells Quest Books. Novices ask for easy favors (4 emeralds), Journeymen for medium ones (8) and Masters for hard ones (12). The hardest favors of each kind are the rarest. Open a book to read the favor they ask, your progress and the reward. A fletcher wants skeletons shot, a cleric wants zombies splashed with Healing, a cartographer wants a biome mapped, and once in a while someone wants the Warden dead.
@@ -187,6 +209,7 @@ Each system has its own file in `config/primordial/`:
 | `item_modifiers.json` | Each Primordial enchantment's values, weight and the items it rolls on. Values go from `min` at rank I to `max` at the top rank |
 | `vanilla_enchants.json` | The ranked copies of vanilla enchantments: values at rank I and X, weight, on or off, and the items each goes on |
 | `enchanting.json` | Top enchantment rank, enchantments per item, highest rank villagers sell |
+| `brewing.json`, `potions.json` | Brewing times, durations, failure chances and what Luck does; ingredient, length, strength per rank and cooldown per potion |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
 | `chest_danger.json` | How dangerous each structure is, which decides its chests' loot |
 | `combat.json` | Elements, resistances, stuns, Thorned and Vampiric caps |

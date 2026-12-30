@@ -67,6 +67,18 @@ class ConfigLoaderTest {
 	}
 
 	@Test
+	void potionsChangeFieldByField() throws IOException {
+		write("potions", "{\"swiftness\": {\"strengths\": [0.5, 0.6, 0.7]}, \"healing\": {\"strengths\": [4]}, \"coffee\": {}}");
+
+		PrimordialConfig config = ConfigLoader.read(dir);
+
+		assertEquals(0.7, config.potions().get("swiftness").strength(2));
+		assertEquals("minecraft:sugar", config.potions().get("swiftness").ingredient());
+		assertEquals(3, config.potions().get("healing").strengths().size());
+		assertEquals(2, config.warnings().size(), config.warnings().toString());
+	}
+
+	@Test
 	void brokenFileIsIgnoredAndKept() throws IOException {
 		write("player", "{\"ironman_health_mult\": ");
 		write("primordial", "{\"systems\": {\"seasons\": false, \"weather\": true, \"loot\": 1}}");

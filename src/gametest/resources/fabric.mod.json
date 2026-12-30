@@ -8,6 +8,7 @@
 		"fabric-gametest": [
 			"obujekuto.primordial.AdvancementGameTest",
 			"obujekuto.primordial.AnvilGameTest",
+			"obujekuto.primordial.BrewingGameTest",
 			"obujekuto.primordial.BrokenItemGameTest",
 			"obujekuto.primordial.DangerGameTest",
 			"obujekuto.primordial.DataGameTest",

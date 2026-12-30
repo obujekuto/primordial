@@ -1,0 +1,11 @@
+{
+	"replace": true,
+	"values": [
+		"minecraft:cleric/4/turtle_scute_emerald",
+		"minecraft:cleric/4/glass_bottle_emerald",
+		"minecraft:cleric/4/emerald_glowstone",
+		"minecraft:cleric/4/emerald_pufferfish",
+		"minecraft:cleric/4/emerald_phantom_membrane",
+		"minecraft:cleric/4/emerald_nautilus_shell"
+	]
+}

@@ -8,7 +8,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
@@ -18,9 +20,11 @@ import obujekuto.primordial.season.Seasons;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The enchanting table charges the green number itself, {@link TableOffers} decides what it buys, and offers change every morning. */
@@ -35,12 +39,19 @@ public class EnchantmentMenuMixin {
 	@Shadow
 	@Final
 	public int[] costs;
+	@Unique
+	private Player primordial$player;
+
+	@Inject(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V", at = @At("TAIL"))
+	private void primordial$rememberPlayer(int id, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+		primordial$player = inventory.player;
+	}
 
 	@Inject(method = "getEnchantmentList", at = @At("HEAD"), cancellable = true)
 	private void primordial$offers(HolderGetter.Provider access, ItemStack stack, int slot, int price, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
 		// neighboring seeds roll alike, so the row is mixed in
 		random.setSeed(Mth.getSeed(enchantmentSeed.get(), slot, 0));
-		cir.setReturnValue(TableOffers.roll(random, stack, slot, price,
+		cir.setReturnValue(TableOffers.roll(random, stack, slot, price, primordial$player.getLuck(),
 				access.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.IN_ENCHANTING_TABLE).stream()));
 	}
 

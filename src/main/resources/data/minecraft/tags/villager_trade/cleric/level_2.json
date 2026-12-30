@@ -1,0 +1,9 @@
+{
+	"replace": true,
+	"values": [
+		"minecraft:cleric/2/gold_ingot_emerald",
+		"minecraft:cleric/2/emerald_redstone",
+		"minecraft:cleric/2/emerald_rabbit_hide",
+		"minecraft:cleric/2/emerald_fermented_spider_eye"
+	]
+}

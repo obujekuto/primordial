@@ -22,8 +22,10 @@ public final class TableOffers {
 	private TableOffers() {
 	}
 
-	/** @param row 0 to 2 from the top; it limits how high one enchantment's rank can be */
-	public static List<EnchantmentInstance> roll(RandomSource random, ItemStack stack, int row, int price, Stream<Holder<Enchantment>> source) {
+	/**
+	 *  @param row 0 to 2 from the top; it limits how high one enchantment's rank can be
+	 *  @param luck the player's, which buys a few more ranks for the price */
+	public static List<EnchantmentInstance> roll(RandomSource random, ItemStack stack, int row, int price, double luck, Stream<Holder<Enchantment>> source) {
 		EnchantingConfig config = PrimordialConfig.get().enchanting();
 		int highest = switch (row) {
 			case 0 -> config.tableTopRank();
@@ -31,8 +33,8 @@ public final class TableOffers {
 			default -> config.tableBottomRank();
 		};
 		double bonus = 1 + stack.get(DataComponents.ENCHANTABLE).value() * config.tableEnchantabilityBonus();
-		double luck = 1 + (random.nextDouble() + random.nextDouble() - 1) * SPREAD;
-		int ranks = Math.max(1, (int) Math.round(price / config.tableLevelsPerRank() * bonus * luck));
+		double spread = 1 + (random.nextDouble() + random.nextDouble() - 1) * SPREAD;
+		int ranks = Math.max(1, (int) Math.round(price / config.tableLevelsPerRank() * bonus * spread * (1 + luck * PrimordialConfig.get().brewing().luckTableRanks())));
 		// enough enchantments to hold the ranks, most of them one below the highest rank
 		int count = Math.max(Math.ceilDiv(ranks, highest), Math.round((float) ranks / Math.max(1, highest - 1)));
 

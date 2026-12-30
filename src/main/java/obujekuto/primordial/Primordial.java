@@ -75,6 +75,9 @@ public class Primordial implements ModInitializer {
 		VanillaRanks.register();
 		obujekuto.primordial.quest.Quests.register();
 		obujekuto.primordial.patrol.Patrols.register();
+		obujekuto.primordial.brewing.EffectStrengths.register();
+		obujekuto.primordial.brewing.PotionItems.register();
+		obujekuto.primordial.brewing.LuckRolls.register(); // last of the loot changes
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> PrimordialCommand.register(dispatcher));
 	}
 
