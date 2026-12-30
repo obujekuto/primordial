@@ -16,12 +16,15 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
@@ -136,6 +139,9 @@ public final class MobBehaviours {
 			Mob copy = (Mob) mob.getType().create(level, EntitySpawnReason.MOB_SUMMONED);
 			copy.snapTo(mob.getX() + mob.getRandom().nextInt(-2, 3), mob.getY(), mob.getZ() + mob.getRandom().nextInt(-2, 3), mob.getYRot(), 0);
 			copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
+			if (MobModifiers.isWitherArcher(mob)) {
+				copy.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+			}
 			MobRarity.assign(copy, MobData.COMMON);
 			copy.addTag(COPY_TAG);
 			// a zombie may come out as a vanilla leader, with several times the health

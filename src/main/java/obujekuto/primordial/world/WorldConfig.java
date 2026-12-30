@@ -20,6 +20,7 @@ public record WorldConfig(
 		boolean anvilNeverTooExpensive,
 		@Range(min = 0, max = 1) double killerBunnyChance,
 		@Range(min = 0, max = 1) double killerBunnyMinDanger,
+		@Range(min = 0, max = 1) double witherSkeletonBowChance,
 		boolean dogsKeepUp,
 		boolean dogArmorMending,
 		boolean betaTerrain) {

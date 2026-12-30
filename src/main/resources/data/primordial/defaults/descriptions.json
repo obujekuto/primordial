@@ -952,6 +952,11 @@
 			"unit": "%",
 			"notes": "Only where danger is at least this, so never near spawn or bases"
 		},
+		"wither_skeleton_bow_chance": {
+			"name": "Wither Skeleton bow chance",
+			"unit": "%",
+			"notes": "Chance a Wither Skeleton spawns with a bow instead of a stone sword. Its arrows burn"
+		},
 		"dogs_keep_up": {
 			"name": "Dogs keep up with their owner",
 			"unit": "1 = yes",

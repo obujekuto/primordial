@@ -21,6 +21,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Items;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.brewing.EffectStrengths;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -123,7 +125,7 @@ public final class MobModifiers {
 	public static MobData roll(Mob mob, double danger, Rarity rarity) {
 		var config = PrimordialConfig.get();
 		String path = EntityType.getKey(mob.getType()).getPath();
-		String type = KillerBunny.is(mob) ? KillerBunny.MODIFIER_POOL : SAME_POOL.getOrDefault(path, path);
+		String type = KillerBunny.is(mob) ? KillerBunny.MODIFIER_POOL : isWitherArcher(mob) ? "wither_skeleton_archer" : SAME_POOL.getOrDefault(path, path);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
@@ -298,6 +300,11 @@ public final class MobModifiers {
 	/** Sunproof mobs take less burning damage, and at 100% don't catch fire in daylight at all. */
 	public static float sunproof(float amount, LivingEntity victim, DamageSource source) {
 		return source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE) ? (float) (amount * (1 - Math.min(1, value(victim, "sunproof")))) : amount;
+	}
+
+	/** A Wither Skeleton with a bow: it rolls ranged modifiers, from its own column. */
+	public static boolean isWitherArcher(Mob mob) {
+		return mob.getType() == EntityTypes.WITHER_SKELETON && mob.getMainHandItem().is(Items.BOW);
 	}
 
 	/** Whether the entity has the modifier. */

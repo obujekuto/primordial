@@ -84,6 +84,7 @@
 		"mob.ServerLevelDecoyMixin",
 		"mob.ShulkerBulletMixin",
 		"mob.SmallFireballMixin",
+		"mob.WitherSkeletonMixin",
 		"mob.WolfMixin",
 		"patrol.PatrolSpawnerMixin",
 		"player.FireworkRocketItemMixin",

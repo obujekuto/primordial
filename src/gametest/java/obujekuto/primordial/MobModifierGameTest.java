@@ -50,6 +50,49 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
+	/** Some Wither Skeletons spawn with a bow, and those roll ranged modifiers instead of melee ones. */
+	@GameTest
+	public void witherSkeletonsSpawnWithBows(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		int spawns = 2000;
+		int bows = 0;
+		for (int i = 0; i < spawns; i++) {
+			var skeleton = EntityTypes.WITHER_SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+			skeleton.snapTo(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+			skeleton.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.EntitySpawnReason.NATURAL, null);
+			boolean bow = skeleton.getMainHandItem().is(net.minecraft.world.item.Items.BOW);
+			bows += bow ? 1 : 0;
+			helper.assertTrue(bow || skeleton.getMainHandItem().is(net.minecraft.world.item.Items.STONE_SWORD), Component.literal("a bow or the stone sword"));
+			List<String> modifiers = MobModifiers.roll(skeleton, 1, Rarity.LEGENDARY).modifiers();
+			helper.assertValueEqual(modifiers.getFirst(), "withering", Component.literal("main element"));
+			for (String wrong : bow ? List.of("brutal", "ramming", "sunproof") : List.of("sharpshooter", "rapid", "volley")) {
+				helper.assertFalse(modifiers.contains(wrong), Component.literal(wrong + (bow ? " on an archer" : " on a swordsman")));
+			}
+		}
+		double expected = spawns * obujekuto.primordial.core.config.PrimordialConfig.get().world().witherSkeletonBowChance();
+		helper.assertTrue(Math.abs(bows - expected) < 6 * Math.sqrt(expected) + 1, Component.literal(bows + " bows, expected about " + expected));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void witherSkeletonArrowsBurnAndWither(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+		}
+		var archer = helper.spawn(EntityTypes.WITHER_SKELETON, new BlockPos(1, 2, 1));
+		archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+		MobRarity.assign(archer, new MobData(Rarity.COMMON, List.of("withering")));
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 1));
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+		pig.setHealth(200);
+		archer.setTarget(pig);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(pig.isOnFire(), Component.literal("the arrow sets its target on fire"));
+			helper.assertTrue(pig.hasEffect(MobEffects.WITHER), Component.literal("the arrow withers its target"));
+		});
+	}
+
 	@GameTest(maxTicks = 100)
 	public void rareMobsLeaveGearOnTheGround(GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {

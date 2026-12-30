@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Wither Skeleton archers (2026-12-30):** 5% of Wither Skeletons spawn with a bow, and roll ranged modifiers from their own column (coredoc section 4).
 - **Elements over time (2026-12-30):** elements add nothing to the hit and deal a share of the damage after armor over 6 or 12 seconds. Fire spreads
   between monsters, poison cuts healing, frost slows. Uncommon mobs have more health and damage, and Rare and stronger ones hit harder (coredoc
   sections 3 and 4).
