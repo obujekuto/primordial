@@ -38,20 +38,20 @@ public class FoodGameTest {
 	public void clientsSeeWhatFoodRestores(GameTestHelper helper) {
 		ItemStack beef = new ItemStack(Items.COOKED_BEEF, 3);
 		ItemStack seen = sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, beef);
-		helper.assertValueEqual(rows(seen), List.of("4: 7 hunger", "5: 9 saturation"), Component.literal("cooked beef from food.json"));
-		helper.assertValueEqual(seen.get(DataComponents.FOOD).nutrition(), 7, Component.literal("the food component AppleSkin reads"));
+		helper.assertValueEqual(rows(seen), List.of("3: 6 hunger", "5: 10 saturation"), Component.literal("cooked beef from food.json"));
+		helper.assertValueEqual(seen.get(DataComponents.FOOD).nutrition(), 6, Component.literal("the food component AppleSkin reads"));
 		helper.assertTrue(beef.getComponentsPatch().isEmpty(), Component.literal("the server's stack stays plain"));
 
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.GOLDEN_APPLE))),
 				List.of("2: 4 hunger", "5: 10 saturation"), Component.literal("golden apple"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.CAKE))),
-				List.of("4: 5 hunger ×7", "4: 5 saturation ×7"), Component.literal("cake, per slice"));
+				List.of("4: 5 hunger ×7", "3: 3 saturation ×7"), Component.literal("cake, per slice"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.RABBIT_STEW))),
-				List.of("8: 16 hunger", "9: 18 saturation"), Component.literal("rabbit stew"));
+				List.of("5: 10 hunger", "7: 14 saturation"), Component.literal("rabbit stew"));
 		helper.assertTrue(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.STONE))).isEmpty(), Component.literal("stone is no food"));
 		helper.assertValueEqual(sent(helper, SlotDisplay.STREAM_CODEC, new SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(Items.BREAD)))
 				instanceof SlotDisplay.ItemStackSlotDisplay result ? rows(result.stack().create()) : null,
-				List.of("2: 4 hunger", "2: 4 saturation"), Component.literal("bread in the recipe book"));
+				List.of("3: 5 hunger", "3: 6 saturation"), Component.literal("bread in the recipe book"));
 		helper.succeed();
 	}
 

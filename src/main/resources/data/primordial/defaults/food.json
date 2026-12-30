@@ -1,131 +1,99 @@
 {
-	"minecraft:apple": {
-		"nutrition": 4,
-		"saturation": 2.4
-	},
-	"minecraft:baked_potato": {
-		"nutrition": 4,
-		"saturation": 3
-	},
-	"minecraft:beetroot": {
-		"nutrition": 1,
-		"saturation": 1.2
-	},
-	"minecraft:beetroot_soup": {
+	"minecraft:rabbit_stew": {
 		"nutrition": 10,
-		"saturation": 12
+		"saturation": 14.4
 	},
-	"minecraft:bread": {
-		"nutrition": 4,
-		"saturation": 4
+	"minecraft:cooked_porkchop": {
+		"nutrition": 8,
+		"saturation": 12.8
 	},
-	"minecraft:cake": {
-		"nutrition": 5,
-		"saturation": 5
+	"minecraft:pumpkin_pie": {
+		"nutrition": 8,
+		"saturation": 12.8
 	},
-	"minecraft:carrot": {
-		"nutrition": 3,
-		"saturation": 3.6
+	"minecraft:mushroom_stew": {
+		"nutrition": 8,
+		"saturation": 7.2
 	},
-	"minecraft:chorus_fruit": {
-		"nutrition": 4,
-		"saturation": 2.4
-	},
-	"minecraft:cooked_chicken": {
-		"nutrition": 4,
-		"saturation": 3
-	},
-	"minecraft:cooked_cod": {
-		"nutrition": 5,
-		"saturation": 5
+	"minecraft:cooked_beef": {
+		"nutrition": 6,
+		"saturation": 9.6
 	},
 	"minecraft:cooked_mutton": {
 		"nutrition": 6,
-		"saturation": 7
-	},
-	"minecraft:cooked_porkchop": {
-		"nutrition": 7,
-		"saturation": 9
-	},
-	"minecraft:cooked_rabbit": {
-		"nutrition": 6,
-		"saturation": 8
+		"saturation": 9.6
 	},
 	"minecraft:cooked_salmon": {
 		"nutrition": 6,
-		"saturation": 7
+		"saturation": 9.6
 	},
-	"minecraft:cookie": {
-		"nutrition": 2,
-		"saturation": 1
+	"minecraft:cooked_chicken": {
+		"nutrition": 6,
+		"saturation": 9.6
 	},
-	"minecraft:dried_kelp": {
-		"nutrition": 1,
-		"saturation": 0.6
-	},
-	"minecraft:enchanted_golden_apple": {
-		"nutrition": 4,
-		"saturation": 10
-	},
-	"minecraft:glow_berries": {
-		"nutrition": 2,
-		"saturation": 1
-	},
-	"minecraft:golden_apple": {
-		"nutrition": 4,
-		"saturation": 10
-	},
-	"minecraft:golden_carrot": {
-		"nutrition": 5,
-		"saturation": 7
+	"minecraft:beetroot_soup": {
+		"nutrition": 6,
+		"saturation": 9.6
 	},
 	"minecraft:honey_bottle": {
 		"nutrition": 6,
 		"saturation": 2
 	},
-	"minecraft:melon_slice": {
-		"nutrition": 2,
-		"saturation": 1.2
+	"minecraft:cooked_rabbit": {
+		"nutrition": 6,
+		"saturation": 9.6
 	},
-	"minecraft:mushroom_stew": {
-		"nutrition": 8,
-		"saturation": 9
-	},
-	"minecraft:poisonous_potato": {
-		"nutrition": 2,
-		"saturation": 1.2
-	},
-	"minecraft:potato": {
-		"nutrition": 1,
-		"saturation": 0.6
-	},
-	"minecraft:pufferfish": {
-		"nutrition": 1,
-		"saturation": 0.2
-	},
-	"minecraft:pumpkin_pie": {
-		"nutrition": 8,
+	"minecraft:cooked_cod": {
+		"nutrition": 5,
 		"saturation": 6
 	},
-	"minecraft:rabbit_stew": {
-		"nutrition": 16,
-		"saturation": 18
+	"minecraft:cake": {
+		"nutrition": 5,
+		"saturation": 3
+	},
+	"minecraft:golden_carrot": {
+		"nutrition": 4,
+		"saturation": 12.8
+	},
+	"minecraft:suspicious_stew": {
+		"nutrition": 6,
+		"saturation": 7.2
+	},
+	"minecraft:bread": {
+		"nutrition": 5,
+		"saturation": 6
+	},
+	"minecraft:baked_potato": {
+		"nutrition": 5,
+		"saturation": 6
+	},
+	"minecraft:enchanted_golden_apple": {
+		"nutrition": 4,
+		"saturation": 9.6
+	},
+	"minecraft:golden_apple": {
+		"nutrition": 4,
+		"saturation": 9.6
+	},
+	"minecraft:apple": {
+		"nutrition": 4,
+		"saturation": 2.4
+	},
+	"minecraft:chorus_fruit": {
+		"nutrition": 4,
+		"saturation": 2.4
+	},
+	"minecraft:rotten_flesh": {
+		"nutrition": 4,
+		"saturation": 0.8
+	},
+	"minecraft:carrot": {
+		"nutrition": 3,
+		"saturation": 3.6
 	},
 	"minecraft:beef": {
 		"nutrition": 3,
 		"saturation": 1.8
-	},
-	"minecraft:chicken": {
-		"nutrition": 2,
-		"saturation": 1.2
-	},
-	"minecraft:cod": {
-		"nutrition": 2,
-		"saturation": 0.4
-	},
-	"minecraft:mutton": {
-		"nutrition": 2,
-		"saturation": 1.2
 	},
 	"minecraft:porkchop": {
 		"nutrition": 3,
@@ -135,29 +103,61 @@
 		"nutrition": 3,
 		"saturation": 1.8
 	},
-	"minecraft:salmon": {
-		"nutrition": 2,
-		"saturation": 0.4
-	},
-	"minecraft:rotten_flesh": {
-		"nutrition": 4,
-		"saturation": 0.8
-	},
 	"minecraft:spider_eye": {
 		"nutrition": 2,
 		"saturation": 3.2
 	},
-	"minecraft:cooked_beef": {
-		"nutrition": 7,
-		"saturation": 9
+	"minecraft:melon_slice": {
+		"nutrition": 2,
+		"saturation": 1.2
 	},
-	"minecraft:suspicious_stew": {
-		"nutrition": 4,
-		"saturation": 4
+	"minecraft:poisonous_potato": {
+		"nutrition": 2,
+		"saturation": 1.2
+	},
+	"minecraft:chicken": {
+		"nutrition": 2,
+		"saturation": 1.2
+	},
+	"minecraft:mutton": {
+		"nutrition": 2,
+		"saturation": 1.2
+	},
+	"minecraft:cookie": {
+		"nutrition": 2,
+		"saturation": 1
+	},
+	"minecraft:glow_berries": {
+		"nutrition": 2,
+		"saturation": 1
 	},
 	"minecraft:sweet_berries": {
 		"nutrition": 2,
 		"saturation": 1
+	},
+	"minecraft:cod": {
+		"nutrition": 2,
+		"saturation": 0.4
+	},
+	"minecraft:salmon": {
+		"nutrition": 2,
+		"saturation": 0.4
+	},
+	"minecraft:beetroot": {
+		"nutrition": 1,
+		"saturation": 1.2
+	},
+	"minecraft:dried_kelp": {
+		"nutrition": 1,
+		"saturation": 0.6
+	},
+	"minecraft:potato": {
+		"nutrition": 1,
+		"saturation": 0.6
+	},
+	"minecraft:pufferfish": {
+		"nutrition": 1,
+		"saturation": 0.2
 	},
 	"minecraft:tropical_fish": {
 		"nutrition": 1,
