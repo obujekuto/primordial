@@ -56,6 +56,17 @@ public class GearEnchantmentGameTest {
 	}
 
 	@GameTest
+	public void toughAddsToArmorWithoutToughness(GameTestHelper helper) {
+		for (var item : new net.minecraft.world.item.Item[] {Items.LEATHER_CHESTPLATE, Items.COPPER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHESTPLATE}) {
+			ItemStack stack = TestItems.enchanted(helper, item, 10, "tough");
+			obujekuto.primordial.item.GearStats.apply(stack);
+			double toughness = stack.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
+			helper.assertTrue(Math.abs(toughness - 2) < 1e-6, item + " toughness " + toughness);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void everyItemTakesPlentyOfEnchantments(GameTestHelper helper) {
 		var config = PrimordialConfig.get();
 		for (String type : ModifierDefinition.ITEM_TYPES) {

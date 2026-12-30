@@ -231,8 +231,7 @@
 		"enabled": true,
 		"items": [
 			"boots",
-			"elytra",
-			"wolf_armor"
+			"elytra"
 		],
 		"weight": 10
 	},

@@ -38,9 +38,13 @@ public class WolfGameTest {
 		var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		// the vanilla enchantments that do something on a wolf
 		for (var copy : List.of(VanillaRanks.BLAST_PROTECTION, VanillaRanks.THORNS, VanillaRanks.UNBREAKING, VanillaRanks.MENDING, VanillaRanks.MELEE_PROTECTION,
-				VanillaRanks.PROJECTILE_PROTECTION, VanillaRanks.FEATHER_FALLING, VanillaRanks.SHARPNESS,
+				VanillaRanks.PROJECTILE_PROTECTION, VanillaRanks.SHARPNESS,
 				Enchantments.BINDING_CURSE, Enchantments.VANISHING_CURSE)) {
 			helper.assertTrue(armor.canBeEnchantedWith(enchantments.getOrThrow(copy), EnchantingContext.ACCEPTABLE), Component.literal(copy.identifier().toString()));
+		}
+		// wolf armor takes hits whole, so nothing that softens them
+		for (String useless : List.of("reinforced", "tough", "feather_falling")) {
+			helper.assertFalse(armor.canBeEnchantedWith(TestItems.enchantment(helper, useless), EnchantingContext.ACCEPTABLE), Component.literal("no " + useless));
 		}
 		helper.assertTrue(armor.isEnchantable(), Component.literal("enchanting table"));
 		helper.succeed();
@@ -50,12 +54,10 @@ public class WolfGameTest {
 	public void wolfArmorEnchantmentsWorkOnTheWolf(GameTestHelper helper) {
 		var wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(1, 2, 1));
 		double health = wolf.getMaxHealth();
-		double armorPoints = wolf.getAttributeValue(Attributes.ARMOR);
-		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "vital", "reinforced", "poison_protection");
+		ItemStack armor = TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "vital", "poison_protection");
 		wolf.setItemSlot(EquipmentSlot.BODY, armor);
 		helper.runAfterDelay(2, () -> {
 			helper.assertTrue(wolf.getMaxHealth() > health, Component.literal("Vital: " + health + " → " + wolf.getMaxHealth()));
-			helper.assertTrue(wolf.getAttributeValue(Attributes.ARMOR) > armorPoints + 3, Component.literal("Reinforced on top of the armor"));
 			helper.assertTrue(Elements.resistance(wolf, Elements.Element.POISON) > 0, Component.literal("Poison Protection"));
 			helper.succeed();
 		});

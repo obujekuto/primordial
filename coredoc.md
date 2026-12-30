@@ -945,8 +945,6 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 | Enchantment | On the wolf |
 |---|---|
 | Vital | More max health |
-| Reinforced | More armor |
-| Tough | More armor toughness |
 | Fleet | Moves faster |
 | Steadfast | Knocked back less |
 | Resilient | Harmful effects end sooner |
@@ -967,7 +965,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-As in vanilla, wolf armor takes a hit whole and loses as much durability as the hit's damage. Armor points, toughness and protections don't soften it, so Reinforced, Tough and Feather Falling do next to nothing on a wolf. Broken armor takes no hits: the wolf is hurt until it is repaired.
+As in vanilla, wolf armor takes a hit whole and loses as much durability as the hit's damage. Armor points, toughness and protections don't soften it, so wolf armor takes no Reinforced, Tough or Feather Falling. Broken armor takes no hits: the wolf is hurt until it is repaired.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 
