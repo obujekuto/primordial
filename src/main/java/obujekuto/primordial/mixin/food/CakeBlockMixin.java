@@ -24,6 +24,5 @@ public class CakeBlockMixin {
 		}
 		FoodProperties slice = Foods.of(Items.CAKE, new FoodProperties(nutrition, nutrition * saturationModifier * 2, false));
 		food.eat(slice);
-		Foods.regen(player, Items.CAKE);
 	}
 }

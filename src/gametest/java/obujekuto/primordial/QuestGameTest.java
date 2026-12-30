@@ -299,8 +299,7 @@ public class QuestGameTest {
 		helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 5f, Component.literal("saturation capped by food"));
 		player.getFoodData().setFoodLevel(0);
 		new ItemStack(Items.RABBIT_STEW).finishUsingItem(helper.getLevel(), player);
-		helper.assertValueEqual(player.getFoodData().getFoodLevel(), 14, Component.literal("rabbit stew feeds 14"));
-		helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION), Component.literal("and regenerates"));
+		helper.assertValueEqual(player.getFoodData().getFoodLevel(), 16, Component.literal("rabbit stew feeds 16"));
 		helper.succeed();
 	}
 }

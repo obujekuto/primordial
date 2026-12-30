@@ -23,6 +23,5 @@ public class FoodPropertiesMixin {
 			return;
 		}
 		original.call(food, obujekuto.primordial.item.ItemEffects.hearty(Foods.of(stack.getItem(), vanilla), (Player) user));
-		Foods.regen((Player) user, stack.getItem());
 	}
 }

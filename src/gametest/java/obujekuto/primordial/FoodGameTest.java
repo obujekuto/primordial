@@ -43,11 +43,11 @@ public class FoodGameTest {
 		helper.assertTrue(beef.getComponentsPatch().isEmpty(), Component.literal("the server's stack stays plain"));
 
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.GOLDEN_APPLE))),
-				List.of("2: 4 hunger", "5: 10 saturation"), Component.literal("a food that keeps vanilla's values"));
+				List.of("2: 4 hunger", "5: 10 saturation"), Component.literal("golden apple"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.CAKE))),
-				List.of("3: 3 hunger ×7", "3: 3 saturation ×7"), Component.literal("cake, per slice"));
+				List.of("4: 5 hunger ×7", "4: 5 saturation ×7"), Component.literal("cake, per slice"));
 		helper.assertValueEqual(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.RABBIT_STEW))),
-				List.of("7: 14 hunger", "9: 18 saturation"), Component.literal("rabbit stew"));
+				List.of("8: 16 hunger", "9: 18 saturation"), Component.literal("rabbit stew"));
 		helper.assertTrue(rows(sent(helper, ItemStack.OPTIONAL_STREAM_CODEC, new ItemStack(Items.STONE))).isEmpty(), Component.literal("stone is no food"));
 		helper.assertValueEqual(sent(helper, SlotDisplay.STREAM_CODEC, new SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(Items.BREAD)))
 				instanceof SlotDisplay.ItemStackSlotDisplay result ? rows(result.stack().create()) : null,

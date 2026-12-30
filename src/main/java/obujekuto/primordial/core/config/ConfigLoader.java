@@ -412,17 +412,16 @@ public final class ConfigLoader {
 		return Map.copyOf(pool);
 	}
 
-	/** food.json: nutrition, saturation and regen_seconds per food item id; a food with a missing or bad field is skipped with a warning. */
+	/** food.json: nutrition and saturation per food item id; a food with a missing or bad field is skipped with a warning. */
 	private static Map<String, FoodValues> readFood(Path dir, List<String> warnings) throws IOException {
 		Map<String, FoodValues> food = new LinkedHashMap<>();
 		for (var entry : readEntries(dir, FOOD, warnings).entrySet()) {
 			JsonObject values = entry.getValue();
 			if (isWholeNumber(values.get("nutrition")) && values.get("nutrition").getAsInt() >= 0 && values.has("saturation")
-					&& values.get("saturation").getAsDouble() >= 0 && isWholeNumber(values.get("regen_seconds"))) {
-				food.put(entry.getKey(), new FoodValues(values.get("nutrition").getAsInt(), values.get("saturation").getAsDouble(),
-						values.get("regen_seconds").getAsInt()));
+					&& values.get("saturation").getAsDouble() >= 0) {
+				food.put(entry.getKey(), new FoodValues(values.get("nutrition").getAsInt(), values.get("saturation").getAsDouble()));
 			} else {
-				warnings.add(FOOD + ".json: '" + entry.getKey() + "' needs nutrition, saturation and regen_seconds from 0, ignored");
+				warnings.add(FOOD + ".json: '" + entry.getKey() + "' needs nutrition and saturation from 0, ignored");
 			}
 		}
 		return Map.copyOf(food);

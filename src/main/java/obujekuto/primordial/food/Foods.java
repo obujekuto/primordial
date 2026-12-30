@@ -5,9 +5,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -39,13 +36,5 @@ public final class Foods {
 
 	static boolean isRebalanced(Item item) {
 		return PrimordialConfig.get().food().containsKey(BuiltInRegistries.ITEM.getKey(item).toString());
-	}
-
-	/** Regeneration I for the food's regen seconds; a longer one already running stays. */
-	public static void regen(Player player, Item item) {
-		FoodValues values = PrimordialConfig.get().food().get(BuiltInRegistries.ITEM.getKey(item).toString());
-		if (values != null && values.regenSeconds() > 0) {
-			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, values.regenSeconds() * 20, 0));
-		}
 	}
 }

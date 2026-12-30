@@ -115,7 +115,6 @@ public final class ConfigSchema {
 		JsonObject foodFields = new JsonObject();
 		foodFields.add("nutrition", type("integer"));
 		foodFields.add("saturation", type("number"));
-		foodFields.add("regen_seconds", type("integer"));
 		food.add("properties", foodFields);
 		food.addProperty("additionalProperties", false);
 		write(dir, ConfigLoader.FOOD, food);

@@ -869,7 +869,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
 | `quests.json` | Quest Book price, limit, rarity and rewards |
 | `quest_pool.json` | The tasks each profession gives |
-| `food.json` | Hunger, saturation and Regeneration per food |
+| `food.json` | Hunger and saturation per food |
 | `brewing.json` | Brewing times, durations, failure chances, Luck |
 | `potions.json` | Ingredient, length, strengths and cooldown per potion |
 
@@ -1215,37 +1215,57 @@ Silk Touch never counts for `break`, so ores and stone can't be placed and mined
 
 ## 24. Food
 
-Effort feeds more. Food that farms itself (chicken cookers, kelp, melons, honey, golden carrots from gold farms) gives less; dishes that take several farms and fill a slot each (pie, cake) or an eighth of one (soups and stews, which stack to 8, `soup_stack` in `world.json`) give more and add a few seconds of Regeneration. Values come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Foods not listed keep vanilla values.
+Effort and stack size decide how much a food restores. A meal of which only 8 fit in a slot (soups and stews, `soup_stack` in `world.json`) feeds more per item than any food that stacks to 64, except suspicious stew, whose flower can add to it. Among food that stacks to 64, cooked meat is best and food that farms itself is worst. Raw food is worth cooking. Values are whole numbers, so the tooltips show them exactly. They come from the Food sheet (`food.json`) and apply on the server, so vanilla clients eat as usual. Food restores only hunger and saturation: vanilla's own effects, such as a golden apple's, are unchanged.
 
-Every food's tooltip has a row of hunger icons and a gold row of saturation icons, two points an icon, rounded to half an icon. Cake shows one slice and `×7`. The rows are vanilla's own sprites as text, added only to the copy of an item that is sent to clients (`FoodTooltip`): the stacks on the server stay plain, so food stacks as before, and `/primordial reload` updates the rows. The copy also carries our values in its food component, which AppleSkin reads. The creative menu is made by the client, so food there has no rows until it is in the inventory.
+"Full stack" is the hunger and saturation of one full slot together.
 
-| Food | Vanilla (hunger / saturation) | Primordial | Regeneration (s) | Why |
-|---|---|---|---:|---|
-| Apple | 4 / 2.4 | 4 / 2.4 |  | From leaves; hard to farm |
-| Baked potato | 5 / 6 | 4 / 3 |  | Auto potato farm and smelter; stacks to 64 |
-| Beetroot | 1 / 1.2 | 1 / 1.2 |  | Raw crop |
-| Beetroot soup | 6 / 7.2 | 8 / 10 | 5 | Six beetroots and a bowl; stacks to 8 |
-| Bread | 5 / 6 | 4 / 4 |  | Villager wheat farms; one craft |
-| Cake | 2 / 0.4 | 3 / 3 | 3 | Per slice. Milk, sugar, eggs and wheat; placed as a block |
-| Carrot | 3 / 3.6 | 2 / 1.2 |  | Raw crop; villager farms |
-| Chorus fruit | 4 / 2.4 | 4 / 2.4 |  | End only; teleports you |
-| Cooked beef | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
-| Cooked chicken | 6 / 7.2 | 4 / 3 |  | Chicken cookers run on their own |
-| Cooked cod | 5 / 6 | 5 / 6 |  | Fishing |
-| Cooked mutton | 6 / 9.6 | 6 / 7.2 |  | Breed and cook |
-| Cooked porkchop | 8 / 12.8 | 7 / 9 |  | Breed and cook; the old best food |
-| Cooked rabbit | 5 / 6 | 6 / 8 |  | Rabbits are hard to farm |
-| Cooked salmon | 6 / 9.6 | 6 / 8 |  | Fishing |
-| Cookie | 2 / 0.4 | 2 / 1 |  | Cocoa and wheat; eight per craft |
-| Dried kelp | 1 / 0.6 | 1 / 0.6 |  | Fully automatic |
-| Golden carrot | 6 / 14.4 | 5 / 6 |  | Gold farms and carrot farms make it cheap; was the best food |
-| Honey bottle | 6 / 1.2 | 4 / 1.2 |  | Honey farms run on their own |
-| Melon slice | 2 / 1.2 | 1 / 0.6 |  | Fully automatic |
-| Mushroom stew | 6 / 7.2 | 7 / 8 | 3 | Mooshrooms give it for a bowl |
-| Pumpkin pie | 8 / 4.8 | 8 / 8 | 5 | Pumpkin, sugar and egg: three farms |
-| Rabbit stew | 10 / 12 | 14 / 18 | 10 | Rabbit, carrot, baked potato, mushroom and a bowl; stacks to 8 |
-| Rotten flesh | 4 / 0.8 | 2 / 0.4 |  | Zombie farms drop stacks |
-| Sweet berries | 2 / 0.4 | 1 / 0.4 |  | Auto-harvested |
+Every food's tooltip has a row of hunger icons and a gold row of saturation icons, two points an icon, rounded to half an icon. A food without saturation has no gold row. Cake shows one slice and `×7`. The rows are vanilla's own sprites as text, added only to the copy of an item that is sent to clients (`FoodTooltip`): the stacks on the server stay plain, so food stacks as before, and `/primordial reload` updates the rows. The copy also carries our values in its food component, which AppleSkin reads. The creative menu is made by the client, so food there has no rows until it is in the inventory.
+
+| Food | Stack | Vanilla (hunger / saturation) | Primordial | Full stack | Why |
+|---|---:|---|---|---:|---|
+| Apple | 64 | 4 / 2.4 | 4 / 2 | 384 | Falls from trees; a fair early snack |
+| Baked potato | 64 | 5 / 6 | 4 / 3 | 448 | Cheap to farm and smelt, and 64 fit in a slot |
+| Beetroot | 64 | 1 / 1.2 | 1 / 1 | 128 | Raw crop; better as soup |
+| Beetroot soup | 8 | 6 / 7.2 | 10 / 12 | 176 | Six beetroots and a bowl, and only 8 fit in a slot |
+| Bread | 64 | 5 / 6 | 4 / 4 | 512 | Three wheat and no smelting, and 64 fit in a slot |
+| Cake (all slices together) |  | 14 / 2.8 | 35 / 35 |  | Seven slices |
+| Cake (single slice) | 1 | 2 / 0.4 | 5 / 5 | 70 | Needs milk, eggs, sugar and wheat, and one cake fills a slot |
+| Carrot | 64 | 3 / 3.6 | 2 / 2 | 256 | Raw crop |
+| Chorus fruit | 64 | 4 / 2.4 | 4 / 2 | 384 | Grows only in the End, but farms well there |
+| Cooked chicken | 64 | 6 / 7.2 | 4 / 3 | 448 | Chicken farms run on their own |
+| Cooked cod | 64 | 5 / 6 | 5 / 5 | 640 | The most common catch |
+| Cooked mutton | 64 | 6 / 9.6 | 6 / 7 | 832 | Sheep give less meat than cows and pigs |
+| Cooked porkchop | 64 | 8 / 12.8 | 7 / 9 | 1024 | The best meal that stacks to 64, with steak |
+| Cooked rabbit | 64 | 5 / 6 | 6 / 8 | 896 | Rabbits are hard to find and give little meat |
+| Cooked salmon | 64 | 6 / 9.6 | 6 / 7 | 832 | A rarer catch than cod |
+| Cookie | 64 | 2 / 0.4 | 2 / 1 | 192 | One craft makes eight |
+| Dried kelp | 64 | 1 / 0.6 | 1 / 0 | 64 | Kelp farms run on their own |
+| Enchanted golden apple | 64 | 4 / 9.6 | 4 / 10 | 896 | Too rare to be a meal |
+| Glow berries | 64 | 2 / 0.4 | 1 / 1 | 128 | Grow back on their own |
+| Golden apple | 64 | 4 / 9.6 | 4 / 10 | 896 | Costs eight gold ingots; not an everyday meal |
+| Golden carrot | 64 | 6 / 14.4 | 5 / 7 | 768 | Vanilla's best food, but gold farms make it cheap |
+| Honey bottle | 16 | 6 / 1.2 | 6 / 2 | 128 | Bees do the work, but only 16 fit in a slot |
+| Melon slice | 64 | 2 / 1.2 | 1 / 1 | 128 | Melon farms run on their own |
+| Mushroom stew | 8 | 6 / 7.2 | 8 / 9 | 136 | Easy to make, but only 8 fit in a slot |
+| Poisonous potato | 64 | 2 / 1.2 | 2 / 0 | 128 | Not meant as a meal |
+| Potato | 64 | 1 / 0.6 | 1 / 0 | 64 | Raw crop; better baked |
+| Pufferfish | 64 | 1 / 0.2 | 1 / 0 | 64 | Not meant as a meal |
+| Pumpkin pie | 64 | 8 / 4.8 | 8 / 6 | 896 | Three ingredients, but 64 fit in a slot |
+| Rabbit stew | 8 | 10 / 12 | 16 / 18 | 272 | The most work of any food, and only 8 fit in a slot |
+| Raw beef | 64 | 3 / 1.8 | 3 / 1 | 256 | Raw meat; better cooked |
+| Raw chicken | 64 | 2 / 1.2 | 2 / 1 | 192 | Raw meat; better cooked |
+| Raw cod | 64 | 2 / 0.4 | 2 / 0 | 128 | Raw fish; better cooked |
+| Raw mutton | 64 | 2 / 1.2 | 2 / 1 | 192 | Raw meat; better cooked |
+| Raw porkchop | 64 | 3 / 1.8 | 3 / 1 | 256 | Raw meat; better cooked |
+| Raw rabbit | 64 | 3 / 1.8 | 3 / 1 | 256 | Raw meat; better cooked |
+| Raw salmon | 64 | 2 / 0.4 | 2 / 0 | 128 | Raw fish; better cooked |
+| Rotten flesh | 64 | 4 / 0.8 | 2 / 0 | 128 | Zombies drop stacks of it |
+| Spider eye | 64 | 2 / 3.2 | 2 / 1 | 192 | Not meant as a meal |
+| Steak | 64 | 8 / 12.8 | 7 / 9 | 1024 | The best meal that stacks to 64, with porkchop |
+| Suspicious stew | 8 | 6 / 7.2 | 4 / 4 | 64 | Low, because its flower can add 7 hunger and 14 saturation |
+| Suspicious stew (saturation effect) | 8 | 13 / 21.2 | 11 / 18 | 232 | With a flower that feeds; still below rabbit stew |
+| Sweet berries | 64 | 2 / 0.4 | 1 / 1 | 128 | Grow back on their own |
+| Tropical fish | 64 | 1 / 0.2 | 1 / 0 | 64 | Cannot be cooked |
 
 ---
 

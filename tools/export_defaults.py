@@ -20,7 +20,7 @@ Writes src/main/resources/data/primordial/defaults/:
                          except killer_bunny (a rabbit of the evil variant)
   quest_pool.json        the Quests sheet: the tasks each villager profession gives; targets are a list of choices,
                          each a list of ids
-  food.json              the Food sheet: nutrition, saturation and regeneration per food
+  food.json              the Food sheet: nutrition and saturation per food
   potions.json           the Potions sheet: ingredient, length, strengths and cooldown per potion
 """
 import json
@@ -393,14 +393,23 @@ def export_quest_pool():
     print(f"Exported {len(tasks)} quests")
 
 
+# Food sheet names that aren't the item's id with capitals; the None rows only add up other rows
+FOOD_IDS = {
+    "Cake_(all_slices_together)": None, "Cake_(single_slice)": "cake", "Raw_Beef": "beef", "Raw_Chicken": "chicken", "Raw_Cod": "cod",
+    "Raw_Mutton": "mutton", "Raw_Porkchop": "porkchop", "Raw_Rabbit": "rabbit", "Raw_Salmon": "salmon", "Steak": "cooked_beef",
+    "Suspicious_Stew_(Saturation_effect)": None,
+}
+
+
 def export_food():
-    """Food sheet: from row 4, the food's id, its vanilla values (for reference), then nutrition, saturation, regeneration seconds."""
+    """Food sheet: from row 4, the food's name, stack size and vanilla values (for reference), then hunger and saturation."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["Food"]
     food = {}
     for row in sheet.iter_rows(min_row=4, values_only=True):
-        if not row[0]:
+        name = row[0] and FOOD_IDS.get(row[0], row[0].lower())
+        if not name:
             continue
-        food[minecraft(row[0])] = {"nutrition": int(row[3]), "saturation": convert(float(row[4]), None), "regen_seconds": int(row[5] or 0)}
+        food[minecraft(name)] = {"nutrition": int(row[4]), "saturation": convert(float(row[5]), None)}
     write(OUT / "food.json", food)
     print(f"Exported {len(food)} foods")
 
