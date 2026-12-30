@@ -10,19 +10,19 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 
 ## Features
 
-### World
+### [World](https://github.com/obujekuto/primordial/wiki/World)
 
 - **[Seasons](https://github.com/obujekuto/primordial/wiki/Seasons).** Four seasons of 24 days change the colors, the weather and the farming of 20 biomes. In winter, snow covers the land and crops grow only in greenhouses.
 - **[Temperature](https://github.com/obujekuto/primordial/wiki/Temperature).** Players get cold in cold biomes and hot in hot ones. Leather armor keeps them warm, but less so when it is wet.
 - **[Danger](https://github.com/obujekuto/primordial/wiki/Danger).** Monsters are stronger farther from spawn, up to 1,000 blocks away. Places where players live slowly become safe, and become dangerous again after they leave.
 
-### Mobs
+### [Mobs](https://github.com/obujekuto/primordial/wiki/Mobs)
 
 - **[Rarity](https://github.com/obujekuto/primordial/wiki/Rarity).** Monsters can be Common, Uncommon, Rare, Epic or Legendary, with up to six of [60 modifiers](https://github.com/obujekuto/primordial/wiki/Mob-modifiers). For example, they can teleport, call lightning or use the Warden's sonic boom.
 - **[Legendary mobs](https://github.com/obujekuto/primordial/wiki/Legendary-mobs)** have a boss bar and a name of their own, like **Gorefang, the Hollow Maw**, and always drop a book with a rank X enchantment.
 - **[Dogs](https://github.com/obujekuto/primordial/wiki/Wolves)** follow their owner over any distance and through portals, and their armor can be enchanted.
 
-### Items
+### [Items](https://github.com/obujekuto/primordial/wiki/Items)
 
 - **[Enchantments](https://github.com/obujekuto/primordial/wiki/Enchantments).** There are 116 enchantments with ten ranks each, and 77 of them are new. For example, they can cut down whole trees, mine whole ore veins or give Night Vision in the dark.
 - **[Enchanting](https://github.com/obujekuto/primordial/wiki/Enchanting).** The green number in the enchanting table is the price in levels. Every level needs the same 50 experience points.
@@ -31,7 +31,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds four seasons, bod
 - **[Gear](https://github.com/obujekuto/primordial/wiki/Gear).** Items with no durability left can still be repaired, and repairing costs no levels. The elytra lets players hover and fly slowly, for building and for reaching ores in caves.
 - **[Food](https://github.com/obujekuto/primordial/wiki/Food) and [crafting](https://github.com/obujekuto/primordial/wiki/Crafting).** Cooked meals restore more, soups and stews stack to 8, and there are new recipes.
 
-### Players
+### [Players](https://github.com/obujekuto/primordial/wiki/Players)
 
 - **[Villager quests](https://github.com/obujekuto/primordial/wiki/Quests).** Villagers sell books with 142 different tasks, such as finding a biome or shooting skeletons.
 - **[Ironman](https://github.com/obujekuto/primordial/wiki/Ironman).** A harder way to play that players can choose: half health, a dark red name with a 💀, and all items and experience are lost on death.
