@@ -336,7 +336,8 @@
 		"unit": "+{}% Sneak Speed",
 		"enabled": true,
 		"items": [
-			"leggings"
+			"leggings",
+			"shield"
 		],
 		"weight": 3
 	},
@@ -493,6 +494,7 @@
 		"enabled": true,
 		"items": [
 			"helmet",
+			"elytra",
 			"wolf_armor"
 		],
 		"weight": 10

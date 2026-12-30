@@ -274,8 +274,8 @@ public final class ConfigLoader {
 	}
 
 	/**
-	 * armor.json: armor, toughness and durability per armor item id. The server's file changes any of the three for
-	 * an item, or adds an item with all three; a value out of range or an incomplete new item is skipped with a warning.
+	 * armor.json: armor and durability per armor item id. The server's file changes either for
+	 * an item, or adds an item with both; a value out of range or an incomplete new item is skipped with a warning.
 	 */
 	private static Map<String, GearStats.Stats> readArmor(Path dir, List<String> warnings) throws IOException {
 		Map<String, JsonObject> fields = new LinkedHashMap<>();
@@ -295,32 +295,32 @@ public final class ConfigLoader {
 				continue;
 			}
 			if (!entry.getValue().isJsonObject()) {
-				warnings.add(ARMOR + ".json: '" + id + "' must be an object with armor, toughness and durability, ignored");
+				warnings.add(ARMOR + ".json: '" + id + "' must be an object with armor and durability, ignored");
 				continue;
 			}
 			JsonObject merged = fields.containsKey(id) ? fields.get(id).deepCopy() : new JsonObject();
 			for (var field : entry.getValue().getAsJsonObject().entrySet()) {
 				JsonElement value = field.getValue();
 				boolean valid = switch (field.getKey()) {
-					case "armor", "toughness" -> value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0;
+					case "armor" -> value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() >= 0;
 					case "durability" -> isWholeNumber(value) && value.getAsInt() >= 1;
 					default -> false;
 				};
 				if (valid) {
 					merged.add(field.getKey(), value);
 				} else {
-					warnings.add(ARMOR + ".json: '" + id + "." + field.getKey() + "' must be armor or toughness from 0, or durability from 1, ignored");
+					warnings.add(ARMOR + ".json: '" + id + "." + field.getKey() + "' must be armor from 0 or durability from 1, ignored");
 				}
 			}
-			if (merged.has("armor") && merged.has("toughness") && merged.has("durability")) {
+			if (merged.has("armor") && merged.has("durability")) {
 				fields.put(id, merged);
 			} else {
-				warnings.add(ARMOR + ".json: '" + id + "' is a new item and needs armor, toughness and durability, ignored");
+				warnings.add(ARMOR + ".json: '" + id + "' is a new item and needs armor and durability, ignored");
 			}
 		}
 		Map<String, GearStats.Stats> armor = new LinkedHashMap<>();
 		fields.forEach((id, value) -> armor.put(id, new GearStats.Stats(value.get("armor").getAsDouble(),
-				value.get("toughness").getAsDouble(), value.get("durability").getAsInt())));
+				value.get("durability").getAsInt())));
 		return Map.copyOf(armor);
 	}
 

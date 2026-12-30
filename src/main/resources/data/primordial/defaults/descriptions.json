@@ -232,16 +232,6 @@
 			"unit": "armor",
 			"notes": "Armor points and the protection against the hit add up to defense, which blocks defense / (defense + this)"
 		},
-		"toughness_half": {
-			"name": "Toughness that halves a big hit",
-			"unit": "toughness",
-			"notes": "Takes toughness / (toughness + this) off the part of a hit that is left above the next row"
-		},
-		"toughness_from": {
-			"name": "Toughness works above",
-			"unit": "% of max health",
-			"notes": "Smaller hits ignore toughness"
-		},
 		"thorned_max_fraction": {
 			"name": "Thorned reflection cap",
 			"unit": "%",

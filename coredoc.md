@@ -92,11 +92,11 @@ Items and mobs share five rarity tiers. The first four reuse Minecraft's own rar
 
 ## 3. Item modifiers
 
-Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 77 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out, except the pickaxe, shovel and shield with 16.
+Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordial:insulated`, ...), 76 of them by default (Item modifiers sheet, `item_modifiers.json`). They work like vanilla enchantments: the enchanting table, villagers, books, chest loot and the anvil hand them out, and each item type only takes the ones that make sense for it (Fleet only on boots and wolf armor, Grappling only on fishing rods). Every item type can take at least 17, vanilla copies included and curses left out, except the pickaxe, shovel and shield with 16.
 
 - Every one has ranks I to X. Its value rises evenly from Rank I to Rank X on the sheet; the Ranks sheet shows every rank. A few get stronger as the number falls (a shorter cooldown).
 - They never duplicate a vanilla enchantment or effect.
-- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming, Beheading), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Tough, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Melee, Fire, Frost, Poison and Wither Protection), movement (Fleet, Brisk, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
+- Categories: combat (Reaching, Swift, Keen, Savage, Executing, Stunning, Marking, Reaping, Nimble, Velocity, Avenging, Disarming, Beheading), on-hit elements and effects (Frostbitten, Venomous, Withering, Crippling, Weakening, Vampiric), defense (Reinforced, Steadfast, Vital, Resilient, Rallying, Spiked, Parrying, Reflective, Sturdy, Repelling, Ready, Wide, Marching, and Melee, Fire, Frost, Poison and Wither Protection), movement (Fleet, Brisk, Springy, Striding, Surefooted, Buoyant, Grappling), climate (Insulated, Permeable, Waterproof), and utility (Hearty, Nightsight, Long-armed, Smelting, Magnetic, Bountiful, Reeling, Harvesting, Felling, Veining, Sifting, Prospecting, Tilling, and the tool enchantments below).
 - Where a vanilla attribute exists (movement speed, armor, max health), the enchantment adds an attribute modifier, so vanilla clients show it in the tooltip. The rest work in server code and are described in the item's lore.
 - Elytra take no protections, and nothing that makes flight faster or longer: they are for building, not travel. Buoyant only shortens the 3 seconds a flier is grounded after a hit.
 - **Swift** gives 2–20% attack speed. A sword with it makes no sweeping attacks and can't hold Sweeping Edge; axes, spears, maces and tridents never sweep, so they only gain.
@@ -144,7 +144,7 @@ Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining 
 | Weight | Kind | Enchantments |
 |---:|---|---|
 | 20 | Basic | Sharpness, Power, Efficiency, Density, Melee Protection |
-| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Tough, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Barbed and the like |
+| 10 | Common, always useful | Swift, Keen, Savage, Executing, Reinforced, Insulated, Projectile Protection, Feather Falling, Unbreaking, Quick Charge, Barbed and the like |
 | 6 | Situational or weak | The element protections, Smite, Looting, Fortune, Silk Touch, Marking, Waterproof, Velocity, the shield ones, Aerial, Enriching, Foraging and the like |
 | 3 | Rare, unique | Reaching, Long-armed, Fleet, Springy, Striding, Brisk, Gathering, Beheading, Frostbitten, Venomous, Smelting, Magnetic, Reflective, Harvesting, Tilling, Tunneling, Sowing, Grappling, Multishot, Riptide and the like |
 | 2 | Very rare | Vampiric, Withering, Stunning, Rallying, Nightsight, Felling, Veining, Resonant, Excavating, Infinity, Mending |
@@ -193,24 +193,28 @@ Besides the physical hit there are four elements: fire, frost, poison and wither
 
 ### Armor
 
-One formula, for players, mobs and wolves (`armor_half`, `toughness_half` and `toughness_from` in `combat.json`), balanced for Hard:
+One formula, for players, mobs and wolves (`armor_half` in `combat.json`), balanced for Hard:
 
 - **Defense** is the armor points plus the armor that Melee, Projectile or Blast Protection adds against this hit. It blocks defense / (defense + 10) of the hit, the same share of a small hit as of a big one. There is no cap: each point helps a little less than the last.
-- **Toughness** only softens big hits. What is left above half the target's max health is cut by toughness / (toughness + 10).
+- **No toughness.** No item or mob modifier gives any, and the attribute does nothing. Vanilla's is taken off every item.
+- No set gives more than 20 armor, because the armor bar shows no more. Reinforced and the protections still count above 20.
 - Breach takes its share off the armor points, up to 60%, and not off protections.
 - Melee and Projectile Protection also take 4% per rank off the hit's knockback, at most 80%. Blast Protection takes off 7.5% per rank.
 - Elements, magic, falls and drowning skip armor, as in vanilla.
 
-| Armor | Blocks | Toughness cuts |
-|---|---:|---:|
-| Leather | 41% | |
-| Iron | 60% | |
-| Diamond | 67% | 44% |
-| Netherite | 67% | 55% |
-| Rank X netherite | 74% | 67% |
-| with 1 / 2 / 4 matching protections X | 83% / 87% / 92% | 67% |
+| Set | Helmet / chestplate / leggings / boots | Armor | Blocks | Creeper up close on Hard |
+|---|---|---:|---:|---:|
+| Leather | 1 / 2 / 2 / 1 | 6 | 38% | 40.3 |
+| Copper | 2 / 3 / 3 / 1 | 9 | 47% | 33.9 |
+| Gold | 2 / 4 / 3 / 1 | 10 | 50% | 32.2 |
+| Chainmail | 2 / 5 / 3 / 1 | 11 | 52% | 30.7 |
+| Iron | 2 / 5 / 5 / 2 | 14 | 58% | 26.9 |
+| Diamond | 3 / 7 / 5 / 3 | 18 | 64% | 23.0 |
+| Netherite | 3 / 8 / 6 / 3 | 20 | 67% | 21.5 |
+| Rank X netherite (Reinforced X) | | 28 | 74% | 17.0 |
+| with 1 / 2 / 4 matching protections X | | 28 | 83% / 87% / 92% | 11.1 / 8.3 / 5.5 |
 
-A creeper next to its target does 64.5 on Hard: 26 through plain iron, 16 through diamond, 15 through netherite and 8 through rank X netherite with two pieces of Blast Protection X.
+A creeper next to its target does 64.5 on Hard, so it kills a player with 20 health through every plain set. It takes 8 off a player in rank X netherite with two pieces of Blast Protection X.
 
 ## 4. Mob modifiers
 
@@ -797,7 +801,7 @@ Other villagers and wandering traders sell enchantments up to rank III (`trade_r
 Items are **never destroyed** by running out of durability. At 0 durability an item becomes **Broken** instead, like vanilla Elytra:
 
 - Its name shows a red **[Broken]** tag and its lore says it must be repaired.
-- It gives **no benefits** until repaired above 0: armor gives no armor, toughness or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; right-clicking with it does nothing (no paths, tilling, stripping, shearing or lighting); and all modifiers are inactive.
+- It gives **no benefits** until repaired above 0: armor gives no armor or insulation; weapons hit like a bare hand; tools mine like a bare hand; bows and crossbows cannot shoot; right-clicking with it does nothing (no paths, tilling, stripping, shearing or lighting); and all modifiers are inactive.
 - Metal gear can be smelted into a nugget instead, Broken or not: vanilla's recipes, plus shears, flint and steel, shields and crossbows (iron) and brushes (copper).
 - It works normally again as soon as repairs (anvil, crafting grid or Mending) bring durability above 0.
 
@@ -853,7 +857,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `insulation.json` | Insulation points per wearable item |
 | `biomes.json` | Temperature per Overworld and Nether biome |
 | `heat_sources.json` | Warmth and reach per heat source block |
-| `armor.json` | Armor, toughness and durability per armor piece |
+| `armor.json` | Armor and durability per armor piece |
 | `enchantability.json` | Enchantability per item: bonus ranks from the enchanting table |
 | `seasons.json` | Season length, crops, breeding, spawns and rain per season, seasonal day length |
 | `loot.json` | Book drops, chest loot, area fatigue, ore nuggets |
@@ -1041,7 +1045,6 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 |---|---|
 | Vital | More max health |
 | Reinforced | More armor |
-| Tough | More armor toughness |
 | Fleet, Brisk | Moves faster |
 | Striding | Walks up higher steps without jumping |
 | Depth Strider | Swims faster |
@@ -1066,7 +1069,7 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points, toughness and protections with the same formula as a player's (a 10 damage hit does 4.8). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
+Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points and protections with the same formula as a player's (a 10 damage hit does 4.8). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
 
 A dog is a tamed wolf. Each of these has a switch in `world.json`:
 

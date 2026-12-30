@@ -277,14 +277,23 @@ public final class MobAbilities {
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, mob.getSoundSource(), 1, 1.2f);
 	}
 
-	/** Devouring: each mob dying nearby adds a soul, up to ten: more damage and armor toughness. */
+	/** Devouring: each mob dying nearby adds a soul, up to ten: more damage. */
 	private static void devour(Mob mob, ServerLevel level) {
 		int souls = Math.min(DEVOUR_MAX_SOULS, SOULS.getOrDefault(mob, 0) + 1);
 		SOULS.put(mob, souls);
 		double perSoul = MobModifiers.value(mob, "devouring");
 		set(mob, Attributes.ATTACK_DAMAGE, perSoul * souls, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(mob, Attributes.ARMOR_TOUGHNESS, souls, AttributeModifier.Operation.ADD_VALUE);
 		level.sendParticles(ParticleTypes.SOUL, mob.getX(), mob.getY(0.6), mob.getZ(), 5, 0.3, 0.4, 0.3, 0.02);
+	}
+
+	/** The mob's attack damage before Devouring's bonus, which evening the damage out would otherwise take back. */
+	static double damageWithoutSouls(Mob mob) {
+		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (damage == null) {
+			return 0;
+		}
+		AttributeModifier souls = damage.getModifier(Primordial.id("mob.devouring"));
+		return souls == null ? damage.getValue() : damage.getValue() / (1 + souls.amount());
 	}
 
 	private static void set(Mob mob, Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount, AttributeModifier.Operation operation) {

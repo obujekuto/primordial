@@ -1743,7 +1743,7 @@
 	},
 	"devouring": {
 		"name": "Devouring",
-		"description": "Gains damage and armor toughness as mobs die nearby",
+		"description": "Gains damage as mobs die nearby",
 		"value": 0.1,
 		"unit": "% damage per soul",
 		"enabled": true,

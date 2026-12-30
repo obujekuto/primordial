@@ -80,7 +80,6 @@ public final class ItemModifiers {
 			Map.entry("swift_strike", new AttributeEffect(Attributes.ATTACK_SPEED, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),
 			Map.entry("reinforced", new AttributeEffect(Attributes.ARMOR, Operation.ADD_VALUE, value -> value, false)),
 			Map.entry("steadfast", new AttributeEffect(Attributes.KNOCKBACK_RESISTANCE, Operation.ADD_VALUE, value -> value, true)),
-			Map.entry("tough", new AttributeEffect(Attributes.ARMOR_TOUGHNESS, Operation.ADD_VALUE, value -> value, false)),
 			Map.entry("vital", new AttributeEffect(Attributes.MAX_HEALTH, Operation.ADD_VALUE, value -> value, false)),
 			Map.entry("surefooted", new AttributeEffect(Attributes.MOVEMENT_EFFICIENCY, Operation.ADD_VALUE, value -> value, true)),
 			Map.entry("fleet", new AttributeEffect(Attributes.MOVEMENT_SPEED, Operation.ADD_MULTIPLIED_BASE, value -> value, false)),

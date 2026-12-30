@@ -20,14 +20,14 @@ import obujekuto.primordial.core.config.PrimordialConfig;
  * from its own defaults.
  */
 public final class GearStats {
-	public record Stats(double armor, double toughness, int durability) {
+	public record Stats(double armor, int durability) {
 	}
 
 	private GearStats() {
 	}
 
 	/**
-	 * Writes the stack's attributes: its configured armor, toughness and durability, and its Primordial enchantments'
+	 * Writes the stack's attributes: its configured armor and durability, no toughness, and its Primordial enchantments'
 	 * bonuses. Attribute modifiers that others put on the stack stay.
 	 */
 	public static void apply(ItemStack stack) {
@@ -39,7 +39,8 @@ public final class GearStats {
 		ItemAttributeModifiers current = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		List<ItemAttributeModifiers.Entry> enchanted = ItemModifiers.attributes(stack);
 		boolean hadEnchanted = current.modifiers().stream().anyMatch(entry -> entry.modifier().id().getNamespace().equals(Primordial.MOD_ID));
-		if (stats == null && enchanted.isEmpty() && !hadEnchanted) {
+		boolean tough = current.modifiers().stream().anyMatch(entry -> entry.attribute().equals(Attributes.ARMOR_TOUGHNESS));
+		if (stats == null && enchanted.isEmpty() && !hadEnchanted && !tough) {
 			return;
 		}
 		List<ItemAttributeModifiers.Entry> entries = new ArrayList<>();
@@ -48,11 +49,7 @@ public final class GearStats {
 			if (stats != null && entry.attribute().equals(Attributes.ARMOR)) {
 				entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR,
 						new AttributeModifier(modifier.id(), stats.armor(), AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
-				if (stats.toughness() > 0) {
-					entries.add(new ItemAttributeModifiers.Entry(Attributes.ARMOR_TOUGHNESS,
-							new AttributeModifier(modifier.id(), stats.toughness(), AttributeModifier.Operation.ADD_VALUE), entry.slot(), entry.display()));
-				}
-			} else if (stats == null || !entry.attribute().equals(Attributes.ARMOR_TOUGHNESS)) {
+			} else if (!entry.attribute().equals(Attributes.ARMOR_TOUGHNESS)) {
 				entries.add(entry);
 			}
 		}

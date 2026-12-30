@@ -150,14 +150,14 @@ public class SealingGameTest {
 		for (int i = 0; i < 100; i++) {
 			var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 			MobRarity.assign(zombie, MobData.COMMON);
-			zombie.setItemSlot(EquipmentSlot.HEAD, TestItems.enchanted(helper, Items.IRON_HELMET, 1, "tough"));
+			zombie.setItemSlot(EquipmentSlot.HEAD, TestItems.enchanted(helper, Items.IRON_HELMET, 1, "reinforced"));
 			zombie.setDropChance(EquipmentSlot.HEAD, 1);
 			zombie.hurtServer(level, player.damageSources().playerAttack(player), 100000);
 		}
 		// picked-up gear always drops and is never sealed
 		var zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		MobRarity.assign(zombie, MobData.COMMON);
-		zombie.setItemSlot(EquipmentSlot.HEAD, TestItems.enchanted(helper, Items.DIAMOND_HELMET, 1, "tough"));
+		zombie.setItemSlot(EquipmentSlot.HEAD, TestItems.enchanted(helper, Items.DIAMOND_HELMET, 1, "reinforced"));
 		zombie.setGuaranteedDrop(EquipmentSlot.HEAD);
 		zombie.hurtServer(level, player.damageSources().playerAttack(player), 100000);
 		helper.runAfterDelay(1, () -> {

@@ -53,14 +53,14 @@ public final class ConfigSchema {
 		armor.getAsJsonObject("properties").add("$schema", type("string"));
 		JsonObject stats = type("object");
 		JsonObject statFields = new JsonObject();
-		for (String field : new String[] {"armor", "toughness", "durability"}) {
+		for (String field : new String[] {"armor", "durability"}) {
 			JsonObject number = type(field.equals("durability") ? "integer" : "number");
 			number.addProperty("minimum", field.equals("durability") ? 1 : 0);
 			statFields.add(field, number);
 		}
 		stats.add("properties", statFields);
 		stats.addProperty("additionalProperties", false);
-		stats.addProperty("description", "Armor points, armor toughness and durability of this item");
+		stats.addProperty("description", "Armor points and durability of this item");
 		armor.add("additionalProperties", stats);
 		JsonObject armorDefaults = builtInFile(ConfigLoader.ARMOR);
 		armor.add("default", armorDefaults);

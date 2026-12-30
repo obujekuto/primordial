@@ -198,9 +198,7 @@ public class ElementsGameTest {
 		close(helper, Defense.absorb(pig, 5, hit), 2, "iron takes 60% off a small hit");
 		close(helper, Defense.absorb(pig, 64.5f, level.damageSources().explosion(null, null)), 25.8, "and off a creeper's on Hard");
 		pig.getAttribute(Attributes.ARMOR).setBaseValue(20);
-		pig.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(12);
-		close(helper, Defense.absorb(pig, 30, hit), 10, "toughness leaves hits up to half the health alone");
-		close(helper, Defense.absorb(pig, 64.5f, hit), 10 + 11.5 * 10 / 22, "and cuts the part above");
+		close(helper, Defense.absorb(pig, 64.5f, hit), 21.5, "netherite takes two thirds off");
 		var player = helper.makeMockServerPlayerInLevel();
 		ItemStack mace = new ItemStack(Items.MACE);
 		mace.enchant(enchantment(helper, Primordial.id("breach")), 10);

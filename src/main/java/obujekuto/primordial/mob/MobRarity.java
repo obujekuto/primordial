@@ -218,7 +218,7 @@ public final class MobRarity {
 		DamageTarget targets = config.damageTargets().get(BuiltInRegistries.ENTITY_TYPE.getKey(attacker.getType()).toString());
 		boolean melee = source.is(ItemEffects.MELEE);
 		double target = targets == null ? 0 : melee ? targets.meleeTarget() : source.is(DamageTypeTags.IS_PROJECTILE) ? targets.rangedTarget() : 0;
-		double hit = target == 0 ? 0 : melee ? attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) : targets.rangedHit();
+		double hit = target == 0 ? 0 : melee ? MobAbilities.damageWithoutSouls(attacker) : targets.rangedHit();
 		double distance = target > 0 && hit > 0 ? target / hit : 1;
 		double factor = 1;
 		for (Rarity step : Rarity.values()) {

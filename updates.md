@@ -15,7 +15,7 @@ Nothing open.
 
 ## Done
 
-- **Armor, toughness and mob damage (2026-12-30):** one armor formula without a cap, toughness only against big hits, and mob damage that evens out
+- **Armor and mob damage (2026-12-30):** one armor formula without a cap, no toughness and no Tough enchantment, sets of at most 20 armor, and mob damage that evens out
   as mobs get rarer, each rarity hitting at least 5% harder than the one below. Melee, Projectile and Blast Protection add armor. Legendary damage ×1.6, Armored +3 (coredoc sections 3 and 4).
 - **Wither Skeleton archers (2026-12-30):** 5% of Wither Skeletons spawn with a bow, and roll ranged modifiers from their own column (coredoc section 4).
 - **Elements over time (2026-12-30):** elements add nothing to the hit and deal a share of the damage after armor over 6 or 12 seconds. Fire spreads
@@ -31,7 +31,7 @@ Nothing open.
   (`illusory_hit_cooldown_seconds`).
 - **Food tooltips (2026-12-30):** every food shows its hunger and saturation as rows of icons, from `food.json` or vanilla (coredoc section 24).
 - **Berry bushes hurt nothing (2026-12-30):** mobs are safe in them too, not only players (`berry_bushes_hurt`).
-- **Wolf armor works like player armor (2026-12-30):** the wolf takes the damage, cut by armor, toughness and protections, and the armor wears
+- **Wolf armor works like player armor (2026-12-30):** the wolf takes the damage, cut by armor and protections, and the armor wears
   a quarter of it per hit. New on it: Rallying, Brisk, Striding, Depth Strider, Soul Speed and Respiration (33 in all). No curses.
 - **Less rain, plainer dogs (2026-12-30):** rain lasts 0.25 to 1 day, 0.5 to 10 days apart (Seasons rows on Settings). Dogs lost their
   protection from their owner and cactus, their self-healing and the softer hits on wolf armor. Soups and stews stack to 8. Ironman names

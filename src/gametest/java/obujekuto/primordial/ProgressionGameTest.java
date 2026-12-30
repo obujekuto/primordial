@@ -140,8 +140,7 @@ public class ProgressionGameTest {
 		obujekuto.primordial.item.GearStats.apply(chestplate);
 		var modifiers = chestplate.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 		double armor = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
-		double toughness = modifiers.compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
-		helper.assertTrue(armor == 6 && toughness == 0, Component.literal("iron chestplate " + armor + " armor, " + toughness + " toughness"));
+		helper.assertValueEqual(armor, 5.0, Component.literal("iron chestplate armor, vanilla 6"));
 
 		ItemStack boots = new ItemStack(Items.GOLDEN_BOOTS);
 		obujekuto.primordial.item.GearStats.apply(boots);
@@ -165,7 +164,7 @@ public class ProgressionGameTest {
 			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ItemStack.EMPTY);
 			helper.runAfterDelay(2, () -> {
 				double gear = total - zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
-				helper.assertTrue(gear == 1 + 8, Component.literal("zombie gear armor " + gear + " (1 + 8)"));
+				helper.assertTrue(gear == 1 + 7, Component.literal("zombie gear armor " + gear + " (1 + 7)"));
 				helper.succeed();
 			});
 		});

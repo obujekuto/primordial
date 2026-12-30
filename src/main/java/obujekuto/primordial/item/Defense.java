@@ -17,11 +17,10 @@ public final class Defense {
 
 	/**
 	 * What is left of a hit after armor. Armor points and the protections against this kind of damage add up to defense
-	 * d, which blocks d / (d + armor_half). Toughness t then takes t / (t + toughness_half) off the part above
-	 * toughness_from of the victim's max health.
+	 * d, which blocks d / (d + armor_half).
 	 */
 	public static float absorb(LivingEntity victim, float damage, DamageSource source) {
-		var combat = PrimordialConfig.get().combat();
+		double half = PrimordialConfig.get().combat().armorHalf();
 		double armor = victim.getAttributeValue(Attributes.ARMOR);
 		ItemStack weapon = source.getWeaponItem();
 		if (weapon != null && victim.level() instanceof ServerLevel level) {
@@ -30,12 +29,7 @@ public final class Defense {
 		}
 		String protection = protection(source);
 		double defense = armor + (protection == null ? 0 : ItemEffects.worn(victim, protection));
-		double left = damage * combat.armorHalf() / (combat.armorHalf() + defense);
-		double big = victim.getMaxHealth() * combat.toughnessFrom();
-		if (left > big) {
-			left = big + (left - big) * combat.toughnessHalf() / (combat.toughnessHalf() + victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
-		}
-		return (float) left;
+		return (float) (damage * half / (half + defense));
 	}
 
 	/** The protection that adds armor against this damage, if one does. */

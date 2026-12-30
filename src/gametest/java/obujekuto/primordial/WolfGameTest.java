@@ -115,7 +115,7 @@ public class WolfGameTest {
 		ItemStack broken = new ItemStack(Items.WOLF_ARMOR);
 		broken.setDamageValue(broken.getMaxDamage());
 		Wolf wolf = dog(helper, owner, plain);
-		Wolf tough = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "tough", "reinforced"));
+		Wolf reinforced = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "reinforced"));
 		Wolf guarded = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "melee_protection"));
 		Wolf soft = dog(helper, owner, TestItems.enchanted(helper, Items.WOLF_ARMOR, 10, "feather_falling"));
 		Wolf bare = dog(helper, owner, broken);
@@ -124,7 +124,7 @@ public class WolfGameTest {
 			float damage = lost(helper, wolf, 10);
 			helper.assertTrue(Math.abs(damage - 4.76) < 0.01, Component.literal("11 armor cuts 10 damage by 52%: " + damage));
 			helper.assertValueEqual(plain.getDamageValue(), 2, Component.literal("a quarter of the damage wears the armor"));
-			helper.assertTrue(lost(helper, tough, 10) < damage, Component.literal("Tough and Reinforced"));
+			helper.assertTrue(lost(helper, reinforced, 10) < damage, Component.literal("Reinforced"));
 			helper.assertTrue(lost(helper, guarded, 10) < damage, Component.literal("Melee Protection"));
 			helper.assertValueEqual(lost(helper, bare, 10), 10f, Component.literal("broken armor"));
 			soft.hurtServer(helper.getLevel(), helper.getLevel().damageSources().fall(), 10);

@@ -160,6 +160,26 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
+	/** A soul raises the hit by its full value, even where rarity pulls the mob's damage toward a target. */
+	@GameTest
+	public void devouringRaisesTheHit(GameTestHelper helper) {
+		Zombie zombie = zombie(helper, Rarity.LEGENDARY, "devouring");
+		IronGolem golem = golem(helper);
+		var source = helper.getLevel().damageSources().mobAttack(zombie);
+		var damage = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+		float before = golem.getHealth();
+		golem.hurtServer(helper.getLevel(), source, (float) damage.getValue());
+		double plain = before - golem.getHealth();
+		helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 2, 2)).kill(helper.getLevel());
+		// a second golem, as the first is in its hurt cooldown
+		golem.discard();
+		golem = golem(helper);
+		before = golem.getHealth();
+		golem.hurtServer(helper.getLevel(), source, (float) damage.getValue());
+		close(helper, before - golem.getHealth(), plain * (1 + value("devouring")), "one soul");
+		helper.succeed();
+	}
+
 	private static void close(GameTestHelper helper, double actual, double expected, String message) {
 		helper.assertTrue(Math.abs(actual - expected) < 1e-3, Component.literal(message + ": " + actual + ", expected " + expected));
 	}

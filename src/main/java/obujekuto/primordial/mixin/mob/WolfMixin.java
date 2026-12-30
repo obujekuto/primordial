@@ -42,7 +42,7 @@ public abstract class WolfMixin extends TamableAnimal {
 		return getBodyArmorItem();
 	}
 
-	/** Wolf armor doesn't take hits whole: they go through armor points, toughness and protections as a player's do. */
+	/** Wolf armor doesn't take hits whole: they go through armor points and protections as a player's do. */
 	@ModifyReturnValue(method = "canArmorAbsorb", at = @At("RETURN"))
 	private boolean primordial$likePlayerArmor(boolean absorbs) {
 		return false;

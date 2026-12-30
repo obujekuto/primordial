@@ -13,7 +13,7 @@ Writes src/main/resources/data/primordial/defaults/:
   heat_sources.json      the Temperature sheet's Heat sources table: warmth and reach per block id
   patrols.json           the Patrols sheet's rules; patrol_members.json its "Who joins" table
   damage_targets.json    the Mob damage sheet: the hits mobs are evened out toward as they get rarer
-  armor.json             the ARMOR REBALANCE sheet: armor, toughness and durability per armor piece
+  armor.json             the ARMOR REBALANCE sheet: armor and durability per armor piece
   enchantability.json    the ARMOR REBALANCE sheet, the Enchantability table: per item
   vanilla_enchants.json  the Item modifiers sheet's versions of vanilla enchantments: its rows of Type Vanilla
   mob_modifiers.json     every row of the Mob modifiers sheet; mob columns are entity ids (Cave Spider -> cave_spider),
@@ -279,23 +279,22 @@ def export_chest_danger():
 
 
 def export_armor():
-    """ARMOR REBALANCE sheet, the table of pieces (columns A-E): armor, toughness and durability per piece."""
+    """ARMOR REBALANCE sheet, the table of pieces (columns A-D): armor and durability per piece."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
     stats = {}
-    for material, piece, armor, toughness, durability in sheet.iter_rows(min_row=5, max_col=5, values_only=True):
+    for material, piece, armor, durability in sheet.iter_rows(min_row=5, max_col=4, values_only=True):
         if not material:
             break
-        stats[f"minecraft:{material.lower()}_{piece.lower()}"] = {"armor": convert(armor, None), "toughness": convert(toughness, None),
-                                                                  "durability": int(durability)}
+        stats[f"minecraft:{material.lower()}_{piece.lower()}"] = {"armor": convert(armor, None), "durability": int(durability)}
     write(OUT / "armor.json", stats)
     print(f"Exported armor for {len(stats)} items")
 
 
 def export_enchantability():
-    """ARMOR REBALANCE sheet, the Enchantability table (columns K-L): one value per kind of gear, written out per item."""
+    """ARMOR REBALANCE sheet, the Enchantability table (columns I-J): one value per kind of gear, written out per item."""
     sheet = openpyxl.load_workbook(SHEET, data_only=True)["ARMOR REBALANCE"]
     values = {}
-    for name, value in sheet.iter_rows(min_row=5, min_col=11, max_col=12, values_only=True):
+    for name, value in sheet.iter_rows(min_row=5, min_col=9, max_col=10, values_only=True):
         if not name:
             break
         if name.endswith(" Weapons and Tools"):

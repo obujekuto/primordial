@@ -56,12 +56,13 @@ public class GearEnchantmentGameTest {
 	}
 
 	@GameTest
-	public void toughAddsToArmorWithoutToughness(GameTestHelper helper) {
-		for (var item : new net.minecraft.world.item.Item[] {Items.LEATHER_CHESTPLATE, Items.COPPER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE, Items.IRON_CHESTPLATE}) {
-			ItemStack stack = TestItems.enchanted(helper, item, 10, "tough");
+	public void nothingHasToughness(GameTestHelper helper) {
+		for (var item : new net.minecraft.world.item.Item[] {Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE, Items.DIAMOND_HORSE_ARMOR, Items.NETHERITE_HORSE_ARMOR}) {
+			ItemStack stack = new ItemStack(item);
 			obujekuto.primordial.item.GearStats.apply(stack);
-			double toughness = stack.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, 0, net.minecraft.world.entity.EquipmentSlot.CHEST);
-			helper.assertTrue(Math.abs(toughness - 2) < 1e-6, item + " toughness " + toughness);
+			var modifiers = stack.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers();
+			helper.assertTrue(modifiers.stream().noneMatch(entry -> entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS))
+					&& modifiers.stream().anyMatch(entry -> entry.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)), item + " " + modifiers);
 		}
 		helper.succeed();
 	}
