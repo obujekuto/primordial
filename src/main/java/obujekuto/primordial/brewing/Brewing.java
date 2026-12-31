@@ -40,7 +40,7 @@ public final class Brewing {
 
 	/** Items the ingredient slot takes. An unknown id in potions.json is air, which it can't. */
 	public static Stream<Item> ingredients() {
-		return Stream.of(UPGRADES.stream(), containers(),
+		return Stream.of(UPGRADES.stream(), Stream.of(Items.FEATHER), containers(),
 				PrimordialConfig.get().potions().values().stream().map(values -> BuiltInRegistries.ITEM.getValue(Identifier.parse(values.ingredient()))))
 				.flatMap(items -> items).filter(item -> item != Items.AIR).distinct();
 	}
@@ -89,12 +89,15 @@ public final class Brewing {
 			return bottle.is(Items.POTION) ? new Result(convert(bottle, Items.SPLASH_POTION), 0) : Result.NONE;
 		}
 		if (ingredient == Items.DRAGON_BREATH) {
-			return bottle.is(Items.SPLASH_POTION) ? new Result(convert(bottle, Items.LINGERING_POTION), 0) : Result.NONE;
+			return bottle.is(Items.SPLASH_POTION) && !PotionItems.isSilence(bottle) ? new Result(convert(bottle, Items.LINGERING_POTION), 0) : Result.NONE;
 		}
 		PotionContents contents = PotionItems.contents(bottle);
 		List<Dose> doses = PotionItems.doses(bottle);
 		if (!contents.is(Potions.WATER) && doses.size() != 1) {
 			return Result.NONE;
+		}
+		if (ingredient == Items.FEATHER) {
+			return contents.is(Potions.WATER) && !bottle.is(Items.LINGERING_POTION) ? new Result(PotionItems.silence(bottle.getItem()), 0) : Result.NONE;
 		}
 		String from = contents.is(Potions.WATER) ? "water" : doses.getFirst().kind().id;
 		String id = BuiltInRegistries.ITEM.getKey(ingredient).toString();
@@ -125,6 +128,7 @@ public final class Brewing {
 	private static ItemStack convert(ItemStack bottle, Item container) {
 		List<Dose> doses = PotionItems.doses(bottle);
 		return !doses.isEmpty() ? PotionItems.of(container, doses)
+				: PotionItems.isSilence(bottle) ? PotionItems.silence(container)
 				: PotionItems.isStrange(bottle) ? PotionItems.strange(container, PotionItems.contents(bottle).customEffects()) : bottle.transmuteCopy(container, 1);
 	}
 }

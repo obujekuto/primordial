@@ -291,7 +291,7 @@ public class BrewingGameTest {
 	@GameTest
 	public void slotsTakeWhatBrews(GameTestHelper helper) {
 		var recipes = helper.getLevel().recipeAccess();
-		for (Item item : List.of(Items.POTION, Items.SPLASH_POTION, Items.POPPED_CHORUS_FRUIT, Items.ECHO_SHARD, Items.GOLDEN_APPLE, Items.RABBIT_HIDE)) {
+		for (Item item : List.of(Items.POTION, Items.SPLASH_POTION, Items.POPPED_CHORUS_FRUIT, Items.ECHO_SHARD, Items.GOLDEN_APPLE, Items.RABBIT_HIDE, Items.FEATHER)) {
 			helper.assertTrue(recipes.propertySet(RecipePropertySet.BREWING_REAGENTS).test(new ItemStack(item)), Component.literal(item + " is an ingredient"));
 		}
 		BrewingStandBlockEntity stand = stand(helper, ItemStack.EMPTY, ItemStack.EMPTY, false);
@@ -370,6 +370,66 @@ public class BrewingGameTest {
 		}
 		helper.assertTrue(items[1] > items[0] * 1.5, Component.literal(items[0] + " stacks, " + items[1] + " with Luck"));
 		player.getAttribute(Attributes.LUCK).setBaseValue(0);
+		helper.succeed();
+	}
+
+	private static void splash(GameTestHelper helper, ItemStack potion, BlockPos at) {
+		var pos = net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(at));
+		var thrown = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion(helper.getLevel(), pos.x, pos.y, pos.z, potion);
+		thrown.setDeltaMovement(0, -2, 0);
+		helper.getLevel().addFreshEntity(thrown);
+		for (int i = 0; i < 20 && !thrown.isRemoved(); i++) {
+			thrown.tick();
+		}
+		helper.assertTrue(thrown.isRemoved(), Component.literal("the potion broke"));
+	}
+
+	@GameTest
+	public void silenceBrewsAndSplashes(GameTestHelper helper) {
+		ItemStack drinkable = plan(water(), new ItemStack(Items.FEATHER)).results().getFirst();
+		helper.assertValueEqual(drinkable.getHoverName().getString(), "Potion of Silence", Component.literal("name"));
+		ItemStack silence = plan(drinkable, new ItemStack(Items.GUNPOWDER)).results().getFirst();
+		ItemStack splashWater = PotionContents.createItemStack(Items.SPLASH_POTION, Potions.WATER);
+		helper.assertTrue(ItemStack.isSameItemSameComponents(silence, plan(splashWater, new ItemStack(Items.FEATHER)).results().getFirst()), Component.literal("both ways stack"));
+		helper.assertTrue(plan(silence, new ItemStack(Items.DRAGON_BREATH)) == null, Component.literal("no lingering one"));
+		helper.assertTrue(plan(potion(PotionKind.SWIFTNESS, 1, 0), drinkable) == null, Component.literal("doesn't mix"));
+
+		BlockPos middle = new BlockPos(3, 2, 3);
+		helper.setBlock(middle.below(), Blocks.STONE);
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, middle.east());
+		splash(helper, silence, middle);
+		helper.assertTrue(pig.isSilent(), Component.literal("silenced"));
+		splash(helper, splashWater, middle);
+		helper.assertFalse(pig.isSilent(), Component.literal("water brings the sounds back"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void splashInvisibilityHidesDecorations(GameTestHelper helper) {
+		BlockPos middle = new BlockPos(3, 2, 3);
+		helper.setBlock(middle.below(), Blocks.STONE);
+		helper.setBlock(middle.north(2), Blocks.STONE);
+		var stand = helper.spawn(EntityTypes.ARMOR_STAND, middle.east());
+		var frame = new net.minecraft.world.entity.decoration.ItemFrame(helper.getLevel(), helper.absolutePos(middle.north()), net.minecraft.core.Direction.SOUTH);
+		helper.getLevel().addFreshEntity(frame);
+		splash(helper, PotionItems.of(Items.SPLASH_POTION, List.of(new Dose(PotionKind.SWIFTNESS, 1, 0))), middle);
+		helper.assertFalse(stand.isInvisible() || frame.isInvisible(), Component.literal("only Invisibility hides"));
+		splash(helper, PotionItems.of(Items.SPLASH_POTION, List.of(new Dose(PotionKind.INVISIBILITY, 1, 0))), middle);
+		helper.assertTrue(stand.isInvisible() && frame.isInvisible(), Component.literal("hidden"));
+
+		ServerPlayer player = player(helper);
+		for (int hit = 0; hit < 2; hit++) {
+			stand.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+		}
+		helper.assertTrue(stand.isRemoved(), Component.literal("a hidden armor stand still breaks"));
+		var command = helper.spawn(EntityTypes.ARMOR_STAND, middle.west());
+		command.setInvisible(true);
+		for (int hit = 0; hit < 2; hit++) {
+			command.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+		}
+		helper.assertFalse(command.isRemoved(), Component.literal("one hidden by a command doesn't"));
+		command.discard();
+		frame.discard();
 		helper.succeed();
 	}
 

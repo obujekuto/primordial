@@ -129,7 +129,7 @@ public final class Advancements {
 			return;
 		}
 		List<Dose> doses = PotionItems.doses(bottle);
-		if (!doses.isEmpty()) {
+		if (!doses.isEmpty() || PotionItems.isSilence(bottle)) {
 			grant(player, "brewing/first");
 		}
 		if (doses.stream().anyMatch(dose -> dose.step() == 3)) {

@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"brewing.AbsorptionMobEffectMixin",
+		"brewing.ArmorStandMixin",
 		"brewing.ArrowMixin",
 		"brewing.AttributeTemplateMixin",
 		"brewing.BeaconMixin",
@@ -20,6 +21,7 @@
 		"brewing.RecipeManagerMixin",
 		"brewing.RegenerationMobEffectMixin",
 		"brewing.SaturationMixin",
+		"brewing.ThrownPotionMixin",
 		"enchanting.AnvilMenuMixin",
 		"enchanting.DataComponentMapBuilderAccessor",
 		"enchanting.EnchantingTableBlockMixin",

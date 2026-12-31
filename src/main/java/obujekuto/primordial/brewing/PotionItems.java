@@ -35,8 +35,12 @@ import obujekuto.primordial.rarity.Rarity;
  * stack with brewed ones. A vanilla client's own potion tooltip shows vanilla strengths, so it is hidden and written as lore.
  */
 public final class PotionItems {
+	/** On armor stands that a splash of Invisibility hid. */
+	public static final String HIDDEN_TAG = "primordial.hidden";
 	private static final String STRANGE = "strange_potion";
 	private static final int STRANGE_COLOR = 0x5A5A6E;
+	private static final String SILENCE = "potion_of_silence";
+	private static final int SILENCE_COLOR = 0xE8DCC0;
 	/** Effects only Strange Potions have, with the seconds they last. */
 	private static final Map<Holder<MobEffect>, Integer> STRANGE_ONLY = Map.of(MobEffects.LEVITATION, 10, MobEffects.GLOWING, 60,
 			MobEffects.BLINDNESS, 15, MobEffects.NAUSEA, 15, MobEffects.HEALTH_BOOST, 240, MobEffects.RESISTANCE, 60);
@@ -63,6 +67,10 @@ public final class PotionItems {
 
 	public static boolean isStrange(ItemStack stack) {
 		return ItemData.get(stack).flatMap(ItemData::marker).filter(STRANGE::equals).isPresent();
+	}
+
+	public static boolean isSilence(ItemStack stack) {
+		return ItemData.get(stack).flatMap(ItemData::marker).filter(SILENCE::equals).isPresent();
 	}
 
 	public static ItemStack of(Item item, List<Dose> doses) {
@@ -168,11 +176,25 @@ public final class PotionItems {
 	}
 
 	static ItemStack strange(Item item, List<MobEffectInstance> effects) {
+		return marked(item, STRANGE, STRANGE_COLOR, effects,
+				item == Items.SPLASH_POTION ? "Strange Splash Potion" : item == Items.LINGERING_POTION ? "Strange Lingering Potion" : "Strange Potion");
+	}
+
+	/** Has no effect of its own, as vanilla has none for it: the splash silences mobs ({@code ThrownPotionMixin}). */
+	public static ItemStack silence(Item item) {
+		ItemStack stack = marked(item, SILENCE, SILENCE_COLOR, List.of(), item == Items.SPLASH_POTION ? "Splash Potion of Silence" : "Potion of Silence");
+		if (item == Items.SPLASH_POTION) {
+			stack.set(DataComponents.LORE, new ItemLore(List.of(plain(Component.literal("Silences mobs"), ChatFormatting.BLUE))));
+		}
+		return stack;
+	}
+
+	private static ItemStack marked(Item item, String marker, int color, List<MobEffectInstance> effects, String name) {
 		ItemStack stack = new ItemStack(item);
-		stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(STRANGE_COLOR), effects, Optional.empty()));
+		stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.empty(), Optional.of(color), effects, Optional.empty()));
 		stack.set(DataComponents.MAX_STACK_SIZE, PrimordialConfig.get().brewing().potionStack());
-		ItemData.set(stack, new ItemData(Rarity.COMMON, false, Optional.of(STRANGE)));
-		name(stack, item == Items.SPLASH_POTION ? "Strange Splash Potion" : item == Items.LINGERING_POTION ? "Strange Lingering Potion" : "Strange Potion");
+		ItemData.set(stack, new ItemData(Rarity.COMMON, false, Optional.of(marker)));
+		name(stack, name);
 		hideContents(stack);
 		return stack;
 	}

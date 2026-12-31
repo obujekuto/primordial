@@ -1339,6 +1339,13 @@ The strengths are set on the effects themselves (`EffectStrengths`), so beacons,
 
 Nether wart makes rank II and popped chorus fruit rank III. Gunpowder and dragon's breath work as in vanilla, on mixes too. The stand takes 60 s without fuel and 6 s with blaze powder, which lasts 20 brews. Potions and water bottles stack to 16. Potions from loot, witches, piglins and traders become the closest of ours, so they stack with brewed ones.
 
+### Lasting splashes
+
+These last until undone, within the usual splash range and at any distance in it.
+
+- **Silence:** a feather in a drinkable or splash water bottle. The splash mutes every mob it reaches (vanilla's `Silent`), with a puff of smoke; a splash water bottle undoes it, with notes. Vanilla has no effect for it and a new one would keep vanilla clients out, so the bottle is only marked: no duration, ranks, mixing or lingering version, and drinking it does nothing.
+- **Invisibility:** any splash potion with it, mixes too, makes armor stands and item frames invisible until they are broken. Worn armor and framed items stay visible. Vanilla's invisible armor stands can't be broken; ones hidden by a potion can (tag `primordial.hidden`), those from commands still can't.
+
 ### Unstable brews
 
 | Brew | Chance to fail |
