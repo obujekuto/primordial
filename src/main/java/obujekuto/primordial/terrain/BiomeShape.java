@@ -20,17 +20,19 @@ import net.minecraft.world.level.levelgen.densityfunction.ScopedDensityBuffer;
  *
  * @param height the ground, in blocks
  * @param broadHeight the ground with small bumps smoothed out
- * @param baseHeight see {@link BetaLand}; low far out at sea
+ * @param baseHeight see {@link BetaLand}
  * @param sea see {@link SeaSize}
+ * @param mushroomIsland see {@link MushroomIsland}
  */
 public record BiomeShape(Output output, DensityFunction height, DensityFunction broadHeight, DensityFunction baseHeight, DensityFunction sea,
-		DensityFunction continents, DensityFunction erosion, DensityFunction ridges) implements DensityFunction {
+		DensityFunction mushroomIsland, DensityFunction continents, DensityFunction erosion, DensityFunction ridges) implements DensityFunction {
 	public static final MapCodec<BiomeShape> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Output.CODEC.fieldOf("output").forGetter(BiomeShape::output),
 			DensityFunction.CODEC.fieldOf("height").forGetter(BiomeShape::height),
 			DensityFunction.CODEC.fieldOf("broad_height").forGetter(BiomeShape::broadHeight),
 			DensityFunction.CODEC.fieldOf("base_height").forGetter(BiomeShape::baseHeight),
 			DensityFunction.CODEC.fieldOf("sea").forGetter(BiomeShape::sea),
+			DensityFunction.CODEC.fieldOf("mushroom_island").forGetter(BiomeShape::mushroomIsland),
 			DensityFunction.CODEC.fieldOf("continents").forGetter(BiomeShape::continents),
 			DensityFunction.CODEC.fieldOf("erosion").forGetter(BiomeShape::erosion),
 			DensityFunction.CODEC.fieldOf("ridges").forGetter(BiomeShape::ridges)
@@ -53,7 +55,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 
 	/** Values from vanilla's biome table: coasts are below -0.11 continents, peaks at 0.67 ridges, flat land at high erosion. */
 	private record Shape(float continents, float erosion, float ridges) {
-		static Shape of(float height, float broadHeight, float baseHeight, float sea, float continents, float erosion, float ridges) {
+		static Shape of(float height, float broadHeight, float baseHeight, float sea, boolean mushroomIsland, float continents, float erosion, float ridges) {
 			float side = Math.signum(ridges);
 			if (height < 62) {
 				if (sea < 0.5F) {
@@ -61,8 +63,8 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 				}
 				return new Shape(sea < 0.65F ? -0.3F : -0.6F, erosion, ridges); // ocean, deep in the middle
 			}
-			if (baseHeight < 56.2F && sea >= 0.5F) {
-				return new Shape(-1.1F, erosion, ridges); // mushroom island
+			if (mushroomIsland) {
+				return new Shape(-1.1F, erosion, ridges);
 			}
 			float inland = Math.max(continents < 0 ? continents * -0.7F : continents, 0.04F);
 			if (broadHeight >= 97) {
@@ -104,7 +106,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 	@Override
 	public DensitySampler compileSampler(CompileContext context) {
 		return new Sampler(this, height.compileSampler(context), broadHeight.compileSampler(context), baseHeight.compileSampler(context), sea.compileSampler(context),
-				continents.compileSampler(context), erosion.compileSampler(context), ridges.compileSampler(context));
+				mushroomIsland.compileSampler(context), continents.compileSampler(context), erosion.compileSampler(context), ridges.compileSampler(context));
 	}
 
 	@Override
@@ -121,7 +123,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 	@Override
 	public DensityFunction rewriteChildren(DfRewriteRule rule) {
 		return new BiomeShape(output, rule.rewrite(height), rule.rewrite(broadHeight), rule.rewrite(baseHeight), rule.rewrite(sea),
-				rule.rewrite(continents), rule.rewrite(erosion), rule.rewrite(ridges));
+				rule.rewrite(mushroomIsland), rule.rewrite(continents), rule.rewrite(erosion), rule.rewrite(ridges));
 	}
 
 	@Override
@@ -130,7 +132,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 	}
 
 	private record Sampler(BiomeShape function, DensitySampler height, DensitySampler broadHeight, DensitySampler baseHeight, DensitySampler sea,
-			DensitySampler continents, DensitySampler erosion, DensitySampler ridges) implements DensitySampler {
+			DensitySampler mushroomIsland, DensitySampler continents, DensitySampler erosion, DensitySampler ridges) implements DensitySampler {
 		@Override
 		public void sampleVolume(SamplerContext context, DensityBuffer buffer, DensityVolume volume) {
 			DensityVolume flat = new DensityVolume(volume.sizeX(), 1, volume.sizeZ(), volume.minBlockX(), 0, volume.minBlockZ(),
@@ -139,6 +141,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 					ScopedDensityBuffer broadHeights = context.acquireBuffer(flat);
 					ScopedDensityBuffer baseHeights = context.acquireBuffer(flat);
 					ScopedDensityBuffer seas = context.acquireBuffer(flat);
+					ScopedDensityBuffer islands = context.acquireBuffer(flat);
 					ScopedDensityBuffer continentses = context.acquireBuffer(flat);
 					ScopedDensityBuffer erosions = context.acquireBuffer(flat);
 					ScopedDensityBuffer ridgeses = context.acquireBuffer(flat)) {
@@ -146,13 +149,14 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 				broadHeight.sampleVolume(context, broadHeights, flat);
 				baseHeight.sampleVolume(context, baseHeights, flat);
 				sea.sampleVolume(context, seas, flat);
+				mushroomIsland.sampleVolume(context, islands, flat);
 				continents.sampleVolume(context, continentses, flat);
 				erosion.sampleVolume(context, erosions, flat);
 				ridges.sampleVolume(context, ridgeses, flat);
 				int index = 0;
 				for (int column = 0; column < flat.size(); column++) {
 					Shape shape = Shape.of(heights.get(column), broadHeights.get(column), baseHeights.get(column), seas.get(column),
-							continentses.get(column), erosions.get(column), ridgeses.get(column));
+							islands.get(column) == 1, continentses.get(column), erosions.get(column), ridgeses.get(column));
 					for (int y = 0; y < volume.sizeY(); y++) {
 						buffer.set(index++, function.value(shape, heights.get(column), erosions.get(column), volume.blockY(y)));
 					}
@@ -165,7 +169,7 @@ public record BiomeShape(Output output, DensityFunction height, DensityFunction 
 			float ground = height.sampleValue(context, blockX, 0, blockZ);
 			float eroded = erosion.sampleValue(context, blockX, 0, blockZ);
 			Shape shape = Shape.of(ground, broadHeight.sampleValue(context, blockX, 0, blockZ), baseHeight.sampleValue(context, blockX, 0, blockZ),
-					sea.sampleValue(context, blockX, 0, blockZ),
+					sea.sampleValue(context, blockX, 0, blockZ), mushroomIsland.sampleValue(context, blockX, 0, blockZ) == 1,
 					continents.sampleValue(context, blockX, 0, blockZ), eroded, ridges.sampleValue(context, blockX, 0, blockZ));
 			return function.value(shape, ground, eroded, blockY);
 		}

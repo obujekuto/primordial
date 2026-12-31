@@ -1382,6 +1382,7 @@ The Overworld has the hills and caves of Beta 1.7.3 above Y 0 and today's caves,
 - **Caves.** Beta's caves run from the surface down to Y 0. Today's caves, with their biomes, water and lava, close between Y 24 and Y 8.
 - **Biomes** come from vanilla's own table and climate. Primordial only tells it how high, how hilly and how far from the sea the land is (`BiomeShape`): oceans lie in large seas, beaches on the shore, plateaus and windswept hills on high ground, slopes and peaks on the highest. Beta had no rivers, so small water gets the river biome, or frozen river in the cold.
 - **Oceans** need a sea about 600 blocks wide or more (`SeaSize`). Bays next to it count too, but lakes, straits and small seas don't. Oceans cover about 12% of the world, and one is usually within 500 blocks of the middle of the world. Warm oceans, with coral, can be over 4,000 blocks away.
+- **Mushroom Fields** cover whole islands in large seas (`MushroomIsland`), with more than about 24 blocks of water between them and other land. They never share land with another biome. The nearest is usually 1,500 to 4,500 blocks from the middle of the world.
 - **Structures** on land generate about as often as in vanilla. Ocean Monuments, shipwrecks and ocean ruins are about half as common or less, because there is less ocean. An Ocean Monument moves up to 5 chunks to find room, and only generates where the sea floor is at least 16 blocks below the surface all around it.
 - **Speed.** New chunks take as long as vanilla's.
 

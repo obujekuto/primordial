@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -153,6 +154,37 @@ public class TerrainGameTest {
 		var biomes = beta.getBiomeSource().createCachingResolver(state);
 		helper.assertTrue(biomes.getNoiseBiome(-750 >> 2, 15, -700 >> 2).is(BiomeTags.IS_DEEP_OCEAN), Component.literal("large sea is deep ocean"));
 		helper.assertTrue(biomes.getNoiseBiome(-1600 >> 2, 15, -1650 >> 2).is(BiomeTags.IS_RIVER), Component.literal("small bay is river"));
+		helper.succeed();
+	}
+
+	/** Looks around an island in seed 7 whose sea also has mainland coasts. */
+	@GameTest
+	public void mushroomFieldsAreWholeIslands(GameTestHelper helper) {
+		var registries = helper.getLevel().registryAccess();
+		var beta = BetaTerrain.generator(vanilla(helper), registries);
+		var state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 7, beta, HEIGHT);
+		var biomes = beta.getBiomeSource().createCachingResolver(state);
+		var height = state.samplersWithContext(SamplerContext.builder().enableCaches().build());
+		var ground = registries.lookupOrThrow(Registries.DENSITY_FUNCTION).getValue(Primordial.id("beta/height"));
+		int size = 140;
+		boolean[][] land = new boolean[size][size];
+		boolean[][] mushroom = new boolean[size][size];
+		int fields = 0;
+		for (int x = 0; x < size; x++) {
+			for (int z = 0; z < size; z++) {
+				int blockX = 3600 + x * 8;
+				int blockZ = 200 + z * 8;
+				land[x][z] = height.sampleValue(ground, blockX, 0, blockZ) >= 62;
+				mushroom[x][z] = biomes.getNoiseBiome(blockX >> 2, 15, blockZ >> 2).is(Biomes.MUSHROOM_FIELDS);
+				fields += mushroom[x][z] ? 1 : 0;
+				for (int[] near : new int[][] {{x - 1, z}, {x, z - 1}}) {
+					if (near[0] >= 0 && near[1] >= 0 && land[x][z] && land[near[0]][near[1]]) {
+						helper.assertTrue(mushroom[x][z] == mushroom[near[0]][near[1]], Component.literal("mushroom fields border other land at " + blockX + ", " + blockZ));
+					}
+				}
+			}
+		}
+		helper.assertTrue(fields > 0, Component.literal("no mushroom fields"));
 		helper.succeed();
 	}
 

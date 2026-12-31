@@ -19,12 +19,20 @@ record ColumnCache(int spacing, Known[] known) {
 	}
 
 	float get(int blockX, int blockZ, Source source) {
-		int slot = Math.floorDiv(blockX, spacing) & 255 | (Math.floorDiv(blockZ, spacing) & 255) << 8;
-		Known found = known[slot];
+		Known found = known[slot(blockX, blockZ)];
 		if (found == null || found.blockX != blockX || found.blockZ != blockZ) {
-			found = new Known(blockX, blockZ, source.at(blockX, blockZ));
-			known[slot] = found;
+			float value = source.at(blockX, blockZ);
+			put(blockX, blockZ, value);
+			return value;
 		}
 		return found.value;
+	}
+
+	void put(int blockX, int blockZ, float value) {
+		known[slot(blockX, blockZ)] = new Known(blockX, blockZ, value);
+	}
+
+	private int slot(int blockX, int blockZ) {
+		return Math.floorDiv(blockX, spacing) & 255 | (Math.floorDiv(blockZ, spacing) & 255) << 8;
 	}
 }

@@ -7,6 +7,7 @@
     "broad_height": "primordial:beta/broad_height",
     "base_height": "primordial:beta/base_height",
     "sea": "primordial:beta/sea",
+    "mushroom_island": "primordial:beta/mushroom_island",
     "continents": "minecraft:overworld/continents",
     "erosion": "minecraft:overworld/erosion",
     "ridges": "minecraft:overworld/ridges"

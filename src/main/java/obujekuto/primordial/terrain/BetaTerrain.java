@@ -53,6 +53,7 @@ public final class BetaTerrain {
 		register("surface_height", SurfaceHeight.CODEC);
 		register("sea_size", SeaSize.CODEC);
 		register("deep_sea", DeepSea.CODEC);
+		register("mushroom_island", MushroomIsland.CODEC);
 		register("biome_shape", BiomeShape.CODEC);
 	}
 
