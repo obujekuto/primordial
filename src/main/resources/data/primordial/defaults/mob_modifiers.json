@@ -1659,6 +1659,34 @@
 		"weight": 6,
 		"from_danger": 0.25
 	},
+	"hailing": {
+		"name": "Hailing",
+		"description": "Throws ice balls while walking toward you",
+		"value": 1.5,
+		"unit": "seconds between throws",
+		"enabled": true,
+		"mobs": [
+			"zombie",
+			"husk",
+			"drowned",
+			"zombie_villager",
+			"wither_skeleton",
+			"zoglin",
+			"spider",
+			"cave_spider",
+			"slime",
+			"vindicator",
+			"ravager",
+			"piglin",
+			"piglin_brute",
+			"zombified_piglin",
+			"hoglin",
+			"enderman",
+			"killer_bunny"
+		],
+		"weight": 8,
+		"from_danger": 0.25
+	},
 	"healer": {
 		"name": "Healer",
 		"description": "When hurt, heals nearby mobs",

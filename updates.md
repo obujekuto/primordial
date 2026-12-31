@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with a sword of wood to
+  diamond, Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
 - **Brewing and grindstone advancements (2026-12-31):** a fourth tab for brewing, one advancement for the grindstone, and the grindstone's title says what
   its slots do (coredoc sections 7 and 19).
 - **Food balance redone (2026-12-30):** every food has a hunger and a saturation on the Food sheet, set by effort, stack size and

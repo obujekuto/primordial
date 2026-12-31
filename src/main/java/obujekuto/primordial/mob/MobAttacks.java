@@ -68,7 +68,7 @@ import obujekuto.primordial.core.data.PrimordialData;
  */
 public final class MobAttacks {
 	/** On fangs, projectiles and clouds these attacks made. Entity tags are saved with the entity. */
-	private static final String ATTACK_TAG = "primordial_attack";
+	static final String ATTACK_TAG = "primordial_attack";
 	/** On called vexes: they drop nothing, give no XP and don't tire the area. */
 	private static final String SUMMON_TAG = "primordial_summon";
 

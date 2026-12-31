@@ -20,10 +20,10 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds Beta 1.7.3 hills,
 
 ### [Mobs](https://github.com/obujekuto/primordial/wiki/Mobs)
 
-- **[Rarity](https://github.com/obujekuto/primordial/wiki/Rarity).** Monsters can be Common, Uncommon, Rare, Epic or Legendary, with more health and damage and up to six of [60 modifiers](https://github.com/obujekuto/primordial/wiki/Mob-modifiers). For example, they can teleport, call lightning or use the Warden's sonic boom.
+- **[Rarity](https://github.com/obujekuto/primordial/wiki/Rarity).** Monsters can be Common, Uncommon, Rare, Epic or Legendary, with more health and damage and up to six of [61 modifiers](https://github.com/obujekuto/primordial/wiki/Mob-modifiers). For example, they can teleport, call lightning or use the Warden's sonic boom.
 - **[Legendary mobs](https://github.com/obujekuto/primordial/wiki/Legendary-mobs)** have a boss bar and a name of their own, like **Gorefang, the Hollow Maw**, and always drop a book with a rank X enchantment. All of them are dangerous, even Zombies. The Ender Dragon, Wither and Warden are always Legendary and have more health.
 - **[Dogs](https://github.com/obujekuto/primordial/wiki/Wolves)** follow their owner over any distance and through portals, and their armor can be enchanted.
-- **[Mob changes](https://github.com/obujekuto/primordial/wiki/Mob-changes).** Patrols can have every kind of illager, some wither skeletons have bows, phantoms spawn at night like other monsters, and endermen leave blocks alone. Rare and stronger mobs do not pick up lost gear. Killing many mobs in one place gives less and less experience.
+- **[Mob changes](https://github.com/obujekuto/primordial/wiki/Mob-changes).** Patrols can have every kind of illager, a few wither skeletons have bows and a few skeletons have swords, phantoms spawn at night like other monsters, and endermen leave blocks alone. Rare and stronger mobs do not pick up lost gear. Killing many mobs in one place gives less and less experience.
 
 ### [Items](https://github.com/obujekuto/primordial/wiki/Items)
 

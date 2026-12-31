@@ -16,7 +16,8 @@
 	"anvil_never_too_expensive": true,
 	"killer_bunny_chance": 0.01,
 	"killer_bunny_min_danger": 0.25,
-	"wither_skeleton_bow_chance": 0.05,
+	"wither_skeleton_bow_chance": 0.02,
+	"skeleton_sword_chance": 0.02,
 	"dogs_keep_up": true,
 	"dog_armor_mending": true,
 	"beta_terrain": true

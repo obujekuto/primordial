@@ -16,6 +16,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -125,7 +126,7 @@ public final class MobModifiers {
 	public static MobData roll(Mob mob, double danger, Rarity rarity) {
 		var config = PrimordialConfig.get();
 		String path = EntityType.getKey(mob.getType()).getPath();
-		String type = KillerBunny.is(mob) ? KillerBunny.MODIFIER_POOL : isWitherArcher(mob) ? "wither_skeleton_archer" : SAME_POOL.getOrDefault(path, path);
+		String type = KillerBunny.is(mob) ? KillerBunny.MODIFIER_POOL : isWitherArcher(mob) ? "wither_skeleton_archer" : isSwordSkeleton(mob) ? "zombie" : SAME_POOL.getOrDefault(path, path);
 		ThreadLocalRandom random = ThreadLocalRandom.current();
 		int slots = rarity.rollCount(random);
 		// the main element comes first, so it hits in full; Rare and Epic mobs may carry a second
@@ -140,7 +141,9 @@ public final class MobModifiers {
 		}
 		// elements take the rarity's modifier slots, except one the mob's kind always has: that is part of what it is
 		int elements = (int) modifiers.stream().filter(id -> !id.equals(INNATE.get(path))).count();
-		List<MobModifier> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())).toList();
+		List<MobModifier> pool = config.mobModifiers().values().stream().filter(modifier -> !ELEMENTS.contains(modifier.id())
+				// it already throws ice balls
+				&& !(modifier.id().equals("hailing") && mob.getType() == EntityTypes.FROSTBITE)).toList();
 		List<String> others = ModifierRolls.roll(pool, type, Math.max(0, slots - elements), danger, random);
 		modifiers.addAll(others);
 		return new MobData(rarity.capped(Math.min(slots, elements + others.size())), modifiers);
@@ -305,6 +308,11 @@ public final class MobModifiers {
 	/** A Wither Skeleton with a bow: it rolls ranged modifiers, from its own column. */
 	public static boolean isWitherArcher(Mob mob) {
 		return mob.getType() == EntityTypes.WITHER_SKELETON && mob.getMainHandItem().is(Items.BOW);
+	}
+
+	/** A Skeleton with a sword: it fights like a zombie, so it rolls a zombie's modifiers. */
+	public static boolean isSwordSkeleton(Mob mob) {
+		return mob.getType() == EntityTypes.SKELETON && mob.getMainHandItem().is(ItemTags.SWORDS);
 	}
 
 	/** Whether the entity has the modifier. */

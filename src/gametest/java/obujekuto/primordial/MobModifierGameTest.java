@@ -75,6 +75,96 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
+	/** Some Skeletons spawn with a sword, of any material up to diamond, and roll a zombie's modifiers. */
+	@GameTest
+	public void skeletonsSpawnWithSwords(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+		int spawns = 6000;
+		var swords = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
+		for (int i = 0; i < spawns; i++) {
+			var skeleton = EntityTypes.SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+			skeleton.snapTo(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+			skeleton.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.EntitySpawnReason.NATURAL, null);
+			if (skeleton.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
+				continue;
+			}
+			helper.assertTrue(skeleton.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS), Component.literal("a bow or a sword"));
+			swords.merge(skeleton.getMainHandItem().getItem(), 1, Integer::sum);
+			List<String> modifiers = MobModifiers.roll(skeleton, 1, Rarity.LEGENDARY).modifiers();
+			for (String wrong : List.of("sharpshooter", "rapid", "volley")) {
+				helper.assertFalse(modifiers.contains(wrong), Component.literal(wrong + " on a swordsman"));
+			}
+		}
+		int total = swords.values().stream().mapToInt(Integer::intValue).sum();
+		double expected = spawns * obujekuto.primordial.core.config.PrimordialConfig.get().world().skeletonSwordChance();
+		helper.assertTrue(Math.abs(total - expected) < 6 * Math.sqrt(expected) + 1, Component.literal(total + " swords, expected about " + expected));
+		helper.assertTrue(swords.size() >= 3, Component.literal("several materials: " + swords));
+		helper.succeed();
+	}
+
+	/** A sword Skeleton walks up and hits; it doesn't keep its distance as archers do. */
+	@GameTest(maxTicks = 200)
+	public void swordSkeletonsFightUpClose(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+		}
+		var skeleton = helper.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 1));
+		skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+		skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 1));
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+		pig.setHealth(200);
+		skeleton.setTarget(pig);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(pig.getHealth() < 200, Component.literal("hit"));
+			helper.assertTrue(pig.getLastDamageSource().getDirectEntity() == skeleton, Component.literal("with the sword"));
+		});
+	}
+
+	/** Hailing throws ice balls from a distance and leaves bystanders alone; a Frostbite never rolls it. */
+	@GameTest(maxTicks = 200)
+	public void hailingThrowsIceBalls(GameTestHelper helper) {
+		var level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			helper.setBlock(new BlockPos(x, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+		}
+		var frostbite = EntityTypes.FROSTBITE.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+		Zombie plain = EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+		boolean rolled = false;
+		for (int i = 0; i < 2000; i++) {
+			helper.assertFalse(MobModifiers.roll(frostbite, 1, Rarity.LEGENDARY).modifiers().contains("hailing"), Component.literal("Hailing on a Frostbite"));
+			rolled |= MobModifiers.roll(plain, 1, Rarity.LEGENDARY).modifiers().contains("hailing");
+		}
+		helper.assertTrue(rolled, Component.literal("zombies roll Hailing"));
+
+		Zombie zombie = zombie(helper, Rarity.EPIC, "hailing", "launching");
+		zombie.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.FIRE_RESISTANCE, 1000));
+		zombie.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0);
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 1));
+		pig.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+		pig.setHealth(200);
+		zombie.setTarget(pig);
+		double y = pig.getY();
+		helper.succeedWhen(() -> {
+			helper.assertTrue(pig.getHealth() < 200, Component.literal("hit"));
+			float hit = 200 - pig.getHealth();
+			helper.assertTrue(pig.getLastDamageSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall,
+					Component.literal("by an ice ball"));
+			helper.assertTrue(hit <= 4.5f, Component.literal("an ice ball's own damage, not an Epic's: " + hit));
+			helper.assertTrue(pig.getY() < y + 0.5, Component.literal("on-hit modifiers don't follow ice balls"));
+		});
+	}
+
+	@GameTest
+	public void iceMakesFourIceBalls(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var input = net.minecraft.world.item.crafting.CraftingInput.of(1, 1, List.of(net.minecraft.world.item.Items.ICE.getDefaultInstance()));
+		var result = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level).orElseThrow().value().assemble(input);
+		helper.assertTrue(result.is(net.minecraft.world.item.Items.ICE_BALL) && result.getCount() == 4, Component.literal("4 ice balls, got " + result));
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 200)
 	public void witherSkeletonArrowsBurnAndWither(GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {

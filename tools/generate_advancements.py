@@ -93,6 +93,7 @@ RECIPES = {
     "chainmail": ("minecraft:iron_nugget", [f"chainmail_{piece}" for piece in ("helmet", "chestplate", "leggings", "boots")]),
     "string": ("#minecraft:wool", ["string_from_wool"]),
     "ice": ("minecraft:packed_ice", ["ice_from_packed_ice"]),
+    "ice_balls_from_ice": ("minecraft:ice", ["ice_balls_from_ice"]),
     "packed_ice": ("minecraft:blue_ice", ["packed_ice_from_blue_ice"]),
     "quartz": ("minecraft:quartz_block", ["quartz_from_quartz_block"]),
     "leather": ("minecraft:rotten_flesh", ["leather_from_smelting_rotten_flesh"]),

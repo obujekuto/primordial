@@ -66,6 +66,7 @@
 		"loot.SingleItemRecipeMixin",
 		"loot.SmithingMenuMixin",
 		"loot.VillagerTradeMixin",
+		"mob.AbstractSkeletonMixin",
 		"mob.CreeperAccessor",
 		"mob.CreeperMixin",
 		"mob.DragonFireballMixin",

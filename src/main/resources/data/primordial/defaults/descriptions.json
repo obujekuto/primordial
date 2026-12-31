@@ -994,6 +994,11 @@
 			"unit": "%",
 			"notes": "Chance a Wither Skeleton spawns with a bow instead of a stone sword. Its arrows burn"
 		},
+		"skeleton_sword_chance": {
+			"name": "Skeleton sword chance",
+			"unit": "%",
+			"notes": "Chance a Skeleton spawns with a sword instead of a bow, wood to diamond. It then rolls modifiers from the Zombie column"
+		},
 		"dogs_keep_up": {
 			"name": "Dogs keep up with their owner",
 			"unit": "1 = yes",

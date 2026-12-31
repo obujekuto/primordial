@@ -24,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
@@ -96,6 +95,9 @@ public final class MobBehaviours {
 		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
 			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
 		}
+		if (MobModifiers.has(mob, "hailing") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof HailingGoal)) {
+			goals.addGoal(3, new HailingGoal(mob));
+		}
 		if (MobModifiers.has(mob, "charged") && mob instanceof Creeper creeper) {
 			creeper.getEntityData().set(CreeperAccessor.primordial$poweredData(), true);
 		}
@@ -139,8 +141,8 @@ public final class MobBehaviours {
 			Mob copy = (Mob) mob.getType().create(level, EntitySpawnReason.MOB_SUMMONED);
 			copy.snapTo(mob.getX() + mob.getRandom().nextInt(-2, 3), mob.getY(), mob.getZ() + mob.getRandom().nextInt(-2, 3), mob.getYRot(), 0);
 			copy.finalizeSpawn(level, level.getCurrentDifficultyAt(copy.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-			if (MobModifiers.isWitherArcher(mob)) {
-				copy.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+			if (MobModifiers.isWitherArcher(mob) || MobModifiers.isSwordSkeleton(mob)) {
+				copy.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(mob.getMainHandItem().getItem()));
 			}
 			MobRarity.assign(copy, MobData.COMMON);
 			copy.addTag(COPY_TAG);
