@@ -145,14 +145,15 @@ public class DangerGameTest {
 		return members;
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 1200)
 	public void patrolsFollowDanger(GameTestHelper helper) {
 		var level = helper.getLevel();
 		// far enough from world spawn to be fully wild
 		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1)).offset(6000, 0, 0);
 		level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
-		// entities load a little after the chunk
-		helper.startSequence().thenExecuteAfter(60, () -> patrolsFollowDanger(helper, pos))
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(pos)), Component.literal("entities load a little after the chunk")))
+				.thenExecute(() -> patrolsFollowDanger(helper, pos))
 				.thenExecute(() -> level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false)).thenSucceed();
 	}
 

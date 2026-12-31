@@ -96,6 +96,10 @@ public class ItemEffectGameTest {
 		ServerPlayer player = playerHolding(helper, TestItems.enchanted(helper, Items.IRON_AXE, TestItems.certain("beheading"), "beheading"));
 		for (var type : List.of(EntityTypes.CREEPER, EntityTypes.COW)) {
 			var mob = helper.spawnWithNoFreeWill(type, new BlockPos(1, 2, 1));
+			// a modifier could dodge the hit, and other tests' kills nearby tire the area
+			obujekuto.primordial.mob.MobRarity.assign(mob, obujekuto.primordial.core.data.MobData.COMMON);
+			mob.setHealth(mob.getMaxHealth());
+			helper.getLevel().getDataStorage().set(obujekuto.primordial.loot.AreaFatigue.TYPE, new obujekuto.primordial.loot.AreaFatigue());
 			mob.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		}
 		helper.assertItemEntityPresent(Items.CREEPER_HEAD);

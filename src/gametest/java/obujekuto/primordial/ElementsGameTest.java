@@ -124,6 +124,8 @@ public class ElementsGameTest {
 		var touching = target(helper, EntityTypes.CREEPER, 3, 3);
 		var cow = target(helper, EntityTypes.COW, 3, 3);
 		var away = target(helper, EntityTypes.CREEPER, 6, 6);
+		// the hit would throw it against the one further away in some worlds
+		first.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
 		first.hurtServer(level, player.damageSources().playerAttack(player), 10);
 		helper.runAfterDelay(40, () -> {
 			helper.assertTrue(first.isOnFire() && touching.isOnFire(), Component.literal("the touching creeper burns"));
@@ -292,6 +294,8 @@ public class ElementsGameTest {
 		var player = helper.makeMockServerPlayerInLevel();
 		var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 2, 1));
 		obujekuto.primordial.mob.MobRarity.assign(husk, obujekuto.primordial.core.data.MobData.COMMON);
+		// it may have spawned with a rarity and its extra health
+		husk.setHealth(husk.getMaxHealth());
 		husk.getAttribute(Attributes.ARMOR).setBaseValue(0);
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.enchant(enchantment(helper, Primordial.id("fire_aspect")), 10);

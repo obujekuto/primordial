@@ -198,15 +198,18 @@ public class WolfGameTest {
 		helper.succeed();
 	}
 
-	@GameTest(maxTicks = 300)
+	@GameTest(maxTicks = 1200)
 	public void dogsCatchUpFromUnloadedChunks(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		Wolf wolf = dog(helper, owner, ItemStack.EMPTY);
 		BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(3000, 100, 0);
 		// long enough away for chunks without a ticket to stop ticking, then somewhere to stand
 		owner.teleportTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
-		helper.runAfterDelay(120, () -> BlockPos.betweenClosed(far.offset(-4, -1, -4), far.offset(4, -1, 4))
-				.forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())));
+		// a real player's chunk ticks, a mock player's doesn't; until it does, a new block doesn't clear what vanilla's pathfinding remembers of its place
+		helper.getLevel().setChunkForced(far.getX() >> 4, far.getZ() >> 4, true);
+		helper.startSequence().thenIdle(120).thenWaitUntil(() -> helper.assertTrue(helper.getLevel().isPositionEntityTicking(far), Component.literal("the owner's chunk ticks")))
+				.thenExecute(() -> BlockPos.betweenClosed(far.offset(-4, -1, -4), far.offset(4, -1, 4))
+						.forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState())));
 		helper.onEachTick(() -> {
 			owner.setDeltaMovement(Vec3.ZERO);
 			owner.snapTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);

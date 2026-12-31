@@ -105,6 +105,8 @@ public class QuestGameTest {
 				Component.literal("lore " + book.get(DataComponents.LORE).lines()));
 
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 2));
+		// a modifier could dodge the hit
+		obujekuto.primordial.mob.MobRarity.assign(zombie, obujekuto.primordial.core.data.MobData.COMMON);
 		zombie.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
 		helper.assertValueEqual(QuestData.get(book).orElseThrow().progress(0), 1, Component.literal("a melee kill counts"));
 		Quests.progress(player, QuestTask.Type.KILL_MELEE, t -> true, 1000);

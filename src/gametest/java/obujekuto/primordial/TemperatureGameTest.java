@@ -227,6 +227,8 @@ public class TemperatureGameTest {
 		helper.assertTrue(player.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Primordial.id("temperature_speed")) != null
 				&& player.getAttribute(Attributes.BLOCK_BREAK_SPEED).getModifier(Primordial.id("temperature_mining")) != null, Component.literal("Hot slows"));
 		helper.assertFalse(player.hasEffect(MobEffects.DARKNESS), Component.literal("no Darkness between pulses"));
+		// it cooled a little since
+		setBody(player, 44);
 		player.tickCount = 400;
 		BodyTemperature.tick(player);
 		helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), Component.literal("a pulse of Darkness every 20 seconds"));
