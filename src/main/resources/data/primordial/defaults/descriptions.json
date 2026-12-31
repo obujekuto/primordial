@@ -997,7 +997,7 @@
 		"skeleton_sword_chance": {
 			"name": "Skeleton sword chance",
 			"unit": "%",
-			"notes": "Chance a Skeleton spawns with a sword instead of a bow, wood to diamond. It then rolls modifiers from the Zombie column"
+			"notes": "Chance a Skeleton spawns with an iron sword instead of a bow. It then rolls modifiers from the Zombie column"
 		},
 		"dogs_keep_up": {
 			"name": "Dogs keep up with their owner",

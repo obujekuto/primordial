@@ -15,8 +15,8 @@ Nothing open.
 
 ## Done
 
-- **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with a sword of wood to
-  diamond, Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
+- **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with an iron sword,
+  Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
 - **Shears and cauldrons (2026-12-31):** shears stop bamboo, saplings, crops and vines from growing, with sparks. A water cauldron turns concrete powder into
   concrete and dirt into mud (coredoc section 3).
 - **Potion of Silence and hidden decorations (2026-12-31):** a feather brews Silence, whose splash mutes mobs until a splash water bottle hits them. A splash of

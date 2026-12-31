@@ -75,13 +75,13 @@ public class MobModifierGameTest {
 		helper.succeed();
 	}
 
-	/** Some Skeletons spawn with a sword, of any material up to diamond, and roll a zombie's modifiers. */
+	/** Some Skeletons spawn with an iron sword, and roll a zombie's modifiers. */
 	@GameTest
 	public void skeletonsSpawnWithSwords(GameTestHelper helper) {
 		var level = helper.getLevel();
 		BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
 		int spawns = 6000;
-		var swords = new java.util.HashMap<net.minecraft.world.item.Item, Integer>();
+		int swords = 0;
 		for (int i = 0; i < spawns; i++) {
 			var skeleton = EntityTypes.SKELETON.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
 			skeleton.snapTo(net.minecraft.world.phys.Vec3.atCenterOf(pos));
@@ -89,17 +89,15 @@ public class MobModifierGameTest {
 			if (skeleton.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
 				continue;
 			}
-			helper.assertTrue(skeleton.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS), Component.literal("a bow or a sword"));
-			swords.merge(skeleton.getMainHandItem().getItem(), 1, Integer::sum);
+			helper.assertTrue(skeleton.getMainHandItem().is(net.minecraft.world.item.Items.IRON_SWORD), Component.literal("a bow or an iron sword"));
+			swords++;
 			List<String> modifiers = MobModifiers.roll(skeleton, 1, Rarity.LEGENDARY).modifiers();
 			for (String wrong : List.of("sharpshooter", "rapid", "volley")) {
 				helper.assertFalse(modifiers.contains(wrong), Component.literal(wrong + " on a swordsman"));
 			}
 		}
-		int total = swords.values().stream().mapToInt(Integer::intValue).sum();
 		double expected = spawns * obujekuto.primordial.core.config.PrimordialConfig.get().world().skeletonSwordChance();
-		helper.assertTrue(Math.abs(total - expected) < 6 * Math.sqrt(expected) + 1, Component.literal(total + " swords, expected about " + expected));
-		helper.assertTrue(swords.size() >= 3, Component.literal("several materials: " + swords));
+		helper.assertTrue(Math.abs(swords - expected) < 6 * Math.sqrt(expected) + 1, Component.literal(swords + " swords, expected about " + expected));
 		helper.succeed();
 	}
 
@@ -107,7 +105,9 @@ public class MobModifierGameTest {
 	@GameTest(maxTicks = 200)
 	public void swordSkeletonsFightUpClose(GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
-			helper.setBlock(new BlockPos(x, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
 		}
 		var skeleton = helper.spawn(EntityTypes.SKELETON, new BlockPos(1, 2, 1));
 		skeleton.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
@@ -168,7 +168,9 @@ public class MobModifierGameTest {
 	@GameTest(maxTicks = 200)
 	public void witherSkeletonArrowsBurnAndWither(GameTestHelper helper) {
 		for (int x = 0; x < 8; x++) {
-			helper.setBlock(new BlockPos(x, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
 		}
 		var archer = helper.spawn(EntityTypes.WITHER_SKELETON, new BlockPos(1, 2, 1));
 		archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
