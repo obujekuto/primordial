@@ -23,6 +23,10 @@ public final class PrimordialData {
 	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> PLACED_SNOW = AttachmentRegistry.create(Primordial.id("placed_snow"),
 			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
 
+	/** Plants in a chunk that shears stopped from growing, as packed block positions; see ShearedPlants. Saved as a list. */
+	public static final AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet> SHEARED_PLANTS = AttachmentRegistry.create(Primordial.id("sheared_plants"),
+			builder -> builder.persistent(Codec.LONG.listOf().xmap(it.unimi.dsi.fastutil.longs.LongOpenHashSet::new, java.util.ArrayList::new)));
+
 	/** On the Overworld: clock time of the last downfall long enough to cover or clear the land; see SeasonalSnow. */
 	public static final AttachmentType<Long> LAST_DOWNFALL = AttachmentRegistry.create(Primordial.id("last_downfall"),
 			builder -> builder.persistent(Codec.LONG));

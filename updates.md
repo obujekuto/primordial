@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Shears and cauldrons (2026-12-31):** shears stop bamboo, saplings, crops and vines from growing, with sparks. A water cauldron turns concrete powder into
+  concrete and dirt into mud (coredoc section 3).
 - **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with a sword of wood to
   diamond, Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
 - **Brewing and grindstone advancements (2026-12-31):** a fourth tab for brewing, one advancement for the grindstone, and the grindstone's title says what

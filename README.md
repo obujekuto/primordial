@@ -16,7 +16,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds Beta 1.7.3 hills,
 - **[Seasons](https://github.com/obujekuto/primordial/wiki/Seasons).** Four seasons of 24 days change the colors, the weather and the farming of 20 biomes. In winter, snow covers the land and crops grow only in greenhouses. Sleeping no longer stops the rain.
 - **[Temperature](https://github.com/obujekuto/primordial/wiki/Temperature).** Players get cold in cold biomes and hot in hot ones. Leather armor keeps them warm, but less so when it is wet. In Creative and Spectator the temperature still changes, but does nothing to the player. New worlds start in a mild biome, and temperature leaves players alone for their first 20 minutes and for 5 minutes after each death.
 - **[Danger](https://github.com/obujekuto/primordial/wiki/Danger).** Monsters are stronger farther from spawn, up to 2,500 blocks away. Places where players live slowly become safe, and become dangerous again after they leave.
-- **[World changes](https://github.com/obujekuto/primordial/wiki/World-changes).** Days last 20 minutes, leaves decay at once, double doors open together, a hoe harvests and replants crops, dirt paths are faster to walk on, and ender chests can be mined without Silk Touch.
+- **[World changes](https://github.com/obujekuto/primordial/wiki/World-changes).** Days last 20 minutes, leaves decay at once, double doors open together, a hoe harvests and replants crops, shears stop plants from growing, a water cauldron turns concrete powder into concrete and dirt into mud, dirt paths are faster to walk on, and ender chests can be mined without Silk Touch.
 
 ### [Mobs](https://github.com/obujekuto/primordial/wiki/Mobs)
 

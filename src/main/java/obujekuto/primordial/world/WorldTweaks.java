@@ -118,6 +118,7 @@ public final class WorldTweaks {
 					: replanted.setValue(CocoaBlock.AGE, 1);
 		}
 		level.setBlockAndUpdate(pos, replanted);
+		ShearedPlants.forget(level.getChunkAt(pos), pos);
 		level.playSound(null, pos, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1, 1);
 		return true;
 	}

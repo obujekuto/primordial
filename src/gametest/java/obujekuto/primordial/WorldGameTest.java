@@ -4,22 +4,30 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.BambooStalkBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.world.ShearedPlants;
 
 public class WorldGameTest {
 	private static ItemStack recipeResult(GameTestHelper helper, Identifier id) {
@@ -127,6 +135,96 @@ public class WorldGameTest {
 		float health = player.getHealth();
 		helper.runAfterDelay(20, () -> {
 			helper.assertTrue(player.getHealth() == health, Component.literal("hurt by bush: " + health + " -> " + player.getHealth()));
+			helper.succeed();
+		});
+	}
+
+	private static void shear(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
+		BlockPos abs = helper.absolutePos(pos);
+		player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(abs), Direction.NORTH, abs, false));
+	}
+
+	private static void randomTicks(GameTestHelper helper, BlockPos pos) {
+		for (int i = 0; i < 500; i++) {
+			helper.getLevel().getBlockState(helper.absolutePos(pos)).randomTick(helper.getLevel(), helper.absolutePos(pos), helper.getLevel().getRandom());
+		}
+	}
+
+	@GameTest
+	public void shearsStopPlants(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ItemStack shears = new ItemStack(Items.SHEARS);
+		player.setItemInHand(InteractionHand.MAIN_HAND, shears);
+		// nether wart grows in any light and season
+		BlockPos wart = new BlockPos(1, 2, 1);
+		helper.setBlock(wart.below(), Blocks.SOUL_SAND);
+		helper.setBlock(wart, Blocks.NETHER_WART);
+		shear(helper, player, wart);
+		randomTicks(helper, wart);
+		helper.assertBlockProperty(wart, NetherWartBlock.AGE, 0);
+		// a new plant in the same place grows again
+		helper.setBlock(wart, Blocks.AIR);
+		helper.setBlock(wart, Blocks.NETHER_WART);
+		randomTicks(helper, wart);
+		helper.assertBlockProperty(wart, NetherWartBlock.AGE, 3);
+
+		for (Block plant : new Block[] {Blocks.WHEAT, Blocks.OAK_SAPLING, Blocks.MELON_STEM, Blocks.BAMBOO_SAPLING, Blocks.SWEET_BERRY_BUSH}) {
+			BlockPos pos = new BlockPos(4, 2, 1);
+			helper.setBlock(pos.below(), plant == Blocks.WHEAT || plant == Blocks.MELON_STEM ? Blocks.FARMLAND : Blocks.DIRT);
+			helper.setBlock(pos, plant);
+			shear(helper, player, pos);
+			helper.assertTrue(ShearedPlants.isStopped(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos)), Component.literal(plant + " stopped"));
+			helper.setBlock(pos, Blocks.AIR);
+			helper.assertFalse(ShearedPlants.isStopped(helper.getLevel(), helper.absolutePos(pos), plant.defaultBlockState()), Component.literal(plant + " forgotten"));
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void shearsStopBambooAndVines(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+		BlockPos bamboo = new BlockPos(1, 2, 1);
+		helper.setBlock(bamboo.below(), Blocks.DIRT);
+		for (int i = 0; i < 3; i++) {
+			helper.setBlock(bamboo.above(i), Blocks.BAMBOO);
+		}
+		shear(helper, player, bamboo);
+		helper.assertBlockProperty(bamboo.above(2), BambooStalkBlock.STAGE, BambooStalkBlock.STAGE_DONE_GROWING);
+
+		BlockPos vine = new BlockPos(4, 2, 1);
+		var hanging = Blocks.VINE.defaultBlockState().setValue(VineBlock.NORTH, true);
+		for (int i = 2; i >= 0; i--) {
+			helper.setBlock(vine.above(i).north(), Blocks.STONE);
+			helper.setBlock(vine.above(i), hanging);
+		}
+		shear(helper, player, vine.above(2));
+		for (int i = 0; i < 3; i++) {
+			helper.assertTrue(ShearedPlants.isStopped(helper.getLevel(), helper.absolutePos(vine.above(i)), hanging), Component.literal("vine " + i + " stopped"));
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void cauldronsSoakPowderAndDirt(GameTestHelper helper) {
+		BlockPos water = new BlockPos(1, 1, 1);
+		BlockPos empty = new BlockPos(4, 1, 1);
+		helper.setBlock(water, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 1));
+		helper.setBlock(empty, Blocks.CAULDRON);
+		var powder = helper.spawnItem(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("red_concrete_powder")), new Vec3(1.5, 2.2, 1.5));
+		powder.getItem().setCount(64);
+		var dirt = helper.spawnItem(Items.DIRT, new Vec3(1.5, 2.2, 1.5));
+		var dry = helper.spawnItem(Items.DIRT, new Vec3(4.5, 2.2, 1.5));
+		for (var item : new net.minecraft.world.entity.item.ItemEntity[] {powder, dirt, dry}) {
+			item.setDeltaMovement(Vec3.ZERO);
+		}
+		helper.runAfterDelay(30, () -> {
+			helper.assertValueEqual(powder.getItem().typeHolder().getRegisteredName(), "minecraft:red_concrete", Component.literal("powder"));
+			helper.assertValueEqual(powder.getItem().getCount(), 64, Component.literal("whole stack"));
+			helper.assertTrue(dirt.getItem().is(Items.MUD), Component.literal("mud: " + dirt.getItem()));
+			helper.assertTrue(dry.getItem().is(Items.DIRT), Component.literal("no water, no mud"));
+			helper.assertBlockProperty(water, LayeredCauldronBlock.LEVEL, 1);
 			helper.succeed();
 		});
 	}

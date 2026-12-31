@@ -137,6 +137,10 @@ Item modifiers are **Primordial enchantments** (`primordial:reaching`, `primordi
 
 Right-click harvesting (`right_click_harvest` in `world.json`) needs a hoe in the main hand, so Verdant, Bountiful and Sowing come into play.
 
+Shears stop plants from growing, as vanilla's do with kelp and the vines that grow at a tip: bamboo (its top), saplings, crops, stems, nether wart, cocoa, berry bushes and vines (the connected patch, up to 256 blocks). Each use costs 1 durability, and wax sparks show every plant that stopped, vanilla ones included. Random ticks and bees skip a sheared plant until it is gone or harvested; bone meal still works, except on bamboo. The plants are in the tag `primordial:stopped_by_shears`.
+
+Concrete powder dropped into a water cauldron becomes concrete, and dirt, coarse dirt and rooted dirt become mud, a whole stack at once. No water is used up, as with powder placed next to water.
+
 Tilling, Trailblazing, Sowing, Tunneling, Excavating, Pruning, Felling, Veining and Shepherding stop while sneaking.
 
 **How often each appears** is its weight, the same for the enchanting table, chest loot and book drops. The higher its weight among those an item can take, the more often it's picked:

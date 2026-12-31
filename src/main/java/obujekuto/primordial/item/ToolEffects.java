@@ -120,7 +120,7 @@ public final class ToolEffects {
 	 * Up to {@code limit} blocks joined to {@code start} (corners count) that match, nearest first; with {@code upward},
 	 * only at or above the level of the block they join.
 	 */
-	private static List<BlockPos> connected(BlockPos start, int limit, boolean upward, Predicate<BlockPos> matches) {
+	public static List<BlockPos> connected(BlockPos start, int limit, boolean upward, Predicate<BlockPos> matches) {
 		List<BlockPos> found = new ArrayList<>();
 		Set<BlockPos> seen = new HashSet<>(Set.of(start));
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
