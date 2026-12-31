@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import obujekuto.primordial.advancement.Advancements;
 import obujekuto.primordial.core.config.PrimordialConfig;
 
 /**
@@ -128,6 +130,7 @@ public final class UnstableBrew {
 		level.destroyBlock(pos, true);
 		level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 4, 0.6, 0.6, 0.6, 0);
 		level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 2, 1);
+		level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(8)).forEach(player -> Advancements.grant(player, "brewing/blast"));
 		for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(RADIUS))) {
 			double distance = Math.sqrt(entity.getBoundingBox().distanceToSqr(center));
 			if (distance < RADIUS && entity.hurtServer(level, level.damageSources().explosion(null, null), (float) (config.blastDamage() * (1 - distance / RADIUS)))

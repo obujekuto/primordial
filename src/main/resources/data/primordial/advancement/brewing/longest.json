@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/first",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "The Long Haul"
+		},
+		"description": {
+			"text": "Brew a potion that lasts as long as possible. Add sugar, then redstone, then glowstone dust"
+		},
+		"icon": {
+			"id": "minecraft:clock"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

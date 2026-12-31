@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:treasure/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Off the List"
+		},
+		"description": {
+			"text": "Remove an enchantment with a grindstone. The top slot removes the top one, the bottom slot the bottom one"
+		},
+		"icon": {
+			"id": "minecraft:grindstone"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/mix",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Triple Mix"
+		},
+		"description": {
+			"text": "Mix three potions in one bottle. About half of these brews fail"
+		},
+		"icon": {
+			"id": "minecraft:dragon_breath"
+		},
+		"frame": "challenge",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

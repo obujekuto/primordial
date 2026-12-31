@@ -41,7 +41,7 @@ Primordial is a Fabric mod for Minecraft 26.4 servers. It adds Beta 1.7.3 hills,
 - **[Villager quests](https://github.com/obujekuto/primordial/wiki/Quests).** Villagers sell books with 142 different tasks, such as finding a biome or shooting skeletons.
 - **[Trading](https://github.com/obujekuto/primordial/wiki/Trading).** Smiths sell plain, enchanted and sealed gear, and clerics sell brewing ingredients. Apart from sealed gear, villagers sell enchantments only up to rank III.
 - **[Ironman](https://github.com/obujekuto/primordial/wiki/Ironman).** A harder way to play that players can choose: half health, a dark red name with a 💀, and all items and experience are lost on death.
-- **[Advancements](https://github.com/obujekuto/primordial/wiki/Advancements).** 38 advancements help players learn how the mod works.
+- **[Advancements](https://github.com/obujekuto/primordial/wiki/Advancements).** 47 advancements help players learn how the mod works.
 - **[Sidebar](https://github.com/obujekuto/primordial/wiki/Sidebar).** A list on the screen shows danger, temperature, insulation, wetness and the season. `/primordial hud` hides it.
 
 ## Install

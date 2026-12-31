@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/first",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Two in One"
+		},
+		"description": {
+			"text": "Mix two potions. Put one in the ingredient slot"
+		},
+		"icon": {
+			"id": "minecraft:splash_potion"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/blast",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Mystery Drink"
+		},
+		"description": {
+			"text": "Get a Strange Potion from a failed brew. Drink it to find out what it does"
+		},
+		"icon": {
+			"id": "minecraft:suspicious_stew"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

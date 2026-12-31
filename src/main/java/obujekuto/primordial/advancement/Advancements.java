@@ -3,6 +3,7 @@ package obujekuto.primordial.advancement;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -25,6 +26,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.CropBlock;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.brewing.Dose;
+import obujekuto.primordial.brewing.PotionItems;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
@@ -116,6 +119,30 @@ public final class Advancements {
 		}
 		if (wasBroken && !ItemData.get(taken).map(ItemData::broken).orElse(false) && player instanceof ServerPlayer serverPlayer) {
 			grant(serverPlayer, "survival/repaired");
+		}
+	}
+
+	/** A bottle came out of a brewing stand. */
+	public static void brewed(ServerPlayer player, ItemStack bottle) {
+		if (PotionItems.isStrange(bottle)) {
+			grant(player, "brewing/strange");
+			return;
+		}
+		List<Dose> doses = PotionItems.doses(bottle);
+		if (!doses.isEmpty()) {
+			grant(player, "brewing/first");
+		}
+		if (doses.stream().anyMatch(dose -> dose.step() == 3)) {
+			grant(player, "brewing/longest");
+		}
+		if (doses.stream().anyMatch(dose -> dose.rank() == 3)) {
+			grant(player, "brewing/rank_three");
+		}
+		if (doses.size() >= 2) {
+			grant(player, "brewing/mix");
+		}
+		if (doses.size() >= 3) {
+			grant(player, "brewing/mix_three");
 		}
 	}
 

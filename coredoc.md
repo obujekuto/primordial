@@ -772,7 +772,7 @@ Prices are settings in `enchanting.json`.
 
 Costs stop at 39, because vanilla's client writes "Too expensive!" from 40 up (`anvil_never_too_expensive`). A combination that would change nothing gives no result, so it can't eat the second item.
 
-**Grindstone.** It takes one item and removes one enchantment: the first in the item's list from the top slot, the last from the bottom slot. Two items at once give nothing, so it no longer repairs. It pays vanilla's XP for the enchantment it removes. Curses are skipped and stay. Books work the same way, and a book that loses its last enchantment becomes a plain book. Broken items must be repaired first. Vanilla's client shows its own result, every enchantment gone, until the server's answer arrives.
+**Grindstone.** Its title says "Remove top or bottom enchant". It takes one item and removes one enchantment: the first in the item's list from the top slot, the last from the bottom slot. Two items at once give nothing, so it no longer repairs. It pays vanilla's XP for the enchantment it removes. Curses are skipped and stay. Books work the same way, and a book that loses its last enchantment becomes a plain book. Broken items must be repaired first. Vanilla's client shows its own result, every enchantment gone, until the server's answer arrives.
 
 **Curse of Sealing** (`primordial:sealing_curse`). A sealed item never gains another enchantment or a higher rank:
 
@@ -946,7 +946,7 @@ Advancements are the main way new players learn Primordial. Each one teaches one
 
 ### How it works on vanilla clients
 
-- Advancements are data files inside the mod (`data/primordial/advancement/...`). The server sends them to players, so they show up in the normal advancements screen as **three new tabs**, with no client mod or resource pack.
+- Advancements are data files inside the mod (`data/primordial/advancement/...`). The server sends them to players, so they show up in the normal advancements screen as **four new tabs**, with no client mod or resource pack.
 - Where a vanilla trigger fits (changing dimension, crafting, killing a mob, an item entering the inventory), it is used directly. Everything else (temperature, insulation, season, rarity) uses an `impossible` criterion that the mod grants from code when the condition is met.
 - No rewards; the advancement is the reward.
 
@@ -1007,10 +1007,25 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 | `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | A Rare or stronger mob drops a book for the player | task | root |
 | `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
 | `treasure/full` | Overloaded | Have eight enchantments on one item | Item with 8 enchantments, curses not counted, in inventory | challenge | rank_x |
+| `treasure/disenchant` | Off the List | Remove an enchantment with a grindstone. The top slot removes the top one, the bottom slot the bottom one | Take an item out of a grindstone's result slot | task | root |
+
+### Tab 4: Brewing
+
+Root: **Primordial: Brewing** · "One ingredient is all it takes. Mostly." · granted with the player's first advancement in this tab · icon Brewing Stand · background Nether Bricks.
+
+| ID | Title | Description | Trigger | Frame | Parent |
+|---|---|---|---|---|---|
+| `brewing/first` | Simple Recipe | Brew a potion. Most need only water bottles and one ingredient | Take a potion out of a brewing stand | task | root |
+| `brewing/longest` | The Long Haul | Brew a potion that lasts as long as possible. Add sugar, then redstone, then glowstone dust | Take out a potion at the last duration step | goal | first |
+| `brewing/rank_three` | Full Strength | Brew a rank III potion. Add nether wart, then popped chorus fruit | Take out a potion of rank III | goal | first |
+| `brewing/mix` | Two in One | Mix two potions. Put one in the ingredient slot | Take out a potion with two or more effects brewed together | task | first |
+| `brewing/mix_three` | Triple Mix | Mix three potions in one bottle. About half of these brews fail | Take out a mix of three | challenge | mix |
+| `brewing/blast` | Handle with Care | Be near a brewing stand when it blows up. Mixing potions and skipping steps is risky | Within 8 blocks of a brew's blast | task | first |
+| `brewing/strange` | Mystery Drink | Get a Strange Potion from a failed brew. Drink it to find out what it does | Take a Strange Potion out of a brewing stand | task | blast |
 
 ### Totals
 
-38 advancements: 3 roots, Survival 17, Frontier 10, Treasure 8, so each tab stays readable.
+47 advancements: 4 roots, Survival 17, Frontier 10, Treasure 9, Brewing 7, so each tab stays readable.
 
 ### Note on Best Dressed
 

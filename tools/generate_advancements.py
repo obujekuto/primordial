@@ -1,4 +1,4 @@
-"""Writes the three Primordial advancement tabs (coredoc section 19), and the hidden advancements that put
+"""Writes the four Primordial advancement tabs (coredoc section 19), and the hidden advancements that put
 Primordial's recipes in the recipe book.
 
 Each row: id, title, description, icon item, frame, parent, hidden, trigger. A trigger of None is an
@@ -22,6 +22,7 @@ TABS = {
     "survival": ("Primordial: Survival", "The world has weather now. Dress for it.", "campfire", "minecraft:block/snow", TICK),
     "frontier": ("Primordial: Frontier", "The wild is dangerous until you make it home.", "compass", "minecraft:block/stone", TICK),
     "treasure": ("Primordial: Treasure", "Every item has a story.", "enchanted_book", "minecraft:block/amethyst_block", None),
+    "brewing": ("Primordial: Brewing", "One ingredient is all it takes. Mostly.", "brewing_stand", "minecraft:block/nether_bricks", None),
 }
 
 ROWS = [
@@ -65,6 +66,15 @@ ROWS = [
     ("treasure/book", "Spoils", "Get an enchanted book from a Rare or stronger mob", "enchanted_book", "task", "treasure/root", False, None),
     ("treasure/rank_x", "To the Max", "Get an enchantment to rank X", "experience_bottle", "goal", "treasure/book", False, None),
     ("treasure/full", "Overloaded", "Have eight enchantments on one item", "enchanting_table", "challenge", "treasure/rank_x", False, None),
+    ("treasure/disenchant", "Off the List", "Remove an enchantment with a grindstone. The top slot removes the top one, the bottom slot the bottom one", "grindstone", "task", "treasure/root", False, None),
+    # Brewing
+    ("brewing/first", "Simple Recipe", "Brew a potion. Most need only water bottles and one ingredient", "potion", "task", "brewing/root", False, None),
+    ("brewing/longest", "The Long Haul", "Brew a potion that lasts as long as possible. Add sugar, then redstone, then glowstone dust", "clock", "goal", "brewing/first", False, None),
+    ("brewing/rank_three", "Full Strength", "Brew a rank III potion. Add nether wart, then popped chorus fruit", "popped_chorus_fruit", "goal", "brewing/first", False, None),
+    ("brewing/mix", "Two in One", "Mix two potions. Put one in the ingredient slot", "splash_potion", "task", "brewing/first", False, None),
+    ("brewing/mix_three", "Triple Mix", "Mix three potions in one bottle. About half of these brews fail", "dragon_breath", "challenge", "brewing/mix", False, None),
+    ("brewing/blast", "Handle with Care", "Be near a brewing stand when it blows up. Mixing potions and skipping steps is risky", "tnt", "task", "brewing/first", False, None),
+    ("brewing/strange", "Mystery Drink", "Get a Strange Potion from a failed brew. Drink it to find out what it does", "suspicious_stew", "task", "brewing/blast", False, None),
 ]
 
 COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",

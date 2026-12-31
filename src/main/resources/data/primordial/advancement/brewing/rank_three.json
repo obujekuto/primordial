@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/first",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Full Strength"
+		},
+		"description": {
+			"text": "Brew a rank III potion. Add nether wart, then popped chorus fruit"
+		},
+		"icon": {
+			"id": "minecraft:popped_chorus_fruit"
+		},
+		"frame": "goal",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

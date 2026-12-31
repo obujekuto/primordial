@@ -1,0 +1,28 @@
+{
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Primordial: Brewing"
+		},
+		"description": {
+			"text": "One ingredient is all it takes. Mostly."
+		},
+		"icon": {
+			"id": "minecraft:brewing_stand"
+		},
+		"frame": "task",
+		"hidden": false,
+		"background": "minecraft:block/nether_bricks",
+		"show_toast": false,
+		"announce_to_chat": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

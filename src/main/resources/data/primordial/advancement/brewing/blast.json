@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/first",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Handle with Care"
+		},
+		"description": {
+			"text": "Be near a brewing stand when it blows up. Mixing potions and skipping steps is risky"
+		},
+		"icon": {
+			"id": "minecraft:tnt"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}

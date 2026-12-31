@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Brewing and grindstone advancements (2026-12-31):** a fourth tab for brewing, one advancement for the grindstone, and the grindstone's title says what
+  its slots do (coredoc sections 7 and 19).
 - **Food balance redone (2026-12-30):** every food has a hunger and a saturation on the Food sheet, set by effort, stack size and
   how much its saturation heals at full hunger; weak food is never below vanilla.
   Soups and stews stack to 16, and Saturation stew needs a golden dandelion; farmers no longer sell it.

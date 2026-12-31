@@ -207,8 +207,11 @@ public class BrewingGameTest {
 				PotionItems.of(Items.SPLASH_POTION, List.of(new Dose(PotionKind.HASTE, 1, 0))), true);
 		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, STAND.east());
 		float before = pig.getHealth();
+		ServerPlayer near = player(helper);
+		near.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atCenterOf(STAND.north())));
 		helper.setBlock(STAND.west(), Blocks.GLASS);
 		tick(helper, stand, config().fueledBrewSeconds() * 20 + 1);
+		helper.assertTrue(has(helper, near, "blast"), Component.literal("Handle with Care"));
 		helper.assertBlockPresent(Blocks.AIR, STAND);
 		helper.assertBlockPresent(Blocks.GLASS, STAND.west());
 		helper.assertTrue(pig.getHealth() < before, Component.literal("hurts those near"));
@@ -218,6 +221,32 @@ public class BrewingGameTest {
 	}
 
 	/** Runs sure failures until each other outcome has shown up. */
+	private static boolean has(GameTestHelper helper, ServerPlayer player, String advancement) {
+		return player.getAdvancements().getOrStartProgress(helper.getLevel().getServer().getAdvancements().get(Primordial.id("brewing/" + advancement))).isDone();
+	}
+
+	@GameTest
+	public void takenBottlesGrantAdvancements(GameTestHelper helper) {
+		BrewingStandBlockEntity stand = stand(helper, water(), ItemStack.EMPTY, false);
+		ServerPlayer player = player(helper);
+		var slot = stand.createMenu(0, player.getInventory(), player).getSlot(0);
+		slot.onTake(player, water());
+		helper.assertFalse(has(helper, player, "root"), Component.literal("water is no brew"));
+		slot.onTake(player, potion(PotionKind.SWIFTNESS, 1, 0));
+		helper.assertTrue(has(helper, player, "root") && has(helper, player, "first"), Component.literal("first"));
+		helper.assertFalse(has(helper, player, "longest") || has(helper, player, "rank_three") || has(helper, player, "mix"), Component.literal("only the first"));
+		slot.onTake(player, potion(PotionKind.SWIFTNESS, 3, 0));
+		slot.onTake(player, potion(PotionKind.SWIFTNESS, 1, 3));
+		helper.assertTrue(has(helper, player, "rank_three") && has(helper, player, "longest"), Component.literal("rank III and longest"));
+		Dose swift = new Dose(PotionKind.SWIFTNESS, 1, 0);
+		Dose strong = new Dose(PotionKind.STRENGTH, 1, 0);
+		slot.onTake(player, PotionItems.of(Items.POTION, List.of(swift, strong)));
+		helper.assertTrue(has(helper, player, "mix") && !has(helper, player, "mix_three"), Component.literal("two"));
+		slot.onTake(player, PotionItems.of(Items.POTION, List.of(swift, strong, new Dose(PotionKind.LEAPING, 1, 0))));
+		helper.assertTrue(has(helper, player, "mix_three"), Component.literal("three"));
+		helper.succeed();
+	}
+
 	@GameTest
 	public void cloudsAndStrangePotions(GameTestHelper helper) {
 		ItemStack first = plan(potion(PotionKind.SWIFTNESS, 1, 0), potion(PotionKind.HASTE, 1, 0)).results().getFirst();
@@ -232,6 +261,9 @@ public class BrewingGameTest {
 				strange = true;
 				helper.assertValueEqual(bottle.getHoverName().getString(), "Strange Potion", Component.literal("name"));
 				helper.assertTrue(PotionItems.doses(bottle).isEmpty(), Component.literal("tells nothing"));
+				ServerPlayer player = player(helper);
+				stand.createMenu(0, player.getInventory(), player).getSlot(0).onTake(player, bottle);
+				helper.assertTrue(has(helper, player, "strange") && !has(helper, player, "first"), Component.literal("Mystery Drink"));
 			}
 			cloud |= !helper.getEntities(EntityTypes.AREA_EFFECT_CLOUD).isEmpty();
 			helper.setBlock(STAND, Blocks.AIR);

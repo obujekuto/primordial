@@ -61,7 +61,7 @@ public final class PotionItems {
 		return isStrange(stack) ? List.of() : Dose.of(contents(stack));
 	}
 
-	static boolean isStrange(ItemStack stack) {
+	public static boolean isStrange(ItemStack stack) {
 		return ItemData.get(stack).flatMap(ItemData::marker).filter(STRANGE::equals).isPresent();
 	}
 

@@ -8,6 +8,7 @@
 		"brewing.ArrowMixin",
 		"brewing.AttributeTemplateMixin",
 		"brewing.BeaconMixin",
+		"brewing.BrewingBottleSlotMixin",
 		"brewing.BrewingStandMenuMixin",
 		"brewing.BrewingStandMixin",
 		"brewing.HealOrHarmMobEffectMixin",

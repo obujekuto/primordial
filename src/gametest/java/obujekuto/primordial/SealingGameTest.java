@@ -104,6 +104,8 @@ public class SealingGameTest {
 		menu.getSlot(0).set(sealed(helper, Items.DIAMOND_SWORD, "savage", "keen"));
 		menu.getSlot(2).onTake(player, menu.getSlot(2).getItem());
 		helper.assertTrue(helper.getEntities(EntityTypes.EXPERIENCE_ORB).isEmpty(), Component.literal("nothing for a sealed item"));
+		var disenchant = helper.getLevel().getServer().getAdvancements().get(Primordial.id("treasure/disenchant"));
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(disenchant).isDone(), Component.literal("Off the List"));
 		menu.getSlot(0).set(TestItems.enchanted(helper, Items.DIAMOND_SWORD, 3, "savage", "keen"));
 		menu.getSlot(2).onTake(player, menu.getSlot(2).getItem());
 		// Keen III is worth 21, and vanilla pays half to all of it

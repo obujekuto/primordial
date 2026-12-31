@@ -1,0 +1,26 @@
+{
+	"parent": "primordial:brewing/root",
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"title": {
+			"text": "Simple Recipe"
+		},
+		"description": {
+			"text": "Brew a potion. Most need only water bottles and one ingredient"
+		},
+		"icon": {
+			"id": "minecraft:potion"
+		},
+		"frame": "task",
+		"hidden": false
+	},
+	"requirements": [
+		[
+			"done"
+		]
+	]
+}
