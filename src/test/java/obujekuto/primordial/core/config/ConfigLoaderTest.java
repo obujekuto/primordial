@@ -67,6 +67,22 @@ class ConfigLoaderTest {
 	}
 
 	@Test
+	void aMinimumAboveItsMaximumKeepsBothDefaults() throws IOException {
+		write("seasons", "{\"rain_min_days\": 3, \"clear_max_days\": 20}");
+		write("enchanting", "{\"smith_min_ranks\": 12, \"smith_max_ranks\": 5}");
+
+		PrimordialConfig config = ConfigLoader.read(dir);
+
+		assertEquals(0.25, config.seasons().rainMinDays());
+		assertEquals(1, config.seasons().rainMaxDays());
+		assertEquals(20, config.seasons().clearMaxDays());
+		assertEquals(3, config.enchanting().smithMinRanks());
+		assertEquals(9, config.enchanting().smithMaxRanks());
+		assertEquals(2, config.warnings().size(), config.warnings().toString());
+		assertEquals(1, config.overrides().size());
+	}
+
+	@Test
 	void potionsChangeFieldByField() throws IOException {
 		write("potions", "{\"swiftness\": {\"strengths\": [0.5, 0.6, 0.7]}, \"healing\": {\"strengths\": [4]}, \"coffee\": {}}");
 

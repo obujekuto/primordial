@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
@@ -107,8 +106,11 @@ public final class ItemEffects {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 1200 == 0) {
-				long second = server.overworld().getGameTime() / 20;
-				VAMPIRIC_HEALED.values().removeIf(healed -> healed[0] < second - 1);
+				long now = server.overworld().getGameTime();
+				VAMPIRIC_HEALED.values().removeIf(healed -> healed[0] < now / 20 - 1);
+				LAST_RALLY.values().removeIf(rallied -> now - rallied >= RALLYING_COOLDOWN_TICKS);
+				AVENGING_UNTIL.values().removeIf(until -> until < now);
+				MARKS.values().removeIf(mark -> mark.until <= now);
 			}
 			if (server.getTickCount() % 2 == 0) {
 				server.getPlayerList().getPlayers().forEach(ItemEffects::pullItems);

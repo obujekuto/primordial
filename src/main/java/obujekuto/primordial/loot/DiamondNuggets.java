@@ -44,13 +44,6 @@ public final class DiamondNuggets {
 		return stack;
 	}
 
-	/** Nuggets made before the current look get it. */
-	public static void refresh(ItemStack stack) {
-		if (is(stack) && !LOOK.equals(stack.get(DataComponents.FIREWORK_EXPLOSION))) {
-			stack.set(DataComponents.FIREWORK_EXPLOSION, LOOK);
-		}
-	}
-
 	public static boolean is(ItemStack stack) {
 		return !stack.isEmpty() && stack.is(Items.FIREWORK_STAR) && ItemData.get(stack).flatMap(ItemData::marker).filter(MARKER::equals).isPresent();
 	}

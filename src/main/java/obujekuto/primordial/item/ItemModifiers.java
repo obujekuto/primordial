@@ -38,8 +38,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.LevelBasedValue;
-import net.minecraft.world.item.enchantment.effects.AddValue;
 import net.minecraft.world.item.equipment.Equippable;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -375,13 +373,7 @@ public final class ItemModifiers {
 		if (candidates.isEmpty()) {
 			return false;
 		}
-		int pick = random.nextInt(candidates.stream().mapToInt(enchantment -> enchantment.value().getWeight()).sum());
-		int index = 0;
-		while (pick >= candidates.get(index).value().getWeight()) {
-			pick -= candidates.get(index).value().getWeight();
-			index++;
-		}
-		Holder<Enchantment> enchantment = candidates.get(index);
+		Holder<Enchantment> enchantment = ModifierRolls.pick(candidates, candidate -> candidate.value().getWeight(), random);
 		int top = enchantment.value().getMaxLevel();
 		// Feather Falling X alone reaches the resistance cap, so its high ranks roll twice and keep the lower
 		int rolled = enchantment.is(VanillaRanks.FEATHER_FALLING) ? Math.min(rank.applyAsInt(top), rank.applyAsInt(top)) : rank.applyAsInt(top);

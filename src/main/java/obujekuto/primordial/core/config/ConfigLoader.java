@@ -130,7 +130,7 @@ public final class ConfigLoader {
 			obujekuto.primordial.Primordial.LOGGER.warn("First start: Primordial permanently changes this world (seasonal biomes, item and mob data)."
 					+ " Keep a backup from before installing; removing the mod later is not supported.");
 		}
-		migrate(main, warnings);
+		checkVersion(main, warnings);
 		Systems systems = readSystems(main, warnings);
 
 		Map<Class<? extends Record>, Record> values = new LinkedHashMap<>();
@@ -139,17 +139,8 @@ public final class ConfigLoader {
 			Class<? extends Record> type = section.getValue();
 			JsonObject layered = builtIn(file);
 
-			JsonObject server = readServerFile(dir, file, warnings);
-			if (server == null) {
-				server = new JsonObject();
-				server.addProperty("$schema", schemaPath(file));
-				write(dir.resolve(file + ".json"), server);
-			}
-			for (var entry : server.entrySet()) {
+			for (var entry : serverValues(dir, file, warnings).entrySet()) {
 				String key = entry.getKey();
-				if (key.equals("$schema")) {
-					continue;
-				}
 				RecordComponent component = component(type, key);
 				if (component == null) {
 					warnings.add(file + ".json: unknown key '" + key + "', ignored");
@@ -164,6 +155,17 @@ public final class ConfigLoader {
 					overrides.add(new Override(file, key, entry.getValue(), layered.get(key)));
 				}
 				layered.add(key, entry.getValue());
+			}
+			JsonObject defaults = builtIn(file);
+			for (String min : defaults.keySet()) {
+				String max = min.replace("_min", "_max");
+				if (min.equals(max) || !defaults.has(max) || layered.get(min).getAsDouble() <= layered.get(max).getAsDouble()) {
+					continue;
+				}
+				warnings.add(file + ".json: '" + min + "' is above '" + max + "'; using " + defaults.get(min) + " and " + defaults.get(max));
+				layered.add(min, defaults.get(min));
+				layered.add(max, defaults.get(max));
+				overrides.removeIf(override -> override.file().equals(file) && (override.key().equals(min) || override.key().equals(max)));
 			}
 			values.put(type, build(type, layered));
 		}
@@ -224,20 +226,8 @@ public final class ConfigLoader {
 	 */
 	private static Map<String, Integer> readInsulation(Path dir, List<String> warnings) throws IOException {
 		Map<String, Integer> points = new LinkedHashMap<>();
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + INSULATION + ".json")) {
-			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
-					.entrySet().forEach(entry -> points.put(entry.getKey(), entry.getValue().getAsInt()));
-		}
-		JsonObject server = readServerFile(dir, INSULATION, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(INSULATION));
-			write(dir.resolve(INSULATION + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
-			if (entry.getKey().equals("$schema")) {
-				continue;
-			}
+		builtIn(INSULATION).entrySet().forEach(entry -> points.put(entry.getKey(), entry.getValue().getAsInt()));
+		for (var entry : serverValues(dir, INSULATION, warnings).entrySet()) {
 			if (isWholeNumber(entry.getValue())) {
 				points.put(entry.getKey(), entry.getValue().getAsInt());
 			} else {
@@ -253,20 +243,8 @@ public final class ConfigLoader {
 	 */
 	private static Map<String, Double> readNumbers(Path dir, String file, double min, double max, List<String> warnings) throws IOException {
 		Map<String, Double> numbers = new LinkedHashMap<>();
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + file + ".json")) {
-			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
-					.entrySet().forEach(entry -> numbers.put(entry.getKey(), entry.getValue().getAsDouble()));
-		}
-		JsonObject server = readServerFile(dir, file, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(file));
-			write(dir.resolve(file + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
-			if (entry.getKey().equals("$schema")) {
-				continue;
-			}
+		builtIn(file).entrySet().forEach(entry -> numbers.put(entry.getKey(), entry.getValue().getAsDouble()));
+		for (var entry : serverValues(dir, file, warnings).entrySet()) {
 			if (entry.getValue().isJsonPrimitive() && entry.getValue().getAsJsonPrimitive().isNumber()
 					&& entry.getValue().getAsDouble() >= min && entry.getValue().getAsDouble() <= max) {
 				numbers.put(entry.getKey(), entry.getValue().getAsDouble());
@@ -283,21 +261,9 @@ public final class ConfigLoader {
 	 */
 	private static Map<String, GearStats.Stats> readArmor(Path dir, List<String> warnings) throws IOException {
 		Map<String, JsonObject> fields = new LinkedHashMap<>();
-		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + ARMOR + ".json")) {
-			JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject()
-					.entrySet().forEach(entry -> fields.put(entry.getKey(), entry.getValue().getAsJsonObject()));
-		}
-		JsonObject server = readServerFile(dir, ARMOR, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(ARMOR));
-			write(dir.resolve(ARMOR + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
+		builtIn(ARMOR).entrySet().forEach(entry -> fields.put(entry.getKey(), entry.getValue().getAsJsonObject()));
+		for (var entry : serverValues(dir, ARMOR, warnings).entrySet()) {
 			String id = entry.getKey();
-			if (id.equals("$schema")) {
-				continue;
-			}
 			if (!entry.getValue().isJsonObject()) {
 				warnings.add(ARMOR + ".json: '" + id + "' must be an object with armor and durability, ignored");
 				continue;
@@ -332,16 +298,7 @@ public final class ConfigLoader {
 	private static Map<String, JsonObject> readEntries(Path dir, String file, List<String> warnings) throws IOException {
 		Map<String, JsonObject> entries = new LinkedHashMap<>();
 		builtIn(file).entrySet().forEach(entry -> entries.put(entry.getKey(), entry.getValue().getAsJsonObject()));
-		JsonObject server = readServerFile(dir, file, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", schemaPath(file));
-			write(dir.resolve(file + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
-			if (entry.getKey().equals("$schema")) {
-				continue;
-			}
+		for (var entry : serverValues(dir, file, warnings).entrySet()) {
 			if (!entry.getValue().isJsonObject()) {
 				warnings.add(file + ".json: '" + entry.getKey() + "' must be an object, ignored");
 				continue;
@@ -487,8 +444,8 @@ public final class ConfigLoader {
 				values.getAsJsonArray("strengths").asList().stream().map(JsonElement::getAsDouble).toList(), values.get("cooldown_seconds").getAsDouble());
 	}
 
-	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */
-	private static void migrate(JsonObject main, List<String> warnings) {
+	/** Warns about a config version this mod does not know. */
+	private static void checkVersion(JsonObject main, List<String> warnings) {
 		JsonElement version = main.get("config_version");
 		if (version == null) {
 			return;
@@ -502,7 +459,6 @@ public final class ConfigLoader {
 					+ CONFIG_VERSION + "); some values may be ignored");
 		}
 	}
-
 
 	private static Systems readSystems(JsonObject main, List<String> warnings) {
 		JsonObject systems = defaultSystems();
@@ -539,6 +495,18 @@ public final class ConfigLoader {
 		return systems;
 	}
 
+	/** The entries of the server's file, without its schema link; a missing file is created empty. */
+	static JsonObject serverValues(Path dir, String file, List<String> warnings) throws IOException {
+		JsonObject server = readServerFile(dir, file, warnings);
+		if (server == null) {
+			server = new JsonObject();
+			server.addProperty("$schema", schemaPath(file));
+			write(dir.resolve(file + ".json"), server);
+		}
+		server.remove("$schema");
+		return server;
+	}
+
 	/** Returns null when the file doesn't exist or can't be read; a broken file also adds a warning. */
 	static JsonObject readServerFile(Path dir, String file, List<String> warnings) throws IOException {
 		Path path = dir.resolve(file + ".json");
@@ -560,9 +528,6 @@ public final class ConfigLoader {
 	/** The built-in values of one file. */
 	static JsonObject builtIn(String file) throws IOException {
 		try (InputStream stream = ConfigLoader.class.getResourceAsStream(DEFAULTS + file + ".json")) {
-			if (stream == null) {
-				return new JsonObject();
-			}
 			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
 	}

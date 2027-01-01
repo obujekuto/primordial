@@ -52,8 +52,10 @@ public final class AreaFatigue extends SavedData {
 		return kills;
 	}
 
-	public void add(double x, double z, long time, int radius) {
+	/** Counts a kill, and forgets the cells whose last one is out of the window. */
+	public void add(double x, double z, long time, int radius, long window) {
 		sort(radius);
+		cells.values().removeIf(kills -> time - kills.peekLast().time() >= window);
 		cells.computeIfAbsent(cell(x, z, radius), c -> new ArrayDeque<>()).addLast(new Kill(x, z, time));
 		setDirty();
 	}

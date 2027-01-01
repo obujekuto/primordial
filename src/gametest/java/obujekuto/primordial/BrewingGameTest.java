@@ -444,4 +444,18 @@ public class BrewingGameTest {
 		helper.assertValueEqual(stock.orElseThrow(), 2, Component.literal("dragon's breath per restock"));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void equalBrewsMakeTheirOwnStacks(GameTestHelper helper) {
+		int fast = config().fueledBrewSeconds() * 20;
+		BrewingStandBlockEntity stand = stand(helper, water(), new ItemStack(Items.SUGAR, 2), true);
+		tick(helper, stand, fast + 1);
+		ItemStack first = stand.getItem(0);
+		for (int slot = 0; slot < 3; slot++) {
+			stand.setItem(slot, water());
+		}
+		tick(helper, stand, fast + 1);
+		helper.assertTrue(ItemStack.isSameItemSameComponents(first, stand.getItem(0)) && first != stand.getItem(0), Component.literal("a second, separate potion"));
+		helper.succeed();
+	}
 }

@@ -3,6 +3,7 @@ package obujekuto.primordial.rarity;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.ToIntFunction;
 import java.util.random.RandomGenerator;
 
 /** Rolling mob modifiers from a pool. */
@@ -20,15 +21,22 @@ public final class ModifierRolls {
 				.toList());
 		List<String> rolls = new ArrayList<>();
 		while (rolls.size() < count && !candidates.isEmpty()) {
-			int pick = random.nextInt(candidates.stream().mapToInt(MobModifier::weight).sum());
-			int index = 0;
-			while (pick >= candidates.get(index).weight()) {
-				pick -= candidates.get(index).weight();
-				index++;
-			}
-			rolls.add(candidates.remove(index).id());
+			MobModifier picked = pick(candidates, MobModifier::weight, random);
+			candidates.remove(picked);
+			rolls.add(picked.id());
 		}
 		return rolls;
+	}
+
+	/** One of the candidates, each as likely as its weight; at least one must weigh more than 0. */
+	public static <T> T pick(List<T> candidates, ToIntFunction<T> weight, RandomGenerator random) {
+		int left = random.nextInt(candidates.stream().mapToInt(weight).sum());
+		int index = 0;
+		while (left >= weight.applyAsInt(candidates.get(index))) {
+			left -= weight.applyAsInt(candidates.get(index));
+			index++;
+		}
+		return candidates.get(index);
 	}
 
 	/**

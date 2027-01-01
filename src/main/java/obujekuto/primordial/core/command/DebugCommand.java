@@ -27,7 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.chunk.LevelChunk;
 import obujekuto.primordial.core.config.PrimordialConfig;
-import obujekuto.primordial.core.data.ChunkData;
 import obujekuto.primordial.core.data.ItemData;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.mob.MobRarity;
@@ -41,8 +40,9 @@ import obujekuto.primordial.rarity.Rarity;
 
 /**
  * /primordial debug shows and edits stored data as NBT:
- * {@code player [<player>]}, {@code mob <entity>}, {@code chunk [<pos>]}, {@code item} (main hand),
+ * {@code player [<player>]}, {@code mob <entity>}, {@code item} (main hand),
  * each followed by an optional {@code set <nbt>} that merges into the current values.
+ * {@code chunk [<pos>]} shows how settled and dangerous a chunk is.
  * {@code item roll <rarity>} rolls fresh enchantments onto the held item or book; {@code mob <entity> roll <rarity>}
  * rolls fresh modifiers onto a mob with a rarity.
  */
@@ -64,10 +64,9 @@ public final class DebugCommand {
 								.then(set(c -> mob(c, EntityArgument.getEntity(c, "mob"), patch(c))))
 								.then(mobRoll())))
 				.then(Commands.literal("chunk")
-						.executes(c -> chunk(c, BlockPos.containing(c.getSource().getPosition()), null))
+						.executes(c -> chunk(c, BlockPos.containing(c.getSource().getPosition())))
 						.then(Commands.argument("pos", BlockPosArgument.blockPos())
-								.executes(c -> chunk(c, BlockPosArgument.getLoadedBlockPos(c, "pos"), null))
-								.then(set(c -> chunk(c, BlockPosArgument.getLoadedBlockPos(c, "pos"), patch(c))))))
+								.executes(c -> chunk(c, BlockPosArgument.getLoadedBlockPos(c, "pos")))))
 				.then(Commands.literal("item")
 						.executes(c -> item(c, null))
 						.then(set(c -> item(c, patch(c))))
@@ -153,13 +152,12 @@ public final class DebugCommand {
 		return roll;
 	}
 
-	private static int chunk(CommandContext<CommandSourceStack> c, BlockPos pos, CompoundTag patch) {
-		LevelChunk chunk = c.getSource().getLevel().getChunkAt(pos);
-		ChunkData data = chunk.getAttachedOrCreate(PrimordialData.CHUNK);
-		String label = String.format(java.util.Locale.ROOT, "Chunk %s, settled %.1f h, danger %.2f", chunk.getPos(), 
-				obujekuto.primordial.mob.Danger.settledHours(c.getSource().getLevel(), chunk),
-				obujekuto.primordial.mob.Danger.at(c.getSource().getLevel(), pos));
-		return showOrSet(c, label, ChunkData.CODEC, data, patch, value -> chunk.setAttached(PrimordialData.CHUNK, value));
+	private static int chunk(CommandContext<CommandSourceStack> c, BlockPos pos) {
+		var level = c.getSource().getLevel();
+		LevelChunk chunk = level.getChunkAt(pos);
+		c.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT, "Chunk %s, settled %.1f h, danger %.2f", chunk.getPos(),
+				obujekuto.primordial.mob.Danger.settledHours(level, chunk), obujekuto.primordial.mob.Danger.at(level, pos))), false);
+		return 1;
 	}
 
 	private static int item(CommandContext<CommandSourceStack> c, CompoundTag patch) throws CommandSyntaxException {

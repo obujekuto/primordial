@@ -10,7 +10,7 @@
 			"text": "Overloaded"
 		},
 		"description": {
-			"text": "Have eight enchantments on one item"
+			"text": "Have as many enchantments on one item as it can hold"
 		},
 		"icon": {
 			"id": "minecraft:enchanting_table"

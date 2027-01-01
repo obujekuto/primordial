@@ -176,8 +176,17 @@ public final class PrimordialCommand {
 		source.sendSuccess(() -> Component.literal("Config reloaded"), true);
 		// food tooltips show values from the config
 		source.getServer().getPlayerList().getPlayers().forEach(player -> player.containerMenu.sendAllDataToRemote());
-		// enchantments are built once at server start
+		// enchantments, item components, spawns and terrain are built once at server start
 		List<String> restart = new ArrayList<>();
+		if (before.world().betaTerrain() != config.world().betaTerrain()) {
+			restart.add("world.beta_terrain");
+		}
+		if (before.world().phantomSpawnWeight() != config.world().phantomSpawnWeight()) {
+			restart.add("world.phantom_spawn_weight");
+		}
+		if (!before.enchantability().equals(config.enchantability())) {
+			restart.add("enchantability");
+		}
 		if (before.enchanting().maxRank() != config.enchanting().maxRank()) {
 			restart.add("enchanting.max_rank");
 		} else {
@@ -188,10 +197,11 @@ public final class PrimordialCommand {
 					restart.add("item_modifiers." + id);
 				}
 			});
-			// the copies of vanilla enchantments get their weight and ranked effects at start-up
+			// the copies of vanilla enchantments get their weight, ranked effects and wolf armor slot at start-up
 			config.vanillaEnchants().forEach((id, copy) -> {
 				ModifierDefinition old = before.vanillaEnchants().get(id);
-				if (old == null || old.weight() != copy.weight() || old.min() != copy.min() || old.max() != copy.max()) {
+				if (old == null || old.weight() != copy.weight() || old.min() != copy.min() || old.max() != copy.max()
+						|| old.rollsOn().contains("wolf_armor") != copy.rollsOn().contains("wolf_armor")) {
 					restart.add("vanilla_enchants." + id);
 				}
 			});

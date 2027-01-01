@@ -31,9 +31,14 @@ public final class NuggetEconomy {
 	private NuggetEconomy() {
 	}
 
+	/** Whether ores smelt into nuggets and the prices that follow apply. */
+	public static boolean active() {
+		return PrimordialConfig.get().systems().loot() && PrimordialConfig.get().loot().oreNuggets();
+	}
+
 	public static void register() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
-			if (PrimordialConfig.get().loot().oreNuggets() && context.getOptional(LootContextParams.THIS_ENTITY) instanceof IronGolem) {
+			if (active() && context.getOptional(LootContextParams.THIS_ENTITY) instanceof IronGolem) {
 				drops.replaceAll(stack -> stack.is(Items.IRON_INGOT) ? new ItemStack(Items.IRON_NUGGET, stack.getCount()) : stack);
 			}
 		});
@@ -41,7 +46,7 @@ public final class NuggetEconomy {
 
 	/** A new trade offer, adjusted as above. */
 	public static MerchantOffer adjust(MerchantOffer offer) {
-		if (!PrimordialConfig.get().loot().oreNuggets()) {
+		if (!active()) {
 			return offer;
 		}
 		ItemCost costA = offer.getItemCostA();

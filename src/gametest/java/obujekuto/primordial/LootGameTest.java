@@ -1,5 +1,10 @@
 package obujekuto.primordial;
 
+import obujekuto.primordial.loot.NuggetEconomy;
+import obujekuto.primordial.core.config.ConfigLoader;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
@@ -134,6 +139,22 @@ public class LootGameTest {
 		MerchantOffer primordial = Trades.cap(bookOffer(reinforced, reinforced.value().getMaxLevel()));
 		helper.assertValueEqual(EnchantmentHelper.getEnchantmentsForCrafting(primordial.getResult()).getLevel(reinforced), top, Component.literal("Primordial rank"));
 		helper.assertTrue(primordial.getItemCostA().count() <= 2 + 4 + 13 * top, Component.literal("price follows the rank: " + primordial.getItemCostA().count()));
+		helper.succeed();
+	}
+
+	/** Turns the loot system off and back on within one tick, so no other test sees it. */
+	@GameTest
+	public void nuggetPricesNeedTheLootSystem(GameTestHelper helper) throws IOException {
+		MerchantOffer diamond = new MerchantOffer(new ItemCost(Items.DIAMOND), new ItemStack(Items.EMERALD), 12, 10, 0.05f);
+		helper.assertTrue(NuggetEconomy.adjust(diamond) != diamond, Component.literal("diamond nuggets wanted with loot on"));
+		Path dir = Files.createTempDirectory("primordial-loot-off");
+		Files.writeString(dir.resolve("primordial.json"), "{\"systems\": {\"loot\": false}}");
+		try {
+			ConfigLoader.load(dir);
+			helper.assertTrue(NuggetEconomy.adjust(diamond) == diamond, Component.literal("diamonds wanted with loot off"));
+		} finally {
+			ConfigLoader.load(Primordial.configDir());
+		}
 		helper.succeed();
 	}
 }

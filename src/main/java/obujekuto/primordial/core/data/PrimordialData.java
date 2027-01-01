@@ -46,9 +46,6 @@ public final class PrimordialData {
 		).apply(instance, BuriedPlant::new));
 	}
 
-	public static final AttachmentType<ChunkData> CHUNK = AttachmentRegistry.create(Primordial.id("chunk"),
-			builder -> builder.persistent(ChunkData.CODEC).initializer(() -> ChunkData.DEFAULT));
-
 	/** How settled a chunk was when last recorded; see Danger. */
 	public static final AttachmentType<Settling> SETTLING = AttachmentRegistry.create(Primordial.id("settling"),
 			builder -> builder.persistent(Settling.CODEC));

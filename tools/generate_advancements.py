@@ -64,8 +64,8 @@ ROWS = [
     ("treasure/legendary", "The Stuff of Legend", "Find a Legendary item", "netherite_sword", "challenge", "treasure/epic", False, None),
     ("treasure/epic_set", "Fully Kitted", "Wear four Epic armor pieces at once", "netherite_helmet", "challenge", "treasure/epic", False, None),
     ("treasure/book", "Spoils", "Get an enchanted book from a Rare or stronger mob", "enchanted_book", "task", "treasure/root", False, None),
-    ("treasure/rank_x", "To the Max", "Get an enchantment to rank X", "experience_bottle", "goal", "treasure/book", False, None),
-    ("treasure/full", "Overloaded", "Have eight enchantments on one item", "enchanting_table", "challenge", "treasure/rank_x", False, None),
+    ("treasure/rank_x", "To the Max", "Get an enchantment to the highest rank", "experience_bottle", "goal", "treasure/book", False, None),
+    ("treasure/full", "Overloaded", "Have as many enchantments on one item as it can hold", "enchanting_table", "challenge", "treasure/rank_x", False, None),
     ("treasure/disenchant", "Off the List", "Remove an enchantment with a grindstone. The top slot removes the top one, the bottom slot the bottom one", "grindstone", "task", "treasure/root", False, None),
     # Brewing
     ("brewing/first", "Simple Recipe", "Brew a potion. Most need only water bottles and one ingredient", "potion", "task", "brewing/root", False, None),

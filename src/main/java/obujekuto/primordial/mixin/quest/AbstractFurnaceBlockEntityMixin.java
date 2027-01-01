@@ -3,6 +3,7 @@ package obujekuto.primordial.mixin.quest;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.NonNullList;
@@ -10,6 +11,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import obujekuto.primordial.quest.QuestTask;
 import obujekuto.primordial.quest.Quests;
 import obujekuto.primordial.quest.SmeltedItems;
@@ -22,6 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Smelt quests: a furnace remembers what it smelted and credits the player who takes the output, like its XP. */
 @Mixin(AbstractFurnaceBlockEntity.class)
 public class AbstractFurnaceBlockEntityMixin implements SmeltedItems {
+	@Unique
+	private static final Codec<Map<String, Integer>> primordial$CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
 	@Unique
 	private final Map<String, Integer> primordial$smelted = new HashMap<>();
 
@@ -36,6 +41,19 @@ public class AbstractFurnaceBlockEntityMixin implements SmeltedItems {
 			@Local(argsOnly = true) AbstractFurnaceBlockEntity furnace) {
 		((SmeltedItems) furnace).primordial$smelted().merge(BuiltInRegistries.ITEM.getKey(input.getItem()).toString(), 1, Integer::sum);
 		original.call(items, input, result);
+	}
+
+	@Inject(method = "saveAdditional", at = @At("TAIL"))
+	private void primordial$saveSmelted(ValueOutput output, CallbackInfo ci) {
+		if (!primordial$smelted.isEmpty()) {
+			output.store("primordial_smelted", primordial$CODEC, primordial$smelted);
+		}
+	}
+
+	@Inject(method = "loadAdditional", at = @At("TAIL"))
+	private void primordial$loadSmelted(ValueInput input, CallbackInfo ci) {
+		primordial$smelted.clear();
+		input.read("primordial_smelted", primordial$CODEC).ifPresent(primordial$smelted::putAll);
 	}
 
 	@Inject(method = "awardUsedRecipesAndPopExperience", at = @At("HEAD"))

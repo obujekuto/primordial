@@ -1,7 +1,6 @@
 package obujekuto.primordial.loot;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.Holder;
@@ -29,9 +28,6 @@ public final class ModifiedGear {
 	/** Gear chests hold sealed. */
 	private static final List<String> SEALED = List.of("sword", "axe", "spear", "bow", "crossbow", "pickaxe", "shovel", "hoe",
 			"helmet", "chestplate", "leggings", "boots");
-	/** Item ids of types with one item, where it differs from the type name. */
-	private static final Map<String, String> SINGLE = Map.of("fishing_rod", "fishing_rod");
-
 	/** Materials by tier: below iron, iron, diamond, netherite. */
 	private static final List<List<String>> ARMOR_MATERIALS = List.of(List.of("leather", "chainmail", "copper"), List.of("iron", "golden"),
 			List.of("diamond"), List.of("netherite"));
@@ -52,7 +48,7 @@ public final class ModifiedGear {
 			List<String> materials = (ARMOR.contains(type) ? ARMOR_MATERIALS : TOOL_MATERIALS).get(tier);
 			id = materials.get(random.nextInt(materials.size())) + "_" + type;
 		} else {
-			id = SINGLE.getOrDefault(type, type);
+			id = type;
 		}
 		ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
 		ItemModifiers.enchant(stack, rarity, registries, random);

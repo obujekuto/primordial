@@ -29,7 +29,8 @@ public final class KillRules {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Mob mob && entity.level() instanceof ServerLevel level && tiresArea(mob)) {
 				BlockPos at = where(mob);
-				fatigue(level).add(at.getX(), at.getZ(), level.getGameTime(), PrimordialConfig.get().loot().fatigueRadius());
+				LootConfig config = PrimordialConfig.get().loot();
+				fatigue(level).add(at.getX(), at.getZ(), level.getGameTime(), config.fatigueRadius(), config.fatigueMinutes() * 1200L);
 			}
 		});
 	}

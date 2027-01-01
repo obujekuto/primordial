@@ -19,6 +19,9 @@ Nothing open.
   Mobs that change type keep full health, stunned mobs no longer blink or shroud, and Volley's extra arrows match the one fired. Pitcher crops stop in
   winter, and seasons count only in the Overworld, so hoglins and striders always breed. A bad value in the food, heat source, patrol member and damage
   target files keeps the built-in entry. The Gradle wrapper is in git, so GitHub can build.
+  With `loot` off, `ore_nuggets` no longer changes trades, golems or the netherite upgrade. Furnaces keep smelting quest progress when their chunk unloads.
+  A minimum above its maximum puts both settings back to their defaults, and `/primordial reload` names every change that needs a restart. The Ironman
+  message and two advancements follow the settings. Old kills and marks are forgotten, and brewing stands work out a brew once. Unused code is gone.
 - **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with an iron sword,
   Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
 - **Shears and cauldrons (2026-12-31):** shears stop bamboo, saplings, crops and vines from growing, with sparks. A water cauldron turns concrete powder into

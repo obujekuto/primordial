@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import obujekuto.primordial.core.config.PrimordialConfig;
+import obujekuto.primordial.loot.NuggetEconomy;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,7 +27,7 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
 	@Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
 	private void primordial$netheriteBlock(CallbackInfo ci) {
 		if (inputSlots.getItem(0).is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-				&& inputSlots.getItem(2).is(PrimordialConfig.get().loot().oreNuggets() ? Items.NETHERITE_INGOT : Items.NETHERITE_BLOCK)) {
+				&& inputSlots.getItem(2).is(NuggetEconomy.active() ? Items.NETHERITE_INGOT : Items.NETHERITE_BLOCK)) {
 			resultSlots.setItem(0, ItemStack.EMPTY);
 			ci.cancel();
 		}

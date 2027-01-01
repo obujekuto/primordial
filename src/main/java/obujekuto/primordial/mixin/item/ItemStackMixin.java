@@ -78,7 +78,6 @@ public class ItemStackMixin {
 			primordial$seen = true;
 			obujekuto.primordial.item.VanillaRanks.convert(self, level.registryAccess());
 			ItemModifiers.refresh(self);
-			obujekuto.primordial.loot.DiamondNuggets.refresh(self);
 			obujekuto.primordial.brewing.PotionItems.refresh(self);
 			GearStats.apply(self);
 			obujekuto.primordial.item.ShieldEffects.apply(self);

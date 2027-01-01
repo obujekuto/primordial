@@ -1,7 +1,5 @@
 package obujekuto.primordial.mixin.item;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
 import obujekuto.primordial.item.ItemEffects;

@@ -16,14 +16,12 @@ class DataCodecTest {
 		roundTrip(PlayerData.CODEC, new PlayerData(-42.5, 80, Optional.of(false), true, 72000, Optional.of(300)));
 		roundTrip(MobData.CODEC, new MobData(Rarity.EPIC, List.of("hasted")));
 		roundTrip(MobData.CODEC, new MobData(Rarity.LEGENDARY, List.of()).withName("Gorefang, the Hollow Maw"));
-		roundTrip(ChunkData.CODEC, new ChunkData(Optional.of(5)));
 		roundTrip(ItemData.CODEC, new ItemData(Rarity.RARE, false, Optional.of("diamond_nugget")));
 	}
 
 	@Test
 	void missingFieldsGetDefaults() {
 		assertEquals(PlayerData.DEFAULT, decode(PlayerData.CODEC, new CompoundTag()));
-		assertEquals(ChunkData.DEFAULT, decode(ChunkData.CODEC, new CompoundTag()));
 		assertEquals(ItemData.DEFAULT, decode(ItemData.CODEC, new CompoundTag()));
 		assertEquals(MobData.COMMON, decode(MobData.CODEC, new CompoundTag()));
 	}

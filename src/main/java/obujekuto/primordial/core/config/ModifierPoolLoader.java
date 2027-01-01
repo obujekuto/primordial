@@ -3,11 +3,7 @@ package obujekuto.primordial.core.config;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,19 +51,10 @@ final class ModifierPoolLoader {
 
 	/** The built-in rows with the server file's changes. */
 	private static JsonObject rows(Path dir, String file, String rollsOnField, List<String> warnings) throws IOException {
-		JsonObject pool = builtIn(file);
+		JsonObject pool = ConfigLoader.builtIn(file);
 		List<String> rollsOn = rollsOn(pool, rollsOnField);
-		JsonObject server = ConfigLoader.readServerFile(dir, file, warnings);
-		if (server == null) {
-			server = new JsonObject();
-			server.addProperty("$schema", ConfigLoader.schemaPath(file));
-			ConfigLoader.write(dir.resolve(file + ".json"), server);
-		}
-		for (var entry : server.entrySet()) {
+		for (var entry : ConfigLoader.serverValues(dir, file, warnings).entrySet()) {
 			String id = entry.getKey();
-			if (id.equals("$schema")) {
-				continue;
-			}
 			if (!pool.has(id)) {
 				warnings.add(file + ".json: unknown modifier '" + id + "', ignored");
 				continue;
@@ -117,12 +104,6 @@ final class ModifierPoolLoader {
 		};
 	}
 
-	private static JsonObject builtIn(String file) throws IOException {
-		try (InputStream stream = ModifierPoolLoader.class.getResourceAsStream(ConfigLoader.DEFAULTS + file + ".json")) {
-			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-		}
-	}
-
 	/** Every item type or mob the built-in rows mention: the values a server file may use. */
 	private static List<String> rollsOn(JsonObject pool, String rollsOnField) {
 		Set<String> names = new LinkedHashSet<>();
@@ -132,7 +113,7 @@ final class ModifierPoolLoader {
 
 	/** JSON Schema of a pool file: every built-in modifier id with its fields. */
 	static JsonObject schema(String file, String rollsOnField) throws IOException {
-		JsonObject pool = builtIn(file);
+		JsonObject pool = ConfigLoader.builtIn(file);
 		JsonArray names = new JsonArray();
 		rollsOn(pool, rollsOnField).forEach(names::add);
 		JsonObject items = ConfigSchema.type("array");

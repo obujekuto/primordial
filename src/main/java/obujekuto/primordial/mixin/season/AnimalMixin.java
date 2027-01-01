@@ -3,7 +3,6 @@ package obujekuto.primordial.mixin.season;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.animal.Animal;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.season.Season;

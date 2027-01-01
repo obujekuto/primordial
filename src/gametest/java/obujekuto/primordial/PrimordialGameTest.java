@@ -36,12 +36,11 @@ public class PrimordialGameTest {
 	}
 
 	@GameTest
-	public void debugCommandSetsChunkData(GameTestHelper helper) {
-		var pos = helper.absolutePos(BlockPos.ZERO);
-		String at = pos.getX() + " " + pos.getY() + " " + pos.getZ();
-		List<String> set = run(helper, "primordial debug chunk " + at + " set {season_stamp: 7}");
-		helper.assertTrue(set.size() == 1 && set.getFirst().endsWith("{season_stamp: 7}"), Component.literal("debug set output: " + set));
-		List<String> bad = run(helper, "primordial debug chunk " + at + " set {season_stamp: \"x\"}");
+	public void debugCommandSetsMobData(GameTestHelper helper) {
+		String mob = "primordial debug mob " + helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 2, 1)).getStringUUID();
+		List<String> set = run(helper, mob + " set {rarity: \"rare\"}");
+		helper.assertTrue(set.size() == 1 && set.getFirst().contains("rarity: \"rare\""), Component.literal("debug set output: " + set));
+		List<String> bad = run(helper, mob + " set {rarity: \"x\"}");
 		helper.assertTrue(bad.size() == 1 && bad.getFirst().startsWith("Invalid data"), Component.literal("debug bad set output: " + bad));
 		helper.succeed();
 	}

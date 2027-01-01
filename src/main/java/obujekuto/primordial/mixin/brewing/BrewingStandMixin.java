@@ -57,6 +57,13 @@ public abstract class BrewingStandMixin {
 	private double primordial$luck;
 	@Unique
 	private UnstableBrew primordial$unstable;
+	/** The last plan, the bottles and ingredient it was made for, and the config it used. */
+	@Unique
+	private Brewing.Plan primordial$plan;
+	@Unique
+	private List<ItemStack> primordial$plannedFor = List.of();
+	@Unique
+	private PrimordialConfig primordial$plannedWith;
 
 	@Shadow
 	protected abstract int getUses(ServerLevel level, BrewingFuel brewingFuel);
@@ -93,7 +100,7 @@ public abstract class BrewingStandMixin {
 			}
 			((BlockEntity) (Object) this).setChanged();
 		} else {
-			Brewing.Plan plan = Brewing.plan(bottles, items.get(INGREDIENT));
+			Brewing.Plan plan = primordial$plan();
 			if (brewTime > 0) {
 				if (plan == null || !items.get(INGREDIENT).is(ingredient)) {
 					brewTime = 0;
@@ -148,8 +155,26 @@ public abstract class BrewingStandMixin {
 		}
 	}
 
+	/** What the stand would brew, worked out again only when its bottles, ingredient or the config change. */
+	@Unique
+	private Brewing.Plan primordial$plan() {
+		List<ItemStack> inputs = items.subList(0, FUEL);
+		boolean same = primordial$plannedWith == PrimordialConfig.get() && primordial$plannedFor.size() == inputs.size();
+		for (int slot = 0; same && slot < inputs.size(); slot++) {
+			same = ItemStack.isSameItemSameComponents(inputs.get(slot), primordial$plannedFor.get(slot));
+		}
+		if (!same) {
+			primordial$plan = Brewing.plan(items.subList(0, INGREDIENT), items.get(INGREDIENT));
+			primordial$plannedFor = inputs.stream().map(ItemStack::copy).toList();
+			primordial$plannedWith = PrimordialConfig.get();
+		}
+		return primordial$plan;
+	}
+
 	@Unique
 	private void primordial$useIngredient(ServerLevel level, BlockPos pos) {
+		// the plan's result stacks go into the slots, so the next brew needs new ones
+		primordial$plannedFor = List.of();
 		ItemStackTemplate remainder = items.get(INGREDIENT).getItem().getCraftingRemainder();
 		items.get(INGREDIENT).shrink(1);
 		if (remainder != null) {

@@ -263,7 +263,7 @@ Uncommon and rarer mobs have a nameplate. It shows the modifiers, then the mob's
 - The modifier names shown must match the modifiers actually applied.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
 - Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.
-- `/primordial inspect` on a mob you look at lists its rarity, the danger it spawned in, and each modifier with its value and description.
+- `/primordial inspect` on a mob you look at lists its rarity, the danger where it stands, and each modifier with its value and description.
 
 ---
 
@@ -329,7 +329,7 @@ Each chance scales with danger, so a half-settled chunk has half the odds. All c
 
 ### Which mobs
 
-- Every mob that can deal damage to a player can roll a rarity: hostile mobs, neutral mobs and bosses. Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish), Iron Golems, Polar Bears, Goats, Silverfish and Endermites stay Common, without modifiers (`primordial:always_common` tag); ones from before lose theirs when they load.
+- Every mob that can deal damage to a player can roll a rarity: hostile and neutral mobs. The bosses are always Legendary (see below). Harmless neutral mobs (Bee, Llama, Dolphin, Panda, Pufferfish), Iron Golems, Polar Bears, Goats, Silverfish and Endermites stay Common, without modifiers (`primordial:always_common` tag); ones from before lose theirs when they load.
 - Only **natural spawns** roll. Mobs from spawners and trial spawners, spawn eggs, breeding, commands and conversions (a zombie villager cured, a pig struck by lightning) never do; a converting mob keeps the rarity it had. The pieces of a split slime or magma cube are Common, so one Legendary gives one prize.
 - Rarity is rolled once and stored on the mob, so reloading a chunk or restarting the server never rerolls it.
 - **Pillager patrols** bring every kind of illager (Patrols sheet, `patrols.json` and `patrol_members.json`). The captain is a Pillager as in vanilla; each member after it is drawn by weight among the illagers the patrol's danger and size allow: only Pillagers in settled land, Vindicators from danger 0.25, Evokers and Ravagers from 0.5 and Illusioners from 0.75, with at most one Ravager, one spellcaster (Evoker or Illusioner) and two heavy members. A Ravager is ridden by a Pillager or Vindicator from its patrol, and patrol Evokers drop their Totem of Undying 25% of the time. The size is vanilla's formula on the regional difficulty above, so patrols grow with the danger and the world's difficulty. Patrol members roll a rarity like natural spawns; raids keep vanilla's waves.
@@ -903,8 +903,8 @@ Example `primordial.json`:
 
 ### Loading and checking
 
-- `/primordial reload` reloads config without a restart. Its reply names the changes that only apply after a restart (`enchanting.max_rank`, and an item modifier's `weight`, `ranks` or `rolls_on`, since enchantments are built at start-up).
-- Every value is checked against its allowed range when loaded. A bad value logs a clear warning naming the file and key, and falls back to the default instead of crashing the server.
+- `/primordial reload` reloads config without a restart. Its reply names the changes that only apply after a restart (`world.beta_terrain`, `world.phantom_spawn_weight`, `enchantability.json`, `enchanting.max_rank`, an item modifier's `weight`, `items` or a `min` and `max` that become equal or stop being equal, and a vanilla enchantment's `weight`, `min`, `max` or `wolf_armor` in its `items`), since those are built at start-up.
+- Every value is checked against its allowed range when loaded. A bad value logs a clear warning naming the file and key, and falls back to the default instead of crashing the server. A minimum above its maximum, such as `rain_min_days` above `rain_max_days`, puts both back to their defaults.
 - At start-up the server warns about any modifier or enchantment id the code uses that the config or registry doesn't have.
 - `/primordial config` lists every value the server has overridden.
 - `config_version` lets future versions of the mod migrate old files automatically.
@@ -1012,8 +1012,8 @@ Root: **Primordial: Treasure** · "Every item has a story." · granted when the 
 | `treasure/legendary` | The Stuff of Legend | Find a Legendary item | Legendary item in inventory | challenge | epic |
 | `treasure/epic_set` | Fully Kitted | Wear four Epic armor pieces at once | All four armor slots Epic or better | challenge | epic |
 | `treasure/book` | Spoils | Get an enchanted book from a Rare or stronger mob | A Rare or stronger mob drops a book for the player | task | root |
-| `treasure/rank_x` | To the Max | Get an enchantment to rank X | Enchantment at rank X in inventory | goal | book |
-| `treasure/full` | Overloaded | Have eight enchantments on one item | Item with 8 enchantments, curses not counted, in inventory | challenge | rank_x |
+| `treasure/rank_x` | To the Max | Get an enchantment to the highest rank | Enchantment at `max_rank` in inventory | goal | book |
+| `treasure/full` | Overloaded | Have as many enchantments on one item as it can hold | Item with `max_enchantments` enchantments, curses not counted, in inventory | challenge | rank_x |
 | `treasure/disenchant` | Off the List | Remove an enchantment with a grindstone. The top slot removes the top one, the bottom slot the bottom one | Take an item out of a grindstone's result slot | task | root |
 
 ### Tab 4: Brewing
@@ -1045,7 +1045,7 @@ Root: **Primordial: Brewing** · "One ingredient is all it takes. Mostly." · gr
 Quality-of-life ideas, parked for now. Revisit after the core systems are built:
 
 - A guide book given on first join, as a reference alongside the advancements (section 19).
-- Admin commands to spawn a mob with a given rarity and modifiers. `/primordial debug` already skips seasons, sets player, mob, chunk and item data and rerolls a mob's or item's modifiers; `/primordial inspect` shows a mob's or item's enchantments and modifiers.
+- Admin commands to spawn a mob with a given rarity and modifiers. `/primordial debug` already skips seasons, shows a chunk's danger, sets player, mob and item data and rerolls a mob's or item's modifiers; `/primordial inspect` shows a mob's or item's enchantments and modifiers.
 - Seasons pause while no players are online.
 - A performance check (`/primordial debug`) showing time spent per system each tick.
 

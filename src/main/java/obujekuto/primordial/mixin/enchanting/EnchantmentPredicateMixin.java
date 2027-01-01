@@ -1,7 +1,6 @@
 package obujekuto.primordial.mixin.enchanting;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.advancements.predicates.EnchantmentPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.enchantment.Enchantment;

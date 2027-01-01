@@ -234,14 +234,15 @@ public final class Advancements {
 
 	/** Treasure found, Broken and repaired items. */
 	private static void inventory(ServerPlayer player) {
+		var enchanting = PrimordialConfig.get().enchanting();
 		var inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (stack.getEnchantments().entrySet().stream().anyMatch(entry -> entry.getIntValue() >= 10)
-					|| stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream().anyMatch(entry -> entry.getIntValue() >= 10)) {
+			if (stack.getEnchantments().entrySet().stream().anyMatch(entry -> entry.getIntValue() >= enchanting.maxRank())
+					|| stack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream().anyMatch(entry -> entry.getIntValue() >= enchanting.maxRank())) {
 				grant(player, "treasure/rank_x");
 			}
-			if (ItemModifiers.enchantmentCount(stack) >= 8) {
+			if (ItemModifiers.enchantmentCount(stack) >= enchanting.maxEnchantments()) {
 				grant(player, "treasure/full");
 			}
 			Optional<ItemData> found = ItemData.get(stack);

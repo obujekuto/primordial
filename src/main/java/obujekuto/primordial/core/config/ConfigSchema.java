@@ -2,12 +2,8 @@ package obujekuto.primordial.core.config;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.reflect.RecordComponent;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
@@ -35,22 +31,12 @@ public final class ConfigSchema {
 			ConfigLoader.write(dir.resolve(file + ".schema.json"), section(file, section.getValue(), fileDescriptions));
 		}
 		ConfigLoader.write(dir.resolve(ConfigLoader.MAIN_FILE + ".schema.json"), main());
-		JsonObject insulation = type("object");
-		insulation.add("properties", new JsonObject());
-		insulation.getAsJsonObject("properties").add("$schema", type("string"));
 		JsonObject points = type("integer");
 		points.addProperty("description", "Insulation points of this item when worn; negative points shield from heat");
-		insulation.add("additionalProperties", points);
-		JsonObject insulationDefaults = builtInFile(ConfigLoader.INSULATION);
-		insulationDefaults.remove("$schema");
-		insulation.add("default", insulationDefaults);
-		ConfigLoader.write(dir.resolve(ConfigLoader.INSULATION + ".schema.json"), insulation);
+		write(dir, ConfigLoader.INSULATION, points);
 		writeNumbers(dir, ConfigLoader.BIOMES, -100, 100, "Environment temperature of this biome before season, time of day and weather");
 		writeNumbers(dir, ConfigLoader.CHEST_DANGER, 0, 1, "How dangerous the structure is: better loot in chests whose loot table id starts with this. The longest match counts");
 		writeNumbers(dir, ConfigLoader.ENCHANTABILITY, 1, 1000, "More ranks for the same price from the enchanting table (table_enchantability_bonus per point), and better enchantments in chests, where only every 4 points count. Needs a restart");
-		JsonObject armor = type("object");
-		armor.add("properties", new JsonObject());
-		armor.getAsJsonObject("properties").add("$schema", type("string"));
 		JsonObject stats = type("object");
 		JsonObject statFields = new JsonObject();
 		for (String field : new String[] {"armor", "durability"}) {
@@ -61,10 +47,7 @@ public final class ConfigSchema {
 		stats.add("properties", statFields);
 		stats.addProperty("additionalProperties", false);
 		stats.addProperty("description", "Armor points and durability of this item");
-		armor.add("additionalProperties", stats);
-		JsonObject armorDefaults = builtInFile(ConfigLoader.ARMOR);
-		armor.add("default", armorDefaults);
-		ConfigLoader.write(dir.resolve(ConfigLoader.ARMOR + ".schema.json"), armor);
+		write(dir, ConfigLoader.ARMOR, stats);
 		JsonObject task = type("object");
 		JsonObject taskFields = new JsonObject();
 		taskFields.add("profession", type("string"));
@@ -176,7 +159,7 @@ public final class ConfigSchema {
 		schema.add("properties", new JsonObject());
 		schema.getAsJsonObject("properties").add("$schema", type("string"));
 		schema.add("additionalProperties", entry);
-		schema.add("default", builtInFile(file));
+		schema.add("default", ConfigLoader.builtIn(file));
 		ConfigLoader.write(dir.resolve(file + ".schema.json"), schema);
 	}
 
@@ -258,26 +241,15 @@ public final class ConfigSchema {
 	}
 
 	static JsonObject descriptions() throws IOException {
-		return builtInFile("descriptions");
-	}
-
-	private static JsonObject builtInFile(String name) throws IOException {
-		try (InputStream stream = ConfigSchema.class.getResourceAsStream(ConfigLoader.DEFAULTS + name + ".json")) {
-			return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-		}
+		return ConfigLoader.builtIn("descriptions");
 	}
 
 	/** The schema of a file of one number per id. */
 	private static void writeNumbers(Path dir, String file, double min, double max, String description) throws IOException {
-		JsonObject numbers = type("object");
-		numbers.add("properties", new JsonObject());
-		numbers.getAsJsonObject("properties").add("$schema", type("string"));
 		JsonObject number = type("number");
 		number.addProperty("minimum", min);
 		number.addProperty("maximum", max);
 		number.addProperty("description", description);
-		numbers.add("additionalProperties", number);
-		numbers.add("default", builtInFile(file));
-		ConfigLoader.write(dir.resolve(file + ".schema.json"), numbers);
+		write(dir, file, number);
 	}
 }

@@ -7,6 +7,7 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.loot.DiamondNuggets;
+import obujekuto.primordial.loot.NuggetEconomy;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -24,7 +25,7 @@ public class SingleItemRecipeMixin {
 		if (result.is(Items.DIAMOND)) {
 			return DiamondNuggets.nugget(result.getCount());
 		}
-		if (!PrimordialConfig.get().loot().oreNuggets()) {
+		if (!NuggetEconomy.active()) {
 			return result;
 		}
 		if (result.is(Items.IRON_INGOT)) {

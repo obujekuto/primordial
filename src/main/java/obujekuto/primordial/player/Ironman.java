@@ -95,7 +95,7 @@ public final class Ironman {
 		Long asked = PENDING.remove(player.getUUID());
 		if (!confirm || asked == null || now - asked > CONFIRM_TICKS) {
 			PENDING.put(player.getUUID(), now);
-			context.getSource().sendSuccess(() -> Component.literal("Ironman: half health, and all your items and XP are deleted when you die."
+			context.getSource().sendSuccess(() -> Component.literal("Ironman: " + Math.round(PrimordialConfig.get().player().ironmanHealthMult() * 100) + "% health, and all your items and XP are deleted when you die."
 					+ " Only an operator can undo it. Run /primordial ironman confirm within 30 seconds."), false);
 			return 1;
 		}
