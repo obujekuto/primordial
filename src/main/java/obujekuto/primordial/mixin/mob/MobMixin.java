@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.Final;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.entity.MobCategory;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -106,7 +105,7 @@ public class MobMixin {
 		Mob self = (Mob) (Object) this;
 		ServerLevel level = accessor.getLevel();
 		if (primordial$spawningExtra.get() || reason != EntitySpawnReason.NATURAL || !(self instanceof Enemy) || !level.isDarkOutside()
-				|| level.dimension() != Level.OVERWORLD || Seasons.current(level) != Season.WINTER
+				|| Seasons.current(level) != Season.WINTER
 				|| level.getRandom().nextDouble() >= PrimordialConfig.get().seasons().winterNightSpawns()) {
 			return;
 		}

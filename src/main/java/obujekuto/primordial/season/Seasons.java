@@ -40,7 +40,7 @@ public final class Seasons {
 			rateMultiplier = 1;
 		});
 		Sidebar.addLine("season", Component.literal("Season"), player -> {
-			if (!PrimordialConfig.get().systems().seasons() || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			if (current(player.level()) == null) {
 				return Optional.empty();
 			}
 			long day = day(player.level());
@@ -68,15 +68,15 @@ public final class Seasons {
 		return level.getOverworldClockTime() / 24000;
 	}
 
-	/** The current season, or null when seasons are off. */
+	/** The current season, or null outside the overworld and when seasons are off. */
 	public static Season current(Level level) {
-		return PrimordialConfig.get().systems().seasons() ? Season.of(day(level), PrimordialConfig.get().seasons().seasonDays()) : null;
+		return PrimordialConfig.get().systems().seasons() && level.dimension() == Level.OVERWORLD ? Season.of(day(level), PrimordialConfig.get().seasons().seasonDays()) : null;
 	}
 
 	/** The season's temperature offset, outdoors in the overworld. */
 	public static double temperature(Level level) {
 		Season season = current(level);
-		return season == null || level.dimension() != Level.OVERWORLD ? 0 : season.temperature(PrimordialConfig.get().temperature());
+		return season == null ? 0 : season.temperature(PrimordialConfig.get().temperature());
 	}
 
 	/**
@@ -85,7 +85,7 @@ public final class Seasons {
 	 */
 	public static double cropGrowth(ServerLevel level, BlockPos pos) {
 		Season season = current(level);
-		if (season == null || level.dimension() != Level.OVERWORLD) {
+		if (season == null) {
 			return 1;
 		}
 		SeasonsConfig config = PrimordialConfig.get().seasons();

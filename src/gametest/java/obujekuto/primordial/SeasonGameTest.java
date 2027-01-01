@@ -1,5 +1,7 @@
 package obujekuto.primordial;
 
+import net.minecraft.world.level.block.PitcherCropBlock;
+import net.minecraft.world.level.Level;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -227,6 +229,31 @@ public class SeasonGameTest {
 		helper.assertBlockPresent(Blocks.SNOW, plant);
 		SeasonalSnow.catchUp(level, chunk, 11 * season + 40000, 10 * season + 5000);
 		helper.assertBlockPresent(Blocks.SHORT_GRASS, plant);
+		helper.succeed();
+	}
+
+	/** Moves the shared clock to winter and back within one tick, so no other test sees it. */
+	@GameTest(skyAccess = true)
+	public void winterStopsPitcherCropsAndOnlyOverworldBreeding(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		var server = level.getServer();
+		BlockPos crop = new BlockPos(1, 2, 1);
+		helper.setBlock(crop.below(), Blocks.FARMLAND);
+		helper.setBlock(crop, Blocks.PITCHER_CROP);
+		int days = 0;
+		while (Seasons.current(level) != Season.WINTER) {
+			Seasons.skipDays(server, 1);
+			days++;
+		}
+		for (int i = 0; i < 400; i++) {
+			helper.getBlockState(crop).randomTick(level, helper.absolutePos(crop), level.getRandom());
+		}
+		boolean overworld = EntityTypes.HOGLIN.create(level, EntitySpawnReason.COMMAND).canFallInLove();
+		boolean nether = EntityTypes.HOGLIN.create(server.getLevel(Level.NETHER), EntitySpawnReason.COMMAND).canFallInLove();
+		Seasons.skipDays(server, -days);
+		helper.assertBlockProperty(crop, PitcherCropBlock.AGE, 0);
+		helper.assertFalse(overworld, Component.literal("no breeding in an overworld winter"));
+		helper.assertTrue(nether, Component.literal("the Nether has no winter"));
 		helper.succeed();
 	}
 }

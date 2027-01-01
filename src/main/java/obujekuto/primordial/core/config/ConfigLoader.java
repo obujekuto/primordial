@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
+import java.util.function.Function;
 import obujekuto.primordial.core.config.PrimordialConfig.Systems;
 import obujekuto.primordial.enchanting.EnchantingConfig;
 import obujekuto.primordial.hud.HudConfig;
@@ -176,10 +176,14 @@ public final class ConfigLoader {
 		Map<String, Double> enchantability = readNumbers(dir, ENCHANTABILITY, 1, 1000, warnings);
 		Map<String, GearStats.Stats> armor = readArmor(dir, warnings);
 		Map<String, QuestTask> questPool = readQuestPool(dir, warnings);
-		Map<String, FoodValues> food = readFood(dir, warnings);
-		Map<String, HeatSource> heatSources = readHeatSources(dir, warnings);
-		Map<String, PatrolMember> patrolMembers = readPatrolMembers(dir, warnings);
-		Map<String, DamageTarget> damageTargets = readDamageTargets(dir, warnings);
+		Map<String, FoodValues> food = readValues(dir, FOOD,
+				entry -> new FoodValues(whole(entry, "nutrition", 0), number(entry, "saturation", 0, Double.MAX_VALUE)), warnings);
+		Map<String, HeatSource> heatSources = readValues(dir, HEAT_SOURCES,
+				entry -> new HeatSource(number(entry, "warmth", 0, Double.MAX_VALUE), whole(entry, "reach", 1)), warnings);
+		Map<String, PatrolMember> patrolMembers = readValues(dir, PATROL_MEMBERS,
+				entry -> new PatrolMember(whole(entry, "weight", 0), whole(entry, "max", 0), number(entry, "from_danger", 0, 1), whole(entry, "from_size", 0)), warnings);
+		Map<String, DamageTarget> damageTargets = readValues(dir, DAMAGE_TARGETS,
+				entry -> new DamageTarget(number(entry, "melee_target", 0, Double.MAX_VALUE), number(entry, "ranged_target", 0, Double.MAX_VALUE), number(entry, "ranged_hit", 0, Double.MAX_VALUE)), warnings);
 		Map<String, PotionValues> potions = readPotions(dir, warnings);
 		ConfigSchema.write(dir.resolve("schema"));
 
@@ -412,19 +416,36 @@ public final class ConfigLoader {
 		return Map.copyOf(pool);
 	}
 
-	/** food.json: nutrition and saturation per food item id; a food with a missing or bad field is skipped with a warning. */
-	private static Map<String, FoodValues> readFood(Path dir, List<String> warnings) throws IOException {
-		Map<String, FoodValues> food = new LinkedHashMap<>();
-		for (var entry : readEntries(dir, FOOD, warnings).entrySet()) {
-			JsonObject values = entry.getValue();
-			if (isWholeNumber(values.get("nutrition")) && values.get("nutrition").getAsInt() >= 0 && values.has("saturation")
-					&& values.get("saturation").getAsDouble() >= 0) {
-				food.put(entry.getKey(), new FoodValues(values.get("nutrition").getAsInt(), values.get("saturation").getAsDouble()));
-			} else {
-				warnings.add(FOOD + ".json: '" + entry.getKey() + "' needs nutrition and saturation from 0, ignored");
+	/**
+	 * An id-keyed object file as typed values, food.json for one. An entry {@code parse} refuses keeps its built-in
+	 * values, or is left out when it's new, with a warning.
+	 */
+	private static <T> Map<String, T> readValues(Path dir, String file, Function<JsonObject, T> parse, List<String> warnings) throws IOException {
+		Map<String, T> values = new LinkedHashMap<>();
+		builtIn(file).entrySet().forEach(entry -> values.put(entry.getKey(), parse.apply(entry.getValue().getAsJsonObject())));
+		for (var entry : readEntries(dir, file, warnings).entrySet()) {
+			try {
+				values.put(entry.getKey(), parse.apply(entry.getValue()));
+			} catch (IllegalArgumentException e) {
+				warnings.add(file + ".json: '" + entry.getKey() + "' " + e.getMessage() + "; " + (values.containsKey(entry.getKey()) ? "using the built-in values" : "ignored"));
 			}
 		}
-		return Map.copyOf(food);
+		return Map.copyOf(values);
+	}
+
+	private static double number(JsonObject values, String field, double min, double max) {
+		JsonElement value = values.get(field);
+		if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber() || value.getAsDouble() < min || value.getAsDouble() > max) {
+			throw new IllegalArgumentException("needs a number for '" + field + "' from " + format(min) + (max == Double.MAX_VALUE ? "" : " to " + format(max)));
+		}
+		return value.getAsDouble();
+	}
+
+	private static int whole(JsonObject values, String field, int min) {
+		if (!isWholeNumber(values.get(field)) || values.get(field).getAsInt() < min) {
+			throw new IllegalArgumentException("needs a whole number for '" + field + "' from " + min);
+		}
+		return values.get(field).getAsInt();
 	}
 
 	/**
@@ -464,52 +485,6 @@ public final class ConfigLoader {
 				values.getAsJsonArray("from").asList().stream().map(JsonElement::getAsString).toList(),
 				PotionValues.Length.valueOf(values.get("length").getAsString().toUpperCase(java.util.Locale.ROOT)),
 				values.getAsJsonArray("strengths").asList().stream().map(JsonElement::getAsDouble).toList(), values.get("cooldown_seconds").getAsDouble());
-	}
-
-	/** heat_sources.json: warmth (°C) and reach (blocks) per block id; an entry with a missing or bad field is skipped with a warning. */
-	private static Map<String, HeatSource> readHeatSources(Path dir, List<String> warnings) throws IOException {
-		Map<String, HeatSource> sources = new LinkedHashMap<>();
-		for (var entry : readEntries(dir, HEAT_SOURCES, warnings).entrySet()) {
-			JsonObject values = entry.getValue();
-			if (values.has("warmth") && values.get("warmth").getAsDouble() >= 0 && isWholeNumber(values.get("reach")) && values.get("reach").getAsInt() >= 1) {
-				sources.put(entry.getKey(), new HeatSource(values.get("warmth").getAsDouble(), values.get("reach").getAsInt()));
-			} else {
-				warnings.add(HEAT_SOURCES + ".json: '" + entry.getKey() + "' needs warmth from 0 and reach from 1, ignored");
-			}
-		}
-		return Map.copyOf(sources);
-	}
-
-	/** patrol_members.json: weight, max, from_danger and from_size per mob id; an entry with a missing or bad field is skipped with a warning. */
-	private static Map<String, PatrolMember> readPatrolMembers(Path dir, List<String> warnings) throws IOException {
-		Map<String, PatrolMember> members = new LinkedHashMap<>();
-		for (var entry : readEntries(dir, PATROL_MEMBERS, warnings).entrySet()) {
-			JsonObject values = entry.getValue();
-			if (isWholeNumber(values.get("weight")) && values.get("weight").getAsInt() >= 0 && isWholeNumber(values.get("max"))
-					&& values.get("max").getAsInt() >= 0 && values.has("from_danger") && values.get("from_danger").getAsDouble() >= 0
-					&& values.get("from_danger").getAsDouble() <= 1 && isWholeNumber(values.get("from_size"))) {
-				members.put(entry.getKey(), new PatrolMember(values.get("weight").getAsInt(), values.get("max").getAsInt(),
-						values.get("from_danger").getAsDouble(), values.get("from_size").getAsInt()));
-			} else {
-				warnings.add(PATROL_MEMBERS + ".json: '" + entry.getKey() + "' needs weight and max from 0, from_danger from 0 to 1 and from_size, ignored");
-			}
-		}
-		return Map.copyOf(members);
-	}
-
-	/** damage_targets.json: melee_target, ranged_target and ranged_hit per mob id; an entry with a missing or bad field is skipped with a warning. */
-	private static Map<String, DamageTarget> readDamageTargets(Path dir, List<String> warnings) throws IOException {
-		Map<String, DamageTarget> targets = new LinkedHashMap<>();
-		for (var entry : readEntries(dir, DAMAGE_TARGETS, warnings).entrySet()) {
-			JsonObject values = entry.getValue();
-			if (Stream.of("melee_target", "ranged_target", "ranged_hit").allMatch(field -> values.has(field) && values.get(field).getAsDouble() >= 0)) {
-				targets.put(entry.getKey(), new DamageTarget(values.get("melee_target").getAsDouble(), values.get("ranged_target").getAsDouble(),
-						values.get("ranged_hit").getAsDouble()));
-			} else {
-				warnings.add(DAMAGE_TARGETS + ".json: '" + entry.getKey() + "' needs melee_target, ranged_target and ranged_hit from 0, ignored");
-			}
-		}
-		return Map.copyOf(targets);
 	}
 
 	/** Upgrades primordial.json and the system files from older config versions. No migrations exist yet. */

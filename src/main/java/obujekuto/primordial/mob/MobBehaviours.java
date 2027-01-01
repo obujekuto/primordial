@@ -89,8 +89,8 @@ public final class MobBehaviours {
 		});
 	}
 
-	/** Leaping mobs leap at their target; Charged creepers are vanilla charged creepers, as lightning makes them. */
-	public static void apply(Mob mob, MobData data) {
+	/** Also when a mob loads, since goals aren't saved. Leaping mobs leap at their target; Charged creepers are vanilla charged creepers, as lightning makes them. */
+	public static void apply(Mob mob) {
 		var goals = ((MobAccessor) mob).primordial$goalSelector();
 		if (MobModifiers.has(mob, "leaping") && goals.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof LeapAtTargetGoal)) {
 			goals.addGoal(3, new LeapAtTargetGoal(mob, 0.4f));
@@ -106,7 +106,7 @@ public final class MobBehaviours {
 	/** Once a second, from {@link MobModifiers#tick}. */
 	public static void tick(Mob mob) {
 		LivingEntity target = mob.getTarget();
-		if (target == null || !target.isAlive()) {
+		if (target == null || !target.isAlive() || Stun.stunned(mob)) {
 			return;
 		}
 		long now = mob.level().getGameTime();

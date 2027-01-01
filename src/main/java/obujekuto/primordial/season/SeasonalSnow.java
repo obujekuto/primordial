@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -61,7 +60,7 @@ public final class SeasonalSnow {
 
 	/** Brings a chunk up to date if it missed a downfall or the start of a season; also just before players first get it. */
 	public static void catchUp(ServerLevel level, LevelChunk chunk) {
-		if (level.dimension() == Level.OVERWORLD && Seasons.current(level) != null && SeasonalBiomes.isSeasonal(chunk)) {
+		if (Seasons.current(level) != null && SeasonalBiomes.isSeasonal(chunk)) {
 			catchUp(level, chunk, level.getOverworldClockTime(), level.getAttachedOrElse(PrimordialData.LAST_DOWNFALL, -1L));
 		}
 	}
@@ -110,7 +109,7 @@ public final class SeasonalSnow {
 	/** Every tick of a chunk near players. */
 	public static void tick(ServerLevel level, LevelChunk chunk) {
 		RandomSource random = level.getRandom();
-		if (random.nextInt(TICKS_BETWEEN) != 0 || level.dimension() != Level.OVERWORLD || Seasons.current(level) == null
+		if (random.nextInt(TICKS_BETWEEN) != 0 || Seasons.current(level) == null
 				|| !SeasonalBiomes.isSeasonal(chunk)) {
 			return;
 		}

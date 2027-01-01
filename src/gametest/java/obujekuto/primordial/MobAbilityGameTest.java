@@ -1,5 +1,16 @@
 package obujekuto.primordial;
 
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.util.ProblemReporter;
+import obujekuto.primordial.mob.MobModifiers;
+import obujekuto.primordial.mixin.mob.MobAccessor;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -127,5 +138,75 @@ public class MobAbilityGameTest {
 			helper.assertFalse(target.isOnFire(), Component.literal("target not burning"));
 			helper.assertBlockNotPresent(Blocks.FIRE, new BlockPos(0, 2, 0), new BlockPos(2, 2, 2));
 		});
+	}
+
+	@GameTest
+	public void hailingSurvivesLosingItsTarget(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of("hailing")));
+		var hailing = ((MobAccessor) zombie).primordial$goalSelector().getAvailableGoals().stream()
+				.filter(goal -> goal.getGoal().getClass().getSimpleName().equals("HailingGoal")).findFirst().orElseThrow();
+		hailing.start();
+		zombie.setTarget(null);
+		// longer than the slowest throw
+		for (int i = 0; i < 200; i++) {
+			hailing.tick();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void behavioursSurviveSaveAndLoad(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of("leaping", "hailing")));
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		zombie.saveWithoutId(output);
+		zombie.discard();
+		Zombie loaded = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.LOAD);
+		loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), output.buildResult()));
+		level.addFreshEntity(loaded);
+		List<String> goals = ((MobAccessor) loaded).primordial$goalSelector().getAvailableGoals().stream().map(goal -> goal.getGoal().getClass().getSimpleName()).toList();
+		helper.assertTrue(goals.contains("LeapAtTargetGoal") && goals.contains("HailingGoal"), Component.literal("goals after loading: " + goals));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void convertedMobsHaveFullHealth(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		MobRarity.assign(zombie, new MobData(Rarity.LEGENDARY, List.of()));
+		var husk = zombie.convertTo(EntityTypes.HUSK, ConversionParams.single(zombie, true, true), converted -> {
+		});
+		helper.assertTrue(husk.getMaxHealth() >= 600 && husk.getHealth() == husk.getMaxHealth(), Component.literal("health " + husk.getHealth() + "/" + husk.getMaxHealth()));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void stunnedMobsDoNotBlink(GameTestHelper helper) {
+		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(0, 2, 0));
+		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of("blinking", "shrouded")));
+		zombie.setTarget(helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(7, 2, 7)));
+		helper.assertTrue(Stun.apply(zombie), Component.literal("stunned"));
+		Vec3 before = zombie.position();
+		MobModifiers.tick(zombie);
+		helper.assertTrue(zombie.position().equals(before) && !zombie.isInvisible(), Component.literal("no blink or shroud while stunned"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void volleyArrowsMatchTheOneFired(GameTestHelper helper) {
+		var stray = helper.spawn(EntityTypes.STRAY, new BlockPos(1, 2, 1));
+		MobRarity.assign(stray, new MobData(Rarity.RARE, List.of("volley")));
+		stray.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+		stray.performRangedAttack(helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 1)), 1);
+		List<String> arrows = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, stray.getBoundingBox().inflate(4), arrow -> arrow.getOwner() == stray).stream().map(arrow -> {
+			TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+			arrow.saveWithoutId(output);
+			var tag = output.buildResult();
+			return tag.get("damage") + " " + tag.get("item") + " " + tag.get("weapon");
+		}).toList();
+		helper.assertValueEqual(arrows.size(), 5, Component.literal("arrows"));
+		helper.assertTrue(arrows.stream().distinct().count() == 1 && arrows.getFirst().contains("slowness"), Component.literal("arrows alike: " + arrows));
+		helper.succeed();
 	}
 }

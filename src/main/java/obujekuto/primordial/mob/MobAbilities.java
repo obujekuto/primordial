@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -314,10 +315,10 @@ public final class MobAbilities {
 			if (copy == null) {
 				return;
 			}
-			copy.setOwner(owner);
-			copy.addTag(VOLLEY_TAG);
+			// damage, effects, weapon and fire of the one fired
+			copy.restoreFrom(arrow);
+			copy.setUUID(UUID.randomUUID());
 			copy.pickup = AbstractArrow.Pickup.DISALLOWED;
-			copy.snapTo(arrow.getX(), arrow.getY(), arrow.getZ(), arrow.getYRot(), arrow.getXRot());
 			copy.setDeltaMovement(motion.yRot((float) Math.toRadians(degrees)));
 			level.addFreshEntity(copy);
 		}

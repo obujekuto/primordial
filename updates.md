@@ -15,6 +15,10 @@ Nothing open.
 
 ## Done
 
+- **Review fixes (2027-01-01):** a Hailing mob whose target dies no longer crashes the server, and Leaping and Hailing work again after a reload.
+  Mobs that change type keep full health, stunned mobs no longer blink or shroud, and Volley's extra arrows match the one fired. Pitcher crops stop in
+  winter, and seasons count only in the Overworld, so hoglins and striders always breed. A bad value in the food, heat source, patrol member and damage
+  target files keeps the built-in entry. The Gradle wrapper is in git, so GitHub can build.
 - **Hailing, Skeletons with swords, ice balls (2026-12-31):** a modifier that throws ice balls like a Frostbite, 2% of Skeletons with an iron sword,
   Wither Skeleton archers down to 2% (was 5%), and 1 ice crafts into 4 ice balls (coredoc section 4).
 - **Shears and cauldrons (2026-12-31):** shears stop bamboo, saplings, crops and vines from growing, with sparks. A water cauldron turns concrete powder into

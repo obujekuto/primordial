@@ -50,11 +50,12 @@ final class HailingGoal extends Goal {
 
 	@Override
 	public void tick() {
-		if (--wait > 0) {
+		LivingEntity target = mob.getTarget();
+		// the target may have died since the last canUse, which only runs every other tick
+		if (--wait > 0 || target == null) {
 			return;
 		}
 		wait = interval();
-		LivingEntity target = mob.getTarget();
 		ServerLevel level = (ServerLevel) mob.level();
 		ItemStack stack = new ItemStack(Items.ICE_BALL);
 		IceBall ball = new IceBall(level, mob, stack);

@@ -242,7 +242,7 @@ public final class MobModifiers {
 				mob.removeEffect(effect);
 			}
 		});
-		MobBehaviours.apply(mob, data);
+		MobBehaviours.apply(mob);
 	}
 
 	/**

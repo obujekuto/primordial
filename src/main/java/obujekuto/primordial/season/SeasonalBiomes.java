@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -65,7 +64,7 @@ public final class SeasonalBiomes {
 		// a chunk loading in a stale season converts before any player gets it
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			Season season = Seasons.current(level);
-			if (level.dimension() == Level.OVERWORLD && season != null && stale(chunk, season)) {
+			if (season != null && stale(chunk, season)) {
 				convert(chunk, season);
 			}
 		});

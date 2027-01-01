@@ -79,6 +79,23 @@ class ConfigLoaderTest {
 	}
 
 	@Test
+	void badEntriesKeepTheirBuiltInValues() throws IOException {
+		PrimordialConfig defaults = ConfigLoader.read(dir);
+		write("food", "{\"minecraft:apple\": {\"saturation\": -1}, \"minecraft:bread\": {\"saturation\": \"lots\"}, \"minecraft:stick\": {\"nutrition\": 1}}");
+		write("heat_sources", "{\"minecraft:campfire\": {\"warmth\": \"hot\"}}");
+		write("patrol_members", "{\"minecraft:pillager\": {\"from_danger\": 2}}");
+		write("damage_targets", "{\"minecraft:zombie\": {\"melee_target\": []}}");
+
+		PrimordialConfig config = ConfigLoader.read(dir);
+
+		assertEquals(defaults.food(), config.food());
+		assertEquals(defaults.heatSources(), config.heatSources());
+		assertEquals(defaults.patrolMembers(), config.patrolMembers());
+		assertEquals(defaults.damageTargets(), config.damageTargets());
+		assertEquals(6, config.warnings().size(), config.warnings().toString());
+	}
+
+	@Test
 	void brokenFileIsIgnoredAndKept() throws IOException {
 		write("player", "{\"ironman_health_mult\": ");
 		write("primordial", "{\"systems\": {\"seasons\": false, \"weather\": true, \"loot\": 1}}");

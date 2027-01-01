@@ -82,6 +82,9 @@ public final class MobRarity {
 					Legendary.track(mob);
 				}
 			}
+			if (entity instanceof Mob mob) {
+				MobBehaviours.apply(mob);
+			}
 		});
 		ServerLivingEntityEvents.MOB_CONVERSION.register((previous, converted, params) -> {
 			MobData data = previous.getAttached(PrimordialData.MOB);
@@ -90,6 +93,8 @@ public final class MobRarity {
 			}
 			if (params.type() != ConversionType.SPLIT_ON_DEATH) {
 				assign(converted, data);
+				// full health, as vanilla conversions give
+				converted.setHealth(converted.getMaxHealth());
 				return;
 			}
 			// Pieces of a slime or magma cube are Common, without the nameplate and permanence vanilla copied over.
