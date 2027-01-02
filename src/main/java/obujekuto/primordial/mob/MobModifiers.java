@@ -330,7 +330,7 @@ public final class MobModifiers {
 	}
 
 	/**
-	 * Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. Berserk: more the lower its
+	 * Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. Berserking: more the lower its
 	 * health. Executing: more to players below half health. Marking: more from other mobs. A Summoner's copies deal half.
 	 */
 	public static float scaleDamage(float amount, LivingEntity victim, DamageSource source) {
@@ -342,12 +342,12 @@ public final class MobModifiers {
 		double executing = victim instanceof Player && victim.getHealth() < victim.getMaxHealth() / 2 ? value(attacker, "executing") : 0;
 		Mark mark = MARKS.get(victim);
 		double marked = mark != null && mark.by() != attacker && mark.until() > victim.level().getGameTime() ? mark.bonus() : 0;
-		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * (1 + berserk(attacker)) * (1 + executing) * (1 + marked) * copy);
+		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * (1 + berserking(attacker)) * (1 + executing) * (1 + marked) * copy);
 	}
 
-	/** Berserk: the bonus grows evenly as health drops, up to the modifier's value. */
-	private static double berserk(Mob mob) {
-		return value(mob, "berserk") * (1 - mob.getHealth() / mob.getMaxHealth());
+	/** Berserking: the bonus grows evenly as health drops, up to the modifier's value. */
+	private static double berserking(Mob mob) {
+		return value(mob, "berserking") * (1 - mob.getHealth() / mob.getMaxHealth());
 	}
 
 	/** Once a second: Regenerating heals, Shielded refills 1 HP out of combat, then the behaviours. */
@@ -360,11 +360,11 @@ public final class MobModifiers {
 		if (shielded > 0 && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFILL_AFTER_TICKS) {
 			mob.setAbsorptionAmount((float) Math.min(shielded * mob.getMaxHealth(), mob.getAbsorptionAmount() + 1));
 		}
-		if (has(mob, "berserk") && mob.level() instanceof ServerLevel level) {
+		if (has(mob, "berserking") && mob.level() instanceof ServerLevel level) {
 			for (Holder<Attribute> speed : List.of(Attributes.MOVEMENT_SPEED, Attributes.FLYING_SPEED)) {
 				AttributeInstance instance = mob.getAttribute(speed);
 				if (instance != null) {
-					instance.addOrUpdateTransientModifier(new AttributeModifier(Primordial.id("mob.berserk"), berserk(mob), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+					instance.addOrUpdateTransientModifier(new AttributeModifier(Primordial.id("mob.berserking"), berserking(mob), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 				}
 			}
 			if (mob.getHealth() < mob.getMaxHealth() / 2) {

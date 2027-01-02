@@ -341,6 +341,7 @@ public class DangerGameTest {
 			helper.assertTrue(java.util.Collections.disjoint(obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get(id).mobs(), List.of("ender_dragon", "wither", "warden", "elder_guardian")),
 					Component.literal(id + " only makes a boss fight longer"));
 		}
+		helper.assertFalse(obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get("howling").mobs().contains("ender_dragon"), Component.literal("no Howling among the End's endermen"));
 		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 350f, EntityTypes.WITHER, 525f, EntityTypes.WARDEN, 875f).entrySet()) {
 			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);
 			boss.setAttached(PrimordialData.MOB, MobData.COMMON);

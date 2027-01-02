@@ -241,14 +241,14 @@ public class MobAbilityGameTest {
 	}
 
 	@GameTest
-	public void berserkGrowsAsHealthDrops(GameTestHelper helper) {
-		var husk = fighter(helper, "berserk");
+	public void berserkingGrowsAsHealthDrops(GameTestHelper helper) {
+		var husk = fighter(helper, "berserking");
 		var source = husk.damageSources().mobAttack(husk);
 		double speed = husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
 		helper.assertValueEqual(MobModifiers.scaleDamage(10, husk.getTarget(), source), 10f, Component.literal("damage at full health"));
 		husk.setHealth(husk.getMaxHealth() / 2);
 		MobModifiers.tick(husk);
-		helper.assertValueEqual(MobModifiers.scaleDamage(10, husk.getTarget(), source), (float) (10 * (1 + value("berserk") / 2)), Component.literal("damage at half health"));
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, husk.getTarget(), source), (float) (10 * (1 + value("berserking") / 2)), Component.literal("damage at half health"));
 		helper.assertTrue(husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > speed, Component.literal("faster"));
 		helper.succeed();
 	}
