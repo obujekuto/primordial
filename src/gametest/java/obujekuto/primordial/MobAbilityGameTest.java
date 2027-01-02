@@ -265,15 +265,16 @@ public class MobAbilityGameTest {
 	}
 
 	@GameTest
-	public void marksHelpOtherMobs(GameTestHelper helper) {
+	public void marksHelpEveryMob(GameTestHelper helper) {
 		var husk = fighter(helper, "marking");
 		var target = husk.getTarget();
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, husk.damageSources().mobAttack(husk)), 10f, Component.literal("damage of the first hit"));
 		target.hurtServer(helper.getLevel(), husk.damageSources().mobAttack(husk), 1);
 		var other = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(3, 2, 1));
 		MobRarity.assign(other, MobData.COMMON);
 		helper.assertTrue(target.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), Component.literal("glows"));
 		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, other.damageSources().mobAttack(other)), (float) (10 * (1 + value("marking"))), Component.literal("damage from another mob"));
-		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, husk.damageSources().mobAttack(husk)), 10f, Component.literal("damage from the mob that marked"));
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, husk.damageSources().mobAttack(husk)), (float) (10 * (1 + value("marking"))), Component.literal("damage from the mob that marked"));
 		helper.succeed();
 	}
 

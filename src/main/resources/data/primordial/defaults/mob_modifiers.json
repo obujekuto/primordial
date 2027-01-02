@@ -583,7 +583,7 @@
 	},
 	"marking": {
 		"name": "Marking",
-		"description": "Hits make the target glow and take more damage from other mobs",
+		"description": "Hits make the target glow and take more damage from mobs",
 		"value": 0.25,
 		"unit": "%",
 		"enabled": true,

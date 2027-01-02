@@ -67,6 +67,7 @@
 		"loot.ResultSlotMixin",
 		"loot.SingleItemRecipeMixin",
 		"loot.SmithingMenuMixin",
+		"loot.SmithingTableBlockMixin",
 		"loot.VillagerTradeMixin",
 		"mob.AbstractSkeletonMixin",
 		"mob.CreeperAccessor",

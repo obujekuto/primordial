@@ -20,6 +20,15 @@ import obujekuto.primordial.mob.MobModifiers;
 import obujekuto.primordial.rarity.Rarity;
 
 public class MobModifierGameTest {
+	@GameTest
+	public void longNamesAreCut(GameTestHelper helper) {
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
+		var modifiers = List.of("fiery", "brutal", "hasted", "armored", "leaping", "marking");
+		helper.assertValueEqual(MobModifiers.nameplate(zombie, new MobData(Rarity.EPIC, modifiers.subList(0, 4))).getString(), "Fiery Brutal Hasted Armored Zombie", Component.literal("four modifiers"));
+		helper.assertValueEqual(MobModifiers.nameplate(zombie, new MobData(Rarity.LEGENDARY, modifiers)).getString(), "Fiery Brutal Hasted +3 Zombie", Component.literal("six modifiers"));
+		helper.succeed();
+	}
+
 	private static Zombie zombie(GameTestHelper helper, Rarity rarity, String... modifiers) {
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		MobRarity.assign(zombie, new MobData(rarity, List.of(modifiers)));

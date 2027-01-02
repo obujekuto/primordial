@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Playtest improvements (2027-01-02):** Marking also helps the mob that left the mark. Names with more than four modifiers show three and count the
+  rest ("+3"). The smithing table's title says the netherite upgrade takes a block, and its result shows the new item's own name.
 - **Eight more mob modifiers (2027-01-02):** Berserking, Executing, Marking, Shieldbreaking, Slamming, Hooking, Howling and Scorching (coredoc section 4).
 - **Mob modifiers (2027-01-02):** Hardened only cuts melee hits, and the new Arrowproof cuts projectiles. Ethereal lasts 5 s with 10 s in between. A Summoner's
   copies give no loot or XP. Bosses no longer roll modifiers that only make the fight longer (coredoc section 4).

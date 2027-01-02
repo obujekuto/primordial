@@ -41,6 +41,8 @@ public class ProgressionGameTest {
 	public void netheriteUpgradeTakesABlock(GameTestHelper helper) {
 		helper.setBlock(new net.minecraft.core.BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.SMITHING_TABLE);
 		var player = helper.makeMockServerPlayerInLevel();
+		var table = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+		helper.assertValueEqual(helper.getLevel().getBlockState(table).getMenuProvider(helper.getLevel(), table).getDisplayName().getString(), "Upgrade: Netherite Block", Component.literal("title"));
 		var menu = new net.minecraft.world.inventory.SmithingMenu(1, player.getInventory(),
 				net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1))));
 		menu.getSlot(0).set(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));

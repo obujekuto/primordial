@@ -249,7 +249,7 @@ Mobs can spawn with random modifiers according to their rarity: 70 by default (M
 - **Wind-ups** match the vanilla mob's sounds and particles. Fanged, Vexing and Illusory cast for 1 s like an illager: the mob stands still with the spell's colored swirls at its sides, and a stun stops the spell. Gusting inhales for 0.75 s first, Ramming lowers the head, Launching sounds like an Iron Golem's hit, and Fatiguing shows the Elder Guardian's ghost, at most once a minute per player. Raised arms, the Warden's glowing chest and the Breeze's spin are drawn only on those mobs.
 - **Summoner** calls 3 copies of the mob, once, when hurt below half health, with the Evoker's summoning sound. Unlike decoys they are real: 70% size, half the health and half the damage, no modifiers, no loot and no XP. They never pick up gear. The value is how many come.
 - **Berserking** adds speed and damage evenly as health drops, up to 50% at no health, with angry sparks below half. **Executing** deals 50% more to players below half health.
-- **Marking** makes the target glow for `mark_seconds` (10); mobs other than the one that left the mark deal 25% more to it. **Shieldbreaking** puts a shield that blocks the mob out of use for 5 s, as an axe does.
+- **Marking** makes the target glow for `mark_seconds` (10); every mob, the one that left the mark too, deals 25% more to it from the next hit on. **Shieldbreaking** puts a shield that blocks the mob out of use for 5 s, as an axe does.
 - **Slamming** leaps from 3 to 12 blocks away, every 10 s, onto the spot where the target stood. A ring of sparks marks the spot for the 1.4 s in the air. The mob's own hit, and a push, for every player within 3 blocks. A wall or a stun stops it, and it takes no fall damage.
 - **Hooking** draws a white line to a target 4 to 12 blocks away for 0.75 s, every 10 s, then pulls it close. Getting out of sight stops it. A vanilla client only draws a fishing line from a player, so the line is particles.
 - **Howling** roars every 30 s, and every monster within 32 blocks that isn't fighting yet goes for the mob's target, except bosses.
@@ -268,7 +268,7 @@ Uncommon and rarer mobs have a nameplate. It shows the modifiers, then the mob's
 - Common mobs have no nameplate. The Killer Bunny always keeps vanilla's name.
 - The modifiers are white; "Zombie" uses the mob's rarity color. A modifier the mob's kind always has (a blaze's Fiery) isn't listed.
 - Uncommon and rarer mobs give off big dust particles in their rarity color, seen from 32 blocks: a faint mote for Uncommon, an aura for Rare, a denser one for Epic, and for Legendary an orange ring at its feet with rising sparks.
-- The modifier names shown must match the modifiers actually applied.
+- The modifier names shown must match the modifiers actually applied. Up to four are all named; with more, the first three are, and the rest are counted: Fiery Brutal Hasted +3 **Zombie**. Boss bars and death messages use the same name.
 - A vanilla nameplate can only show one line. A second line would need an extra text-display entity riding every mob, so it is not used.
 - Legendary mobs have a generated name instead of their mob name (section 5), and a boss bar.
 - `/primordial inspect` on a mob you look at lists its rarity, the danger where it stands, and each modifier with its value and description.

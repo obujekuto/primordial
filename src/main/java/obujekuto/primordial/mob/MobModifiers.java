@@ -88,11 +88,15 @@ public final class MobModifiers {
 	/** Shielded: the shield, a share of max health, refills 1 HP a second once the mob is unhit for 5 s. */
 	private static final int SHIELD_REFILL_AFTER_TICKS = 100;
 
-	/** Marking: until the game time, mobs other than the one that left the mark deal this much more damage. */
-	private record Mark(Mob by, double bonus, long until) {
+	/** Marking: until the game time, mobs deal this much more damage. */
+	private record Mark(double bonus, long until) {
 	}
 
 	private static final Map<LivingEntity, Mark> MARKS = new WeakHashMap<>();
+
+	/** The most modifiers a nameplate names in full, and how many it names when there are more. */
+	private static final int FULL_NAME = 4;
+	private static final int SHORT_NAME = 3;
 
 	private MobModifiers() {
 	}
@@ -255,7 +259,8 @@ public final class MobModifiers {
 
 	/**
 	 * "Fiery Ethereal Zombie": the modifiers in white, then the mob in its rarity color. A Legendary
-	 * mob shows its own name.
+	 * mob shows its own name. Past {@value #FULL_NAME} modifiers only the first {@value #SHORT_NAME} are named:
+	 * "Fiery Brutal Hasted +3 Zombie".
 	 */
 	public static MutableComponent nameplate(Mob mob, MobData data) {
 		MutableComponent name = data.name().map(Component::literal)
@@ -270,7 +275,9 @@ public final class MobModifiers {
 		if (shown.isEmpty()) {
 			return name;
 		}
-		String list = shown.stream().map(id -> pool.get(id).name()).collect(Collectors.joining(" ", "", " "));
+		int named = shown.size() > FULL_NAME ? SHORT_NAME : shown.size();
+		String more = named < shown.size() ? " +" + (shown.size() - named) + " " : " ";
+		String list = shown.stream().limit(named).map(id -> pool.get(id).name()).collect(Collectors.joining(" ", "", more));
 		return Component.literal(list).withStyle(ChatFormatting.WHITE).append(name);
 	}
 
@@ -331,7 +338,7 @@ public final class MobModifiers {
 
 	/**
 	 * Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. Berserking: more the lower its
-	 * health. Executing: more to players below half health. Marking: more from other mobs. A Summoner's copies deal half.
+	 * health. Executing: more to players below half health. Marking: more to marked targets. A Summoner's copies deal half.
 	 */
 	public static float scaleDamage(float amount, LivingEntity victim, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob attacker)) {
@@ -341,7 +348,7 @@ public final class MobModifiers {
 		double copy = attacker.entityTags().contains(MobBehaviours.COPY_TAG) ? MobBehaviours.COPY_STRENGTH : 1;
 		double executing = victim instanceof Player && victim.getHealth() < victim.getMaxHealth() / 2 ? value(attacker, "executing") : 0;
 		Mark mark = MARKS.get(victim);
-		double marked = mark != null && mark.by() != attacker && mark.until() > victim.level().getGameTime() ? mark.bonus() : 0;
+		double marked = mark != null && mark.until() > victim.level().getGameTime() ? mark.bonus() : 0;
 		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * (1 + berserking(attacker)) * (1 + executing) * (1 + marked) * copy);
 	}
 
@@ -401,7 +408,7 @@ public final class MobModifiers {
 				case "famishing" -> victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, (int) Math.round(value * 20), 4), attacker);
 				case "marking" -> {
 					double seconds = PrimordialConfig.get().combat().markSeconds();
-					MARKS.put(victim, new Mark(attacker, value, victim.level().getGameTime() + Math.round(seconds * 20)));
+					MARKS.put(victim, new Mark(value, victim.level().getGameTime() + Math.round(seconds * 20)));
 					victim.addEffect(new MobEffectInstance(MobEffects.GLOWING, (int) Math.round(seconds * 20)), attacker);
 				}
 				case "launching" -> {
