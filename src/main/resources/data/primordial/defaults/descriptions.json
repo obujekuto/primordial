@@ -1000,12 +1000,12 @@
 			"notes": "Chance a Skeleton spawns with an iron sword instead of a bow. It then rolls modifiers from the Zombie column"
 		},
 		"dogs_keep_up": {
-			"name": "Dogs keep up with their owner",
+			"name": "Tamed wolves keep up with their owner",
 			"unit": "1 = yes",
-			"notes": "Standing dogs follow through portals and any distance, once the owner stands on the ground"
+			"notes": "Standing wolves follow through portals and any distance, once the owner stands on the ground"
 		},
 		"dog_armor_mending": {
-			"name": "Mending repairs a dog's armor",
+			"name": "Mending repairs a tamed wolf's armor",
 			"unit": "1 = yes",
 			"notes": "With XP the owner's own gear doesn't need, within 16 blocks"
 		},

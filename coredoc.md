@@ -871,7 +871,7 @@ Config lives in `config/primordial/`, one file per system, so each system can be
 | `chest_danger.json` | Danger per structure chest loot table |
 | `enchanting.json` | Maximum rank, enchantments per item, highest rank villagers sell |
 | `hud.json` | Whether the sidebar shows by default |
-| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, Wither Skeleton archers, dogs, Beta terrain |
+| `world.json` | Harvesting, doors, leaves, griefing, phantoms, day and night length, anvil rules, the Killer Bunny, Wither Skeleton archers, tamed wolves, Beta terrain |
 | `damage_targets.json` | The hits each mob is evened out toward as it gets rarer |
 | `patrols.json`, `patrol_members.json` | Patrol caps and rules; which illagers join, by weight, danger and size |
 | `quests.json` | Quest Book price, limit, rarity and rewards |
@@ -1091,11 +1091,11 @@ Wolves have no levels. A wolf grows through its armor: wolf armor takes enchantm
 
 The Primordial ones are the wolf armor x's on the Item modifiers sheet, the vanilla copies the ones there of Type Vanilla. Enchantments that only make sense for a player are not on it. The armor's name colour shows its rarity like any other item.
 
-Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points and protections with the same formula as a player's (a 10 damage hit does 4.8). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a dog would freeze ponds and farm water wherever it wanders.
+Wolf armor works like player armor. In vanilla it takes every hit whole until it breaks; here the wolf takes the damage, cut by its 11 armor points and protections with the same formula as a player's (a 10 damage hit does 4.8). Each hit wears the armor by a quarter of its damage, at least 1 of its 64 durability. Broken armor gives nothing until it is repaired. Wolf armor takes no curses. Left out, because they do little or nothing on a wolf: insulation and wetness enchantments, Surefooted, Springy, Magnetic and the ones for eating, mining, sneaking and flying. Frost Walker is left out because a wolf would freeze ponds and farm water wherever it wanders.
 
-A dog is a tamed wolf. Each of these has a switch in `world.json`:
+There is no separate dog mob: these are changes to the vanilla wolf once it is tamed. Each has a switch in `world.json`:
 
-- **Keeps up** (`dogs_keep_up`): a dog that isn't sitting, leashed or riding keeps its chunk loaded while its owner is online, like an ender pearl, so it teleports to them from any distance once they stand somewhere it can. It follows through portals and after a respawn too.
+- **Keeps up** (`dogs_keep_up`): a tamed wolf that isn't sitting, leashed or riding keeps its chunk loaded while its owner is online, like an ender pearl, so it teleports to them from any distance once they stand somewhere it can. It follows through portals and after a respawn too.
 - **Mending on the wolf** (`dog_armor_mending`), as above.
 
 Nothing else protects it: its owner's hits, arrows and explosions hurt it, and so does cactus. It heals only by being fed.
