@@ -291,6 +291,16 @@
 			"name": "Illusory cooldown after a hit",
 			"unit": "sec",
 			"notes": "A player's hit reveals an Illusory mob, and it cannot hide again for this long"
+		},
+		"ethereal_seconds": {
+			"name": "Ethereal length",
+			"unit": "sec",
+			"notes": "How long an Ethereal mob ignores attackers who are out of range"
+		},
+		"ethereal_cooldown_seconds": {
+			"name": "Ethereal cooldown",
+			"unit": "sec",
+			"notes": "Time between the end of one ethereal spell and the next"
 		}
 	},
 	"rarity": {

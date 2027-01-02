@@ -25,5 +25,7 @@ public record CombatConfig(
 		@Range(min = 0, max = 600) double stunImmunitySeconds,
 		@Range(min = 0, max = 600) double mobStunImmunitySeconds,
 		@Range(min = 0, max = 4) int wardingAmplifier,
-		@Range(min = 0, max = 30) double illusoryHitCooldownSeconds) {
+		@Range(min = 0, max = 30) double illusoryHitCooldownSeconds,
+		@Range(min = 0, max = 600) double etherealSeconds,
+		@Range(min = 0, max = 600) double etherealCooldownSeconds) {
 }

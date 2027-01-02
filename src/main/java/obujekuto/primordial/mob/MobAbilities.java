@@ -217,13 +217,13 @@ public final class MobAbilities {
 		MobAttacks.tick(mob, target, level);
 	}
 
-	/** Ethereal ignores attackers farther away than its range; Elusive dodges a share of hits. */
+	/** While it lasts, Ethereal ignores attackers farther away than its range; Elusive dodges a share of hits. */
 	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
 		if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == victim) {
 			return true;
 		}
 		double ethereal = MobModifiers.value(victim, "ethereal");
-		if (ethereal > 0 && attacker.distanceTo(victim) > ethereal) {
+		if (ethereal > 0 && MobBehaviours.ethereal(victim) && attacker.distanceTo(victim) > ethereal) {
 			victim.level().playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.ALLAY_HURT, victim.getSoundSource(), 0.6f, 0.6f);
 			return false;
 		}

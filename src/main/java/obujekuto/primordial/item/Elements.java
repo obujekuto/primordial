@@ -51,7 +51,7 @@ import obujekuto.primordial.temperature.TemperatureState;
  * less. Vanilla's effect (flames, Poison, Wither, Freezing) shows it, without its own damage.
  * Extras grow with the rank: poison weakens healing and never kills, fire spreads between monsters, frost slows.
  * Fire, Poison, Wither and Frost Protection and mob resistance modifiers cut the damage and the extras; the mob modifiers
- * also keep the effect itself off. Hardened is their counterpart for physical hits.
+ * also keep the effect itself off. Hardened and Arrowproof are their counterparts for melee hits and projectiles.
  */
 public final class Elements {
 	public enum Element {
@@ -78,8 +78,6 @@ public final class Elements {
 
 	/** Damage types of the elements' ticks. */
 	public static final TagKey<DamageType> ELEMENT = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("element"));
-	/** Melee hits, arrows, tridents and other thrown things: what Hardened cuts. */
-	private static final TagKey<DamageType> PHYSICAL = TagKey.create(Registries.DAMAGE_TYPE, Primordial.id("physical"));
 
 	private static final int TICK = 20;
 	/** How far apart two mobs' boxes may be to count as touching. */
@@ -380,9 +378,13 @@ public final class Elements {
 				: type.is(MobEffects.FREEZING) ? Element.FROST : null;
 	}
 
-	/** Hardened: less damage from physical hits. Applied with armor, so the element that follows is smaller too. */
+	/**
+	 * Hardened: less damage from melee hits. Arrowproof: less from projectiles. Applied with armor, so the element that
+	 * follows is smaller too.
+	 */
 	public static float hardened(float amount, LivingEntity victim, DamageSource source) {
-		return source.is(PHYSICAL) ? (float) (amount * (1 - MobModifiers.value(victim, "hardened"))) : amount;
+		String modifier = source.is(ItemEffects.MELEE) ? "hardened" : source.is(DamageTypeTags.IS_PROJECTILE) ? "arrowproof" : null;
+		return modifier == null ? amount : (float) (amount * (1 - MobModifiers.value(victim, modifier)));
 	}
 
 	/** Harmful effects last shorter with Resilient, and Poison, Wither and Freezing on resistant targets. An element's own already has its length. */

@@ -251,8 +251,9 @@ public final class MobAttacks {
 		return isAttack(source) || source.is(DamageTypes.SONIC_BOOM) && !(source.getEntity() instanceof Warden);
 	}
 
+	/** A Vexing mob's vexes and a Summoner's copies: no loot, no XP. */
 	public static boolean isSummon(Entity entity) {
-		return entity.entityTags().contains(SUMMON_TAG);
+		return entity.entityTags().contains(SUMMON_TAG) || entity.entityTags().contains(MobBehaviours.COPY_TAG);
 	}
 
 	public static boolean isDecoy(Entity entity) {

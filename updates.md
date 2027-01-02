@@ -15,6 +15,8 @@ Nothing open.
 
 ## Done
 
+- **Mob modifiers (2027-01-02):** Hardened only cuts melee hits, and the new Arrowproof cuts projectiles. Ethereal lasts 5 s with 10 s in between. A Summoner's
+  copies give no loot or XP. Bosses no longer roll modifiers that only make the fight longer (coredoc section 4).
 - **Review fixes (2027-01-01):** a Hailing mob whose target dies no longer crashes the server, and Leaping and Hailing work again after a reload.
   Mobs that change type keep full health, stunned mobs no longer blink or shroud, and Volley's extra arrows match the one fired. Pitcher crops stop in
   winter, and seasons count only in the Overworld, so hoglins and striders always breed. A bad value in the food, heat source, patrol member and damage

@@ -125,7 +125,7 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 		MobAttacks.decoySwing((LivingEntity) (Object) this, hand, animation);
 	}
 
-	/** Vexes a Vexing mob called drop nothing and give no XP. */
+	/** Vexes a Vexing mob called and a Summoner's copies drop nothing and give no XP. */
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
 	private void primordial$summonsDropNothing(ServerLevel level, DamageSource source, CallbackInfo ci) {
 		if (MobAttacks.isSummon((LivingEntity) (Object) this)) {

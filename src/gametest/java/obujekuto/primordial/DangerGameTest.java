@@ -337,6 +337,10 @@ public class DangerGameTest {
 
 	@GameTest
 	public void bossesAreLegendaryWithTheirOwnHealth(GameTestHelper helper) {
+		for (String id : List.of("hardened", "arrowproof", "ethereal", "elusive", "armored", "shielded", "regenerating", "fireproof", "frostproof", "poisonproof", "witherproof", "healer", "warding")) {
+			helper.assertTrue(java.util.Collections.disjoint(obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get(id).mobs(), List.of("ender_dragon", "wither", "warden", "elder_guardian")),
+					Component.literal(id + " only makes a boss fight longer"));
+		}
 		for (var expected : java.util.Map.of(EntityTypes.ENDER_DRAGON, 350f, EntityTypes.WITHER, 525f, EntityTypes.WARDEN, 875f).entrySet()) {
 			var boss = (net.minecraft.world.entity.Mob) expected.getKey().create(helper.getLevel(), EntitySpawnReason.COMMAND);
 			boss.setAttached(PrimordialData.MOB, MobData.COMMON);
@@ -345,6 +349,7 @@ public class DangerGameTest {
 			helper.getLevel().addFreshEntity(boss);
 			helper.assertValueEqual(boss.getMaxHealth(), expected.getValue(), Component.literal(boss.getType() + " max health"));
 			helper.assertValueEqual(boss.getHealth(), expected.getValue(), Component.literal(boss.getType() + " starts at full health"));
+			helper.assertFalse(obujekuto.primordial.mob.Stun.apply(boss), Component.literal(boss.getType() + " can't be stunned"));
 			MobData data = boss.getAttached(PrimordialData.MOB);
 			helper.assertValueEqual(data.rarity(), Rarity.LEGENDARY, Component.literal(boss.getType() + " rarity"));
 			helper.assertTrue(data.name().isEmpty(), Component.literal(boss.getType() + " keeps its name"));

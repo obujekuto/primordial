@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,13 +28,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
+import obujekuto.primordial.core.config.PrimordialConfig;
 import obujekuto.primordial.core.data.MobData;
 import obujekuto.primordial.core.data.PrimordialData;
 import obujekuto.primordial.mixin.mob.CreeperAccessor;
 import obujekuto.primordial.mixin.mob.MobAccessor;
 
 /**
- * Mob modifiers that change behaviour: Blinking, Shrouded and Summoner on the mob's tick or when hurt, Leaping's
+ * Mob modifiers that change behaviour: Blinking, Shrouded, Ethereal and Summoner on the mob's tick or when hurt, Leaping's
  * leap goal, Charged creepers and Volatile death blasts. Rapid and Sharpshooter are in {@code MobMixin} and
  * {@code ProjectileMixin}.
  */
@@ -48,9 +50,10 @@ public final class MobBehaviours {
 	private static final double BLINK_MIN_DISTANCE = 5;
 	private static final double BLINK_MAX_DISTANCE = 16;
 
-	/** Game time of each mob's last Blink or Shroud. */
+	/** Game time of each mob's last Blink, Shroud or Ethereal spell. */
 	private static final Map<Mob, Long> LAST_BLINK = new WeakHashMap<>();
 	private static final Map<Mob, Long> LAST_SHROUD = new WeakHashMap<>();
+	private static final Map<LivingEntity, Long> LAST_ETHEREAL = new WeakHashMap<>();
 	/** Volatile blasts go off this long after death, hissing and smoking, so players can step away. */
 	private static final int VOLATILE_FUSE = 24;
 	private static final List<Fuse> FUSES = new ArrayList<>();
@@ -126,6 +129,21 @@ public final class MobBehaviours {
 			LAST_SHROUD.put(mob, now);
 			mob.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, (int) Math.round(shrouded * 20), 0, false, false));
 		}
+		if (MobModifiers.has(mob, "ethereal") && mob.level() instanceof ServerLevel level) {
+			var config = PrimordialConfig.get().combat();
+			if (now - LAST_ETHEREAL.getOrDefault(mob, Long.MIN_VALUE / 2) >= (config.etherealSeconds() + config.etherealCooldownSeconds()) * 20) {
+				LAST_ETHEREAL.put(mob, now);
+				mob.playSound(SoundEvents.VEX_CHARGE, 1, 0.7f);
+			}
+			if (ethereal(mob)) {
+				level.sendParticles(ParticleTypes.END_ROD, mob.getX(), mob.getY(0.5), mob.getZ(), 10, mob.getBbWidth() / 2, mob.getBbHeight() / 3, mob.getBbWidth() / 2, 0.02);
+			}
+		}
+	}
+
+	/** Whether an Ethereal mob is in one of its ethereal spells, when attackers far away can't hurt it. */
+	static boolean ethereal(LivingEntity mob) {
+		return mob.level().getGameTime() - LAST_ETHEREAL.getOrDefault(mob, Long.MIN_VALUE / 2) < PrimordialConfig.get().combat().etherealSeconds() * 20;
 	}
 
 	/** Summoner: once, below half health, calls small copies of its kind with no modifiers, with the evoker's summoning sound. */
@@ -146,6 +164,13 @@ public final class MobBehaviours {
 			}
 			MobRarity.assign(copy, MobData.COMMON);
 			copy.addTag(COPY_TAG);
+			// it drops nothing, so a player's gear would be lost with it
+			copy.setCanPickUpLoot(false);
+			// vanilla may make it a jockey; the other mob would roll its own rarity and drop loot
+			copy.getPassengers().forEach(Entity::discard);
+			if (copy.getVehicle() != null) {
+				copy.getVehicle().discard();
+			}
 			// a zombie may come out as a vanilla leader, with several times the health
 			copy.getAttribute(Attributes.MAX_HEALTH).removeModifier(Identifier.withDefaultNamespace("leader_zombie_bonus"));
 			copy.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(new AttributeModifier(Primordial.id("copy"), COPY_STRENGTH - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

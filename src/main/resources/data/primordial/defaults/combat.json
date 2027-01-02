@@ -20,5 +20,7 @@
 	"stun_immunity_seconds": 5,
 	"mob_stun_immunity_seconds": 3,
 	"warding_amplifier": 1,
-	"illusory_hit_cooldown_seconds": 5
+	"illusory_hit_cooldown_seconds": 5,
+	"ethereal_seconds": 5,
+	"ethereal_cooldown_seconds": 10
 }

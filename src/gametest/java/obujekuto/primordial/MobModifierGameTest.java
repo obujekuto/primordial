@@ -381,7 +381,7 @@ public class MobModifierGameTest {
 		});
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void summonerCallsCopiesBelowHalfHealth(GameTestHelper helper) {
 		Zombie zombie = zombie(helper, Rarity.UNCOMMON, "summoner");
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 18);
@@ -394,9 +394,19 @@ public class MobModifierGameTest {
 				helper.assertTrue(copy.getHealth() == 10 && copy.getMaxHealth() == 10, Component.literal("half health, has " + copy.getHealth()));
 				helper.assertTrue(copy.getScale() < 0.8, Component.literal("smaller"));
 				helper.assertTrue(copy.getAttached(PrimordialData.MOB).equals(MobData.COMMON), Component.literal("plain"));
+				helper.assertFalse(copy.canPickUpLoot() || copy.isPassenger(), Component.literal("picks up gear or rides"));
+				copy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND));
+				copy.setGuaranteedDrop(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+				copy.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(helper.makeMockServerPlayerInLevel()), 1000);
+				helper.assertTrue(copy.isDeadOrDying(), Component.literal("killed"));
 			}
 		}
-		helper.succeed();
+		helper.runAfterDelay(30, () -> {
+			var around = zombie.getBoundingBox().inflate(8);
+			helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, around).isEmpty(), Component.literal("no loot"));
+			helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, around).isEmpty(), Component.literal("no XP"));
+			helper.succeed();
+		});
 	}
 
 	@GameTest

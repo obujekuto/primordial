@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -64,7 +65,7 @@ public final class Stun {
 
 	/** Stuns the target unless it's immune; true when it took. */
 	public static boolean apply(LivingEntity target) {
-		if (!(target.level() instanceof ServerLevel level) || target.typeHolder().is(ConventionalEntityTypeTags.BOSSES)
+		if (!(target.level() instanceof ServerLevel level) || target.typeHolder().is(ConventionalEntityTypeTags.BOSSES) || target.getType() == EntityTypes.WARDEN
 				|| MobModifiers.has(target, "unstoppable")) {
 			return false;
 		}

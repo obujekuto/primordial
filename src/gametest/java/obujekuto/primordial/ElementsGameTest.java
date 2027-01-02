@@ -316,6 +316,14 @@ public class ElementsGameTest {
 		hardened.hurtServer(level, player.damageSources().playerAttack(player), 4);
 		helper.assertValueEqual(hardened.getHealth(), (float) (hardened.getMaxHealth() - 4 * (1 - value("hardened"))), Component.literal("less than 4 physical"));
 		helper.assertTrue(hardened.hasEffect(MobEffects.POISON), Component.literal("Hardened can be poisoned"));
+		for (String modifier : List.of("hardened", "arrowproof")) {
+			var pig = proof(helper, modifier);
+			pig.hurtServer(level, level.damageSources().arrow(new net.minecraft.world.entity.projectile.arrow.Arrow(level, 0, 0, 0, new ItemStack(Items.ARROW), null), player), 4);
+			helper.assertValueEqual(pig.getHealth(), (float) (pig.getMaxHealth() - 4 * (modifier.equals("hardened") ? 1 : 1 - value("arrowproof"))), Component.literal(modifier + " against an arrow"));
+		}
+		var arrowproof = proof(helper, "arrowproof");
+		arrowproof.hurtServer(level, player.damageSources().playerAttack(player), 4);
+		helper.assertValueEqual(arrowproof.getHealth(), arrowproof.getMaxHealth() - 4, Component.literal("Arrowproof against melee"));
 
 		var poisonproof = proof(helper, "poisonproof");
 		poisonproof.hurtServer(level, player.damageSources().playerAttack(player), 4);

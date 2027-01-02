@@ -96,19 +96,31 @@ public class MobAbilityGameTest {
 		helper.succeed();
 	}
 
-	@GameTest
-	public void etherealIgnoresFarAttackers(GameTestHelper helper) {
+	@GameTest(maxTicks = 200)
+	public void etherealIgnoresFarAttackersForAWhile(GameTestHelper helper) {
 		ServerPlayer player = helper.makeMockServerPlayerInLevel();
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		MobRarity.assign(zombie, new MobData(Rarity.RARE, List.of("ethereal")));
+		zombie.setNoAi(true);
+		zombie.setHealth(zombie.getMaxHealth());
+		zombie.setTarget(helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(7, 2, 7)));
+		MobModifiers.tick(zombie);
 		player.snapTo(zombie.position().add(8, 0, 0));
 		float before = zombie.getHealth();
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4);
 		helper.assertTrue(zombie.getHealth() == before, Component.literal("no damage from 8 blocks"));
 		player.snapTo(zombie.position().add(1, 0, 0));
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4);
-		helper.assertTrue(zombie.getHealth() < before, Component.literal("damage up close"));
-		helper.succeed();
+		float close = zombie.getHealth();
+		helper.assertTrue(close < before, Component.literal("damage up close"));
+		var config = obujekuto.primordial.core.config.PrimordialConfig.get().combat();
+		helper.runAfterDelay(Math.round(config.etherealSeconds() * 20) + 5, () -> {
+			MobModifiers.tick(zombie);
+			player.snapTo(zombie.position().add(8, 0, 0));
+			zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4);
+			helper.assertTrue(zombie.getHealth() < close, Component.literal("damage from 8 blocks during the cooldown"));
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 100)
