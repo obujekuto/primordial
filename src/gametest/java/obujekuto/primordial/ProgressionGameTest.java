@@ -11,7 +11,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
+import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.loot.DiamondNuggets;
+import obujekuto.primordial.rarity.Rarity;
 
 public class ProgressionGameTest {
 	private static ItemStack smelt(GameTestHelper helper, RecipeType<? extends net.minecraft.world.item.crafting.AbstractCookingRecipe> type, ItemStack input) {
@@ -47,6 +49,11 @@ public class ProgressionGameTest {
 		helper.assertTrue(menu.getSlot(3).getItem().isEmpty(), Component.literal("an ingot no longer upgrades"));
 		menu.getSlot(2).set(new ItemStack(Items.NETHERITE_BLOCK));
 		helper.assertTrue(menu.getSlot(3).getItem().is(Items.NETHERITE_SWORD), Component.literal("a block upgrades: " + menu.getSlot(3).getItem()));
+		ItemStack rare = new ItemStack(Items.DIAMOND_SWORD);
+		ItemModifiers.enchant(rare, Rarity.RARE, helper.getLevel().registryAccess(), new java.util.Random(1));
+		menu.getSlot(1).set(rare);
+		ItemStack upgraded = menu.getSlot(3).getItem();
+		helper.assertTrue(upgraded.getHoverName().getString().equals("Netherite Sword"), Component.literal("the upgrade is named " + upgraded.getHoverName().getString()));
 		helper.succeed();
 	}
 

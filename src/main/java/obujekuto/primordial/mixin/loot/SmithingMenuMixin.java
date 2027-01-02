@@ -8,6 +8,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import obujekuto.primordial.item.GearStats;
+import obujekuto.primordial.item.ItemModifiers;
 import obujekuto.primordial.loot.NuggetEconomy;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,5 +33,13 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
 			resultSlots.setItem(0, ItemStack.EMPTY);
 			ci.cancel();
 		}
+	}
+
+	/** The upgrade keeps the old item's name and stats until they are written again. */
+	@Inject(method = "createResult", at = @At("TAIL"))
+	private void primordial$refreshResult(CallbackInfo ci) {
+		ItemStack result = resultSlots.getItem(0);
+		ItemModifiers.refresh(result);
+		GearStats.apply(result);
 	}
 }
