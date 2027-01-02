@@ -15,6 +15,7 @@ Nothing open.
 
 ## Done
 
+- **Eight more mob modifiers (2027-01-02):** Berserk, Executing, Marking, Shieldbreaking, Slamming, Hooking, Howling and Scorching (coredoc section 4).
 - **Mob modifiers (2027-01-02):** Hardened only cuts melee hits, and the new Arrowproof cuts projectiles. Ethereal lasts 5 s with 10 s in between. A Summoner's
   copies give no loot or XP. Bosses no longer roll modifiers that only make the fight longer (coredoc section 4).
 - **Review fixes (2027-01-01):** a Hailing mob whose target dies no longer crashes the server, and Leaping and Hailing work again after a reload.

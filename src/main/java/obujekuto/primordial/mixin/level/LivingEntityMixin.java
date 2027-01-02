@@ -98,7 +98,7 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 		if (MobAttacks.fixedDamage(source)) {
 			return ItemEffects.markedDamage(amount, self);
 		}
-		float scaled = ItemEffects.avengingDamage(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), source), source);
+		float scaled = ItemEffects.avengingDamage(MobModifiers.scaleDamage(MobRarity.scaleDamage(amount, source), self, source), source);
 		scaled = obujekuto.primordial.mob.MobAbilities.precise(scaled, self, source);
 		scaled = Elements.resisted(MobModifiers.sunproof(scaled, self, source), self, source);
 		return ItemEffects.markedDamage(ItemEffects.executeDamage(BodyTemperature.scaleColdDamage(scaled, self, source), self, source), self);
@@ -177,6 +177,12 @@ public class LivingEntityMixin implements HealthBeforeHit, obujekuto.primordial.
 	private float primordial$afterArmor(float damage, @Local(argsOnly = true) DamageSource source) {
 		LivingEntity self = (LivingEntity) (Object) this;
 		return Elements.hardened(damage, self, source);
+	}
+
+	/** Shieldbreaking: a blocked hit puts the shield out of use, as an axe's does. */
+	@ModifyReturnValue(method = "getSecondsToDisableBlocking", at = @At("RETURN"))
+	private float primordial$shieldbreaking(float seconds) {
+		return Math.max(seconds, (float) MobModifiers.value((LivingEntity) (Object) this, "shieldbreaking"));
 	}
 
 	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)

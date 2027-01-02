@@ -221,4 +221,126 @@ public class MobAbilityGameTest {
 		helper.assertTrue(arrows.stream().distinct().count() == 1 && arrows.getFirst().contains("slowness"), Component.literal("arrows alike: " + arrows));
 		helper.succeed();
 	}
+
+	/** A husk that only moves when an ability moves it, on a stone floor, with a target in the far corner. */
+	private static net.minecraft.world.entity.monster.zombie.Husk fighter(GameTestHelper helper, String modifier) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+			}
+		}
+		var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(1, 2, 1));
+		MobRarity.assign(husk, new MobData(Rarity.UNCOMMON, List.of(modifier)));
+		husk.setHealth(husk.getMaxHealth());
+		husk.setTarget(helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 6)));
+		return husk;
+	}
+
+	private static double value(String modifier) {
+		return obujekuto.primordial.core.config.PrimordialConfig.get().mobModifiers().get(modifier).value();
+	}
+
+	@GameTest
+	public void berserkGrowsAsHealthDrops(GameTestHelper helper) {
+		var husk = fighter(helper, "berserk");
+		var source = husk.damageSources().mobAttack(husk);
+		double speed = husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, husk.getTarget(), source), 10f, Component.literal("damage at full health"));
+		husk.setHealth(husk.getMaxHealth() / 2);
+		MobModifiers.tick(husk);
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, husk.getTarget(), source), (float) (10 * (1 + value("berserk") / 2)), Component.literal("damage at half health"));
+		helper.assertTrue(husk.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > speed, Component.literal("faster"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void executingHurtsWeakPlayersMore(GameTestHelper helper) {
+		var husk = fighter(helper, "executing");
+		var source = husk.damageSources().mobAttack(husk);
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, player, source), 10f, Component.literal("damage at full health"));
+		player.setHealth(player.getMaxHealth() / 2 - 1);
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, player, source), (float) (10 * (1 + value("executing"))), Component.literal("damage below half health"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void marksHelpOtherMobs(GameTestHelper helper) {
+		var husk = fighter(helper, "marking");
+		var target = husk.getTarget();
+		target.hurtServer(helper.getLevel(), husk.damageSources().mobAttack(husk), 1);
+		var other = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(3, 2, 1));
+		MobRarity.assign(other, MobData.COMMON);
+		helper.assertTrue(target.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), Component.literal("glows"));
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, other.damageSources().mobAttack(other)), (float) (10 * (1 + value("marking"))), Component.literal("damage from another mob"));
+		helper.assertValueEqual(MobModifiers.scaleDamage(10, target, husk.damageSources().mobAttack(husk)), 10f, Component.literal("damage from the mob that marked"));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void shieldbreakingDisablesShields(GameTestHelper helper) {
+		helper.assertValueEqual(fighter(helper, "shieldbreaking").getSecondsToDisableBlocking(), (float) value("shieldbreaking"), Component.literal("seconds"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void slammingLandsOnItsTarget(GameTestHelper helper) {
+		var husk = fighter(helper, "slamming");
+		var target = husk.getTarget();
+		var bystander = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 5));
+		double[] highest = {husk.getY()};
+		helper.onEachTick(() -> highest[0] = Math.max(highest[0], husk.getY()));
+		helper.runAfterDelay(10, () -> MobModifiers.tick(husk));
+		helper.runAfterDelay(24, () -> helper.assertTrue(target.getHealth() == target.getMaxHealth(), Component.literal("no damage before it lands")));
+		helper.runAfterDelay(45, () -> {
+			helper.assertTrue(highest[0] > helper.absolutePos(BlockPos.ZERO).getY() + 6, Component.literal("leapt to " + highest[0]));
+			helper.assertTrue(target.getHealth() < target.getMaxHealth(), Component.literal("target hit, husk at " + helper.relativeVec(husk.position())));
+			helper.assertTrue(bystander.getHealth() == bystander.getMaxHealth(), Component.literal("bystander spared"));
+			helper.assertTrue(husk.getHealth() == husk.getMaxHealth(), Component.literal("no fall damage"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void hookingPullsItsTargetClose(GameTestHelper helper) {
+		var husk = fighter(helper, "hooking");
+		helper.runAfterDelay(10, () -> MobModifiers.tick(husk));
+		helper.runAfterDelay(50, () -> {
+			float distance = husk.distanceTo(husk.getTarget());
+			helper.assertTrue(distance > 0.5 && distance < 4, Component.literal("pulled to " + distance + " blocks"));
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void howlingCallsIdleMonsters(GameTestHelper helper) {
+		var husk = fighter(helper, "howling");
+		var idle = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(5, 2, 1));
+		// other tests' mobs are in reach too
+		var all = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, husk.getBoundingBox().inflate(value("howling")), mob -> mob.getTarget() == null);
+		MobModifiers.tick(husk);
+		boolean called = idle.getTarget() == husk.getTarget();
+		all.forEach(mob -> {
+			if (mob.getTarget() == husk.getTarget()) {
+				mob.setTarget(null);
+			}
+		});
+		helper.assertTrue(called, Component.literal("the idle husk joins"));
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void scorchingSetsPlayersOnFire(GameTestHelper helper) {
+		var husk = fighter(helper, "scorching");
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		helper.runAfterDelay(10, () -> {
+			player.snapTo(husk.position());
+			MobModifiers.tick(husk);
+		});
+		helper.runAfterDelay(22, () -> {
+			helper.assertTrue(player.getRemainingFireTicks() > 0, Component.literal("on fire"));
+			helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, 1)).isAir(), Component.literal("no fire block"));
+			helper.succeed();
+		});
+	}
 }

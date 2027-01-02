@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
@@ -37,7 +38,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
@@ -62,9 +66,9 @@ import obujekuto.primordial.core.data.PrimordialData;
 
 /**
  * Mob modifiers that borrow a vanilla mob's special attack: Fanged and Vexing (evoker), Illusory (illusioner), Booming
- * (warden), Gusting (breeze), Homing (shulker), Brewing (witch), Draconic (ender dragon) and Ramming (goat). All need the target in
+ * (warden), Gusting (breeze), Homing (shulker), Brewing (witch), Draconic (ender dragon) and Ramming (goat), and its own: Slamming, Hooking and Howling. All need the target in
  * sight, and a mob waits a moment between any two. Their damage is fixed: rarity, Brutal and the like don't add to it,
- * because most of it ignores armor. It only reaches the target and, when that is a player, other players.
+ * because most of it ignores armor, except that Ramming and Slamming deal the mob's own hit. It only reaches the target and, when that is a player, other players.
  */
 public final class MobAttacks {
 	/** On fangs, projectiles and clouds these attacks made. Entity tags are saved with the entity. */
@@ -94,12 +98,23 @@ public final class MobAttacks {
 	private static final int RAM_WARNING_TICKS = 20;
 	private static final int RAM_TICKS = 25;
 	private static final double RAM_SPEED = 0.7;
+	private static final int SLAM_EVERY_TICKS = 200;
+	/** In the air this long, while the spot it will land on is marked. */
+	private static final int SLAM_TICKS = 28;
+	private static final double SLAM_HEIGHT = 5;
+	private static final double SLAM_KNOCKBACK = 1.2;
+	private static final int HOOK_EVERY_TICKS = 200;
+	private static final int HOOK_WARNING_TICKS = 15;
+	private static final int HOWL_EVERY_TICKS = 600;
 
 	/** An attack being wound up: {@code during} runs each tick, {@code then} at the end unless the mob is stunned or either dies. */
 	private record Cast(Mob mob, LivingEntity target, long at, Runnable during, Runnable then) {
 	}
 
 	private record Ram(Mob mob, LivingEntity target, double knockback, long at) {
+	}
+
+	private record Slam(Mob mob, LivingEntity target, Vec3 from, Vec3 at, double radius, long start) {
 	}
 
 	/** An Illusory mob's trick: its decoys and where each stands from the mob, until the game time or its invisibility ends. */
@@ -109,6 +124,7 @@ public final class MobAttacks {
 	private static final Map<Mob, Map<String, Long>> CASTS = new WeakHashMap<>();
 	private static final List<Cast> WOUND_UP = new ArrayList<>();
 	private static final List<Ram> RAMS = new ArrayList<>();
+	private static final List<Slam> SLAMS = new ArrayList<>();
 	private static final Map<Mob, Vec3> RAM_DIRECTIONS = new WeakHashMap<>();
 	private static final Map<Mob, Mirror> MIRRORS = new HashMap<>();
 	/** Each decoy and the mob it copies. */
@@ -122,6 +138,7 @@ public final class MobAttacks {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			WOUND_UP.removeIf(MobAttacks::windUp);
 			RAMS.removeIf(MobAttacks::ram);
+			SLAMS.removeIf(MobAttacks::slam);
 			MIRRORS.entrySet().removeIf(entry -> mirror(entry.getKey(), entry.getValue()));
 		});
 		AttackEntityCallback.EVENT.register(MobAttacks::strikeThrough);
@@ -139,6 +156,7 @@ public final class MobAttacks {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WOUND_UP.clear();
 			RAMS.clear();
+			SLAMS.clear();
 			MIRRORS.clear();
 			DECOYS.clear();
 		});
@@ -224,6 +242,23 @@ public final class MobAttacks {
 						sound(mob, SoundEvents.GOAT_PREPARE_RAM, 1.5f);
 					}
 				}
+				case "slamming" -> {
+					if (distance > 3 && distance < 12 && mob.onGround() && !mob.isPassenger() && target.onGround() && ready(mob, "slamming", SLAM_EVERY_TICKS)) {
+						SLAMS.add(new Slam(mob, target, mob.position(), target.position(), value, level.getGameTime()));
+						sound(mob, SoundEvents.MACE_SMASH_AIR, 1.5f);
+					}
+				}
+				case "hooking" -> {
+					if (distance > 4 && distance <= value && ready(mob, "hooking", HOOK_EVERY_TICKS)) {
+						sound(mob, SoundEvents.FISHING_BOBBER_THROW, 1.5f);
+						windUp(mob, target, HOOK_WARNING_TICKS, () -> line(mob, target, level), () -> hook(mob, target, value));
+					}
+				}
+				case "howling" -> {
+					if (ready(mob, "howling", HOWL_EVERY_TICKS)) {
+						howl(mob, target, value, level);
+					}
+				}
 				default -> {
 				}
 			}
@@ -261,7 +296,7 @@ public final class MobAttacks {
 	}
 
 	/** The mob a decoy copies, or the mob itself. */
-	static Mob original(Mob mob) {
+	public static Mob original(Mob mob) {
 		return DECOYS.getOrDefault(mob, mob);
 	}
 
@@ -588,6 +623,83 @@ public final class MobAttacks {
 		}
 		mob.setDeltaMovement(toward.x * RAM_SPEED, mob.getDeltaMovement().y, toward.z * RAM_SPEED);
 		return false;
+	}
+
+	/** Slamming: a high leap onto the spot where the target stood, hitting everyone there as the mob's own hit. True when it is over. */
+	private static boolean slam(Slam slam) {
+		Mob mob = slam.mob();
+		if (!mob.isAlive() || mob.isRemoved() || Stun.stunned(mob) || !(mob.level() instanceof ServerLevel level)) {
+			return true;
+		}
+		long ticks = level.getGameTime() - slam.start();
+		mob.resetFallDistance();
+		if (ticks < SLAM_TICKS && !(ticks > SLAM_TICKS / 2 && mob.onGround())) {
+			if (ticks % 4 == 0) {
+				for (int i = 0; i < 24; i++) {
+					double angle = Math.PI * 2 * i / 24;
+					level.sendParticles(ParticleTypes.CRIT, slam.at().x + Math.cos(angle) * slam.radius(), slam.at().y + 0.1, slam.at().z + Math.sin(angle) * slam.radius(), 1, 0, 0, 0, 0);
+				}
+			}
+			double next = (ticks + 1.0) / SLAM_TICKS;
+			Vec3 step = slam.from().lerp(slam.at(), next).add(0, 4 * SLAM_HEIGHT * next * (1 - next), 0).subtract(mob.position());
+			// behind a wall it falls behind: no faster than this to catch up
+			mob.setDeltaMovement(step.length() > 1.5 ? step.normalize().scale(1.5) : step);
+			return false;
+		}
+		// a wall or ceiling kept it from the spot
+		if (!mob.position().closerThan(slam.at(), 2)) {
+			return true;
+		}
+		mob.setDeltaMovement(Vec3.ZERO);
+		level.levelEvent(LevelEvent.PARTICLES_SMASH_ATTACK, mob.getOnPos(), 750);
+		sound(mob, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.5f);
+		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(slam.radius(), 1, slam.radius()),
+				entity -> entity.isAlive() && entity.distanceToSqr(mob) <= slam.radius() * slam.radius()
+						&& (entity == slam.target() || entity instanceof Player player && !player.isCreative() && !player.isSpectator()))) {
+			mob.doHurtTarget(level, hit);
+			hit.knockback(SLAM_KNOCKBACK, mob.getX() - hit.getX(), mob.getZ() - hit.getZ(), level.damageSources().mobAttack(mob), 0);
+			hit.syncVelocity = true;
+		}
+		return true;
+	}
+
+	/** Hooking's line, from the mob to its target. A vanilla client only draws a fishing line from a player. */
+	private static void line(Mob mob, LivingEntity target, ServerLevel level) {
+		Vec3 from = mob.getEyePosition();
+		Vec3 path = target.position().add(0, target.getBbHeight() / 2, 0).subtract(from);
+		for (double at = 0.5; at < path.length(); at += 0.5) {
+			Vec3 point = from.add(path.normalize().scale(at));
+			level.sendParticles(new DustParticleOptions(0xE0E0E0, 0.5f), point.x, point.y, point.z, 1, 0, 0, 0, 0);
+		}
+	}
+
+	/** Hooking: pulls the target next to the mob, unless it got out of sight or reach. */
+	private static void hook(Mob mob, LivingEntity target, double range) {
+		if (mob.distanceTo(target) > range || !mob.hasLineOfSight(target)) {
+			return;
+		}
+		Vec3 path = mob.position().subtract(target.position());
+		// air drag leaves about six times the speed as distance over the hop
+		double speed = Math.max(0, path.horizontalDistance() - 2) / 6;
+		double free = 1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+		Vec3 pull = path.multiply(1, 0, 1).normalize().scale(speed * free).add(0, 0.4 * free, 0);
+		target.setDeltaMovement(pull);
+		target.syncVelocity = true;
+		sound(mob, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.5f);
+	}
+
+	/** Howling: every monster in reach that isn't fighting yet goes for the mob's target. */
+	private static void howl(Mob mob, LivingEntity target, double range, ServerLevel level) {
+		sound(mob, SoundEvents.RAVAGER_ROAR, 2);
+		for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range),
+				other -> other != mob && other instanceof Enemy && other.isAlive() && other.getTarget() == null && !MobRarity.isBoss(other) && !isDecoy(other) && other.canAttack(target))) {
+			other.setTarget(target);
+			// piglins and their like choose targets by memory
+			if (other.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+				other.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
+			}
+			level.sendParticles(ParticleTypes.ANGRY_VILLAGER, other.getX(), other.getY() + other.getBbHeight(), other.getZ(), 3, 0.3, 0.2, 0.3, 0);
+		}
 	}
 
 	/** The sound at about its normal pitch, varied a little as vanilla does. */

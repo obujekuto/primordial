@@ -24,8 +24,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import obujekuto.primordial.Primordial;
 import obujekuto.primordial.core.config.PrimordialConfig;
@@ -35,7 +37,7 @@ import obujekuto.primordial.mixin.mob.CreeperAccessor;
 import obujekuto.primordial.mixin.mob.MobAccessor;
 
 /**
- * Mob modifiers that change behaviour: Blinking, Shrouded, Ethereal and Summoner on the mob's tick or when hurt, Leaping's
+ * Mob modifiers that change behaviour: Blinking, Shrouded, Ethereal, Scorching and Summoner on the mob's tick or when hurt, Leaping's
  * leap goal, Charged creepers and Volatile death blasts. Rapid and Sharpshooter are in {@code MobMixin} and
  * {@code ProjectileMixin}.
  */
@@ -56,9 +58,18 @@ public final class MobBehaviours {
 	private static final Map<LivingEntity, Long> LAST_ETHEREAL = new WeakHashMap<>();
 	/** Volatile blasts go off this long after death, hissing and smoking, so players can step away. */
 	private static final int VOLATILE_FUSE = 24;
+	/** Scorching: how far apart burning spots are and how long they set a player on fire. */
+	private static final double SCORCH_SPACING = 1;
+	private static final float SCORCH_BURN_SECONDS = 3;
+	/** Scorching mobs in a fight, until the game time. */
+	private static final Map<Mob, Long> SCORCHING = new WeakHashMap<>();
+	private static final List<Scorch> SCORCHES = new ArrayList<>();
 	private static final List<Fuse> FUSES = new ArrayList<>();
 
 	private record Fuse(ServerLevel level, LivingEntity source, Vec3 at, float power, long blowsAt) {
+	}
+
+	private record Scorch(ServerLevel level, Vec3 at, long until) {
 	}
 
 	private MobBehaviours() {
@@ -84,7 +95,15 @@ public final class MobBehaviours {
 				}
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FUSES.clear());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 5 == 0) {
+				scorch();
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			FUSES.clear();
+			SCORCHES.clear();
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damageTaken, blocked) -> {
 			if (victim instanceof Mob mob && victim.isAlive() && victim.getHealth() < victim.getMaxHealth() / 2) {
 				summon(mob, source.getEntity() instanceof LivingEntity attacker ? attacker : null);
@@ -124,6 +143,9 @@ public final class MobBehaviours {
 				mob.level().playSound(null, from.x, from.y, from.z, SoundEvents.ENDERMAN_TELEPORT, mob.getSoundSource(), 1, 1);
 			}
 		}
+		if (MobModifiers.has(mob, "scorching")) {
+			SCORCHING.put(mob, now + 25);
+		}
 		double shrouded = MobModifiers.value(mob, "shrouded");
 		if (shrouded > 0 && now - LAST_SHROUD.getOrDefault(mob, Long.MIN_VALUE / 2) >= shrouded * 20 + SHROUD_COOLDOWN_TICKS) {
 			LAST_SHROUD.put(mob, now);
@@ -144,6 +166,24 @@ public final class MobBehaviours {
 	/** Whether an Ethereal mob is in one of its ethereal spells, when attackers far away can't hurt it. */
 	static boolean ethereal(LivingEntity mob) {
 		return mob.level().getGameTime() - LAST_ETHEREAL.getOrDefault(mob, Long.MIN_VALUE / 2) < PrimordialConfig.get().combat().etherealSeconds() * 20;
+	}
+
+	/** Scorching: the ground a mob walks on in a fight stays hot for a while, with flames, and sets players on fire. No fire blocks. */
+	private static void scorch() {
+		SCORCHING.forEach((mob, until) -> {
+			long now = mob.level().getGameTime();
+			if (now < until && mob.isAlive() && mob.onGround() && !mob.isInWater() && mob.level() instanceof ServerLevel level
+					&& SCORCHES.stream().noneMatch(spot -> spot.level() == level && spot.at().closerThan(mob.position(), SCORCH_SPACING))) {
+				SCORCHES.add(new Scorch(level, mob.position(), now + Math.round(MobModifiers.value(mob, "scorching") * 20)));
+			}
+		});
+		SCORCHES.removeIf(spot -> {
+			spot.level().sendParticles(ParticleTypes.FLAME, spot.at().x, spot.at().y + 0.1, spot.at().z, 3, 0.35, 0.05, 0.35, 0.01);
+			for (Player player : spot.level().getEntitiesOfClass(Player.class, AABB.ofSize(spot.at(), 1.2, 1, 1.2))) {
+				player.igniteForSeconds(SCORCH_BURN_SECONDS);
+			}
+			return spot.level().getGameTime() >= spot.until();
+		});
 	}
 
 	/** Summoner: once, below half health, calls small copies of its kind with no modifiers, with the evoker's summoning sound. */

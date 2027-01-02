@@ -3,6 +3,7 @@ package obujekuto.primordial.mob;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Items;
 import obujekuto.primordial.Primordial;
@@ -85,6 +87,12 @@ public final class MobModifiers {
 
 	/** Shielded: the shield, a share of max health, refills 1 HP a second once the mob is unhit for 5 s. */
 	private static final int SHIELD_REFILL_AFTER_TICKS = 100;
+
+	/** Marking: until the game time, mobs other than the one that left the mark deal this much more damage. */
+	private record Mark(Mob by, double bonus, long until) {
+	}
+
+	private static final Map<LivingEntity, Mark> MARKS = new WeakHashMap<>();
 
 	private MobModifiers() {
 	}
@@ -321,14 +329,25 @@ public final class MobModifiers {
 		return data != null && data.modifiers().contains(modifier);
 	}
 
-	/** Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. A Summoner's copies deal half. */
-	public static float scaleDamage(float amount, DamageSource source) {
+	/**
+	 * Brutal: more damage from every hit the mob deals. Sharpshooter: more from its projectiles. Berserk: more the lower its
+	 * health. Executing: more to players below half health. Marking: more from other mobs. A Summoner's copies deal half.
+	 */
+	public static float scaleDamage(float amount, LivingEntity victim, DamageSource source) {
 		if (!(source.getEntity() instanceof Mob attacker)) {
 			return amount;
 		}
 		double sharpshooter = source.getDirectEntity() instanceof Projectile ? value(attacker, "sharpshooter") : 0;
 		double copy = attacker.entityTags().contains(MobBehaviours.COPY_TAG) ? MobBehaviours.COPY_STRENGTH : 1;
-		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * copy);
+		double executing = victim instanceof Player && victim.getHealth() < victim.getMaxHealth() / 2 ? value(attacker, "executing") : 0;
+		Mark mark = MARKS.get(victim);
+		double marked = mark != null && mark.by() != attacker && mark.until() > victim.level().getGameTime() ? mark.bonus() : 0;
+		return (float) (amount * (1 + value(attacker, "brutal")) * (1 + sharpshooter) * (1 + berserk(attacker)) * (1 + executing) * (1 + marked) * copy);
+	}
+
+	/** Berserk: the bonus grows evenly as health drops, up to the modifier's value. */
+	private static double berserk(Mob mob) {
+		return value(mob, "berserk") * (1 - mob.getHealth() / mob.getMaxHealth());
 	}
 
 	/** Once a second: Regenerating heals, Shielded refills 1 HP out of combat, then the behaviours. */
@@ -340,6 +359,17 @@ public final class MobModifiers {
 		double shielded = value(mob, "shielded");
 		if (shielded > 0 && mob.tickCount - mob.getLastHurtByMobTimestamp() > SHIELD_REFILL_AFTER_TICKS) {
 			mob.setAbsorptionAmount((float) Math.min(shielded * mob.getMaxHealth(), mob.getAbsorptionAmount() + 1));
+		}
+		if (has(mob, "berserk") && mob.level() instanceof ServerLevel level) {
+			for (Holder<Attribute> speed : List.of(Attributes.MOVEMENT_SPEED, Attributes.FLYING_SPEED)) {
+				AttributeInstance instance = mob.getAttribute(speed);
+				if (instance != null) {
+					instance.addOrUpdateTransientModifier(new AttributeModifier(Primordial.id("mob.berserk"), berserk(mob), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+				}
+			}
+			if (mob.getHealth() < mob.getMaxHealth() / 2) {
+				level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY() + mob.getBbHeight(), mob.getZ(), 1, 0.3, 0.2, 0.3, 0);
+			}
 		}
 		particles(mob);
 		MobBehaviours.tick(mob);
@@ -369,6 +399,11 @@ public final class MobModifiers {
 				case "vampiric" -> ItemEffects.vampiricHeal(attacker, victim, damage, value);
 				// Hunger V: a husk's Hunger I would hardly show
 				case "famishing" -> victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, (int) Math.round(value * 20), 4), attacker);
+				case "marking" -> {
+					double seconds = PrimordialConfig.get().combat().markSeconds();
+					MARKS.put(victim, new Mark(attacker, value, victim.level().getGameTime() + Math.round(seconds * 20)));
+					victim.addEffect(new MobEffectInstance(MobEffects.GLOWING, (int) Math.round(seconds * 20)), attacker);
+				}
 				case "launching" -> {
 					// the speed that reaches the height against gravity
 					victim.push(0, Math.sqrt(0.18 * value) * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), 0);

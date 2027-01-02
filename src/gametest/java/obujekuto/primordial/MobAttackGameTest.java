@@ -231,7 +231,7 @@ public class MobAttackGameTest {
 
 	private static List<Zombie> decoys(GameTestHelper helper, Zombie zombie) {
 		return helper.getLevel().getEntitiesOfClass(Zombie.class, zombie.getBoundingBox().inflate(8),
-				other -> MobAttacks.isDecoy(other) && other.getCustomName().equals(zombie.getCustomName()));
+				other -> other != zombie && MobAttacks.original(other) == zombie);
 	}
 
 	@GameTest(maxTicks = 900)
